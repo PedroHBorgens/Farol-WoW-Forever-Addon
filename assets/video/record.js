@@ -1,7 +1,7 @@
-// Grava o vídeo de divulgação a partir de video.html (gere antes com make_video.py).
+// Grava o vídeo do YouTube a partir de youtube.html (gere antes com youtube.py).
 //   node assets/video/record.js preview 9 30 48       -> preview_<t>.png (quadros de conferência, 1280×720)
 //   node assets/video/record.js video [saida.mp4] [fps] [escala]
-//        padrão: assets/video/farol-promo.mp4, 30 fps, escala 1.5 (= 1920×1080). Precisa de ffmpeg.
+//        padrão: assets/video/youtube-silent.mp4, 30 fps, escala 1.5 (= 1920×1080). Precisa de ffmpeg.
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -12,7 +12,7 @@ const path = require('path');
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: scale });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
-  await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'video.html')); // PAGE=youtube.html para o vídeo longo
+  await page.goto('file://' + path.join(__dirname, process.env.PAGE || 'youtube.html'));
   await page.evaluate(() => document.fonts.ready);
   if (mode === 'preview') {
     for (const t of process.argv.slice(3)) {
@@ -20,7 +20,7 @@ const path = require('path');
       await page.screenshot({ path: path.join(__dirname, `preview_${t}.png`) });
     }
   } else {
-    const out = process.argv[3] || path.join(__dirname, 'farol-promo.mp4'), fps = Number(process.argv[4] || 30);
+    const out = process.argv[3] || path.join(__dirname, 'youtube-silent.mp4'), fps = Number(process.argv[4] || 30);
     const dur = await page.evaluate(() => window.DURATION);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
       '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });

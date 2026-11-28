@@ -114,7 +114,7 @@ return {
                         "Thunder Bluff", "Jaina", "Arthas", "Thrall", "Sylvanas", "Ragnaros", "Onyxia", "Naxxramas",
                         "Deadmines", "Blackrock", "Zul'Gurub", "Peacebloom", "Elwynn", "Durotar", "Westfall" }
         local files = { "README.md", "README.pt-BR.md", "assets/curseforge-description.md", "assets/curseforge/make_pages.py",
-                        "assets/video/make_video.py", "assets/video/timeline.js", "assets/video/youtube.py",
+                        "assets/video/youtube.py",
                         "assets/video/youtube.js", "assets/video/youtube_script.txt" }
         for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua",
                                 "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Diag.lua", "Hub.lua", "MinimapButton.lua" }) do

@@ -1,41 +1,23 @@
-Meet Farol: a free info bar for WoW Forever. Let's take a quick tour.
+Meet Farol: a free info bar and hub for WoW Forever. Here is a quick tour of the hub.
 
-Farol puts everything you need in one small bar: frame rate, latency, zone, durability, gold, gold per hour, and XP per hour.
+First, something important. Almost everything in Farol starts turned off, and you decide what to turn on. Right-click the bar, tick the items you want, and they show up right away.
 
-Hover any item to see its own short tooltip. Hold Shift, and you get everything at once.
+Open the hub with the minimap button, by right-clicking the bar, or by typing slash farol hub. The first time in each session, it opens on Home.
 
-Right-click the bar to open the menu. It has four tabs: Bar, Warnings, Tools, and General. Tick the items you want, and they show up instantly.
+Home sums up your session: gold and experience per hour, your goals with a time estimate, the dungeon you are in, the quests ready to turn in, your tasks, your gear, and your reminders.
 
-Open the Order window to move items up or down, and arrange the bar your way.
+Professions shows how far you are from your training limit. Characters shows the gold, rested experience and saved instances of all your characters.
 
-Track your progress: XP per hour and time to the next level, reputation per hour, and your professions, with a reminder when you reach the training limit.
+Set gold, level and farm goals, and see how long they will take at your current pace. Completed quests keeps a record of the quests you turn in, but the record is off until you turn it on.
 
-Set a gold goal or a level goal. Farol shows how much is left, and estimates how long it will take at your current pace.
+Keep daily and weekly tasks that reset on their own, write notes, and list the items you are saving for later, with a reason and a reminder.
 
-New in version three point eight: farm goals. Click plus Goal in the loot window, or shift-click any item, and watch your count, your pace per hour, and the time left.
+Dungeons logs every run: time, experience, gold, loot and deaths. New in this version is the combat log. Turn it on, and it keeps your last fifty fights, with your abilities in the color of their school, and who hit you. Hover an ability to see the game's own description.
 
-See the daily and weekly reset countdowns, your saved instances, and the gold and rested XP of all your characters.
+Loot lists what you picked up, with filters. Alarms ring at local or server time, and the warnings history shows what Farol told you, day by day.
 
-Keep a list of daily and weekly tasks. Tick them off as you go, and they clear on their own at the reset.
+In Settings, choose the bar items and the warnings you want. Packs turn on a group in one click, and you can always undo. Most warnings start off too.
 
-Inside a dungeon or raid, Farol logs your run: time, experience, gold, loot, and deaths. You get a short summary when you leave, and your last ten runs in one window.
+Drag the corner to make the hub bigger or smaller, and it shrinks on its own on small screens. Prefer the classic look? Click Simple style, and each window opens on its own again.
 
-Use up to three bars. Pick Bar 2 in the menu, tick Show this bar, and choose its items. Each bar has its own position, look, and order.
-
-In the Appearance window, change the scale, the background, and the text and icon size, or switch to a single column. You can even hide a bar in combat.
-
-With profiles, every character can share the same bars, or have bars of its own. Copy from another character in one click, and undo it if you change your mind.
-
-The minimap button opens the menu with one click. Right-click it to hide or show every bar at once, and drag it anywhere around the minimap.
-
-Set clock alarms, using local or server time, with a snooze button.
-
-Get warnings for low durability, full bags, unspent talent points, and low ammo or reagents, plus optional reminders to take a break and drink some water.
-
-The loot window keeps your recent drops, with the time you got them and a quality filter.
-
-And every time you log in, you get a short summary of your last session: gold, experience, reputation, and loot.
-
-Farol only reads and shows. There's no automation, and it never sends anything. It's free, open source, and available in English and Portuguese.
-
-Get Farol on CurseForge. Thanks for watching!
+Farol only reads and shows. There is no automation, and it never sends anything. It is free, open source, and in English and Portuguese. Get it on CurseForge, and thanks for watching!

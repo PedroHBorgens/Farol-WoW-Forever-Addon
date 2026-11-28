@@ -30,10 +30,16 @@ When a window changes in the add-on, update the matching scene here (and the Cur
 Ao mudar uma janela do addon, atualize a cena correspondente aqui (e a imagem do CurseForge) e gere de novo.
 The `.html`, `.mp4` and preview files are not versioned / não são versionados.
 
-## YouTube video (~4 min, narrated) / Vídeo do YouTube (~4 min, narrado)
+## YouTube video (~2.5 min, narrated) / Vídeo do YouTube (~2,5 min, narrado)
 
-21 scenes, one narration paragraph each (`youtube_script.txt`, generated from `SCENES` in `youtube.py`), with
-YouTube subtitles in English and Portuguese (`NARRATION_PT`: one Portuguese sentence for each English one).
+Since 3.35 it is a tour of the **Farol hub**: 12 scenes (intro, "almost everything starts off", how to open the hub,
+Home, Professions and Characters, Goals and Completed quests, Tasks/Notes/Kept items, Dungeons and the combat log,
+Loot/Alarms/Warnings, Settings, size and simple style, closing). Each scene shows one hub screen, drawn by
+`assets/curseforge/make_pages.py` (the same drawings as the CurseForge images, each with its own CSS scoped to the
+scene), with a cursor, clicks that tick boxes, highlights, pop-ups and an "OFF by default" badge where the player has to
+turn something on (`LAYERS` and `ACTS` in `youtube.py`, times as a fraction of the scene; `youtube.js` draws frame t).
+One narration paragraph per scene (`youtube_script.txt`, generated from `SCENES` in `youtube.py`), with YouTube
+subtitles in English and Portuguese (`NARRATION_PT`: one Portuguese sentence for each English one).
 The narration audio is not versioned; `youtube_timing.json` keeps where each paragraph is in it and how long each
 scene lasts.
 
@@ -52,6 +58,7 @@ With an audio from another source (e.g. ElevenLabs, one take for the whole scrip
 `youtube_audio.py prepare narration.mp3 <end1,...,end20>` (where each paragraph ends) instead of `piper`.
 Upload the two `.srt` files on YouTube (Subtitles → Add language → Upload file, "With timing").
 
-21 cenas, um parágrafo de narração cada, com legendas do YouTube em inglês e português. O áudio não é versionado;
+Desde a 3.35 é um passeio pela **Central do Farol** em 12 cenas, destacando o que vem desligado e onde ligar; um
+parágrafo de narração por cena, com legendas do YouTube em inglês e português. O áudio não é versionado;
 `youtube_timing.json` guarda onde está cada parágrafo e a duração de cada cena. Narração gratuita e local com o Piper
 (comandos acima); as legendas `.srt` sobem no YouTube em Legendas → Adicionar idioma → Enviar arquivo ("Com tempo").

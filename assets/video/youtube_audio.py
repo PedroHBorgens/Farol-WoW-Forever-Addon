@@ -12,7 +12,7 @@ Precisa de ffmpeg."""
 import json, os, re, subprocess, sys
 OUT = os.path.dirname(os.path.abspath(__file__))
 TIMING = os.path.join(OUT, "youtube_timing.json")
-BREATH = 3.9  # segundos de respiro depois da fala em cada cena
+BREATH = 2.2  # segundos de respiro depois da fala em cada cena (vídeo da Central: mais ágil)
 
 def silences(mp3):
     err = subprocess.run(["ffmpeg", "-hide_banner", "-i", mp3, "-af", "silencedetect=noise=-35dB:d=0.2", "-f", "null", "-"],

@@ -785,10 +785,10 @@ cb_list = ('<div class="hpan" style="width:236px;flex:none"><h4>Recent fights<sm
 cb_head = ('<div class="hpan"><h4>Swamp Warrior<small>Today 15:26 · victory</small></h4>'
     + gstat([("Duration", "6s"), ("Damage done", f'<span style="color:{G}">784</span>'), ("Damage taken", f'<span style="color:{R}">112</span>'), ("Healing", "0"), ("Deaths", "0")]) + '</div>')
 cb_pos = (f'<div class="hpan" style="flex:1"><h4><span style="color:{G}">▲</span> Positive<small>your abilities</small></h4>'
-    + fr('<span class="sic">🗡️</span>Quick Strike', "375 · 48%") + cbar(48, G) + fr('<span class="sic">⚔️</span>Melee attack', "300 · 38%") + cbar(38, G)
-    + fr('<span class="sic">🔪</span>Thrust', "109 · 14%") + cbar(14, G) + fr("Critical hits", "3 of 11 hits") + fr("Dodges and blocks", "2") + '</div>')
+    + fr('<span class="sic">🗡️</span><span style="color:#ffff00">Quick Strike</span>', "375 · 48%") + cbar(48, G) + fr('<span class="sic">⚔️</span><span style="color:#ffff00">Melee attack</span>', "300 · 38%") + cbar(38, G)
+    + fr('<span class="sic">🧪</span><span style="color:#4dff4d">Venom Blade</span>', "109 · 14%") + cbar(14, G) + fr("Critical hits", "3 of 11 hits") + fr("Dodges and blocks", "2") + '</div>')
 cb_neg = (f'<div class="hpan" style="flex:1"><h4><span style="color:{R}">▼</span> Negative<small>what hit you</small></h4>'
-    + fr("Swamp Warrior", f'<span class="tg2" style="color:{Y}">avoidable</span>') + fr('<span class="sic">⚔️</span>Melee attack', "112") + cbar(100, R)
+    + fr("Swamp Warrior", f'<span class="tg2" style="color:{Y}">avoidable</span>') + fr('<span class="sic">⚔️</span><span style="color:#ffff00">Melee attack</span>', "112") + cbar(100, R)
     + fr("Missed attacks", "2") + fr("Blocked by the target", "1") + '</div>')
 cb_part = ('<div class="hpan"><h4>Participants<small>who fought</small></h4><div class="dim" style="font-size:11px">ALLIES</div>'
     + fr("you · Rogue", "784 done · 112 taken") + '<div class="dim" style="font-size:11px;margin-top:4px">OPPONENTS</div>'

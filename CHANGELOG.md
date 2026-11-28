@@ -6,8 +6,9 @@ All notable changes to Farol. Versions follow the `## Version:` line of the `.to
 - New **Combat** section in the hub (and a **Combat...** window in the Tools tab; `/farol combat`), **off until you
   turn it on**: your **last 50 fights** with title, when, duration, victory/defeat/duel, damage done and taken,
   healing and deaths.
-  - **Positive**: your abilities with their own icon (hover = the game's own tooltip of the ability), damage, share
-    and a bar; critical hits; dodges and blocks.
+  - **Positive**: your abilities with their own icon and in the color of their school, as in the game's combat log
+    (hover = the game's own tooltip of the ability), damage, share and a bar; critical hits; dodges and blocks. The
+    school is read from the ability's own description ("Fire damage"); no magic school = physical.
   - **Negative**: who hit you and with what (avoidable / deadly when the game says so); your missed attacks and the
     hits the target blocked.
   - **Participants**: allies and opponents with name, class (or creature/pet), damage done and taken.

@@ -170,6 +170,34 @@ return {
         fight(C, 1); T.eq(#list(C), 0)
     end },
 
+    { "each ability in the color of its school, read from the game's own description (physical when none)", function(T, Mock)
+        local H = setup(Mock, nil, { combatLog = true })
+        H.spells[133] = { "Bola Flamejante", 1 }
+        H.spellDesc = { [1759] = "Um golpe instantâneo que causa 3 de dano somado ao dano normal da arma.",
+            [133] = "Lança uma bola flamejante que causa 14 a 23 de dano de Fogo e mais 2 de dano de Fogo ao longo de 4 s.",
+            [6603] = "Ataca o alvo com a arma." }
+        fight(H, 1, { spells = { { spellID = 133, totalAmount = 500 }, { spellID = 1759, totalAmount = 200 } },
+            hits = { { spellID = 133, totalAmount = 90, combatSpellDetails = { { unitName = "Xamã", amount = 90, isMob = true } } } } })
+        H:slash("combate")
+        local W = H.env.FarolCombat
+        T.eq(H:text(W.spells[1].name), "Bola Flamejante")
+        T.eq(table.concat(W.spells[1].name._color, ","), "1,0.5,0", "fire = orange (the combat log's own color)")
+        T.eq(table.concat(W.spells[2].name._color, ","), "1,1,0", "no magic school in the text = physical")
+        T.eq(table.concat(W.hits[1].name._color, ","), "1,0.5,0", "what hit you too")
+        -- a tabela de cores do próprio jogo manda, quando existe e é válida
+        H.env.COMBATLOG_DEFAULT_COLORS = { schoolColoring = { [4] = { r = 0.9, g = 0.4, b = 0.1 }, [1] = { r = 0 / 0, g = 1, b = 1 } } }
+        T.eq(table.concat({ H.ns.Combat.SchoolColor(4) }, ","), "0.9,0.4,0.1")
+        T.eq(table.concat({ H.ns.Combat.SchoolColor(1) }, ","), "1,1,0", "an invalid game color falls back")
+        -- descrição que ainda não carregou: sem cor por enquanto (e tenta de novo depois)
+        H.spellDesc[7777] = nil
+        T.eq(H.ns.Combat.SpellSchool(7777), nil)
+        H.spellDesc[7777] = "Causa 10 de dano de Gelo."; T.eq(H.ns.Combat.SpellSchool(7777), 16)
+        -- inglês: "Fire damage"
+        local E = setup(Mock, { locale = "enUS" }, { combatLog = true })
+        E.spellDesc = { [133] = "Hurls a fiery ball that causes 14 to 23 Fire damage." }
+        T.eq(E.ns.Combat.SpellSchool(133), 4)
+    end },
+
     { "tampered saved data is cleaned on load", function(T, Mock)
         local big = {}
         for i = 1, 5000 do big[i] = { t = 1800000000 - i, n = "Luta " .. i, d = 1, tk = 1, s = 1 } end

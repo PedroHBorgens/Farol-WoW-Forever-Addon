@@ -193,7 +193,11 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   `UNIT_COMBAT(unit, ação, flag, valor, escola)` funciona em combate (WOUND/MISS/DODGE..., flag CRITICAL/BLOCK_REDUCED);
   o jogo manda cada evento **duas vezes**: ignora a cópia no mesmo `GetTime`. Nome da habilidade: `C_Spell.GetSpellName`;
   ícone `C_Spell.GetSpellTexture`; explicação ao passar o mouse `GameTooltip:SetSpellByID` (em `pcall`). A escola
-  (cor) da habilidade o medidor não informa. **Nomes de outros jogadores só na memória** (`live`, tabela fraca;
+  (cor) da habilidade o medidor não informa e `C_Spell.GetSpellInfo` também não (lido no jogo): `Combat.SpellSchool`
+  procura em `C_Spell.GetSpellDescription(id)` o nome de cada escola dado pelo jogo (`C_Spell.GetSchoolString(2..64)`,
+  ex.: "dano de Fogo" / "Fire damage"); sem escola mágica = física (1); descrição vazia = sem cor e tenta de novo. Cor
+  = `COMBATLOG_DEFAULT_COLORS.schoolColoring[escola]` (existe no Forever; validada) ou as padrão do registro de combate.
+  As constantes `SCHOOL_MASK_*` não existem no Forever (use os números). **Nomes de outros jogadores só na memória** (`live`, tabela fraca;
   decisão do dono): no disco `pl = true` sem `n`, título de luta contra jogador `np = true`; o `Sanitize` apaga
   qualquer `n` com `pl`. `FarolCharDB.combat = { last, list (máx. 50, mais recente primeiro) = { {t, s, n?, np?, x, k
   = "duel"?, r = "w"/"l", d, tk, h, dd, sp = { {i, a} } (10), hits = { {i, a, n?, pl?, c?, ev?, dl?, pt?} } (10),

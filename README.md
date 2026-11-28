@@ -398,7 +398,8 @@ hub, the **Combat** section). It keeps your **last 50 fights**, each one with:
 
 - the title the game gives it (the main enemy, "Duel: ..." in a duel, "+2" when there were more enemies), when,
   how long, victory or defeat, damage done and taken, healing and deaths;
-- **Positive**: your abilities by name, with their **own icon** — hover one to see the game's own explanation of it —
+- **Positive**: your abilities by name, with their **own icon** and in the **color of their school** (fire, frost,
+  shadow... as in the game's combat log) — hover one to see the game's own explanation of it —
   damage, share and a bar; critical hits; dodges and blocks;
 - **Negative**: who hit you and with what (marked **avoidable** or **deadly** when the game says so), your attacks
   that missed and the hits the target blocked;

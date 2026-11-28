@@ -593,6 +593,52 @@ local function SpellIcon(id)
     return "Interface\\Icons\\INV_Misc_QuestionMark"
 end
 
+-- Escola (cor) da habilidade (3.35): o medidor não informa. O jogo descreve a escola no texto da habilidade
+-- ("causa 14 a 23 de dano de Fogo" / "Fire damage"), com o nome da escola no idioma dele (C_Spell.GetSchoolString);
+-- sem escola mágica no texto = física. Só leitura; guardado só na memória.
+local SCHOOLS = { 2, 4, 8, 16, 32, 64 } -- sagrado, fogo, natureza, gelo, sombra, arcano (1 = físico)
+local SCHOOL_COLORS = { [1] = { 1, 1, 0 }, [2] = { 1, 0.9, 0.5 }, [4] = { 1, 0.5, 0 }, [8] = { 0.3, 1, 0.3 },
+    [16] = { 0.5, 1, 1 }, [32] = { 0.5, 0.5, 1 }, [64] = { 1, 0.5, 1 } } -- as cores padrão do registro de combate
+local schoolCache = {}
+
+local function SpellSchool(id)
+    if schoolCache[id] then return schoolCache[id] end
+    local desc = C_Spell and C_Spell.GetSpellDescription and Call(C_Spell.GetSpellDescription, id)
+    if type(desc) ~= "string" or desc == "" or (ns.IsSecret and ns.IsSecret(desc)) then return nil end -- ainda não carregou
+    desc = string.sub(desc, 1, 2000)
+    local best, bestAt = 1, nil
+    if C_Spell.GetSchoolString then
+        for _, mask in ipairs(SCHOOLS) do
+            local name = Call(C_Spell.GetSchoolString, mask)
+            if type(name) == "string" and name ~= "" and #name <= 30 and not (ns.IsSecret and ns.IsSecret(name)) then
+                local at = string.find(desc, " de " .. name, 1, true) or string.find(desc, name .. " damage", 1, true)
+                    or string.find(desc, name .. " dmg", 1, true)
+                if at and (not bestAt or at < bestAt) then best, bestAt = mask, at end
+            end
+        end
+    end
+    schoolCache[id] = best
+    return best
+end
+
+-- Cor da escola: a da tabela do próprio jogo (COMBATLOG_DEFAULT_COLORS) quando ela existe e é válida.
+local function SchoolColor(mask)
+    local game = type(COMBATLOG_DEFAULT_COLORS) == "table" and type(COMBATLOG_DEFAULT_COLORS.schoolColoring) == "table"
+        and COMBATLOG_DEFAULT_COLORS.schoolColoring[mask]
+    if type(game) == "table" then
+        local r, g, b = Num(game.r, 0, 1), Num(game.g, 0, 1), Num(game.b, 0, 1)
+        if r and g and b then return r, g, b end
+    end
+    local c = SCHOOL_COLORS[mask] or SCHOOL_COLORS[1]
+    return c[1], c[2], c[3]
+end
+Combat.SpellSchool, Combat.SchoolColor = SpellSchool, SchoolColor
+
+local function PaintSpell(fs, id)
+    local mask = SpellSchool(id)
+    if mask then fs:SetTextColor(SchoolColor(mask)) else fs:SetTextColor(1, 1, 1) end
+end
+
 -- /farol diagnostico (3.35): o que o jogo libera para o registro (só leituras; nada é mudado no jogo).
 function Combat.DiagLine()
     local D = Meter()
@@ -817,7 +863,7 @@ local function Layout(frame, f)
             row:ClearAllPoints(); row:SetPoint("TOPLEFT", x + 12, py - 32 - (i - 1) * 28); row:SetWidth(224)
             row.spellID = s.i
             row.icon:SetTexture(SpellIcon(s.i))
-            row.name:SetText(SpellName(s.i))
+            row.name:SetText(SpellName(s.i)); PaintSpell(row.name, s.i)
             row.value:SetText(string.format("%s · %d%%", Short(s.a), math.floor(s.a / total * 100 + 0.5)))
             row.name:SetWidth(206)
             row:Show()
@@ -852,7 +898,7 @@ local function Layout(frame, f)
             row:ClearAllPoints(); row:SetPoint("TOPLEFT", nx + 12, y - 16); row:SetWidth(224)
             row.spellID = h.i
             row.icon:SetTexture(SpellIcon(h.i))
-            row.name:SetText(SpellName(h.i))
+            row.name:SetText(SpellName(h.i)); PaintSpell(row.name, h.i)
             row.name:SetWidth(206)
             row.value:SetText(Short(h.a))
             row:Show()

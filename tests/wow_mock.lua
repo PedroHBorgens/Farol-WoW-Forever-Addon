@@ -545,6 +545,12 @@ function Mock.new(opts)
         env.C_Spell = {
             GetSpellName = function(id) local spell = H.spells[id]; return spell and spell[1] end,
             GetSpellTexture = function(id) return H.spells[id] and (100000 + id) or nil end,
+            GetSpellDescription = function(id) return H.spellDesc and H.spellDesc[id] or "" end,
+            GetSchoolString = function(mask)
+                local pt = { [1] = "Físico", [2] = "Sagrado", [4] = "Fogo", [8] = "Natureza", [16] = "Gelo", [32] = "Sombra", [64] = "Arcano" }
+                local en = { [1] = "Physical", [2] = "Holy", [4] = "Fire", [8] = "Nature", [16] = "Frost", [32] = "Shadow", [64] = "Arcane" }
+                return ((opts.locale == "enUS") and en or pt)[mask]
+            end,
             GetSpellSubtext = function(id) return rankText(id, "Grau") end,
         }
         -- Medidor de dano do jogo (3.35): H.meter = { sessions = { {sessionID, name, durationSeconds} },

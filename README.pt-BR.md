@@ -404,8 +404,8 @@ Ferramentas; na Central, a seção **Combates**). Guarda as suas **50 últimas l
 
 - o título que o jogo dá a ela (o inimigo principal, "Duelo: ..." num duelo, "+2" quando eram mais inimigos), quando,
   quanto durou, vitória ou derrota, dano causado e recebido, cura e mortes;
-- **Positivo**: suas habilidades pelo nome, com o **ícone de cada uma** — passe o mouse para ver a explicação do
-  próprio jogo — dano, porcentagem e barra; acertos críticos; esquivas e bloqueios;
+- **Positivo**: suas habilidades pelo nome, com o **ícone de cada uma** e na **cor da escola** (fogo, gelo, sombra...
+  como no registro de combate do jogo) — passe o mouse para ver a explicação do próprio jogo — dano, porcentagem e barra; acertos críticos; esquivas e bloqueios;
 - **Negativo**: quem te acertou e com o quê (marcado como **evitável** ou **mortal** quando o jogo informa), seus
   golpes que erraram e os que o alvo bloqueou;
 - **Participantes**: aliados e oponentes com nome, classe (ou monstro/mascote), dano causado e recebido — cada um

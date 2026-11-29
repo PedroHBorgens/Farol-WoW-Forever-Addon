@@ -87,7 +87,8 @@ local function Scenario(T, Mock, locale)
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
             for i = 1, 11 do H:slash("guardar |cffffffff|Hitem:" .. (7100 + i) .. "::|h[Item " .. i .. "]|h|r: motivo " .. i) end end)
-        H.env.FarolDB.hub = true; H.ns.Hub.Open("home"); check(H, "FarolHub", "hub home")
+        H.env.FarolDB.hub = true; H.env.FarolDB.startPending = false; H.ns.Hub.Open("home"); check(H, "FarolHub", "hub home")
+        T.ok(H.env.FarolHub.pages.home:IsShown(), "home measured")
         -- 3.34: valor das missões prontas ligado e uma corrida de masmorra com nome comprido no cartão "Agora"
         H.quests = { { title = "Pronta", level = 20, done = true, xp = 123456, money = 987654 } }
         H.env.FarolDB.warnings.questValue = true
@@ -97,6 +98,11 @@ local function Scenario(T, Mock, locale)
         H.instanceType = nil; H:event("PLAYER_ENTERING_WORLD"); H.ns.Runs.Update(); H.ns.Hub.Refresh()
         H:click(H.env.FarolHubNavprofs); check(H, "FarolHub", "hub profs")
         H:click(H.env.FarolHubNavchars); check(H, "FarolHub", "hub chars")
+        -- 3.36: Primeiros passos com tudo desligado, com o recomendado ligado (e o Desfazer) e com tudo ligado
+        H:click(H.env.FarolHubNavstart); check(H, "FarolHub", "hub start")
+        H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
+        for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if H:text(r.button) ~= H.ns.T("st_turn_off") then H:click(r.button) end end
+        H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
             { "warnings", "FarolWarnHistory" }, { "settings", "FarolOptions" } }
@@ -115,7 +121,9 @@ local function Scenario(T, Mock, locale)
         E.env.FarolDB.chars[r]["Personagem Alternativo Longo"] = { gold = 1234567, level = 12, t = os.time() - 3 * 3600, rest = 100, max = 1000, inn = true, bind = "Vila do Porto Antigo" }
         -- visto ontem: "Yesterday 21:31" é o texto mais largo da coluna (o teste com "3 horas atrás" só pegava isso de madrugada)
         E.env.FarolDB.chars[r]["Segundo Alternativo"] = { gold = 50, level = 9, t = os.time() - 86400, bind = "Porto" }
-        E:slash("central"); check(E, "FarolHub", "empty home")
+        E:slash("central"); check(E, "FarolHub", "empty start (first opening of a new install)")
+        T.ok(E.env.FarolHubNavstart.mark:IsShown(), "new install opens on Getting started")
+        E.ns.Hub.Select("home"); check(E, "FarolHub", "empty home")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         for _, sec in ipairs(SECTIONS) do E.ns.Hub.Select(sec[1]); check(E, sec[2], "empty " .. sec[1]) end
         -- 3.33: janelinhas no visual da Central (um aviso, vários, alarme)

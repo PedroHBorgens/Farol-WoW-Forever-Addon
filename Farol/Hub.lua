@@ -111,7 +111,7 @@ local STRINGS = {
         hub_profs_empty = "Nenhuma profissão encontrada.",
         hub_on        = "Central do Farol ligada (estilo detalhado): as janelas do Farol abrem dentro dela. /farol central off volta ao simples.",
         hub_off       = "estilo simples: cada janela do Farol abre sozinha, como antes.",
-        hub_usage     = "uso: /farol central || /farol central on||off || /farol central tamanho 70-130",
+        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
         hub_size_set  = "tamanho da Central: %d%%.",
         hub_size_usage = "uso: /farol central tamanho 70-130 (porcentagem; 100 = normal)",
@@ -207,7 +207,7 @@ local STRINGS = {
         hub_profs_empty = "No professions found.",
         hub_on        = "Farol hub on (detailed style): Farol windows open inside it. /farol hub off goes back to simple.",
         hub_off       = "simple style: each Farol window opens on its own, as before.",
-        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub size 70-130",
+        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
         hub_size_set  = "hub size: %d%%.",
         hub_size_usage = "usage: /farol hub size 70-130 (percent; 100 = normal)",
@@ -240,6 +240,7 @@ end
 
 local SECTIONS = {
     { key = "home", icon = "Interface\\Icons\\INV_Misc_Map_01", page = true },
+    { key = "start", icon = "Interface\\Icons\\INV_Misc_Book_09", page = true }, -- Primeiros passos (3.36, Start.lua)
     { key = "chars", icon = "Interface\\Icons\\INV_Misc_Coin_01", page = true },
     { key = "goals", icon = "Interface\\Icons\\Ability_Hunter_SniperShot", frame = "FarolGoals", open = function() ns.Goals.ToggleWindow() end },
     { key = "quests", icon = "Interface\\Icons\\INV_Misc_Book_08", frame = "FarolCompleted", open = function() ns.Completed.ToggleWindow() end },
@@ -1351,6 +1352,12 @@ local function CreateHub()
     frame.pages.profs:SetPoint("TOPLEFT", 0, 0)
     frame.pages.profs:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
     BuildProfs(frame.pages.profs)
+    if ns.Start then
+        frame.pages.start = CreateFrame("Frame", nil, frame.content)
+        frame.pages.start:SetPoint("TOPLEFT", 0, 0)
+        frame.pages.start:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+        ns.Start.Build(frame.pages.start)
+    end
 
     -- Rodapé.
     frame.footBack = frame:CreateTexture(nil, "BORDER")
@@ -1440,7 +1447,8 @@ function Hub.Refresh()
     end
     if current == "home" then pcall(RefreshHome, hub.pages.home)
     elseif current == "chars" then pcall(RefreshChars, hub.pages.chars)
-    elseif current == "profs" then pcall(RefreshProfs, hub.pages.profs) end
+    elseif current == "profs" then pcall(RefreshProfs, hub.pages.profs)
+    elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start) end
 end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
@@ -1471,6 +1479,8 @@ function Hub.Open(key)
         ApplyScale(Hub.Scale()) -- a tela pode ter mudado (resolução / escala da interface) desde a última vez
         hub:Show()
     end
+    -- Instalação nova (3.36): a primeira abertura da Central vai para "Primeiros passos", uma única vez.
+    if (key == nil or key == "home") and not Hub.openedThisSession and ns.Start and ns.Start.TakePending() then key = "start" end
     Hub.openedThisSession = true
     Hub.Select(key or "home")
 end
@@ -1567,6 +1577,10 @@ function Hub.HandleCommand(rest)
         else
             Print(T("hub_size_usage"))
         end
+        return
+    end
+    if word == "passos" or word == "start" then
+        if Hub.Enabled() then Hub.Open("start") else Hub.SetEnabled(true); Hub.Select("start") end
         return
     end
     local value = SWITCH[word]

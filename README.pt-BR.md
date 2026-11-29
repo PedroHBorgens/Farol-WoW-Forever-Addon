@@ -69,7 +69,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
 | `/farol diagnostico` | Mostra no seu próprio chat como o jogo respondeu (personagem, reino, ouro, último logout, eventos); só leitura |
-| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `tamanho 70-130` = tamanho da Central |
+| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central |
 | `/farol guardar`    | Itens guardados para depois: motivo, quando ficam úteis, lembretes (`[item]: motivo`, `lista`, `tirar N`, `desfazer`) |
 | `/farol notas`      | Bloco de notas da conta: até 10 anotações com caixinha de concluída (`nova Título`, `lista`, `desfazer`) |
 | `/farol tarefa`     | Lista de tarefas diárias e semanais (zera sozinha; `/farol tarefa add Nome`) |
@@ -458,8 +458,17 @@ junta tudo num painel só, a **Central do Farol**. Desde a 3.28 uma **instalaç�
 quem já usava o Farol continua como estava até escolher. Ligue com `/farol central` (ou Menu > Geral > "Estilo
 detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simples** volta.
 
-- Barra lateral com todas as seções: Início · Personagens · Metas · Missões · Profissões · Tarefas · Anotações ·
-  Guardados · Masmorras · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do personagem embaixo.
+- Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Metas · Missões · Profissões · Tarefas ·
+  Anotações · Guardados · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
+  personagem embaixo.
+- **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
+  desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
+  metas de ouro e nível, lembretes dos guardados), avisos (pausa, beber água, munição e reagentes, missões prontas),
+  barra (ouro por hora, XP por hora, tarefas) e geral (de onde vem o XP e o ouro, resumo ao entrar, cores para
+  daltonismo). **Ligar o recomendado** liga ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar
+  (só liga; **Desfazer** volta como estava), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a
+  Central nesta página na primeira vez, uma vez só; quem atualiza nunca a vê abrir sozinha (`/farol central passos`
+  abre).
 - **Início** (refeita na 3.34) mostra esta sessão no topo (ouro, ouro por hora, XP, XP por hora, a barra de XP com o
   descansado e "próximo nível em ~42m" no ritmo atual) e cartões com barras: **Metas** (ouro, nível e farm, com o tempo
   no ritmo da sessão), **Agora** (a corrida da masmorra atual: tempo, XP, ouro e saques; fora de masmorra, o próximo

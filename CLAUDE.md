@@ -213,7 +213,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
                     Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Diag,
-                    Hub, MinimapButton
+                    Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
   Loot.lua          janela de últimos saques, menus suspensos próprios, botão 👜
@@ -243,6 +243,8 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
+  Start.lua         Primeiros passos (3.36): página da Central com as 14 funções que vêm desligadas, Ligar/Desligar
+                    pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
   Media/Farol.tga   ícone original (64×64)
@@ -407,6 +409,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Screens` do `test_textfit` abre todas as janelas e a Central (70%/130%) em 5 tamanhos de tela: janela nova entra
   na lista `WINDOWS`. Mais um 1º acesso: com a Central ligada, a 1ª abertura da sessão (`Hub.openedThisSession`)
   é pela Início, inclusive pelo clique direito na barra; testes do menu de sempre fazem login com `hub = false`.
+- **Primeiros passos (3.36, Start.lua):** página própria da Central (`SECTIONS[2]`, `key = "start"`; `Hub` chama
+  `ns.Start.Build/Refresh`). `Start.GROUPS` = 4 cartões de funções `{ id, icon, get, set }`; `set` usa **só** o
+  caminho do módulo (`Combat.SetEnabled`, `Completed.SetRecording`, `Keep.SetOption`, `Warnings.SetEnabled`,
+  `Sources.SetEnabled`, `ns.SetItemVisible`, `ns.SetSummary`, `ns.SetColorblind`, exportados na 3.36) e depois
+  `ns.RefreshOptions` (menu sincronizado); tudo em `pcall`. `Start.RECOMMENDED` só liga (aprovado pelo dono);
+  `Start.Undo` (só na sessão) volta só o que ele ligou. Abrir sozinha: `FarolDB.startPending` (boolean validado),
+  `true` só em instalação nova (sem itens salvos); `Hub.Open` troca "home" por "start" na 1ª abertura da sessão e
+  `Start.TakePending` grava `false`. Quem atualiza nunca a vê abrir sozinha. Testes que fazem login "novo" com
+  `hub = true` e esperam a Início passam `startPending = false`. Função nova desligada: entra em `GROUPS`.
 - **Fechar a Central (3.31.2):** o jogo dispara o `OnHide` das janelas de dentro quando a Central some (elas continuam
   `IsShown()`); o `Hub.Watch` fecha a janela junto (`Release(self, true)`), senão ela se soltava e ficava aberta sozinha.
   O simulador faz o mesmo (filhos primeiro). Dentro da Central o X de cada janela (`frame.farolClose`) fica escondido.
@@ -499,6 +510,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Central: Configurações em cartões | 25 |
 | Janelinhas de aviso e de alarme no visual da Central | 26 |
 | Registro de combate (janela / seção Combates) | 27 |
+| Primeiros passos (página da Central) | 28 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

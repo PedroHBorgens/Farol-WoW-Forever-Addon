@@ -15,6 +15,7 @@
 
 ### The Farol hub
 Open it with the **minimap button**, a **right-click on the bar** or `/farol hub` — the first time in each session it opens on **Home**. New installs start with the hub; if you already used Farol, nothing changes until you choose (`/farol hub`, or **Simple style** to go back).
+- **Getting started** (**new**) — every feature that starts off, in one place: turn each one on or off with one click, or **Turn on the recommended** (with Undo). A new install opens here the first time.
 - **Home** — this session (gold and XP per hour, "next level in ~42m"), your goals with bars and estimates, the dungeon you are in or your next alarm, quests ready to turn in (and their value), tasks and resets, gear and bags, and reminders.
 - **Characters** — gold, rested XP, Hearthstone and saved instances of all your characters on the realm.
 - **Professions** — a track up to your training limit, what you gained this session and the next step.
@@ -22,7 +23,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
 - **Tasks** — daily and weekly lists that reset on their own · **Notes** — an account notepad · **Kept items** — materials you save for later, with a reason and reminders.
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
-- **Combat** (**new**, *starts off*) — see below.
+- **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
 - **Settings** — the bar items, warnings, tools and general options, in cards. Packs (Basic, Leveling, Gold & farm, Dungeons) turn on a group in one click, with Undo.
 - Drag the ◢ corner to resize the hub (70%–130%); it shrinks on its own on small screens or with a large UI scale.
@@ -70,6 +71,7 @@ O **Farol** mostra o que importa numa **barra de informações** pequena e móve
 
 ### A Central do Farol
 Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/farol central` — na primeira vez de cada sessão ela abre na **Início**. Instalação nova já começa com a Central; quem já usava o Farol continua como estava até escolher (`/farol central`, ou **Estilo simples** para voltar).
+- **Primeiros passos** (**novo**) — todas as funções que vêm desligadas, num lugar só: ligue ou desligue cada uma com um clique, ou **Ligar o recomendado** (com Desfazer). Uma instalação nova abre aqui na primeira vez.
 - **Início** — esta sessão (ouro e XP por hora, "próximo nível em ~42m"), suas metas com barras e estimativas, a masmorra em que você está ou o próximo alarme, as missões prontas para entregar (e o valor delas), tarefas e resets, equipamento e bolsas, e lembretes.
 - **Personagens** — ouro, descanso, Pedra de Regresso e instâncias salvas de todos os seus personagens do reino.
 - **Profissões** — uma trilha até o limite do treinamento, o que subiu na sessão e o próximo passo.
@@ -77,7 +79,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).
 - **Tarefas** — listas diárias e semanais que zeram sozinhas · **Anotações** — bloco de notas da conta · **Guardados** — materiais que você guarda para depois, com motivo e lembretes.
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
-- **Combates** (**novo**, *vem desligado*) — veja abaixo.
+- **Combates** (*vem desligado*) — veja abaixo.
 - **Saques** — o que você pegou, com filtros · **Alarmes** — hora local ou do servidor, com soneca · **Avisos** — o histórico, dia a dia.
 - **Configurações** — itens da barra, avisos, ferramentas e opções gerais, em cartões. Os pacotes (Básico, Upando, Ouro e farm, Masmorras) ligam um grupo com um clique, com Desfazer.
 - Arraste o canto ◢ para mudar o tamanho da Central (70%–130%); ela diminui sozinha em telas pequenas ou com a escala da interface grande.

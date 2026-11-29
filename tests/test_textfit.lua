@@ -113,6 +113,8 @@ local function Scenario(T, Mock, locale)
         local n, r = E.ns.CurrentCharacter()
         E.env.FarolDB.chars[r] = E.env.FarolDB.chars[r] or {}
         E.env.FarolDB.chars[r]["Personagem Alternativo Longo"] = { gold = 1234567, level = 12, t = os.time() - 3 * 3600, rest = 100, max = 1000, inn = true, bind = "Vila do Porto Antigo" }
+        -- visto ontem: "Yesterday 21:31" é o texto mais largo da coluna (o teste com "3 horas atrás" só pegava isso de madrugada)
+        E.env.FarolDB.chars[r]["Segundo Alternativo"] = { gold = 50, level = 9, t = os.time() - 86400, bind = "Porto" }
         E:slash("central"); check(E, "FarolHub", "empty home")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         for _, sec in ipairs(SECTIONS) do E.ns.Hub.Select(sec[1]); check(E, sec[2], "empty " .. sec[1]) end

@@ -503,11 +503,9 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.
 
-**Vídeo de divulgação** (`assets/video/`, 60 s, 1920×1080, sem áudio): `python3 assets/video/make_video.py` e
-`node assets/video/record.js video` (precisa de `ffmpeg`). Cenas e legendas em `make_video.py` (`CAPS`), o que acontece
-a cada segundo em `timeline.js` (`render(t)`, `PATH`, `CLICKS`). Mesmo estilo e mesmas regras das imagens (selo
-"Illustration · Ilustração", nomes genéricos, nada da Blizzard). Ao mudar uma janela mostrada no vídeo, atualize a cena.
-**Vídeo do YouTube** (3.35, ~2,5 min, narrado em inglês com o Piper, legendas EN/PT): passeio pela Central em 12 cenas
+**Vídeo do YouTube** (`assets/video/`, o único desde a 3.35: o de 60 s foi retirado; ~2,5 min, 1920×1080, narrado em
+inglês com o Piper, legendas EN/PT; mesmas regras das imagens: selo "Illustration · Ilustração", nomes genéricos, nada
+da Blizzard): passeio pela Central em 12 cenas
 (`youtube.py`: `SCENES`/`NARRATION_PT`, telas em `LAYERS` vindas do `make_pages.py`, ações em `ACTS`; `youtube.js`
 desenha o quadro). Ao mudar uma tela da Central, a cena correspondente muda junto (os desenhos são os das imagens).
 Comandos no `assets/video/README.md`.

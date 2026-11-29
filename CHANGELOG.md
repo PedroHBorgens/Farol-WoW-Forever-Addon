@@ -2,6 +2,13 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.35.1 — Characters page: "Yesterday" no longer cut
+- Hub > Characters: the "Seen" column was too narrow for "Yesterday 21:31" in English (the Hearthstone column gave
+  up a little room). `test_textfit` now always includes a character seen yesterday (before, the test only met this
+  case when it ran just after midnight).
+- CurseForge description rewritten with the hub first; the 60-second promo video was removed (the YouTube tour of the
+  hub is the only video now).
+
 ## 3.35.0 — Combat log
 - New **Combat** section in the hub (and a **Combat...** window in the Tools tab; `/farol combat`), **off until you
   turn it on**: your **last 50 fights** with title, when, duration, victory/defeat/duel, damage done and taken,

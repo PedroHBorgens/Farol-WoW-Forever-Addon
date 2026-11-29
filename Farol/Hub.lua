@@ -1107,7 +1107,7 @@ end
 ---------------------------------------------------------------------------
 
 local CHAR_ROWS = 8
-local COLS = { 12, 212, 258, 362, 476, 650 } -- personagem, nível, ouro, descanso, Pedra, visto (3.31.2: "Hoje 07:49" cabe)
+local COLS = { 12, 212, 258, 362, 476, 616 } -- personagem, nível, ouro, descanso, Pedra, visto ("Yesterday 21:31" cabe)
 
 local function BuildChars(page)
     local W = WIDTH - SIDE_W - 24

@@ -338,7 +338,7 @@ return {
     end },
 
     { "3.34: Home in cards: goals, now (run or next alarm), value of ready quests (off until turned on), tasks, gear, reminders", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true })
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
         H.env.GetInstanceInfo = function() return "Cripta Antiga", H.instanceType end
         H:slash("central")
         local home = H.env.FarolHub.pages.home
@@ -393,7 +393,7 @@ return {
     end },
 
     { "3.34.1: the first time Farol opens in a session it starts on Home (right-click on the bar too)", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true })
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
         H.env.FarolFrame._scripts.OnMouseUp(H.env.FarolFrame, "RightButton")
         local hub = H.env.FarolHub
         T.ok(hub and hub:IsShown(), "the hub opens"); T.ok(H.env.FarolHubNavhome.mark:IsShown(), "on Home")

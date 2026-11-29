@@ -1572,6 +1572,7 @@ local function SetEnabled(key, value, quiet)
     if not quiet then Print(string.format(value and T("warn_on") or T("warn_off"), T("warn_name_" .. key))) end
     if RefreshWindow then RefreshWindow() end
 end
+Warnings.SetEnabled = function(key, value) if DEFAULTS[key] ~= nil and type(DEFAULTS[key]) == "boolean" then SetEnabled(key, value and true or false) end end -- Primeiros passos (3.36)
 
 -- Botões do topo da aba Avisos: "Só os recomendados" (os padrões aprovados) e "Desligar todos". O som e as opções
 -- "também em lutas" ficam como estão.

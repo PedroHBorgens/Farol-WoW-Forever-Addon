@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.36.0 — Getting started
+- New **Getting started** page in the hub, right below Home: the 14 features that start off, in four cards (In the
+  hub, Warnings, Bar, General), each with what it does, whether it is on or off and a **Turn on** / **Turn off**
+  button. Each button uses the same switch as the menu (the menu stays in sync) and nothing changes without a click.
+- **Turn on the recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary; it only
+  turns things on, says how many, and **Undo** (this session only) puts them back. **Go to Settings** opens the rest.
+- A **new install** opens the hub on this page the first time, only once (`startPending`, validated on load). If you
+  are updating, it never opens by itself: `/farol hub start` (`/farol central passos`) opens it.
+- New CurseForge image 28.
+
 ## 3.35.1 — Characters page: "Yesterday" no longer cut
 - Hub > Characters: the "Seen" column was too narrow for "Yesterday 21:31" in English (the Hearthstone column gave
   up a little room). `test_textfit` now always includes a character seen yesterday (before, the test only met this

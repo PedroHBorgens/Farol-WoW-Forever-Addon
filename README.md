@@ -69,7 +69,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
 | `/farol diag`       | Shows in your own chat how the game answered (character, realm, gold, last logout, events); read-only |
-| `/farol hub`        | Farol hub (detailed style): every window in one panel with a side bar; `off` = simple style; `size 70-130` = hub size |
+| `/farol hub`        | Farol hub (detailed style): every window in one panel with a side bar; `off` = simple style; `start` = Getting started; `size 70-130` = hub size |
 | `/farol keep`       | Items kept for later: reason, when they become useful, reminders (`[item]: reason`, `list`, `remove N`, `undo`) |
 | `/farol notes`      | Account notepad: up to 10 notes with a done checkbox (`new Title`, `list`, `undo`) |
 | `/farol task`       | Daily and weekly task list (resets on its own; `/farol task add Name`) |
@@ -450,8 +450,15 @@ everything in one panel, the **Farol hub**. Since 3.28 a **new install** starts 
 used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or Menu > General > "Detailed style (Farol
 hub)"); `/farol hub off` or the **Simple style** button goes back.
 
-- A side bar with every section: Home · Characters · Goals · Quests · Professions · Tasks · Notes · Kept items ·
-  Dungeons · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+- A side bar with every section: Home · Getting started · Characters · Goals · Quests · Professions · Tasks · Notes ·
+  Kept items · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+- **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
+  off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,
+  kept item reminders), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP
+  per hour, tasks) and general (where XP and gold come from, login summary, colorblind colors). **Turn on the
+  recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary (it only turns things
+  on; **Undo** puts them back), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
+  first time, only once; if you are updating, it never opens by itself (`/farol hub start` opens it).
 - **Home** (redone in 3.34) shows this session on top (gold, gold per hour, XP, XP per hour, the XP bar with rested
   and "next level in ~42m" at this pace) and cards with bars: **Goals** (gold, level and farm, with the time at this
   session's pace), **Now** (the current dungeon run: time, XP, gold and loot; outside a dungeon, the next alarm),

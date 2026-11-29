@@ -802,4 +802,32 @@ navs = _navs
 page("farol-27-combat-log", f'<div style="display:flex;justify-content:center;margin-top:54px">{cb_html}</div>',
      "Combat log: your fights, abilities and what hit you", "Registro de combate: suas lutas, habilidades e o que te acertou",
      HCSS + TCSS + GCSS + CBCSS)
+# 28. Getting started (3.36): the features that start off, one click each
+STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border:1px solid #5a452066;border-radius:5px;background:#16120b;padding:3px 8px;margin-bottom:3px}
+.fx .ic2{font-family:'Noto Color Emoji';font-size:15px}.fx b{color:#ffd75a;font-size:12.5px}.fx .d{color:#a89a78;font-size:11px}.fx .d .on{color:#5fd35f}
+.bt{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #2a0a05;color:#ffd100;font:bold 11px 'DejaVu Sans';padding:2px 10px;border-radius:3px;min-width:52px;text-align:center}
+.stin{border:1px solid #c9a24a;border-radius:6px;background:linear-gradient(#2a2112,#16120b);padding:7px 12px;margin-bottom:7px;font-size:12.5px}
+.stin b{color:#ffd75a;font:bold 15px 'DejaVu Serif',serif}.prog{height:7px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:6px 0 1px}.prog span{display:block;height:100%;background:#5fd35f}
+.hub{height:640px!important}"""
+def fx(icon, name, desc, on=False):
+    st = '<span class="on">on</span>' if on else 'off'
+    return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 14 on</span></div>'
+    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:36%"></span></div></div>'
+    '<div class="g2">'
+    + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
+        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready")])
+    + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
+        fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
+    + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
+        fx("📋", "Daily and weekly tasks", "they reset on their own"), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
+    + sgrp("General", "other options", [fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
+        fx("🎨", "Colorblind colors", "blue, yellow and orange")])
+    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+st_html = hub_small("Getting started", st_main, scale=.78)
+navs = _navs
+page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:30px">{st_html}</div>',
+     "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
+     HCSS + TCSS + SCSS + STCSS)
 print("pages ok")

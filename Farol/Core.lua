@@ -82,6 +82,7 @@ local DEFAULTS = {
     runSummary = true,  -- resumo no chat ao sair de uma masmorra ou raide (Runs.lua)
     questRecord = false, -- registrar missões entregues (Completed.lua): regra 8, só o jogador liga
     combatLog = false, -- registro de combate (Combat.lua, 3.35): regra 8, só o jogador liga
+    startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
     chatWindow = "",    -- janela de chat das mensagens do Farol ("" = chat principal; nome de uma aba do jogador)
     sources = false,    -- de onde vem o XP e o ouro (Sources.lua): regra 8, só o jogador liga
@@ -1106,6 +1107,8 @@ local function SanitizeDB(saved)
     -- Estilo detalhado (Central do Farol): aprovado pelo dono (3.28) só em INSTALAÇÃO NOVA (sem itens salvos).
     -- Quem já usa o Farol continua no estilo simples até escolher (regra 8: atualizar nunca liga nada).
     if saved.hub == nil and next(savedItems) == nil then clean.hub = true end
+    -- Primeiros passos (3.36): só a instalação nova abre a página sozinha, uma vez (Start.TakePending apaga).
+    if next(savedItems) == nil and saved.startPending == nil then clean.startPending = true end
 
     return clean
 end
@@ -2672,7 +2675,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3779,6 +3782,10 @@ local function SetItemVisible(key, value)
     RefreshOptions()
     if ns.Order then ns.Order.Refresh() end -- atualiza o "escondido" na janela de ordem
 end
+-- Primeiros passos (3.36, Start.lua) liga/desliga itens da barra, o resumo e as cores pelos mesmos caminhos do menu.
+ns.SetItemVisible = function(key, value) if ITEM_DEFAULTS[key] ~= nil then SetItemVisible(key, value and true or false) end end
+ns.SetSummary = function(value) SetSummary(value and true or false) end
+ns.SetColorblind = function(value) Profiles.SetColorblind(value) end
 
 ---------------------------------------------------------------------------
 -- Menu de opções (caixinhas para marcar)

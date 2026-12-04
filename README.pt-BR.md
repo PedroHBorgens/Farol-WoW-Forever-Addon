@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
 | `/farol buscar`     | Busca na Central: procure em tudo do Farol e vá direto ao lugar (`/farol buscar lã`; `ligar`/`desligar`) |
 | `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol concluidas` | Missões concluídas de cada personagem (lista com busca e total); `registrar on\|off` |
@@ -455,6 +456,26 @@ Só o número e a quantidade de cada item (e o nome do item), só os seus person
 leilão não são lidos (exigiriam pedidos ao servidor). **Apagar anotações** (pergunta antes) apaga tudo, e esquecer um
 personagem também esquece o que foi anotado dele.
 
+## Reputações (desde a 3.41)
+
+**Desligado** até você ligar (`/farol reputacoes ligar`, Primeiros passos ou o botão da janela). Todas as facções do
+painel de reputação do personagem numa lista:
+
+- Cada facção com o nível (Odiado … Exaltado), uma barra de progresso na cor do nível (hostil / neutro / amigável), o
+  **progresso** no nível atual, quanto subiu **hoje** e, pelo seu ritmo, o **próximo** nível em "~N dias" ("--" enquanto
+  ainda não há ritmo; nada no nível máximo).
+- No topo: quantas facções, o que subiu hoje e nos últimos 7 dias; filtros **Todas**, **Subindo** (subiu hoje) e
+  **Esta semana**.
+- **Detalhes** da facção escolhida: quanto falta para o próximo nível, hoje, 7 dias, **média por dia** (conta só os
+  dias em que a reputação subiu) e "Reverenciado em ~12 dias"; gráfico dos **últimos 14 dias**.
+- Opções (desligadas): **aviso** quando uma facção sobe de nível (a mesma janelinha dos avisos) e a previsão no tooltip
+  do item **Rep** da barra.
+- `/farol reputacoes guarda` responde no chat; a busca da Central também acha facções pelo nome.
+
+Só números por facção e por dia (até 30 dias, por personagem), só no seu computador — os nomes das facções vêm do jogo.
+Grupos fechados do painel de reputação do jogo nunca são abertos (o Farol só diz quantos estão fechados). Nada é enviado
+e não há pedido ao servidor.
+
 ## Busca na Central (desde a 3.40)
 
 **Ligada** (é uma ferramenta da Central; desligue em Menu > Geral > "Busca na Central" ou com `/farol buscar desligar`).
@@ -514,12 +535,12 @@ detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simple
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
-  Anotações · Guardados · Onde está o item · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
+  Anotações · Guardados · Onde está o item · Reputações · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
   metas de ouro e nível, lembretes dos guardados), avisos (pausa, beber água, munição e reagentes, missões prontas),
-  barra (ouro por hora, XP por hora, tarefas) e geral (de onde vem o XP e o ouro, resumo ao entrar, cores para
+  barra (ouro por hora, XP por hora, tarefas) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
   daltonismo). **Ligar o recomendado** liga ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar
   (só liga; **Desfazer** volta como estava), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a
   Central nesta página na primeira vez, uma vez só; quem atualiza nunca a vê abrir sozinha (`/farol central passos`

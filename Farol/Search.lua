@@ -40,7 +40,7 @@ local STRINGS = {
         sr_c_items     = "Itens",
         sr_c_notes     = "Anotações e tarefas",
         sr_c_quests    = "Missões concluídas",
-        sr_c_chars     = "Personagens",
+        sr_c_chars     = "Personagens e reputações",
         sr_c_cmds      = "Comandos",
         sr_s_section   = "seção da Central",
         sr_s_start     = "Primeiros passos",
@@ -81,7 +81,7 @@ local STRINGS = {
         sr_c_items     = "Items",
         sr_c_notes     = "Notes and tasks",
         sr_c_quests    = "Completed quests",
-        sr_c_chars     = "Characters",
+        sr_c_chars     = "Characters and reputations",
         sr_c_cmds      = "Commands",
         sr_s_section   = "hub section",
         sr_s_start     = "Getting started",
@@ -371,6 +371,18 @@ local function Chars(q)
                         icon = "Interface\\Icons\\INV_Misc_Coin_01", score = s, go = Section("chars") }
                 end
             end
+        end
+    end
+    -- Facções (3.41, Reputation.lua): só com o registro de reputações ligado; o nome vem do jogo, nada é salvo.
+    if ns.Reputation and ns.Reputation.Find then
+        local ok, found = pcall(ns.Reputation.Find, function(name) return Score(name, q) end)
+        for _, r in ipairs(ok and found or {}) do
+            local id = r.e.id
+            out[#out + 1] = { text = r.e.name, sub = ns.Reputation.LevelText(r.e), icon = "Interface\\Icons\\INV_Misc_Ribbon_01",
+                score = r.score + 1, go = function()
+                    if ns.Hub then ns.Hub.Select("reps") end
+                    pcall(ns.Reputation.Select, id)
+                end }
         end
     end
     return out

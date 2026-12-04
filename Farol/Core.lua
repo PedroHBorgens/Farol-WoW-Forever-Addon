@@ -85,6 +85,9 @@ local DEFAULTS = {
     timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
     itemWhere = false, -- onde está o item (Where.lua, 3.39): regra 8, só o jogador liga
     itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
+    repLog = false,     -- reputações (Reputation.lua, 3.41): regra 8, só o jogador liga
+    repWarn = false,    -- aviso ao subir de nível de reputação (Reputation.lua, 3.41)
+    repTip = false,     -- "em ~N dias" no tooltip do item Rep (Reputation.lua, 3.41)
     hubSearch = true,   -- caixa de busca da Central (Search.lua, 3.40): ligada por padrão, aprovado pelo dono
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
@@ -2743,7 +2746,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3549,6 +3552,7 @@ TIP.rep = function()
             AddPair(T("tt_rep_rate"), T("tt_rate_wait"))
         end
     end
+    if ns.Reputation and type(f.id) == "number" then pcall(ns.Reputation.TipLine, f.id, AddPair) end -- 3.41
 end
 
 TIP.prof = function()
@@ -4260,6 +4264,7 @@ local function BuildControls(parent, top)
         { "combat", function() ns.Combat.ToggleWindow() end }, -- 3.35
         { "timeline", function() ns.Timeline.ToggleWindow() end }, -- 3.38
         { "where", function() ns.Where.ToggleWindow() end }, -- 3.39
+        { "rep", function() ns.Reputation.ToggleWindow() end }, -- 3.41
     }
     for i, entry in ipairs(tools) do
         local button = CreateButton(page, 170, entry[2])
@@ -4833,6 +4838,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         FarolCharDB.keepSeen = ns.Keep.SanitizeSeen(type(savedChar) == "table" and savedChar.keepSeen or nil) -- itens guardados
         FarolCharDB.keepBank = ns.Keep.SanitizeBank(type(savedChar) == "table" and savedChar.keepBank or nil) -- banco anotado
         FarolCharDB.tasks = ns.Tasks.Sanitize(type(savedChar) == "table" and savedChar.tasks or nil) -- lista de tarefas
+        FarolCharDB.rep = ns.Reputation.Sanitize(type(savedChar) == "table" and savedChar.rep or nil) -- reputações (3.41)
         FarolCharDB.diag = ns.Diag.Sanitize(type(savedChar) == "table" and savedChar.diag or nil) -- último logout
         -- Perfil deste personagem: o da conta (padrão) ou o próprio.
         FarolCharDB.profile = type(savedChar) == "table" and savedChar.profile == "char" and "char" or "account"
@@ -4904,7 +4910,7 @@ end)
 
 -- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
 Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_where", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_where", "help_rep", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
                            "help_version", "help_lang" }
 ns.HELP_KEYS = Profiles.HELP_KEYS
 local function ShowHelp()
@@ -5007,6 +5013,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Timeline.HandleCommand(rest)
     elseif cmd == "onde" or cmd == "where" then
         ns.Where.HandleCommand(rest)
+    elseif cmd == "reputacoes" or cmd == "reputacao" or cmd == "reps" or cmd == "reputations" or cmd == "faccoes" then
+        ns.Reputation.HandleCommand(rest)
     elseif cmd == "buscar" or cmd == "busca" or cmd == "procurar" or cmd == "search" or cmd == "find" then
         ns.Search.HandleCommand(rest)
     elseif cmd == "historico" or cmd == "history" then

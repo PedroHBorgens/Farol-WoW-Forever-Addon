@@ -50,7 +50,7 @@ return {
     { "tampered saved data with wrong types never breaks any window", function(T, Mock)
         local KEYS = { "x", "y", "point", "lang", "scale", "bgAlpha", "fontSize", "iconSize", "barWidth", "items",
                        "alarms", "loot", "warnings", "order", "snoozeMinutes", "shown", "locked", "icons", "vertical",
-                       "summary", "serverTime", "goldTotal", "chars", "newsSeen", "tooltipFull", "minimap", "runSummary", "colorblind", "questRecord", "questShowOld", "completed", "questNames", "notesButton", "keep", "keepMerchant", "keepReady", "keepTooltip", "hub", "hubScale", "combatLog", "startPending", "timeline", "timelineDays", "itemWhere", "itemWhereTip", "whereChars", "whereNames", "hubSearch" }
+                       "summary", "serverTime", "goldTotal", "chars", "newsSeen", "tooltipFull", "minimap", "runSummary", "colorblind", "questRecord", "questShowOld", "completed", "questNames", "notesButton", "keep", "keepMerchant", "keepReady", "keepTooltip", "hub", "hubScale", "combatLog", "startPending", "timeline", "timelineDays", "itemWhere", "itemWhereTip", "whereChars", "whereNames", "hubSearch", "repLog", "repWarn", "repTip" }
         for i = 1, 60 do
             local db = {}
             for _, key in ipairs(KEYS) do if random(3) > 1 then db[key] = pick(BAD) end end
@@ -94,6 +94,8 @@ return {
                     x = pick(BAD), g = pick(BAD), l = pick(BAD), r = pick(BAD), e = pick(BAD), d = pick(BAD) }, pick(BAD) },
                     cur = random(2) == 1 and pick(BAD) or { n = "Ok", k = "party", t = pick(BAD), u = pick(BAD), x = pick(BAD) } },
                 diag = random(3) == 1 and pick(BAD) or { lz = pick(BAD), t = pick(BAD) },
+                rep = random(3) == 1 and pick(BAD) or { d = { pick(BAD), { k = pick(BAD), f = pick(BAD) },
+                    { k = pick({ 20261101, pick(BAD) }), f = { [pick({ 72, "x", -1, 1.5 })] = pick({ pick(BAD), { s = pick(BAD), e = pick(BAD) } }) } } } },
                 combat = random(3) == 1 and pick(BAD) or { last = pick(BAD), list = { pick(BAD), { t = pick(BAD), n = pick(BAD), np = pick(BAD),
                     s = pick(BAD), d = pick(BAD), tk = pick(BAD), h = pick(BAD), dd = pick(BAD), x = pick(BAD), k = pick(BAD), r = pick(BAD),
                     sp = { pick(BAD), { i = pick(BAD), a = pick(BAD) } }, hits = pick({ pick(BAD), { { i = pick(BAD), a = pick(BAD), n = pick(BAD), pl = pick(BAD) } } }),

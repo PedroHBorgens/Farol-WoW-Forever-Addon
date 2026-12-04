@@ -13,7 +13,7 @@
 local Mock = {}
 
 local ADDON_DIR = "Farol/"
-local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function noop() end
 
@@ -465,6 +465,14 @@ function Mock.new(opts)
             local f = H.faction
             if f then return f.name, f.reaction, f.min, f.max, f.value, f.id end
         end
+        -- Painel de reputação (3.41): H.factions = { {name, reaction, min, max, value, id, header?, collapsed?, hasRep?} }
+        env.GetNumFactions = function() return H.factions and #H.factions or 0 end
+        env.GetFactionInfo = function(i)
+            local f = H.factions and H.factions[i]
+            if not f then return nil end
+            return f.name, "", f.reaction, f.min, f.max, f.value, false, false, f.header or false, f.collapsed or false,
+                f.hasRep or false, false, false, f.id
+        end
         env.GetSpellInfo = function(id)
             local spell = H.spells[id]
             if spell then return spell[1], rankText(id, "Rank") end
@@ -541,6 +549,15 @@ function Mock.new(opts)
                 if not f then return nil end
                 return { name = f.name, reaction = f.reaction, currentReactionThreshold = f.min,
                          nextReactionThreshold = f.max, currentStanding = f.value, factionID = f.id }
+            end,
+            GetNumFactions = function() return H.factions and #H.factions or 0 end,
+            GetFactionDataByIndex = function(i)
+                local f = H.factions and H.factions[i]
+                if not f then return nil end
+                return { factionID = f.id, name = f.name, description = "", reaction = f.reaction,
+                         currentReactionThreshold = f.min, nextReactionThreshold = f.max, currentStanding = f.value,
+                         isHeader = f.header or false, isHeaderWithRep = f.hasRep or false, isCollapsed = f.collapsed or false,
+                         isWatched = false, isChild = false }
             end,
         }
         env.Enum = { SpellBookSpellBank = { Player = 0 } }

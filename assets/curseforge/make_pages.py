@@ -812,8 +812,8 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 16 on</span></div>'
-    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:36%"></span></div></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 17 on</span></div>'
+    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:29%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
         fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready"), fx("🔍", "Where is the item", "bags and bank of everyone")])
@@ -822,9 +822,9 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
     + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
         fx("📋", "Daily and weekly tasks", "they reset on their own"), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
     + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
-        fx("🎨", "Colorblind colors", "blue, yellow and orange")])
+        fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
-navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.78)
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
@@ -975,4 +975,52 @@ navs = _navs
 page("farol-32-hub-search", f'<div style="display:flex;justify-content:center;margin-top:30px">{sr_html}</div>',
      "Search: find anything in Farol and go straight there", "Busca: ache qualquer coisa no Farol e vá direto ao lugar",
      HCSS + TCSS + SCSS + STCSS.replace(".hub{height:700px!important}", "") + SRCSS)
+# 33. Reputations (3.41): every faction, today's and this week's gains, days to the next standing
+RPCSS = """.rf{border:1px solid #7a5f2a;border-radius:3px;padding:1px 12px;font-size:11.5px;color:#ffd100;background:linear-gradient(#a3281a,#5e130b)}.rf.on{box-shadow:inset 0 0 0 1px #ffd100;background:linear-gradient(#c0392b,#7a1a10)}
+.rr{display:grid;grid-template-columns:1.6fr 92px 70px 82px 52px 70px;gap:6px;align-items:center;font-size:12.5px;padding:4px 6px;border-bottom:1px solid #ffffff10}
+.rr.h{color:#ffb347;font-size:10px;letter-spacing:1px;font-weight:bold}.rr.on{background:linear-gradient(90deg,#2c2210,#15110a);box-shadow:inset 0 0 0 1px #ffd100}
+.rr .n{text-align:right}.rr>span:first-child{white-space:nowrap;overflow:hidden}.rr .lv{font-size:11.5px}.rb{height:6px;background:#1f1f1f;border:1px solid #000}.rb span{display:block;height:100%}
+.pp{display:flex;justify-content:space-between;font-size:12.5px;margin:3px 0}.pp span:first-child{color:#a89a78}
+.ch{display:flex;align-items:flex-end;gap:5px;height:84px;margin:6px 4px 2px;border-bottom:1px solid #ffffff20}.ch span{flex:1;background:#5fd35f;min-height:1px}.ch span.z{background:#4a4a4a}
+.hub{height:640px!important}"""
+G2, W2, R2 = "#5fd35f", "#ffd75a", "#ff6666"
+def rrow(name, lv, pct, color, prog, today, nxt, on=False):
+    t = f'<span class="n" style="color:{G2}">+{today}</span>' if today else '<span class="n dim">-</span>'
+    nm = f'<span style="color:{W2}">{name}</span>' if on else f'<span>{name}</span>'
+    return (f'<div class="rr{" on" if on else ""}">{nm}<span class="lv">{lv}</span><span class="rb"><span style="width:{pct}%;background:{color}"></span></span>'
+            f'<span class="n dim" style="font-size:11.5px">{prog}</span>{t}<span class="n" style="font-size:11.5px">{nxt}</span></div>')
+rp_list = ('<div class="hpan" style="flex:1.75"><h4>Reputations<small>9 factions · today +1,370 · 7 days +8,640</small></h4>'
+    '<div style="display:flex;gap:6px;margin-bottom:7px"><span class="rf on">All</span><span class="rf">Rising</span><span class="rf">This week</span></div>'
+    '<div class="rr h"><span>FACTION</span><span>STANDING</span><span></span><span class="n">PROGRESS</span><span class="n">TODAY</span><span class="n">NEXT</span></div>'
+    + rrow("Valley Guard", "Honored", 43, G2, "5200/12000", 700, "~14 days", True)
+    + rrow("Harbor Traders", "Friendly", 61, G2, "3650/6000", 450, "~6 days")
+    + rrow("Old Order", "Revered", 22, G2, "4620/21000", 220, "~41 days")
+    + rrow("Hill Clan", "Neutral", 70, W2, "2100/3000", 0, "~3 days")
+    + rrow("Explorers League", "Friendly", 12, G2, "720/6000", 0, "--")
+    + rrow("Green Circle", "Honored", 90, G2, "10800/12000", 0, "~2 days")
+    + rrow("Frontier Watch", "Exalted", 100, G2, "999/1000", 0, "")
+    + rrow("Coast Bandits", "Hostile", 66, R2, "2000/3000", 0, "--")
+    + rrow("The Forgotten", "Unfriendly", 40, R2, "1200/3000", 0, "--")
+    + '<div class="dim" style="font-size:11px;margin-top:5px">click a faction to see the details</div>'
+    + '<div class="dim" style="font-size:11px">1 group is collapsed in the game\'s reputation panel: expand it there to see its factions.</div></div>')
+bars = [0, 300, 0, 420, 650, 0, 0, 180, 500, 0, 300, 760, 0, 700]
+rp_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
+    '<div class="hpan"><h4>Details<small></small></h4><div style="font-size:13px;color:#fff">Valley Guard</div>'
+    f'<div style="font-size:11.5px;margin-bottom:4px"><span style="color:{G2}">Honored</span> <span class="dim">5200/12000</span></div>'
+    '<div class="pp"><span>Missing</span><span>6800</span></div><div class="pp"><span>Today</span><span>+700</span></div>'
+    '<div class="pp"><span>7 days</span><span>+2510</span></div><div class="pp"><span>Daily average</span><span>+476</span></div>'
+    '<div class="dim" style="font-size:11px">counts only the days your reputation went up</div>'
+    f'<div style="color:{G2};font-size:13px;margin-top:4px">Revered in ~14 days</div></div>'
+    '<div class="hpan"><h4>Last 14 days<small>Valley Guard</small></h4><div class="ch">'
+    + "".join(f'<span{" class=z" if v == 0 else ""} style="height:{max(1, round(80 * v / 760))}px"></span>' for v in bars)
+    + '</div><div class="dim" style="display:flex;justify-content:space-between;font-size:11px"><span>13 days ago</span><span>today</span></div></div>'
+    '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:4px">☑ Notice on new standing</div>'
+    '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div><span class="btn">Clear noted days</span> <span class="btn">Turn off</span></div></div>')
+rp_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rp_list + rp_side + '</div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+rp_html = hub_small("Reputations", rp_main, scale=.82)
+navs = _navs
+page("farol-33-reputations", f'<div style="display:flex;justify-content:center;margin-top:30px">{rp_html}</div>',
+     "Reputations: what went up and when you get there", "Reputações: o que subiu e quando você chega lá",
+     HCSS + TCSS + RPCSS)
 print("pages ok")

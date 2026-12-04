@@ -65,6 +65,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol minimapa`   | Mostra/esconde ou trava o botão do minimapa (`on`, `off`, `travar`, `destravar`) |
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
+| `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
 | `/farol concluidas` | Missões concluídas de cada personagem (lista com busca e total); `registrar on\|off` |
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
@@ -417,6 +418,22 @@ seus e do seu alvo. O Farol só lê: nunca apaga as lutas do jogo, nunca mexe no
 nada. **Nomes de outros jogadores só aparecem durante a sessão**: nas lutas guardadas eles viram "outro jogador" (os
 monstros mantêm o nome). `/farol combate limpar` apaga as lutas guardadas (na janela, pergunta antes).
 
+## Linha do tempo (desde a 3.38)
+
+**Desligada até você ligar** (`/farol linha ligar`, **Ligar registro** na seção **Linha do tempo** da Central ou nos
+Primeiros passos, ou **Linha do tempo...** na aba Ferramentas). O Farol passa a guardar **um resumo por dia**, só
+números, até **90 dias**:
+
+- **Ouro da conta** no fim do dia (todos os seus personagens), o saldo do dia, o melhor dia e o mais caro, e a média
+  por dia jogado;
+- **De onde veio** — missões, saques, comerciante (vendas menos compras) e outros — quando "Mostrar de onde vem o XP e
+  o ouro" está ligado;
+- **Níveis e XP**: níveis ganhos (o nível novo aparece marcado no gráfico), XP, missões entregues, masmorras e tempo
+  jogado.
+
+Escolha **30, 60 ou 90 dias** no alto; passe o mouse num dia para ver os detalhes. Dias sem jogar ficam vazios. Nada é
+gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Apagar histórico** (pergunta antes) apaga.
+
 ## Tarefas diárias e semanais
 
 Sua lista de coisas para fazer, por personagem (até 10): abra com `/farol tarefa` ou **Tarefas...** no menu, escreva a
@@ -458,7 +475,7 @@ junta tudo num painel só, a **Central do Farol**. Desde a 3.28 uma **instalaç�
 quem já usava o Farol continua como estava até escolher. Ligue com `/farol central` (ou Menu > Geral > "Estilo
 detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simples** volta.
 
-- Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Metas · Missões · Profissões · Tarefas ·
+- Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
   Anotações · Guardados · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou

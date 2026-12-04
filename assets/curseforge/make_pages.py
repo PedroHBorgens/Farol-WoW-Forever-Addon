@@ -861,4 +861,57 @@ navs = _navs
 page("farol-29-forget-character", f'<div style="display:flex;justify-content:center;margin-top:40px">{fg_html}</div>',
      "Deleted a character? Forget it with a click, with Undo", "Excluiu um personagem? Esqueça com um clique, com Desfazer",
      HCSS + TCSS + FGCSS)
+# 30. Timeline (3.38): account gold and levels day by day, up to 90 days
+TLCSS = """.seg{display:flex;margin-bottom:6px}.seg span{border:1px solid #7a5f2a;padding:2px 14px;font-size:12px;color:#d8cfb4;background:#14100a}
+.seg span.on{background:linear-gradient(#6a4a14,#3a2a0e);color:#ffd75a;font-weight:bold}.seg span:first-child{border-radius:4px 0 0 4px}.seg span:last-child{border-radius:0 4px 4px 0}
+.tst{display:flex;justify-content:space-between}.tst .dim{font-size:11px}.tbig{font-size:18px;font-weight:bold;color:#fff}
+.lvb{position:absolute;top:0;font-size:10px;color:#ffd75a;border:1px solid #6e5b2e;border-radius:8px;padding:0 4px;background:#1c170f}
+.ttip{position:absolute;left:250px;top:12px;width:290px;border:1px solid #c9a24a;border-radius:5px;background:#0d0b08f0;padding:6px 9px;font-size:11.5px;z-index:5}
+.hub{height:640px!important}"""
+import random as _rnd
+_rnd.seed(7)
+_days = []
+for i in range(90):
+    if i in (2, 3, 11, 19, 20, 33, 34, 41, 47, 52, 58, 64, 65, 77, 83) or _rnd.random() < .08: _days.append(None); continue
+    q, l, sv = _rnd.randint(0, 60), _rnd.randint(5, 90), _rnd.randint(-20, 40)
+    if i == 66: q, l, sv = 5, 12, -160
+    if i == 27: q, l = 96, 150
+    _days.append((q, l, sv))
+def tl_chart():
+    W, mid = 712, 108; step = W / 90; bw = step - 2; out = ''
+    for i, d in enumerate(_days):
+        x = i * step + 1
+        if d is None: continue
+        q, l, sv = d; y = mid
+        for v, c in ((q, Y), (l, "#6fb3ff"), (max(sv, 0), G)):
+            h = v * .4; y -= h
+            out += f'<div style="position:absolute;left:{x:.1f}px;top:{y:.1f}px;width:{bw:.1f}px;height:{h:.1f}px;background:{c}"></div>'
+        if sv < 0: out += f'<div style="position:absolute;left:{x:.1f}px;top:{mid}px;width:{bw:.1f}px;height:{-sv * .18:.1f}px;background:{R}"></div>'
+        if i == 27: out += f'<div style="position:absolute;left:{x - 1:.1f}px;top:{y - 2:.1f}px;width:{bw + 2:.1f}px;height:{mid - y + 2:.1f}px;outline:2px solid #fff"></div>'
+    out += f'<div style="position:absolute;left:0;right:0;top:{mid}px;height:1px;background:#a89a78"></div>'
+    out += ''.join(f'<span style="position:absolute;left:{i * step:.0f}px;top:{mid + 34}px;font-size:10px;color:#a89a78">{t}</span>' for i, t in ((0, "Sep 6"), (30, "Oct 6"), (60, "Nov 5"), (85, "today")))
+    out += ''.join(f'<span class="lvb" style="left:{i * step - 6:.0f}px">{n}</span>' for i, n in ((6, 18), (15, 19), (24, 20), (31, 21), (43, 22), (55, 23), (63, 24), (72, 25), (86, 26)))
+    out += ('<div class="ttip"><b style="color:#fff">Saturday, Oct 3</b>' + fr("Quests", "96g") + fr("Loot", "150g") + fr("Merchant", "+16g")
+            + fr("Account gold at the end of the day", "566g") + '<div class="dim" style="font-size:10.5px;margin-top:3px">3 dungeons · 11 quests · 4h 05m</div></div>')
+    return f'<div style="position:relative;width:{W}px;height:156px;margin:14px 0 2px">{out}</div>'
+def tstat(a, b, c): return f'<div><div class="dim">{a}</div><div class="tbig">{b}</div><div class="dim" style="font-size:10.5px">{c}</div></div>'
+tl_leg = (f'<div style="display:flex;gap:14px;font-size:11px"><span><b style="color:{Y}">■</b> quests</span><span><b style="color:#6fb3ff">■</b> loot</span>'
+          f'<span><b style="color:{G}">■</b> merchant</span><span><b style="color:{R}">■</b> spent in the day</span><span class="dim">number = new level</span></div>')
+tl_top = ('<div class="hpan"><h4>Timeline<small>account gold and levels, one point per day</small></h4>'
+    '<div class="seg"><span>30 days</span><span>60 days</span><span class="on">90 days</span></div><div class="tst">'
+    + tstat("Account gold", "1482g 10s", "all your characters") + tstat("In these 90 days", f'<span style="color:{G}">+2914g</span>', "+38g per day played")
+    + tstat("Best day", "+262g", "Oct 3") + tstat("Most expensive day", f'<span style="color:{R}">-143g</span>', "Nov 11") + '</div>'
+    + tl_chart() + tl_leg + '</div>')
+tl_src = ('<div class="hpan" style="flex:1.4"><h4>Where it came from (90 days)<small>quests, loot and merchant</small></h4>'
+    + fr("Quests", "1107g · 38%") + cbar(38, Y) + fr("Loot", "1340g · 46%") + cbar(46, "#6fb3ff")
+    + fr("Merchant (sales - purchases)", "+350g · 12%") + cbar(12, G) + fr("Other", "+117g · 4%") + '</div>')
+tl_lv = ('<div class="hpan" style="flex:1"><h4>Levels and XP<small></small></h4>' + fr("Levels gained", "17 to 26") + fr("XP gained", "512,840")
+    + fr("Days played", "77 of 90") + fr("Dungeons", "21") + fr("Quests turned in", "284") + fr("Time played", "96h 20m") + '</div>')
+tl_main = '<div class="hmain" style="display:block">' + tl_top + '<div style="display:flex;gap:8px">' + tl_src + tl_lv + '</div></div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+tl_html = hub_small("Timeline", tl_main, scale=.82)
+navs = _navs
+page("farol-30-timeline", f'<div style="display:flex;justify-content:center;margin-top:30px">{tl_html}</div>',
+     "Timeline: account gold and levels day by day", "Linha do tempo: ouro da conta e níveis dia a dia",
+     HCSS + TCSS + CBCSS + TLCSS)
 print("pages ok")

@@ -204,6 +204,13 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   pa = { {a, b, al?, me?, pl?, n?, c?, pt?} } (20), u = {hit, crit, miss, blk, got, gcrit, avoid}} } }`. Opção
   `db.combatLog` (desligada). Textos com o prefixo `cbt_` (o `cb_` já era das cores: o `test_toc` agora falha se dois
   arquivos definirem a mesma chave de texto).
+- **Linha do tempo (3.38, Timeline.lua):** `db.timeline` (desligada) + `FarolDB.timelineDays = { {k = AAAAMMDD, ...} }`
+  (máx. 90, crescente, sem dia repetido; `Timeline.Sanitize` com `ns.KeepLast`). Cada dia guarda só números: ouro da
+  conta no fim (`AccountGold` = `chars` menos o atual + `ns.Money()`, nunca `GetMoney`), origens pelas diferenças do
+  `Sources.Snapshot` (`Sources.epoch` muda no `Sources.Reset`: base zerada; diferença negativa = ignora), níveis
+  (`PLAYER_LEVEL_UP`), masmorras (`Runs.Finish` → `Timeline.OnRun`), missões e tempo jogado (`GetTime`, no máx. 60 s
+  por amostra). Amostra a cada 10 s, no `PLAYER_ENTERING_WORLD` e no `PLAYER_LOGOUT`. Relógio: `Timeline.clock` (testes)
+  ou `time`. Comando `/farol linha` (`historico` já é o histórico de avisos).
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -212,7 +219,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -240,10 +247,12 @@ Farol/
   Completed.lua     missões concluídas por personagem (janela com busca, item "qdone", registro desligado até o
                     jogador ligar, total do jogo; /farol concluidas)
   Sources.lua       de onde vem o XP e o ouro (opção "sources", desligada; tooltips XP/ouro, resumo, /farol origem)
+  Timeline.lua      linha do tempo (3.38, desligada: um resumo por dia até 90 dias — ouro da conta, origens, níveis,
+                    masmorras; janela/seção "timeline" da Central; /farol linha)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 14 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 15 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -432,7 +441,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 ## Testes
 
 ```
-lua5.1 tests/run.lua        # ~840 testes (2 passadas); deve terminar com "0 failed"
+lua5.1 tests/run.lua        # ~880 testes (2 passadas); deve terminar com "0 failed"
 ```
 
 - **Duas passadas (3.18):** a 1ª com o simulador "de livro"; a 2ª, **forever-real** (`Mock.REAL`), com reino `""` e
@@ -517,6 +526,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Registro de combate (janela / seção Combates) | 27 |
 | Primeiros passos (página da Central) | 28 |
 | Esquecer personagem (X, confirmação, Desfazer, sugestão dos 90 dias) | 29 |
+| Linha do tempo (janela / seção da Central) | 30 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -65,6 +65,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol minimap`    | Show/hide or lock the minimap button (`on`, `off`, `lock`, `unlock`) |
 | `/farol dungeon`    | Your last 10 dungeons and raids: time, XP, gold, loot, deaths (`/farol run`) |
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
+| `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
@@ -412,6 +413,22 @@ your target. Farol only reads: it never clears the game's fights, never changes 
 nothing. **Other players' names are only shown during the session**: in the saved fights they become "another player"
 (creatures keep their names). `/farol combat clear` deletes the saved fights (asks first in the window).
 
+## Timeline (since 3.38)
+
+**Off until you turn it on** (`/farol timeline on`, **Turn on** in the hub's **Timeline** section or in Getting
+started, or **Timeline...** in the Tools tab). Farol then keeps **one summary per day**, only numbers, up to **90
+days**:
+
+- **Account gold** at the end of the day (all your characters), the day's balance, the best day and the most
+  expensive one, and the average per day played;
+- **Where it came from** — quests, loot, merchant (sales minus purchases) and other — when "Show where the XP and gold
+  come from" is on;
+- **Levels and XP**: levels gained (the new level is marked on the chart), XP, quests turned in, dungeons and time
+  played.
+
+Choose **30, 60 or 90 days** at the top; hover a day for its details. Days you did not play stay empty. Nothing is
+saved while it is off; turning it off keeps what was saved, and **Clear history** (asks first) deletes it.
+
 ## Daily and weekly tasks
 
 Your own checklist of things to do, per character (up to 10): open it with `/farol task` or **Tasks...** in the
@@ -450,7 +467,7 @@ everything in one panel, the **Farol hub**. Since 3.28 a **new install** starts 
 used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or Menu > General > "Detailed style (Farol
 hub)"); `/farol hub off` or the **Simple style** button goes back.
 
-- A side bar with every section: Home · Getting started · Characters · Goals · Quests · Professions · Tasks · Notes ·
+- A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
   Kept items · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,

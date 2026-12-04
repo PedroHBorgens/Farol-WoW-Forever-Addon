@@ -167,6 +167,9 @@ local GROUPS = {
         ItemFeature("tasks", "Interface\\Icons\\INV_Scroll_03", "tasks"),
     } },
     { key = "general", list = {
+        { id = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", -- 3.38
+          get = function() local db = DB() return db and db.timeline == true or false end,
+          set = function(v) if Mod("Timeline") then Call(ns.Timeline.SetEnabled, v) end end },
         { id = "sources", icon = "Interface\\Icons\\INV_Misc_Coin_02",
           get = function() local db = DB() return db and db.sources == true or false end,
           set = function(v) if Mod("Sources") then Call(ns.Sources.SetEnabled, v) end end },

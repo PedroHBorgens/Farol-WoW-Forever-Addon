@@ -356,6 +356,11 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Track`/`SetTrack`) para as próximas telas (só no estilo detalhado; o simples fica como está). Profissões: graus pelo
   limite (75/150/225/300/375), ganho da sessão em `profStart` (só memória, anotado no `PLAYER_ENTERING_WORLD`).
   Personagens: `ns.CharDetails()` (Core) = personagens do reino com descanso estimado/real e instâncias ativas.
+  **3.37 (esquecer personagem):** X por linha (nunca no atual) → confirmação no cartão (`page.askBox`) com
+  `Hub.ForgetParts(ns.CharForget.Info(nome))`; `ns.CharForget = { Info, Forget, Undo, Last, STALE }` (Core:
+  `Profiles.ForgetOne` tira `chars`, `profiles.chars` e `Completed.Take`, guarda as tabelas em `Profiles.forgotten`
+  só na sessão; `UndoForget` devolve se a vaga estiver vazia; "esquecer todos" zera o Desfazer). Sem visita há
+  `STALE` (90 dias) = marca "há N meses" + sugestão; **nunca apagar sozinho** (o jogo não diz quem foi excluído).
   **3.34:** Início refeita: `HomeCard`/`SetHome(card, entries, sub)` (entrada `{rótulo, valor}` = linha, `{bar = 0..1,
   color}` = barra fina via `Kit.Bar(card, "homeN")`, `name = true` = valor com a largura dele e o nome com o resto);
   cartões `cards[1..6]` = Metas, Agora, Missões, Tarefas e resets, Equipamento e bolsas, Avisos e lembretes.
@@ -503,7 +508,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Bloco de notas (janela, item, tooltip) | 18 (e 02/03 pela contagem de itens) |
 | Itens guardados (janela, lembretes, tooltip do item) | 19 (e 02/03 pela contagem de itens) |
 | Central do Farol (estilo detalhado: moldura, barra lateral, cartões) | 20 |
-| Central: páginas Profissões e Personagens | 21 |
+| Central: páginas Profissões e Personagens (e esquecer personagem) | 21 |
 | Central: Tarefas, Anotações e Guardados em cartões | 22 |
 | Central: Metas, Missões concluídas e Masmorras em cartões | 23 |
 | Central: Saques, Alarmes e Avisos em cartões; alça de tamanho | 24 |
@@ -511,6 +516,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Janelinhas de aviso e de alarme no visual da Central | 26 |
 | Registro de combate (janela / seção Combates) | 27 |
 | Primeiros passos (página da Central) | 28 |
+| Esquecer personagem (X, confirmação, Desfazer, sugestão dos 90 dias) | 29 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

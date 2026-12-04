@@ -830,4 +830,35 @@ navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:30px">{st_html}</div>',
      "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
      HCSS + TCSS + SCSS + STCSS)
+# 29. Forget a character (3.37): red X on the row, confirmation in the card, Undo
+FGCSS = """.ct{display:grid;grid-template-columns:1.4fr .4fr 1fr 1fr 1.1fr 1.2fr 24px;gap:6px;align-items:center;padding:5px 8px;font-size:12.5px;border-bottom:1px solid #ffffff10}
+.ct.h{color:#ffb347;font-weight:bold;font-size:10.5px;letter-spacing:1px}.ct.odd{background:#ffffff08}
+.xdel{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border:1px solid #6e2a20;border-radius:9px;background:#5e130b;color:#ffd0c0;font-weight:bold;font-size:11px}
+.ask{border:1px solid #a33;border-radius:5px;background:linear-gradient(#2a1010,#160909);padding:6px 10px;font-size:12px;margin:2px 8px 4px;display:flex;gap:10px;align-items:center}
+.ask b{color:#ff8a8a}.bt{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #2a0a05;color:#ffd100;font:bold 11px 'DejaVu Sans';padding:2px 10px;border-radius:3px;white-space:nowrap;min-width:70px;text-align:center}
+.sug{border:1px solid #c9a24a;border-radius:6px;background:linear-gradient(#2a2112,#16120b);padding:6px 12px;font-size:12.5px;margin-bottom:8px}
+.hub{height:600px!important}"""
+def fgrow(n, lv, g, rest, bind, seen, odd=False, me=False, old=False):
+    x = '<span></span>' if me else '<span class="xdel">✕</span>'
+    nm = f'<span class="y">{n} — you</span>' if me else n
+    if old: seen = f'<span class="y">{seen}</span>'
+    return f'<div class="ct{" odd" if odd else ""}"><span>{nm}</span><span>{lv}</span><span>{g}</span><span>{rest}</span><span>{bind}</span><span>{seen}</span>{x}</div>'
+fg_ask = ('<div class="ask"><div style="flex:1"><b>Forget Tor? This leaves Farol:</b><br>gold 338g 15s · level 12 · rested XP · 1 saved instance · '
+    'Hearthstone · bar profile · 342 completed quests<br><span class="dim" style="font-size:11px">You can undo it until you log out.</span></div>'
+    '<span class="bt">Forget</span><span class="bt">Cancel</span></div>')
+fg_main = ('<div class="hmain" style="display:block"><div class="sug"><b style="color:#ffd75a">2 characters have not been seen for more than 90 days.</b><br>'
+    '<span class="dim" style="font-size:11.5px">If you deleted one in the game, click the red X on its row to forget it. Farol never deletes anything by itself.</span></div>'
+    '<div class="hcard"><h3 style="display:flex;justify-content:space-between;text-transform:none;font-size:13px;color:#ffd75a"><span>Characters on this realm</span><span style="font-weight:normal;color:#a89a78;font-size:11px">Account gold: 1482g 10s</span></h3>'
+    '<div class="ct h"><span>CHARACTER</span><span>LEVEL</span><span>GOLD</span><span>RESTED</span><span>HEARTHSTONE</span><span>SEEN</span><span></span></div>'
+    + fgrow("Aldric", 26, "123g 45s", "15%", "Lighthouse Bay", "now", me=True)
+    + fgrow("Mira", 34, "1020g 50s", '<span class="g">full (150%)</span>', "Valley Village", "Yesterday 21:31", odd=True)
+    + fgrow("Tor", 12, "338g 15s", "62%", "Old Harbor", "4 months ago", old=True) + fg_ask
+    + fgrow("Lena", 8, "4g 02s", "150%", "Old Harbor", "6 months ago", odd=True, old=True) + '</div>'
+    '<div style="height:8px"></div>' + hcard("Saved instances", [("Tor — Ancient Crypt", "2 of 5 bosses · resets in 2d 4h")]) + '</div>')
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+fg_html = hub_small("Characters", fg_main, scale=.82)
+navs = _navs
+page("farol-29-forget-character", f'<div style="display:flex;justify-content:center;margin-top:40px">{fg_html}</div>',
+     "Deleted a character? Forget it with a click, with Undo", "Excluiu um personagem? Esqueça com um clique, com Desfazer",
+     HCSS + TCSS + FGCSS)
 print("pages ok")

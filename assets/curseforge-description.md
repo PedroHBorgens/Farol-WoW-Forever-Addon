@@ -17,7 +17,7 @@
 Open it with the **minimap button**, a **right-click on the bar** or `/farol hub` — the first time in each session it opens on **Home**. New installs start with the hub; if you already used Farol, nothing changes until you choose (`/farol hub`, or **Simple style** to go back).
 - **Getting started** (**new**) — every feature that starts off, in one place: turn each one on or off with one click, or **Turn on the recommended** (with Undo). A new install opens here the first time.
 - **Home** — this session (gold and XP per hour, "next level in ~42m"), your goals with bars and estimates, the dungeon you are in or your next alarm, quests ready to turn in (and their value), tasks and resets, gear and bags, and reminders.
-- **Characters** — gold, rested XP, Hearthstone and saved instances of all your characters on the realm.
+- **Characters** — gold, rested XP, Hearthstone and saved instances of all your characters on the realm; forget one you deleted with a click (with Undo).
 - **Professions** — a track up to your training limit, what you gained this session and the next step.
 - **Goals** — gold, level and farm goals (items to gather), with your pace and the time left.
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
@@ -73,7 +73,7 @@ O **Farol** mostra o que importa numa **barra de informações** pequena e móve
 Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/farol central` — na primeira vez de cada sessão ela abre na **Início**. Instalação nova já começa com a Central; quem já usava o Farol continua como estava até escolher (`/farol central`, ou **Estilo simples** para voltar).
 - **Primeiros passos** (**novo**) — todas as funções que vêm desligadas, num lugar só: ligue ou desligue cada uma com um clique, ou **Ligar o recomendado** (com Desfazer). Uma instalação nova abre aqui na primeira vez.
 - **Início** — esta sessão (ouro e XP por hora, "próximo nível em ~42m"), suas metas com barras e estimativas, a masmorra em que você está ou o próximo alarme, as missões prontas para entregar (e o valor delas), tarefas e resets, equipamento e bolsas, e lembretes.
-- **Personagens** — ouro, descanso, Pedra de Regresso e instâncias salvas de todos os seus personagens do reino.
+- **Personagens** — ouro, descanso, Pedra de Regresso e instâncias salvas de todos os seus personagens do reino; esqueça com um clique quem você excluiu (com Desfazer).
 - **Profissões** — uma trilha até o limite do treinamento, o que subiu na sessão e o próximo passo.
 - **Metas** — metas de ouro, de nível e de farm (itens para juntar), com o seu ritmo e o tempo que falta.
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).

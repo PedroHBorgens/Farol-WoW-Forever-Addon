@@ -1035,6 +1035,27 @@ function Completed.StatusLine()
 end
 
 -- Esquecer um personagem (Core): a lista dele também vai embora.
+-- 3.37: esquecer com Desfazer (página Personagens). Take tira a tabela do personagem e a devolve (a mesma, já fora
+-- dos dados salvos); Put devolve ao lugar se o lugar ainda estiver vazio; Count = missões no registro.
+function Completed.Count(realm, name)
+    local r = Realms()[realm]
+    local entry = type(r) == "table" and r[name]
+    if type(entry) ~= "table" or type(entry.list) ~= "table" then return 0 end
+    return #entry.list
+end
+function Completed.Take(realm, name)
+    local realms = Realms()
+    local entry = realms[realm] and realms[realm][name]
+    Completed.Forget(realm, name)
+    return type(entry) == "table" and entry or nil
+end
+function Completed.Put(realm, name, entry)
+    if type(entry) ~= "table" or type(realm) ~= "string" or type(name) ~= "string" then return end
+    local realms = Realms()
+    realms[realm] = realms[realm] or {}
+    if realms[realm][name] == nil then realms[realm][name] = entry end
+end
+
 function Completed.Forget(realm, name)
     local realms = Realms()
     if realms[realm] then

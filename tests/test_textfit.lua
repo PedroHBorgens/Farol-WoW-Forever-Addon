@@ -125,6 +125,24 @@ local function Scenario(T, Mock, locale)
         T.ok(E.env.FarolHubNavstart.mark:IsShown(), "new install opens on Getting started")
         E.ns.Hub.Select("home"); check(E, "FarolHub", "empty home")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
+        -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
+        local edb = E.ns.GetDB()
+        for k = 1, 5 do edb.chars[r]["Antigo " .. k] = { gold = 1, level = 1, t = os.time() - (100 + k) * 86400 } end
+        edb.chars[r]["Velho Pesado"] = { gold = 2147483647, level = 60, t = os.time() - 400 * 86400, rest = 1, max = 2, inn = true,
+            bind = "Porto", locks = { { n = "A", k = 1, b = 2, r = os.time() + 86400 }, { n = "B", k = 1, b = 2, r = os.time() + 86400 } } }
+        rawget(edb, "profiles").chars[r] = rawget(edb, "profiles").chars[r] or {}
+        rawget(edb, "profiles").chars[r]["Velho Pesado"] = { bars = {} }
+        local qlist = {}
+        for q = 1, 2000 do qlist[q] = { i = q, n = "Q", l = 1, t = os.time() } end
+        rawget(edb, "completed")[r] = { ["Velho Pesado"] = { t = 1, list = qlist } }
+        E.ns.Hub.Refresh(); check(E, "FarolHub", "chars with old characters")
+        local cp = E.env.FarolHub.pages.chars
+        for _, row in ipairs(cp.rows) do if row.del.charName == "Velho Pesado" then E:click(row.del) end end
+        T.ok(cp.askBox:IsShown(), "confirmation open"); check(E, "FarolHub", "chars forget confirmation")
+        E:click(cp.askBox.yes); check(E, "FarolHub", "chars forget undo")
+        for _, row in ipairs(cp.rows) do if row.del.charName == "Personagem Alternativo Longo" then E:click(row.del) end end
+        check(E, "FarolHub", "chars undo + confirmation with a long name")
+        E:click(cp.askBox.cancel)
         for _, sec in ipairs(SECTIONS) do E.ns.Hub.Select(sec[1]); check(E, sec[2], "empty " .. sec[1]) end
         -- 3.33: janelinhas no visual da Central (um aviso, vários, alarme)
         local Pp = Mock.new({ locale = locale }); Pp:login({ hub = true })

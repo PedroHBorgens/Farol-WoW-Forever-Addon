@@ -274,4 +274,22 @@ return {
         E:slash("reputations notice maybe"); T.has(E:lastMsg(), "usage: /farol reputations")
         E:slash("help"); T.has(chat(E), "/farol reputations [faction]")
     end },
+
+    { "real answer of the game (WoW Forever, /run 3.41): the group comes with values but isHeaderWithRep = false", function(T, Mock)
+        -- Lido no jogo: C_Reputation.GetNumFactions() = 16 e GetNumFactions = nil; linha 1 = grupo (169, 4, 0, 3000, 1309,
+        -- isHeader true, isHeaderWithRep false, isCollapsed false); linhas 2-4 = facções neutras 0/3000 com 1309.
+        local H = Mock.new({ locale = "ptBR" })
+        H.factions = {
+            { name = "Cartel do Porto", header = true, hasRep = false, reaction = 4, min = 0, max = 3000, value = 1309, id = 169 },
+            { name = "Baía dos Piratas", reaction = 4, min = 0, max = 3000, value = 1309, id = 21 },
+            { name = "Doca Velha", reaction = 4, min = 0, max = 3000, value = 1309, id = 2827 },
+            { name = "Vila das Engrenagens", reaction = 4, min = 0, max = 3000, value = 1309, id = 369 },
+        }
+        H:login({ items = { fps = true }, hub = false, repLog = true })
+        T.eq(H.env.GetNumFactions, nil, "the old function does not exist in the Forever client")
+        local live = R(H).Live()
+        T.eq(#live, 3, "the group is skipped even with values")
+        T.eq(live[1].name, "Baía dos Piratas"); T.eq(R(H).LevelText(live[1]), "Neutro 1309/3000")
+        T.eq(R(H).Collapsed(), 0)
+    end },
 }

@@ -238,7 +238,9 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   por dia; só números: o nome **não** é salvo, vem do jogo). Leitura: `C_Reputation.GetNumFactions`/
   `GetFactionDataByIndex` (modernos; campos `factionID`, `reaction`, `currentReactionThreshold`, `nextReactionThreshold`,
   `currentStanding`, `isHeader`, `isHeaderWithRep`, `isCollapsed`) ou `GetNumFactions`/`GetFactionInfo` (antigos; 14º
-  valor = id). Grupo fechado: **nunca** abrir (só contar e avisar). No login, até 5 s depois de `UPDATE_FACTION` e no
+  valor = id). **Confirmado no WoW Forever (3.41, `/run`):** `C_Reputation.GetNumFactions()` = 16 e o
+  `GetNumFactions`/`GetFactionInfo` globais não existem (`nil`); o grupo vem com valores, mas `isHeaderWithRep = false`
+  (é pulado); valores absolutos (neutro 0/3000 com 1309). Grupo fechado: **nunca** abrir (só contar e avisar). No login, até 5 s depois de `UPDATE_FACTION` e no
   `PLAYER_LOGOUT`; leitura vazia não apaga a anterior. O dia começa no último valor conhecido (`s` = `e` do dia anterior
   com a facção). Média = só os dias com ganho; "próximo em ~N dias" = falta / média. Aviso de nível novo pela
   janelinha dos avisos: `Warnings.Notice(texto, chave)` (exportado na 3.41; sem estado, Silenciar/Lembrar não guardam

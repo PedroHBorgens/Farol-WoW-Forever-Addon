@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.37.0 — Forget a character
+- Hub > **Characters**: a red **X** on each row (not on your current character) forgets a character you deleted in
+  the game. A confirmation opens right below the row and lists what leaves Farol (gold, level, rested XP, saved
+  instances, Hearthstone, bar profile, completed quests); **Forget** / **Cancel**.
+- **Undo** (this session only) at the top of the page puts back exactly what was forgotten; `/farol gold undo`
+  (`/farol ouro desfazer`) does the same for `/farol gold forget Name`. "Forget all" in the menu has no undo.
+- Characters not seen for more than **90 days** show "N months ago" and a suggestion at the top. Farol never deletes
+  anything by itself: the game does not tell addons which characters exist.
+- Columns of the table adjusted: the gold column fits up to the game's gold limit.
+
 ## 3.36.0 — Getting started
 - New **Getting started** page in the hub, right below Home: the 14 features that start off, in four cards (In the
   hub, Warnings, Bar, General), each with what it does, whether it is on or off and a **Turn on** / **Turn off**

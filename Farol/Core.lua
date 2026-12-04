@@ -220,6 +220,7 @@ local STRINGS = {
         tt_rest_inn  = "estalagem/cidade",
         tt_rest_out  = "fora",
         gold_forgot  = "personagem esquecido: %s.",
+        gold_unforgot = "desfeito: %s voltou para a lista de personagens.",
         gold_forgot_all = "%d personagens deste reino esquecidos (o atual continua).",
         gold_forgot_all_1 = "%d personagem deste reino esquecido (o atual continua).",
         gold_forget_self = "não dá para esquecer o personagem em que você está.",
@@ -230,7 +231,8 @@ local STRINGS = {
         realm_none   = "o jogo não informou (usando um reino de reserva)",
         gold_total_on = "total de ouro na barra: ligado.",
         gold_total_off = "total de ouro na barra: desligado.",
-        help_gold    = "  /farol ouro [total on||off || esquecer Nome] - ouro de todos os seus personagens do reino",
+        help_gold    = "  /farol ouro [total on||off || esquecer Nome || desfazer] - ouro de todos os seus personagens do reino",
+        gold_nothing_undo = "nada para desfazer: nenhum personagem foi esquecido nesta sessão.",
         sum_title    = "resumo da sessão (%s):",
         sum_last     = "última sessão (%s, %s):",
         sum_gold     = "Ouro: %s",
@@ -583,6 +585,7 @@ local STRINGS = {
         tt_rest_inn  = "inn/city",
         tt_rest_out  = "outside",
         gold_forgot  = "character forgotten: %s.",
+        gold_unforgot = "undone: %s is back on the character list.",
         gold_forgot_all = "%d characters on this realm forgotten (the current one stays).",
         gold_forgot_all_1 = "%d character on this realm forgotten (the current one stays).",
         gold_forget_self = "you cannot forget the character you are playing.",
@@ -593,7 +596,8 @@ local STRINGS = {
         realm_none   = "not reported by the game (using a fallback realm)",
         gold_total_on = "gold total on the bar: on.",
         gold_total_off = "gold total on the bar: off.",
-        help_gold    = "  /farol gold [total on||off || forget Name] - gold of all your characters on this realm",
+        help_gold    = "  /farol gold [total on||off || forget Name || undo] - gold of all your characters on this realm",
+        gold_nothing_undo = "nothing to undo: no character was forgotten this session.",
         sum_title    = "session summary (%s):",
         sum_last     = "last session (%s, %s):",
         sum_gold     = "Gold: %s",
@@ -1910,6 +1914,7 @@ local function ForgetCharacters(target)
     local chars = name and db.chars[realm]
     if not chars then return end
     if target == nil then
+        Profiles.forgotten = nil -- "esquecer todos" não tem Desfazer: nada de devolver só um depois
         local count = 0
         local own = rawget(db, "profiles").chars[realm] or {}
         for charName in pairs(chars) do
@@ -1924,16 +1929,71 @@ local function ForgetCharacters(target)
     for charName in pairs(chars) do
         if string.lower(charName) == string.lower(target) then
             if charName == name then Print(T("gold_forget_self")) return end
-            chars[charName] = nil
-            local own = rawget(db, "profiles").chars[realm]
-            if own then own[charName] = nil end -- o perfil dele também
-            if ns.Completed then ns.Completed.Forget(realm, charName) end -- e a lista de missões
-            Print(string.format(T("gold_forgot"), (string.gsub(charName, "|", "||"))))
+            Profiles.ForgetOne(charName) -- perfil e lista de missões juntos, com Desfazer (3.37: /farol ouro desfazer)
             return
         end
     end
     Print(string.format(T("gold_not_found"), (string.gsub(target, "|", "||"))))
 end
+
+-- Esquecer um personagem pela página Personagens da Central (3.37), com Desfazer só nesta sessão. O jogo não diz quem
+-- foi excluído (a lista da conta só existe na tela de seleção), então o Farol só sugere quem não aparece há 90 dias.
+Profiles.FORGET_STALE = 90 * 86400
+function Profiles.FindChar(target)
+    local name, realm = CurrentCharacter()
+    local chars = name and type(db.chars) == "table" and db.chars[realm]
+    if type(chars) ~= "table" or type(target) ~= "string" then return nil end
+    for charName, info in pairs(chars) do
+        if charName == target then return charName, info, realm, charName == name end
+    end
+end
+function Profiles.ForgetInfo(target)
+    local charName, info, realm, current = Profiles.FindChar(target)
+    if not charName or current then return nil end
+    local now, locks = time(), 0
+    for _, lock in ipairs(info.locks or {}) do if lock.r > now then locks = locks + 1 end end
+    local own = rawget(db, "profiles").chars[realm]
+    return { name = charName, gold = info.gold or 0, level = info.level, rest = info.rest ~= nil, locks = locks,
+             bind = info.bind ~= nil, profile = own ~= nil and own[charName] ~= nil,
+             quests = ns.Completed and ns.Completed.Count and ns.Completed.Count(realm, charName) or 0 }
+end
+function Profiles.ForgetOne(target)
+    local info = Profiles.ForgetInfo(target)
+    if not info then return nil end
+    local charName, data, realm = Profiles.FindChar(target)
+    local own = rawget(db, "profiles").chars[realm]
+    local saved = { realm = realm, name = charName, char = data, info = info }
+    db.chars[realm][charName] = nil
+    if own then saved.prof = own[charName]; own[charName] = nil end
+    if ns.Completed and ns.Completed.Take then saved.comp = ns.Completed.Take(realm, charName) end
+    Profiles.forgotten = saved -- só na sessão (as tabelas tiradas dos dados salvos, nunca compartilhadas)
+    Print(string.format(T("gold_forgot"), (string.gsub(charName, "|", "||"))))
+    if ns.UpdateText then ns.UpdateText() end
+    return info
+end
+function Profiles.UndoForget()
+    local saved = Profiles.forgotten
+    if not saved then return false end
+    Profiles.forgotten = nil
+    db.chars[saved.realm] = db.chars[saved.realm] or {}
+    if db.chars[saved.realm][saved.name] == nil then db.chars[saved.realm][saved.name] = saved.char end
+    if saved.prof then
+        local all = rawget(db, "profiles").chars
+        all[saved.realm] = all[saved.realm] or {}
+        if all[saved.realm][saved.name] == nil then all[saved.realm][saved.name] = saved.prof end
+    end
+    if saved.comp and ns.Completed and ns.Completed.Put then ns.Completed.Put(saved.realm, saved.name, saved.comp) end
+    Print(string.format(T("gold_unforgot"), (string.gsub(saved.name, "|", "||"))))
+    if ns.UpdateText then ns.UpdateText() end
+    return true
+end
+ns.CharForget = {
+    Info = function(n) return Profiles.ForgetInfo(n) end,
+    Forget = function(n) return Profiles.ForgetOne(n) end,
+    Undo = function() return Profiles.UndoForget() end,
+    Last = function() return Profiles.forgotten and Profiles.forgotten.info end,
+    STALE = Profiles.FORGET_STALE,
+}
 
 ---------------------------------------------------------------------------
 -- Perfis por personagem (3.2): FarolDB.profiles.chars[reino][nome] = { bars = {1..3} }, só dos seus personagens.
@@ -2675,7 +2735,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4967,6 +5027,9 @@ SlashCmdList["FAROL"] = function(msg)
         elseif (word == "esquecer" or word == "forget") and target ~= "" then
             ForgetCharacters(string.sub(target, 1, 48))
             UpdateText()
+        elseif word == "desfazer" or word == "undo" then
+            if not Profiles.UndoForget() then Print(T("gold_nothing_undo")) end
+            if ns.Hub then pcall(ns.Hub.Refresh) end
         else
             pcall(RecordCharacter)
             local list, total, realm = RealmCharacters()

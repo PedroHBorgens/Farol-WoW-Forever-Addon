@@ -52,7 +52,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol resumo`     | Resumo da sessão atual (ouro, XP, reputação, saques, avisos) |
 | `/farol ouro`       | Ouro de todos os seus personagens deste reino |
 | `/farol ouro total on` / `off` | Mostra / esconde o total do reino ao lado do ouro na barra |
-| `/farol ouro esquecer Nome` | Esquece um personagem que você apagou ou não usa mais |
+| `/farol ouro esquecer Nome` | Esquece um personagem que você apagou ou não usa mais (`/farol ouro desfazer` traz de volta) |
 | `/farol resumo on` / `off` | Mostra / não mostra o resumo da última sessão ao entrar |
 | `/farol aviso`      | Abre o menu na aba Avisos (durabilidade, bolsas, talentos, graus de magia, pausa, água) |
 | `/farol aviso status`| Mostra o que o Farol consegue ler no seu cliente (talentos, reputação, resets) |
@@ -483,6 +483,12 @@ detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simple
 - **Personagens** (3.28): tabela dos seus personagens deste reino (nível, ouro, descanso com barra, onde está a Pedra de
   Regresso, quando foram vistos), as instâncias salvas (chefes, tempo para resetar) e quem está com o descanso cheio ou
   quando vai estar.
+  - **Esquecer personagem** (3.37): excluiu algum no jogo? Clique no **X** vermelho da linha. Uma confirmação abre logo
+    abaixo, com o que sai do Farol (ouro, nível, descanso, instâncias salvas, Pedra de Regresso, perfil de barras,
+    missões concluídas); **Esquecer** tira e **Desfazer** (só nesta sessão) devolve tudo. Quem não aparece há mais de
+    90 dias ganha a marca "há N meses" e uma sugestão no alto, mas o Farol **nunca apaga nada sozinho** (o jogo não diz
+    aos addons quais personagens existem). O personagem atual não tem X. O que fica no arquivo do próprio personagem
+    (saques, lutas, corridas) continua na pasta `WTF` do jogo.
 - **Tarefas, Anotações e Guardados** (3.29) em cartões: tarefas em duas colunas (diárias e semanais, cada uma com
   "N de M", barra de progresso e o tempo até o reset); anotações com a lista à esquerda e o editor à direita
   ("editada ..."); guardados em cartões com o ícone do item, a quantidade (com o banco), o motivo e quando dá para

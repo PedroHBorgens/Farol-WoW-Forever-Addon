@@ -52,7 +52,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol summary`    | Summary of the current session (gold, XP, reputation, loot, warnings) |
 | `/farol gold`       | Gold of all your characters on this realm |
 | `/farol gold total on` / `off` | Show / hide the realm total next to your gold on the bar |
-| `/farol gold forget Name` | Forget a character you deleted or no longer play |
+| `/farol gold forget Name` | Forget a character you deleted or no longer play (`/farol gold undo` brings it back) |
 | `/farol summary on` / `off` | Show / don't show the last session's summary at login |
 | `/farol warn`       | Open the menu on the Warnings tab (durability, bags, talents, spell ranks, break, water) |
 | `/farol warn status`| Show what Farol can read on your client (talents, reputation, resets) |
@@ -473,6 +473,12 @@ hub)"); `/farol hub off` or the **Simple style** button goes back.
 - **Characters** (3.28): a table of your characters on this realm (level, gold, rested XP with a bar, where the
   Hearthstone is bound, when they were last seen), their saved instances (bosses, time to reset) and who is fully
   rested or when they will be.
+  - **Forget a character** (3.37): deleted one in the game? Click the red **X** on its row. A confirmation opens right
+    below the row listing what leaves Farol (gold, level, rested XP, saved instances, Hearthstone, bar profile,
+    completed quests); **Forget** removes it and **Undo** (this session only) puts everything back. Characters not seen
+    for more than 90 days are marked "N months ago" with a suggestion at the top, but Farol **never deletes anything
+    by itself** (the game does not tell addons which characters exist). Your current character has no X. Data saved
+    in that character's own file (loot, fights, runs) stays in the game's `WTF` folder.
 - **Tasks, Notes and Kept items** (3.29) in cards: tasks in two columns (daily and weekly, each with "N of M", a
   progress bar and the time to reset); notes with the list on the left and the editor on the right ("edited ...");
   kept items as cards with the item's icon, the count (bank included), the reason and when you can use it. The

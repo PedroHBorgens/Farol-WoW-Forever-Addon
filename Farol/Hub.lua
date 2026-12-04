@@ -82,6 +82,20 @@ local STRINGS = {
         hub_chars_empty = "Nenhum personagem anotado ainda: o ouro e o nível de cada um são anotados quando você sai do jogo.",
         hub_chars_row = "%s (%d)",
         hub_chars_you = " — você",
+        hub_forget_tip = "Esquecer este personagem (por exemplo, se você o excluiu do jogo). Pede confirmação.",
+        hub_forget_ask = "Esquecer %s? Isto some do Farol:",
+        hub_forget_note = "Dá para desfazer até você sair do jogo. Saques, combates e metas ficam no arquivo do personagem (pasta WTF).",
+        hub_forget_yes = "Esquecer", hub_forget_cancel = "Cancelar", hub_forget_undo = "Desfazer",
+        hub_forget_gold = "ouro %s", hub_forget_level = "nível %d", hub_forget_rest = "descanso",
+        hub_forget_goldw = "ouro",
+        hub_forget_locks = "%d instâncias", hub_forget_locks_1 = "%d instância", hub_forget_bind = "Pedra de Regresso",
+        hub_forget_profile = "perfil de barras", hub_forget_quests = "%d missões concluídas", hub_forget_quests_1 = "%d missão concluída",
+        hub_forgot_title = "%s esquecido. Desfazer devolve tudo:",
+        hub_stale_title = "%d personagens não aparecem há mais de 90 dias.",
+        hub_stale_title_1 = "%d personagem não aparece há mais de 90 dias.",
+        hub_stale_text = "Se você excluiu algum do jogo, clique no X vermelho da linha para esquecê-lo. O Farol nunca apaga nada sozinho.",
+        hub_stale_ago = "há %d meses",
+        news_forget   = "Personagens: esqueça um personagem que você excluiu do jogo pelo X da linha, com confirmação e Desfazer (/farol central)",
         hub_level     = "Nível %d",
         hub_rank1 = "Aprendiz", hub_rank2 = "Artífice", hub_rank3 = "Perito", hub_rank4 = "Artesão", hub_rank5 = "Mestre",
         hub_limit     = "seu limite %d",
@@ -178,6 +192,20 @@ local STRINGS = {
         hub_chars_empty = "No characters noted yet: each one's gold and level are noted when you log out.",
         hub_chars_row = "%s (%d)",
         hub_chars_you = " — you",
+        hub_forget_tip = "Forget this character (for example, if you deleted it in the game). Asks to confirm.",
+        hub_forget_ask = "Forget %s? This leaves Farol:",
+        hub_forget_note = "You can undo it until you log out. Loot, fights and goals stay in the character's own file (WTF folder).",
+        hub_forget_yes = "Forget", hub_forget_cancel = "Cancel", hub_forget_undo = "Undo",
+        hub_forget_gold = "gold %s", hub_forget_level = "level %d", hub_forget_rest = "rested XP",
+        hub_forget_goldw = "gold",
+        hub_forget_locks = "%d instances", hub_forget_locks_1 = "%d instance", hub_forget_bind = "Hearthstone",
+        hub_forget_profile = "bar profile", hub_forget_quests = "%d completed quests", hub_forget_quests_1 = "%d completed quest",
+        hub_forgot_title = "%s forgotten. Undo puts everything back:",
+        hub_stale_title = "%d characters have not been seen for over 90 days.",
+        hub_stale_title_1 = "%d character has not been seen for over 90 days.",
+        hub_stale_text = "If you deleted one in the game, click the red X on its row to forget it. Farol never deletes anything by itself.",
+        hub_stale_ago = "%d months ago",
+        news_forget   = "Characters: forget a character you deleted in the game with the X on its row, with a confirmation and Undo (/farol hub)",
         hub_level     = "Level %d",
         hub_rank1 = "Apprentice", hub_rank2 = "Journeyman", hub_rank3 = "Expert", hub_rank4 = "Artisan", hub_rank5 = "Master",
         hub_limit     = "your limit %d",
@@ -1108,10 +1136,33 @@ end
 ---------------------------------------------------------------------------
 
 local CHAR_ROWS = 8
-local COLS = { 12, 212, 258, 362, 476, 616 } -- personagem, nível, ouro, descanso, Pedra, visto ("Yesterday 21:31" cabe)
+local COLS = { 12, 196, 232, 368, 476, 596 } -- personagem, nível, ouro, descanso, Pedra, visto ("Yesterday 21:31" cabe)
+local BANNER_H, ASK_H = 40, 62               -- faixa de cima (sugestão ou Desfazer) e confirmação de "esquecer" (3.37)
+
+local function CharButton(parent, name, width, key, onClick)
+    local b = CreateFrame("Button", name, parent, "UIPanelButtonTemplate")
+    b:SetSize(width, 22); b.key = key
+    b:SetScript("OnClick", onClick)
+    return b
+end
 
 local function BuildChars(page)
     local W = WIDTH - SIDE_W - 24
+    page.W = W
+    -- 3.37: faixa de cima = "N personagens não aparecem há 90 dias" ou "X esquecido" + Desfazer.
+    page.banner = Kit.Card(page, 0, 0, W, BANNER_H)
+    page.banner.title:SetFontObject("GameFontNormal")
+    page.banner.title:ClearAllPoints(); page.banner.title:SetPoint("TOPLEFT", 12, -7)
+    page.banner.title:SetWidth(W - 150); page.banner.title:SetJustifyH("LEFT")
+    if page.banner.title.SetWordWrap then page.banner.title:SetWordWrap(false) end
+    page.bannerText = ns.Dim(page.banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    page.bannerText:SetPoint("TOPLEFT", 12, -23); page.bannerText:SetWidth(W - 150); page.bannerText:SetJustifyH("LEFT")
+    if page.bannerText.SetWordWrap then page.bannerText:SetWordWrap(false) end
+    page.undo = CharButton(page.banner, "FarolHubCharUndo", 110, "hub_forget_undo", function()
+        if ns.CharForget then pcall(ns.CharForget.Undo) end
+        Hub.Refresh()
+    end)
+    page.undo:SetPoint("TOPRIGHT", -12, -9)
     page.table = Kit.Card(page, 0, 0, W, 60 + CHAR_ROWS * 24)
     page.heads = {}
     for i, x in ipairs(COLS) do
@@ -1121,33 +1172,87 @@ local function BuildChars(page)
     end
     page.rows = {}
     for r = 1, CHAR_ROWS do
-        local y = -54 - (r - 1) * 24
         local row = { cells = {} }
         row.back = page.table:CreateTexture(nil, "BORDER")
-        row.back:SetPoint("TOPLEFT", 6, y + 3); row.back:SetSize(W - 12, 22)
         Fill(row.back, 1, 1, 1, r % 2 == 0 and 0.03 or 0.06)
         for i, x in ipairs(COLS) do
             local c = page.table:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-            c:SetPoint("TOPLEFT", x, y)
-            c:SetWidth((COLS[i + 1] or (W - 10)) - x - 8); c:SetJustifyH("LEFT")
+            c:SetWidth((COLS[i + 1] or (W - 40)) - x - 8); c:SetJustifyH("LEFT")
             if c.SetWordWrap then c:SetWordWrap(false) end
             row.cells[i] = c
         end
         row.restBack = page.table:CreateTexture(nil, "ARTWORK")
-        row.restBack:SetPoint("TOPLEFT", COLS[4], y - 14); row.restBack:SetSize(110, 4)
+        row.restBack:SetSize(100, 4)
         Fill(row.restBack, 0.15, 0.15, 0.15, 1)
         row.restFill = page.table:CreateTexture(nil, "OVERLAY")
         row.restFill:SetPoint("TOPLEFT", row.restBack, "TOPLEFT", 0, 0); row.restFill:SetHeight(4)
+        -- ✕ (o "✓"/"✕" não existe na fonte do jogo: textura do "passar" do saque em grupo)
+        row.del = CreateFrame("Button", "FarolHubCharForget" .. r, page.table)
+        row.del:SetSize(18, 18)
+        row.del:SetNormalTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Up")
+        row.del:SetHighlightTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Highlight")
+        row.del:SetPushedTexture("Interface\\Buttons\\UI-GroupLoot-Pass-Down")
+        row.del:SetScript("OnClick", function(self) page.ask = self.charName; Hub.Refresh() end)
+        row.del:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+            GameTooltip:AddLine(T("hub_forget_tip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        row.del:SetScript("OnLeave", function() GameTooltip:Hide() end)
         page.rows[r] = row
     end
-    local y2 = -(60 + CHAR_ROWS * 24) - 10
-    page.locks = Kit.Card(page, 0, y2, W, 86)
+    -- Confirmação no próprio cartão, logo abaixo da linha (3.37).
+    local ask = CreateFrame("Frame", nil, page.table, ns.backdropTemplate)
+    ask:SetSize(W - 24, ASK_H - 6)
+    if ask.SetBackdrop then
+        ask:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 16, edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+        ask:SetBackdropColor(0.22, 0.06, 0.05, 0.95)
+        if ask.SetBackdropBorderColor then ask:SetBackdropBorderColor(0.75, 0.2, 0.2, 1) end
+    end
+    ask.title = ask:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    ask.title:SetPoint("TOPLEFT", 10, -8); ask.title:SetWidth(W - 24 - 256); ask.title:SetJustifyH("LEFT")
+    if ask.title.SetWordWrap then ask.title:SetWordWrap(false) end
+    ask.what = ask:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    ask.what:SetPoint("TOPLEFT", 10, -29); ask.what:SetWidth(W - 44); ask.what:SetJustifyH("LEFT")
+    if ask.what.SetWordWrap then ask.what:SetWordWrap(false) end
+    ask.note = ns.Dim(ask:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    ask.note:SetPoint("TOPLEFT", 10, -41); ask.note:SetWidth(W - 44); ask.note:SetJustifyH("LEFT")
+    if ask.note.SetWordWrap then ask.note:SetWordWrap(false) end
+    ask.cancel = CharButton(ask, "FarolHubCharCancel", 110, "hub_forget_cancel", function() page.ask = nil; Hub.Refresh() end)
+    ask.cancel:SetPoint("TOPRIGHT", -10, -5)
+    ask.yes = CharButton(ask, "FarolHubCharConfirm", 110, "hub_forget_yes", function()
+        local target = page.ask
+        page.ask = nil
+        if target and ns.CharForget then pcall(ns.CharForget.Forget, target) end
+        Hub.Refresh()
+    end)
+    ask.yes:SetPoint("TOPRIGHT", ask.cancel, "TOPLEFT", -6, 0)
+    ask:Hide()
+    page.askBox = ask
+    page.locks = Kit.Card(page, 0, 0, W, 86)
     page.lockLines = { Kit.Line(page.locks, -34, W), Kit.Line(page.locks, -52, W), Kit.Line(page.locks, -70, W) }
-    page.rest = Kit.Card(page, 0, y2 - 96, W, 68)
+    page.rest = Kit.Card(page, 0, 0, W, 68)
     page.restLines = { Kit.Line(page.rest, -34, W), Kit.Line(page.rest, -52, W) }
     page.empty = ns.Dim(page.table:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
     page.empty:SetPoint("TOPLEFT", 12, -56); page.empty:SetWidth(W - 30); page.empty:SetJustifyH("LEFT")
 end
+
+-- O que some ao esquecer (3.37): "ouro 338g 15s · nível 12 · descanso · 1 instância · ...".
+-- short = sem o valor do ouro (faixa do Desfazer, ao lado do botão)
+local function ForgetParts(info, short)
+    local parts = { short and T("hub_forget_goldw") or
+        string.format(T("hub_forget_gold"), ns.FormatMoney and ns.FormatMoney(info.gold or 0) or tostring(info.gold or 0)) }
+    if info.level then parts[#parts + 1] = string.format(T("hub_forget_level"), info.level) end
+    if info.rest then parts[#parts + 1] = T("hub_forget_rest") end
+    if (info.locks or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_locks", info.locks), info.locks) end
+    if info.bind then parts[#parts + 1] = T("hub_forget_bind") end
+    if info.profile then parts[#parts + 1] = T("hub_forget_profile") end
+    if (info.quests or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_quests", info.quests), info.quests) end
+    return table.concat(parts, " · ")
+end
+Hub.ForgetParts = ForgetParts
 
 local function Duration(seconds)
     seconds = math.max(0, math.floor(seconds or 0))
@@ -1162,36 +1267,96 @@ local function RefreshChars(page)
         if ok then list, total = l, t end
     end
     list = list or {}
+    local W = page.W
+    local now = time()
+    local stale = ns.CharForget and ns.CharForget.STALE or 90 * 86400
+    local nStale = 0
+    for _, c in ipairs(list) do
+        if not c.current and type(c.t) == "number" and c.t == c.t and now - c.t > stale then c.stale = true; nStale = nStale + 1 end
+    end
+    if page.ask then -- o personagem da confirmação ainda existe?
+        local found = false
+        for r = 1, math.min(#list, CHAR_ROWS) do if list[r].name == page.ask and not list[r].current then found = true end end
+        if not found then page.ask = nil end
+    end
+    -- Faixa de cima: Desfazer (logo depois de esquecer) ou a sugestão dos que não aparecem há 90 dias.
+    local last = ns.CharForget and ns.CharForget.Last and ns.CharForget.Last()
+    local y = 0
+    page.undo:SetText(T("hub_forget_undo"))
+    if last then
+        page.banner.title:SetText(string.format(T("hub_forgot_title"), last.name))
+        page.bannerText:SetWidth(W - 150); page.bannerText:SetText(ForgetParts(last, true))
+        page.undo:Show(); page.banner:Show(); y = -(BANNER_H + 6)
+    elseif nStale > 0 then
+        page.banner.title:SetText(string.format(ns.TN("hub_stale_title", nStale), nStale))
+        page.bannerText:SetWidth(W - 24); page.bannerText:SetText(T("hub_stale_text"))
+        page.undo:Hide(); page.banner:Show(); y = -(BANNER_H + 6)
+    else
+        page.banner:Hide()
+    end
+    page.table:ClearAllPoints(); page.table:SetPoint("TOPLEFT", 0, y)
     page.table.title:SetText(T("hub_chars_title"))
     page.table.sub:SetText(total and (T("hub_row_gold") .. ": " .. (ns.FormatMoney and ns.FormatMoney(total) or total)) or "")
     for i, key in ipairs({ "hub_col_char", "hub_col_level", "hub_col_gold", "hub_col_rest", "hub_col_bind", "hub_col_seen" }) do
         page.heads[i]:SetText(T(key))
     end
     if #list == 0 then page.empty:SetText(T("hub_chars_empty")); page.empty:Show() else page.empty:Hide() end
+    local ry = -54
+    local ask = page.askBox
+    ask:Hide()
     for r, row in ipairs(page.rows) do
         local c = list[r]
         if c then
             local cells = row.cells
+            row.back:ClearAllPoints(); row.back:SetPoint("TOPLEFT", 6, ry + 3); row.back:SetSize(W - 12, 22)
+            for i, x in ipairs(COLS) do cells[i]:ClearAllPoints(); cells[i]:SetPoint("TOPLEFT", x, ry) end
+            row.restBack:ClearAllPoints(); row.restBack:SetPoint("TOPLEFT", COLS[4], ry - 14)
             cells[1]:SetText(c.current and (ns.C.warn .. c.name .. T("hub_chars_you") .. "|r") or c.name)
             cells[2]:SetText(tostring(c.level or "--"))
             cells[3]:SetText(ns.FormatMoney and ns.FormatMoney(c.gold or 0) or tostring(c.gold or 0))
             if c.pct then
                 cells[4]:SetText(c.full and (ns.C.good .. string.format(T("hub_rest_full"), c.pct) .. "|r") or (c.pct .. "%"))
-                row.restFill:SetWidth(math.max(1, 110 * math.min(1, c.pct / 150)))
+                row.restFill:SetWidth(math.max(1, 100 * math.min(1, c.pct / 150)))
                 Fill(row.restFill, c.full and 0.25 or 0.3, c.full and 0.75 or 0.44, c.full and 0.25 or 0.72, 1)
                 row.restBack:Show(); row.restFill:Show()
             else
                 cells[4]:SetText("--"); row.restBack:Hide(); row.restFill:Hide()
             end
             cells[5]:SetText(c.bind or "--")
-            cells[6]:SetText(c.current and T("hub_now") or (c.t and ns.FormatWhen and ns.FormatWhen(c.t) or "--"))
+            if c.current then cells[6]:SetText(T("hub_now"))
+            elseif c.stale then
+                local months = math.max(3, math.floor((now - c.t) / (30 * 86400)))
+                cells[6]:SetText(ns.C.warn .. string.format(T("hub_stale_ago"), months) .. "|r")
+            else cells[6]:SetText(c.t and ns.FormatWhen and ns.FormatWhen(c.t) or "--") end
             for _, cell in ipairs(cells) do cell:Show() end
             row.back:Show()
+            row.del.charName = c.name
+            row.del:ClearAllPoints(); row.del:SetPoint("TOPLEFT", W - 32, ry + 2)
+            if c.current then row.del:Hide() else row.del:Show() end
+            ry = ry - 24
+            if page.ask and page.ask == c.name then
+                local info = ns.CharForget and ns.CharForget.Info(c.name)
+                if info then
+                    ask:ClearAllPoints(); ask:SetPoint("TOPLEFT", 12, ry + 2)
+                    ask.title:SetText(ns.C.bad .. string.format(T("hub_forget_ask"), c.name) .. "|r")
+                    ask.what:SetText(ForgetParts(info))
+                    ask.note:SetText(T("hub_forget_note"))
+                    ask.yes:SetText(T("hub_forget_yes")); ask.cancel:SetText(T("hub_forget_cancel"))
+                    ask:Show()
+                    ry = ry - ASK_H
+                end
+            end
         else
             for _, cell in ipairs(row.cells) do cell:Hide() end
-            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide()
+            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide(); row.del:Hide()
         end
     end
+    local tableH = math.max(60 + 24, -ry + 6)
+    if #list == 0 then tableH = 60 + 2 * 24 end
+    page.table:SetHeight(tableH)
+    y = y - tableH - 10
+    page.locks:ClearAllPoints(); page.locks:SetPoint("TOPLEFT", 0, y)
+    page.rest:ClearAllPoints(); page.rest:SetPoint("TOPLEFT", 0, y - 96)
     -- Instâncias salvas (as que ainda não resetaram).
     page.locks.title:SetText(T("hub_locks_title"))
     local locks = {}

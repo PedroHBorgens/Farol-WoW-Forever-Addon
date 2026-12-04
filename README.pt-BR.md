@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol buscar`     | Busca na Central: procure em tudo do Farol e vá direto ao lugar (`/farol buscar lã`; `ligar`/`desligar`) |
 | `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol concluidas` | Missões concluídas de cada personagem (lista com busca e total); `registrar on\|off` |
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
@@ -454,6 +455,22 @@ Só o número e a quantidade de cada item (e o nome do item), só os seus person
 leilão não são lidos (exigiriam pedidos ao servidor). **Apagar anotações** (pergunta antes) apaga tudo, e esquecer um
 personagem também esquece o que foi anotado dele.
 
+## Busca na Central (desde a 3.40)
+
+**Ligada** (é uma ferramenta da Central; desligue em Menu > Geral > "Busca na Central" ou com `/farol buscar desligar`).
+Uma caixa no topo da Central do Farol procura em tudo o que o Farol já tem, enquanto você digita (a partir de 2 letras;
+acentos e maiúsculas não fazem diferença), e mostra o resultado em cartões — um clique leva até lá:
+
+- **Seções e opções** — seções da Central, itens da barra, avisos e opções gerais (abre a Configurações na aba certa);
+  uma função que vem desligada mostra **Ligar** ali mesmo.
+- **Itens** — Onde está o item (se ligado), guardados e metas de farm; Shift + clique num item para a caixa (ou
+  `/farol buscar [item]`) procura pelo próprio item.
+- **Anotações e tarefas**, **Missões concluídas** (os nomes que o Farol já aprendeu), **Personagens** e **Comandos**
+  (os comandos `/farol`, para digitar no chat).
+
+Até 5 linhas por cartão ("e mais N"). Esc limpa a caixa. `/farol buscar lã` abre a Central com o resultado; no estilo
+simples, responde no chat. A busca fica só na memória: nada é salvo, nada é enviado e não há pedido ao servidor.
+
 ## Tarefas diárias e semanais
 
 Sua lista de coisas para fazer, por personagem (até 10): abra com `/farol tarefa` ou **Tarefas...** no menu, escreva a
@@ -495,6 +512,7 @@ junta tudo num painel só, a **Central do Farol**. Desde a 3.28 uma **instalaç�
 quem já usava o Farol continua como estava até escolher. Ligue com `/farol central` (ou Menu > Geral > "Estilo
 detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simples** volta.
 
+- Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
   Anotações · Guardados · Onde está o item · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.

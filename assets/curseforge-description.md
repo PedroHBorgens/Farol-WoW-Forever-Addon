@@ -23,7 +23,8 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Goals** — gold, level and farm goals (items to gather), with your pace and the time left.
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
 - **Tasks** — daily and weekly lists that reset on their own · **Notes** — an account notepad · **Kept items** — materials you save for later, with a reason and reminders.
-- **Where is the item** (**new**, *starts off*) — search an item in the bags, bank and equipped gear of all your characters; optional line in the item tooltip.
+- **Search** (**new**, *on*) — a box at the top of the hub that searches everything in Farol (sections, options, items, notes, tasks, quests, characters, commands) and takes you straight there; features that start off show **Turn on** right in the result.
+- **Where is the item** (*starts off*) — search an item in the bags, bank and equipped gear of all your characters; optional line in the item tooltip.
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
@@ -81,7 +82,8 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Metas** — metas de ouro, de nível e de farm (itens para juntar), com o seu ritmo e o tempo que falta.
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).
 - **Tarefas** — listas diárias e semanais que zeram sozinhas · **Anotações** — bloco de notas da conta · **Guardados** — materiais que você guarda para depois, com motivo e lembretes.
-- **Onde está o item** (**novo**, *vem desligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens; linha opcional no tooltip do item.
+- **Busca** (**novo**, *ligada*) — caixa no topo da Central que procura em tudo do Farol (seções, opções, itens, anotações, tarefas, missões, personagens, comandos) e leva direto ao lugar; funções que vêm desligadas mostram **Ligar** no próprio resultado.
+- **Onde está o item** (*vem desligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens; linha opcional no tooltip do item.
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
 - **Combates** (*vem desligado*) — veja abaixo.
 - **Saques** — o que você pegou, com filtros · **Alarmes** — hora local ou do servidor, com soneca · **Avisos** — o histórico, dia a dia.

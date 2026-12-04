@@ -85,6 +85,7 @@ local DEFAULTS = {
     timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
     itemWhere = false, -- onde está o item (Where.lua, 3.39): regra 8, só o jogador liga
     itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
+    hubSearch = true,   -- caixa de busca da Central (Search.lua, 3.40): ligada por padrão, aprovado pelo dono
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
     chatWindow = "",    -- janela de chat das mensagens do Farol ("" = chat principal; nome de uma aba do jogador)
@@ -2742,7 +2743,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4268,6 +4269,9 @@ local function BuildControls(parent, top)
         button.key = entry[1]
         set.tools[i] = button
     end
+    -- 3.40: Busca na Central (aba Geral, ao lado do estilo detalhado). Criada por último: os testes contam as
+    -- caixinhas por posição.
+    set.hubSearch = CreateCheck(set.pages.general, 330, -104, function(value) ns.Search.SetEnabled(value) end)
 
     Profiles.SelectTab(set, "bar")
     controlSets[#controlSets + 1] = set
@@ -4332,6 +4336,8 @@ RefreshOptions = function()
         set.sources.label:SetText(T("opt_sources"))
         set.hub.label:SetText(T("opt_hub"))
         set.hub:SetChecked(db.hub)
+        set.hubSearch.label:SetText(T("opt_hubsearch"))
+        set.hubSearch:SetChecked(db.hubSearch)
         set.sources:SetChecked(db.sources)
         set.chatLabel:SetText(T("opt_chat"))
         set.chat:SetText(Profiles.ChatLabel())
@@ -4431,14 +4437,14 @@ function Profiles.DetailLayout(set)
     set.colorblind.label:SetWidth(320); set.colorblind.label:SetJustifyH("LEFT")
     Card(page, "profiles", 390, -2, 372, 86, T("opt_profiles_header"))
     Put(set.profileLabel, 402, -30); Put(set.profile, 470, -26); Put(set.copy, 402, -54)
-    Card(page, "barclock", 390, -96, 372, 140, T("opt_sec_bar"))
-    Put(set.serverTime, 400, -122); Put(set.hub, 400, -146); Put(set.goldTotal, 400, -170)
-    Put(set.appearanceAll, 402, -202); set.appearanceHint:SetWidth(196)
-    local restore = Card(page, "restore", 390, -244, 372, 112, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r")
+    Card(page, "barclock", 390, -96, 372, 164, T("opt_sec_bar"))
+    Put(set.serverTime, 400, -122); Put(set.hub, 400, -146); Put(set.hubSearch, 400, -170); Put(set.goldTotal, 400, -194)
+    Put(set.appearanceAll, 402, -226); set.appearanceHint:SetWidth(196)
+    local restore = Card(page, "restore", 390, -268, 372, 112, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r")
     Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
     for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
-    Put(set.reset, 402, -270); Put(set.sessionReset, 578, -270); Put(set.forget, 402, -298)
-    Put(set.forgetHint, 402, -326); set.forgetHint:SetWidth(348); set.forgetHint:SetJustifyH("LEFT")
+    Put(set.reset, 402, -294); Put(set.sessionReset, 578, -294); Put(set.forget, 402, -322)
+    Put(set.forgetHint, 402, -350); set.forgetHint:SetWidth(348); set.forgetHint:SetJustifyH("LEFT")
     -- Avisos (Warnings.lua)
     if set.warnings and ns.Warnings and ns.Warnings.DetailSet then
         set.warnings.detail = true
@@ -4896,13 +4902,14 @@ end)
 -- Comandos: /farol
 ---------------------------------------------------------------------------
 
+-- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
+Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_where", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
+                           "help_version", "help_lang" }
+ns.HELP_KEYS = Profiles.HELP_KEYS
 local function ShowHelp()
     Print(T("help_title"))
-    for _, key in ipairs({ "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_where", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap",
-                           "help_version", "help_lang" }) do
-        Print(T(key))
-    end
+    for _, key in ipairs(Profiles.HELP_KEYS) do Print(T(key)) end
 end
 
 local function ListItems()
@@ -5000,6 +5007,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Timeline.HandleCommand(rest)
     elseif cmd == "onde" or cmd == "where" then
         ns.Where.HandleCommand(rest)
+    elseif cmd == "buscar" or cmd == "busca" or cmd == "procurar" or cmd == "search" or cmd == "find" then
+        ns.Search.HandleCommand(rest)
     elseif cmd == "historico" or cmd == "history" then
         ns.Warnings.ToggleHistory()
     elseif cmd == "aviso" or cmd == "avisos" or cmd == "warn" or cmd == "warning" or cmd == "warnings" then

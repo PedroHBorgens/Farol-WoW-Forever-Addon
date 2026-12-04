@@ -220,6 +220,19 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
   Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
   barra lateral da Central: 17 seções, 27 px cada.
+- **Busca na Central (3.40, Search.lua):** `db.hubSearch` vem **ligada** (aprovado pelo dono: lista `ON_GENERAL` do
+  `test_defaults.lua`; vale para quem atualiza também). Caixa `FarolHubSearch` no topo da Central (`Search.BuildBox`,
+  só com a opção ligada; `Search.RefreshBox` no `Hub.Refresh`); página `pages.search` fora da barra lateral
+  (`Hub.Select("search")`, `Hub.Current()`/`Hub.Frame()` exportados). Digitar espera 0,25 s (`OnTextChanged` só com
+  `userInput`); ≥ 2 letras; `Search.Fold` (minúsculas + sem acentos UTF-8) e `string.find(..., true)` (nunca padrão do
+  Lua); busca limpa sem `|` e até 60 bytes; link de item = procura pelo número (só o cartão Itens). Cartões
+  (`Search.CARDS`): seções e opções (`Hub.SECTIONS`, `Start.GROUPS` com "Ligar" por `Start.Toggle`/`Start.IsOn`,
+  `name_<item>`, `warn_opt_<aviso>`, opções gerais → `ns.OpenOptions(aba)` na Central), itens (Where/keep/farm), anotações
+  (`Notes.Select`) e tarefas, missões (lista do personagem + `questNames`; filtra o `FarolCompletedSearch`), personagens,
+  comandos (`ns.HELP_KEYS` = `Profiles.HELP_KEYS`, a lista da ajuda). Até 5 linhas por cartão. Textos que não cabem
+  são cortados com "..." por `Search.Fit` (mede com `GetStringWidth`, folga de 18%); o tooltip mostra o texto inteiro.
+  Sem a Central, `/farol buscar` responde no chat. Nada é salvo além da opção. Caixinha "Busca na Central" é a
+  **última** criada no `BuildControls` (os testes contam por posição).
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -228,7 +241,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -260,6 +273,8 @@ Farol/
                     masmorras; janela/seção "timeline" da Central; /farol linha)
   Where.lua         onde está o item (3.39, desligado: bolsas, banco e vestido de cada personagem anotados; busca,
                     filtros, linha opcional no tooltip do item; seção "where" da Central; /farol onde)
+  Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
+                    /farol buscar)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
@@ -452,7 +467,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 ## Testes
 
 ```
-lua5.1 tests/run.lua        # ~890 testes (2 passadas); deve terminar com "0 failed"
+lua5.1 tests/run.lua        # ~900 testes (2 passadas); deve terminar com "0 failed"
 ```
 
 - **Duas passadas (3.18):** a 1ª com o simulador "de livro"; a 2ª, **forever-real** (`Mock.REAL`), com reino `""` e
@@ -539,6 +554,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Esquecer personagem (X, confirmação, Desfazer, sugestão dos 90 dias) | 29 |
 | Linha do tempo (janela / seção da Central) | 30 |
 | Onde está o item (janela / seção da Central, linha no tooltip) | 31 |
+| Busca na Central (caixa no topo, página de resultados) | 32 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

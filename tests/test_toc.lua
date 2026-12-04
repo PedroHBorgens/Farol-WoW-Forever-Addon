@@ -81,7 +81,7 @@ return {
             "ResetAllCombatSessions", "COMBAT_LOG_EVENT", "CombatLogGetCurrentEventInfo", "ClearEntries", "SetMessageLimit",
             "SetEntryRetentionTime", "SetFilteredEventsEnabled", "ApplyFilterSettings", "RefilterEntries",
         }
-        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local code = read("Farol/" .. file)
             code = string.gsub(code, "%-%-%[%[.-%]%]", "") -- comentários de bloco
             code = string.gsub(code, "%-%-[^\n]*", "")     -- comentários de linha
@@ -117,7 +117,7 @@ return {
                         "assets/video/youtube.py",
                         "assets/video/youtube.js", "assets/video/youtube_script.txt" }
         for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua",
-                                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+                                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             files[#files + 1] = "Farol/" .. file
         end
         for _, path in ipairs(files) do
@@ -135,7 +135,7 @@ return {
         local owner, dup = {}, {}
         for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua",
                 "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua",
-                "Completed.lua", "Sources.lua", "Timeline.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+                "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local code = read("Farol/" .. file)
             T.ok(code, file)
             for line in string.gmatch(code or "", "[^\n]+") do

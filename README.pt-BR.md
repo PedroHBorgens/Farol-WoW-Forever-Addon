@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol concluidas` | Missões concluídas de cada personagem (lista com busca e total); `registrar on\|off` |
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
@@ -434,6 +435,25 @@ números, até **90 dias**:
 Escolha **30, 60 ou 90 dias** no alto; passe o mouse num dia para ver os detalhes. Dias sem jogar ficam vazios. Nada é
 gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Apagar histórico** (pergunta antes) apaga.
 
+## Onde está o item (desde a 3.39)
+
+**Desligado até você ligar** (`/farol onde ligar`, **Ligar registro** na seção **Onde está o item** da Central ou nos
+Primeiros passos, ou **Onde está o item...** na aba Ferramentas). O jogo só mostra a um addon os itens do personagem
+que você está jogando, então o Farol **anota** o que cada um dos seus personagens tem — **bolsas** e o que está
+**vestido** alguns segundos depois de mudarem, o **banco** só enquanto você o deixa aberto (abra-o uma vez em cada
+personagem) — e procura em todos:
+
+- Digite parte do nome (ou `/farol onde lã`, ou Shift + clique num item depois de `/farol onde `): cada item mostra o
+  total e, ao clicar, uma linha por personagem com bolsas, banco, vestido e quando foi visto. Filtros: Todos, Bolsas,
+  Banco, Vestido.
+- **Anotado** mostra quando as bolsas e o banco de cada personagem foram vistos ("nunca aberto" para um banco que o
+  Farol ainda não viu).
+- Linha opcional no **tooltip do item** (opção própria, desligada): "Farol: Aldric 52 · Mira 20 (banco) · Tor 15".
+
+Só o número e a quantidade de cada item (e o nome do item), só os seus personagens, só no seu computador; correio e
+leilão não são lidos (exigiriam pedidos ao servidor). **Apagar anotações** (pergunta antes) apaga tudo, e esquecer um
+personagem também esquece o que foi anotado dele.
+
 ## Tarefas diárias e semanais
 
 Sua lista de coisas para fazer, por personagem (até 10): abra com `/farol tarefa` ou **Tarefas...** no menu, escreva a
@@ -476,7 +496,7 @@ quem já usava o Farol continua como estava até escolher. Ligue com `/farol cen
 detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simples** volta.
 
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
-  Anotações · Guardados · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
+  Anotações · Guardados · Onde está o item · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,

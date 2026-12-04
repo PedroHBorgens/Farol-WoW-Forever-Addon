@@ -808,26 +808,26 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 .bt{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #2a0a05;color:#ffd100;font:bold 11px 'DejaVu Sans';padding:2px 10px;border-radius:3px;min-width:52px;text-align:center}
 .stin{border:1px solid #c9a24a;border-radius:6px;background:linear-gradient(#2a2112,#16120b);padding:7px 12px;margin-bottom:7px;font-size:12.5px}
 .stin b{color:#ffd75a;font:bold 15px 'DejaVu Serif',serif}.prog{height:7px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:6px 0 1px}.prog span{display:block;height:100%;background:#5fd35f}
-.hub{height:640px!important}"""
+.hub{height:700px!important}"""
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 14 on</span></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 16 on</span></div>'
     'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:36%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
-        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready")])
+        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready"), fx("🔍", "Where is the item", "bags and bank of everyone")])
     + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
         fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
     + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
         fx("📋", "Daily and weekly tasks", "they reset on their own"), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
-    + sgrp("General", "other options", [fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
+    + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
         fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
-navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.78)
 navs = _navs
-page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:30px">{st_html}</div>',
+page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
      "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
      HCSS + TCSS + SCSS + STCSS)
 # 29. Forget a character (3.37): red X on the row, confirmation in the card, Undo
@@ -914,4 +914,41 @@ navs = _navs
 page("farol-30-timeline", f'<div style="display:flex;justify-content:center;margin-top:30px">{tl_html}</div>',
      "Timeline: account gold and levels day by day", "Linha do tempo: ouro da conta e níveis dia a dia",
      HCSS + TCSS + CBCSS + TLCSS)
+# 31. Where is the item (3.39): bags, bank and equipped of all your characters
+WHCSS = """.sbx{flex:1;border:1px solid #7a5f2a;border-radius:4px;background:#000;padding:3px 8px;font-size:13px;color:#fff}
+.wf{border:1px solid #7a5f2a;border-radius:3px;padding:1px 9px;font-size:11.5px;color:#ffd100;background:linear-gradient(#a3281a,#5e130b)}.wf.on{box-shadow:inset 0 0 0 1px #ffd100;background:linear-gradient(#c0392b,#7a1a10)}
+.wi{border:1px solid #5a452066;border-radius:4px;background:#15110a;margin-bottom:4px;padding:3px 8px}.wi.on{border-color:#ffd100;background:linear-gradient(#2c2210,#15110a)}
+.wih{display:flex;align-items:center;gap:8px;font-size:12.5px}.wic{font-family:'Noto Color Emoji';font-size:15px;width:20px;height:20px;line-height:20px;text-align:center;border:1px solid #000;background:#222}
+.wtot{margin-left:auto;font-weight:bold;color:#fff}.wr{display:grid;grid-template-columns:1fr 54px 54px 68px 110px;gap:4px;font-size:12px;padding:2px 0 2px 28px;border-top:1px solid #ffffff10}
+.wr.h{color:#ffb347;font-size:10px;letter-spacing:1px;font-weight:bold;border:none}.wn{text-align:right}
+.hub{height:640px!important}"""
+def wrow(n, b, k, e, t, me=False):
+    f = lambda v: f'<span class="wn">{v}</span>' if v else '<span class="wn dim">-</span>'
+    nm = f'<span style="color:{Y}">{n}</span>' if me else n
+    return f'<div class="wr"><span>{nm}</span>{f(b)}{f(k)}{f(e)}<span class="wn dim">{t}</span></div>'
+def witem(icon, name, info, total, color="#fff", on=False, extra=""):
+    return (f'<div class="wi{" on" if on else ""}"><div class="wih"><span class="wic">{icon}</span><span style="color:{color}">{name}</span>'
+            f'<span class="dim" style="font-size:11px">{info}</span><span class="wtot">{total}</span></div>{extra}</div>')
+wh_list = ('<div class="hpan" style="flex:1.75"><h4>Where is the item<small>bags, bank and equipped of all characters</small></h4>'
+    '<div style="display:flex;gap:6px;margin-bottom:7px"><span class="sbx">wool<span style="color:#ffd100">|</span></span><span class="wf on">All</span><span class="wf">Bags</span><span class="wf">Bank</span><span class="wf">Equipped</span></div>'
+    + witem("🧥", "Reinforced Wool Cloak", "Tor · equipped", "1", "#1eff00")
+    + witem("🧶", "Bolt of Woolen Cloth", "Mira · bank", "8")
+    + witem("🧵", "Wool Cloth", "3 characters", "87", on=True, extra='<div class="wr h"><span>CHARACTER</span><span class="wn">BAGS</span><span class="wn">BANK</span><span class="wn">EQUIPPED</span><span class="wn">SEEN</span></div>'
+        + wrow("Aldric", 12, 40, 0, "now", True) + wrow("Mira", 0, 20, 0, "Yesterday 21:31") + wrow("Tor", 15, 0, 0, "4 days ago"))
+    + '<div class="dim" style="font-size:11px;margin-top:4px">3 items with "wool" · click an item to see where it is</div></div>')
+def wseen(n, b, k, me=False):
+    nm = f'<span style="color:{Y}">{n} (you)</span>' if me else n
+    return f'<div style="margin-bottom:6px;font-size:12px">{nm}<div class="dim" style="display:flex;justify-content:space-between;font-size:11px"><span>bags: {b}</span><span>bank: {k}</span></div></div>'
+wh_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
+    '<div class="hpan"><h4>Noted<small>what Farol has seen</small></h4>' + wseen("Aldric", "now", "now", True) + wseen("Mira", "Yesterday 21:31", "Yesterday 21:30")
+    + wseen("Tor", "4 days ago", f'<span style="color:{Y}">never opened</span>') + '<div class="dim" style="font-size:11px">The bank is only read while you have it open. Open it once on each character.</div></div>'
+    '<div class="hpan"><h4>Options<small></small></h4><div style="border:1px solid #c9a24a;border-radius:4px;background:#0d0b08;padding:4px 8px;font-size:11.5px;margin-bottom:6px"><b style="color:#fff">Wool Cloth</b><div class="dim">Trade Goods</div>'
+    f'<div style="color:{Y}">Farol: Aldric 52 · Mira 20 (bank) · Tor 15</div></div><div style="font-size:12px">☐ Show where it is in item tooltips</div></div></div>')
+wh_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + wh_list + wh_side + '</div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+wh_html = hub_small("Where is the item", wh_main, scale=.82)
+navs = _navs
+page("farol-31-where-is-the-item", f'<div style="display:flex;justify-content:center;margin-top:30px">{wh_html}</div>',
+     "Where is the item: bags and bank of all your characters", "Onde está o item: bolsas e banco de todos os seus personagens",
+     HCSS + TCSS + WHCSS)
 print("pages ok")

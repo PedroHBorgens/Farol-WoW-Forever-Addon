@@ -199,8 +199,8 @@ return {
         local E = Mock.new({ locale = "enUS" }); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
-        T.eq(E:text(tools[#tools]), "Timeline...")
-        E:click(tools[#tools]); T.ok(E.env.FarolTimeline:IsShown())
+        T.eq(E:text(tools[#tools - 1]), "Timeline...")
+        E:click(tools[#tools - 1]); T.ok(E.env.FarolTimeline:IsShown())
         E:slash("timeline on"); T.eq(E.env.FarolDB.timeline, true)
         E:slash("timeline banana"); T.has(E:lastMsg(), "usage: /farol timeline")
     end },

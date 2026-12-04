@@ -211,6 +211,15 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   (`PLAYER_LEVEL_UP`), masmorras (`Runs.Finish` → `Timeline.OnRun`), missões e tempo jogado (`GetTime`, no máx. 60 s
   por amostra). Amostra a cada 10 s, no `PLAYER_ENTERING_WORLD` e no `PLAYER_LOGOUT`. Relógio: `Timeline.clock` (testes)
   ou `time`. Comando `/farol linha` (`historico` já é o histórico de avisos).
+- **Onde está o item (3.39, Where.lua):** `db.itemWhere` + `db.itemWhereTip` (desligados) e `FarolDB.whereChars[reino][nome]
+  = { t, kt?, b = {[id] = qtd}, k = {...}, e = {...} }` (bolsas/banco/vestido; 20 reinos × 60 nomes, 600 itens por
+  mapa, 30 vestidos; banco sem `kt` = nunca visto e é descartado) + `whereNames[id] = { n ≤ 40, q?, t }` (máx. 4000, os
+  mais recentes). Bolsas por `ns.ReadBagSlot` 2 s depois de `BAG_UPDATE`/`PLAYER_EQUIPMENT_CHANGED`; banco só entre
+  `BANKFRAME_OPENED`/`CLOSED` (`Keep.BankBags`/`Keep.NumSlots` exportados); vestido por `GetInventoryItemID("player",
+  1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
+  chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
+  Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
+  barra lateral da Central: 17 seções, 27 px cada.
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -219,7 +228,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -249,10 +258,12 @@ Farol/
   Sources.lua       de onde vem o XP e o ouro (opção "sources", desligada; tooltips XP/ouro, resumo, /farol origem)
   Timeline.lua      linha do tempo (3.38, desligada: um resumo por dia até 90 dias — ouro da conta, origens, níveis,
                     masmorras; janela/seção "timeline" da Central; /farol linha)
+  Where.lua         onde está o item (3.39, desligado: bolsas, banco e vestido de cada personagem anotados; busca,
+                    filtros, linha opcional no tooltip do item; seção "where" da Central; /farol onde)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 15 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 16 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -441,7 +452,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 ## Testes
 
 ```
-lua5.1 tests/run.lua        # ~880 testes (2 passadas); deve terminar com "0 failed"
+lua5.1 tests/run.lua        # ~890 testes (2 passadas); deve terminar com "0 failed"
 ```
 
 - **Duas passadas (3.18):** a 1ª com o simulador "de livro"; a 2ª, **forever-real** (`Mock.REAL`), com reino `""` e
@@ -527,6 +538,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Primeiros passos (página da Central) | 28 |
 | Esquecer personagem (X, confirmação, Desfazer, sugestão dos 90 dias) | 29 |
 | Linha do tempo (janela / seção da Central) | 30 |
+| Onde está o item (janela / seção da Central, linha no tooltip) | 31 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

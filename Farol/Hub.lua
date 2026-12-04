@@ -277,6 +277,7 @@ local SECTIONS = {
     { key = "tasks", icon = "Interface\\Icons\\INV_Scroll_03", frame = "FarolTasks", open = function() ns.Tasks.ToggleWindow() end },
     { key = "notes", icon = "Interface\\Icons\\INV_Misc_Note_02", frame = "FarolNotes", open = function() ns.Notes.ToggleWindow() end },
     { key = "keep", icon = "Interface\\Icons\\INV_Box_01", frame = "FarolKeep", open = function() ns.Keep.ToggleWindow() end },
+    { key = "where", icon = "Interface\\Icons\\INV_Misc_Spyglass_02", frame = "FarolWhere", open = function() ns.Where.ToggleWindow() end }, -- 3.39
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -1251,6 +1252,7 @@ local function ForgetParts(info, short)
     if info.bind then parts[#parts + 1] = T("hub_forget_bind") end
     if info.profile then parts[#parts + 1] = T("hub_forget_profile") end
     if (info.quests or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_quests", info.quests), info.quests) end
+    if (info.items or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_where", info.items), info.items) end
     return table.concat(parts, " · ")
 end
 Hub.ForgetParts = ForgetParts
@@ -1476,8 +1478,8 @@ local function CreateHub()
     frame.nav = {}
     for i, section in ipairs(SECTIONS) do
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
-        b:SetSize(SIDE_W - 28, 27) -- 16 seções (3.38): 29 px cada, cabe acima do nome do personagem
-        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 29)
+        b:SetSize(SIDE_W - 28, 25) -- 17 seções (3.39): 27 px cada, cabe acima do nome do personagem
+        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 27)
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b.mark = b:CreateTexture(nil, "BACKGROUND")
         b.mark:SetAllPoints()

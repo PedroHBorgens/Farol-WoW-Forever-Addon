@@ -13,7 +13,7 @@
 local Mock = {}
 
 local ADDON_DIR = "Farol/"
-local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function noop() end
 
@@ -334,6 +334,8 @@ function Mock.new(opts)
         if d then return d[1], d[2] end
     end
     env.GetInventoryItemLink = function(_, slot) if slot == 1 then return "[Elmo]" end end
+    H.equipped = {} -- [espaço] = id do item vestido (onde está o item, 3.39)
+    env.GetInventoryItemID = function(_, slot) return H.equipped[slot] end
     env.GetUnitSpeed = function() return 0, 7 end
     env.NUM_BAG_SLOTS = 4
     H.xp = { cur = 6200, max = 10000, level = 30, rested = 1500 } -- os testes podem alterar

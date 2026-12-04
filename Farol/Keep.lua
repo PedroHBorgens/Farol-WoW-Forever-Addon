@@ -554,6 +554,8 @@ local function ItemIdFromTooltip(tooltip, data)
     return nil
 end
 
+Keep.TooltipItemId = ItemIdFromTooltip -- também usado pela linha "onde está" (Where.lua, 3.39)
+
 function Keep.AddTooltipLine(tooltip, data)
     local db = DB()
     if not (db and db.keepTooltip and tooltip and tooltip.AddLine) then return end
@@ -567,7 +569,10 @@ end
 
 function Keep.HookTooltip()
     if tooltipHooked then return true end
-    local function Safe(tooltip, data) pcall(Keep.AddTooltipLine, tooltip, data) end
+    local function Safe(tooltip, data)
+        pcall(Keep.AddTooltipLine, tooltip, data)
+        if ns.Where and ns.Where.AddTooltipLine then pcall(ns.Where.AddTooltipLine, tooltip, data) end -- 3.39
+    end
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
         and Enum.TooltipDataType.Item then
         local ok = pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tooltip, data)
@@ -692,6 +697,8 @@ local function BankBags(last)
     end
     return bags
 end
+
+Keep.BankBags, Keep.NumSlots = BankBags, NumSlots -- também usados por Where.lua (3.39; só leem)
 
 local bankOpen = false
 

@@ -16,7 +16,7 @@ ns.Start = Start
 
 local W = 770                       -- largura da área da Central
 local COL_W, GAP = 381, 8
-local CARD_H, ROW_H, ROW_TOP = 182, 36, -34
+local CARD_H, ROW_H, ROW_TOP = 210, 34, -34 -- 5 linhas por cartão (3.39)
 local INTRO_H = 66
 
 local STRINGS = {
@@ -148,6 +148,9 @@ local GROUPS = {
               if (db.keepMerchant == true) ~= v then Call(ns.Keep.SetOption, "keepMerchant", v) end
               if (db.keepReady == true) ~= v then Call(ns.Keep.SetOption, "keepReady", v) end
           end },
+        { id = "where", icon = "Interface\\Icons\\INV_Misc_Spyglass_02", -- 3.39
+          get = function() local db = DB() return db and db.itemWhere == true or false end,
+          set = function(v) if Mod("Where") then Call(ns.Where.SetEnabled, v) end end },
     } },
     { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),

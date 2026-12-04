@@ -12,7 +12,7 @@ local ON_NEW_INSTALL = { hub = true }
 -- Padrões "ligado se não estiver salvo" (x ~= false) permitidos: arquivo → quantos.
 local DEFAULT_TRUE_PATTERNS = { ["Alarm.lua"] = 1, ["Loot.lua"] = 1, ["MinimapButton.lua"] = 1 }
 local FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua",
-                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function read(path)
     local file = io.open(path, "r")
@@ -89,7 +89,7 @@ return {
         local hint = H:text(H.env.FarolOptions.controls.hint)
         T.has(hint, "tudo é opcional")
         -- Quem atualiza vê as novidades com "desligado" e onde ligar.
-        local saved = { newsSeen = #H.ns.NEWS - 21, items = { fps = true } }
+        local saved = { newsSeen = #H.ns.NEWS - 22, items = { fps = true } }
         H = Mock.new():login(saved)
         local text = H.strip(table.concat(H.msgs, "\n"))
         T.has(text, "metas de farm"); T.has(text, "desligado (ligue em Menu > Barra)")

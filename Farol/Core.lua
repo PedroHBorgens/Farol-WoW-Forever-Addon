@@ -83,6 +83,8 @@ local DEFAULTS = {
     questRecord = false, -- registrar missões entregues (Completed.lua): regra 8, só o jogador liga
     combatLog = false, -- registro de combate (Combat.lua, 3.35): regra 8, só o jogador liga
     timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
+    itemWhere = false, -- onde está o item (Where.lua, 3.39): regra 8, só o jogador liga
+    itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
     chatWindow = "",    -- janela de chat das mensagens do Farol ("" = chat principal; nome de uma aba do jogador)
@@ -1916,6 +1918,7 @@ local function ForgetCharacters(target)
     if not chars then return end
     if target == nil then
         Profiles.forgotten = nil -- "esquecer todos" não tem Desfazer: nada de devolver só um depois
+        if ns.Where then ns.Where.KeepOnly(realm, name) end -- o que foi anotado das bolsas também (3.39)
         local count = 0
         local own = rawget(db, "profiles").chars[realm] or {}
         for charName in pairs(chars) do
@@ -1956,7 +1959,8 @@ function Profiles.ForgetInfo(target)
     local own = rawget(db, "profiles").chars[realm]
     return { name = charName, gold = info.gold or 0, level = info.level, rest = info.rest ~= nil, locks = locks,
              bind = info.bind ~= nil, profile = own ~= nil and own[charName] ~= nil,
-             quests = ns.Completed and ns.Completed.Count and ns.Completed.Count(realm, charName) or 0 }
+             quests = ns.Completed and ns.Completed.Count and ns.Completed.Count(realm, charName) or 0,
+             items = ns.Where and ns.Where.Count and ns.Where.Count(realm, charName) or 0 }
 end
 function Profiles.ForgetOne(target)
     local info = Profiles.ForgetInfo(target)
@@ -1967,6 +1971,7 @@ function Profiles.ForgetOne(target)
     db.chars[realm][charName] = nil
     if own then saved.prof = own[charName]; own[charName] = nil end
     if ns.Completed and ns.Completed.Take then saved.comp = ns.Completed.Take(realm, charName) end
+    if ns.Where and ns.Where.Take then saved.where = ns.Where.Take(realm, charName) end -- 3.39
     Profiles.forgotten = saved -- só na sessão (as tabelas tiradas dos dados salvos, nunca compartilhadas)
     Print(string.format(T("gold_forgot"), (string.gsub(charName, "|", "||"))))
     if ns.UpdateText then ns.UpdateText() end
@@ -1984,6 +1989,7 @@ function Profiles.UndoForget()
         if all[saved.realm][saved.name] == nil then all[saved.realm][saved.name] = saved.prof end
     end
     if saved.comp and ns.Completed and ns.Completed.Put then ns.Completed.Put(saved.realm, saved.name, saved.comp) end
+    if saved.where and ns.Where and ns.Where.Put then ns.Where.Put(saved.realm, saved.name, saved.where) end
     Print(string.format(T("gold_unforgot"), (string.gsub(saved.name, "|", "||"))))
     if ns.UpdateText then ns.UpdateText() end
     return true
@@ -2736,7 +2742,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4252,6 +4258,7 @@ local function BuildControls(parent, top)
         { "keep", function() ns.Keep.ToggleWindow() end }, -- 3.26 (no fim: os testes contam os botões por posição)
         { "combat", function() ns.Combat.ToggleWindow() end }, -- 3.35
         { "timeline", function() ns.Timeline.ToggleWindow() end }, -- 3.38
+        { "where", function() ns.Where.ToggleWindow() end }, -- 3.39
     }
     for i, entry in ipairs(tools) do
         local button = CreateButton(page, 170, entry[2])
@@ -4791,6 +4798,8 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.notes = ns.Notes.Sanitize(type(saved) == "table" and saved.notes or nil) -- bloco de notas da conta (3.22)
         db.keep = ns.Keep.Sanitize(type(saved) == "table" and saved.keep or nil) -- itens guardados (3.26)
         db.timelineDays = ns.Timeline.Sanitize(type(saved) == "table" and saved.timelineDays or nil) -- linha do tempo (3.38)
+        db.whereChars = ns.Where.SanitizeChars(type(saved) == "table" and saved.whereChars or nil) -- onde está o item (3.39)
+        db.whereNames = ns.Where.SanitizeNames(type(saved) == "table" and saved.whereNames or nil)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa
@@ -4890,7 +4899,7 @@ end)
 local function ShowHelp()
     Print(T("help_title"))
     for _, key in ipairs({ "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_where", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap",
                            "help_version", "help_lang" }) do
         Print(T(key))
     end
@@ -4989,6 +4998,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Appearance.HandleCommand(rest)
     elseif cmd == "linha" or cmd == "linhadotempo" or cmd == "timeline" then
         ns.Timeline.HandleCommand(rest)
+    elseif cmd == "onde" or cmd == "where" then
+        ns.Where.HandleCommand(rest)
     elseif cmd == "historico" or cmd == "history" then
         ns.Warnings.ToggleHistory()
     elseif cmd == "aviso" or cmd == "avisos" or cmd == "warn" or cmd == "warning" or cmd == "warnings" then

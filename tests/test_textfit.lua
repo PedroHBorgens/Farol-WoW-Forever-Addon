@@ -65,6 +65,24 @@ local function TimelineData(H)
     db.timelineDays = list
 end
 
+-- 3.39: onde está o item com vários personagens (nomes compridos), números grandes e itens de nome comprido.
+local function WhereData(H)
+    local db = H.ns.GetDB()
+    db.itemWhere, db.itemWhereTip = true, true
+    H.items[7201] = { "Tecido de lã", 1, 10 }; H.items[7202] = { "Rolo de tecido de lã pesado", 1, 40 }
+    H.items[7203] = { "Capa de lã reforçada do caçador", 3, 500 }
+    H.items[7204] = { "Item Com Um Nome Bem Comprido Demais Aqui", 4, 500 }
+    H.bagItems[2] = { [1] = { 7201, 999 }, [2] = { 7204, 1 } }
+    H.equipped = { [15] = 7203 }
+    local _, realm = H.ns.CurrentCharacter()
+    local chars = rawget(db, "whereChars")
+    chars[realm] = chars[realm] or {}
+    local now = os.time()
+    chars[realm]["Personagem Alternativo Longo"] = { t = now - 86400, kt = now - 86400, b = { [7201] = 999999 }, k = { [7202] = 999999, [7201] = 999999 }, e = { [7203] = 1 } }
+    chars[realm]["Mira"] = { t = now - 86400, kt = now - 86400, b = {}, k = { [7201] = 20 }, e = {} }
+    for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 40 * 86400, b = { [7201] = i }, k = {}, e = {} } end
+end
+
 local function Scenario(T, Mock, locale)
     local undo = LC.Install()
     local ok, err = pcall(function()
@@ -103,6 +121,16 @@ local function Scenario(T, Mock, locale)
         open("linha 90", "FarolTimeline")
         open("linha 60", "FarolTimeline", function() H.env.FarolDB.sources = false end)
         H.env.FarolDB.sources = true
+        open("onde", "FarolWhere") -- desligado
+        open("onde", "FarolWhere", function() WhereData(H) end)
+        H:slash("onde"); local wbox = H.env.FarolWhereSearch
+        wbox:SetText("lã"); wbox._scripts.OnTextChanged(wbox, true)
+        for i = 1, 16 do local row = H.env["FarolWhereRow" .. i]; if row.r and row.r.id == 7201 then H:click(row) end end
+        check(H, "FarolWhere", "where expanded")
+        H:click(H.env.FarolWhereFilter4); check(H, "FarolWhere", "where equipped")
+        H:click(H.env.FarolWhereClear); check(H, "FarolWhere", "where clear asks")
+        wbox:SetText("nada assim"); wbox._scripts.OnTextChanged(wbox, true); check(H, "FarolWhere", "where nothing found")
+        wbox:SetText(""); wbox._scripts.OnTextChanged(wbox, true); H.env.FarolWhere:Hide()
         open("guardar", "FarolKeep", function()
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
@@ -125,7 +153,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -147,6 +175,9 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
         E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
         E:slash("linha desligar")
+        E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where off")
+        E:slash("onde ligar"); E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where just turned on")
+        E:slash("onde desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
         local edb = E.ns.GetDB()
@@ -185,7 +216,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

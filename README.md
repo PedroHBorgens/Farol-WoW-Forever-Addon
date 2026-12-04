@@ -66,6 +66,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol dungeon`    | Your last 10 dungeons and raids: time, XP, gold, loot, deaths (`/farol run`) |
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
+| `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `on`/`off`/`tooltip`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
@@ -429,6 +430,24 @@ days**:
 Choose **30, 60 or 90 days** at the top; hover a day for its details. Days you did not play stay empty. Nothing is
 saved while it is off; turning it off keeps what was saved, and **Clear history** (asks first) deletes it.
 
+## Where is the item (since 3.39)
+
+**Off until you turn it on** (`/farol where on`, **Turn on** in the hub's **Where is the item** section or in Getting
+started, or **Where is the item...** in the Tools tab). The game only shows an add-on the items of the character you
+are playing, so Farol **notes** what each of your characters has — **bags** and **equipped** gear a couple of seconds
+after they change, the **bank** only while you have it open (open it once on each character) — and searches all of them:
+
+- Type part of a name (or `/farol where wool`, or Shift-click an item into `/farol where `): each item shows the total,
+  and a click opens one line per character with bags, bank, equipped and when it was last seen. Filters: All, Bags,
+  Bank, Equipped.
+- **Noted** shows when the bags and the bank of each character were last seen ("never opened" for a bank Farol has not
+  seen yet).
+- Optional line in the **item tooltip** (its own option, off): "Farol: Aldric 52 · Mira 20 (bank) · Tor 15".
+
+Only the item number and the amount (plus the item name), only your own characters, only on your computer; mail and
+auction house are not read (that would need requests to the server). **Clear notes** (asks first) deletes it all, and
+forgetting a character also forgets what was noted from it.
+
 ## Daily and weekly tasks
 
 Your own checklist of things to do, per character (up to 10): open it with `/farol task` or **Tasks...** in the
@@ -468,7 +487,7 @@ used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or M
 hub)"); `/farol hub off` or the **Simple style** button goes back.
 
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
-  Kept items · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+  Kept items · Where is the item · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,
   kept item reminders), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP

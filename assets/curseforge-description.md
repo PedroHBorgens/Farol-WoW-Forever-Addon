@@ -18,11 +18,12 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Getting started** — every feature that starts off, in one place: turn each one on or off with one click, or **Turn on the recommended** (with Undo). A new install opens here the first time.
 - **Home** — this session (gold and XP per hour, "next level in ~42m"), your goals with bars and estimates, the dungeon you are in or your next alarm, quests ready to turn in (and their value), tasks and resets, gear and bags, and reminders.
 - **Characters** — gold, rested XP, Hearthstone and saved instances of all your characters on the realm; forget one you deleted with a click (with Undo).
-- **Timeline** (**new**, *starts off*) — account gold, where it came from, levels and dungeons day by day, for 30, 60 or 90 days; hover a day for details.
+- **Timeline** (*starts off*) — account gold, where it came from, levels and dungeons day by day, for 30, 60 or 90 days; hover a day for details.
 - **Professions** — a track up to your training limit, what you gained this session and the next step.
 - **Goals** — gold, level and farm goals (items to gather), with your pace and the time left.
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
 - **Tasks** — daily and weekly lists that reset on their own · **Notes** — an account notepad · **Kept items** — materials you save for later, with a reason and reminders.
+- **Where is the item** (**new**, *starts off*) — search an item in the bags, bank and equipped gear of all your characters; optional line in the item tooltip.
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
@@ -75,11 +76,12 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Primeiros passos** — todas as funções que vêm desligadas, num lugar só: ligue ou desligue cada uma com um clique, ou **Ligar o recomendado** (com Desfazer). Uma instalação nova abre aqui na primeira vez.
 - **Início** — esta sessão (ouro e XP por hora, "próximo nível em ~42m"), suas metas com barras e estimativas, a masmorra em que você está ou o próximo alarme, as missões prontas para entregar (e o valor delas), tarefas e resets, equipamento e bolsas, e lembretes.
 - **Personagens** — ouro, descanso, Pedra de Regresso e instâncias salvas de todos os seus personagens do reino; esqueça com um clique quem você excluiu (com Desfazer).
-- **Linha do tempo** (**novo**, *vem desligada*) — ouro da conta, de onde veio, níveis e masmorras dia a dia, em 30, 60 ou 90 dias; passe o mouse num dia para ver os detalhes.
+- **Linha do tempo** (*vem desligada*) — ouro da conta, de onde veio, níveis e masmorras dia a dia, em 30, 60 ou 90 dias; passe o mouse num dia para ver os detalhes.
 - **Profissões** — uma trilha até o limite do treinamento, o que subiu na sessão e o próximo passo.
 - **Metas** — metas de ouro, de nível e de farm (itens para juntar), com o seu ritmo e o tempo que falta.
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).
 - **Tarefas** — listas diárias e semanais que zeram sozinhas · **Anotações** — bloco de notas da conta · **Guardados** — materiais que você guarda para depois, com motivo e lembretes.
+- **Onde está o item** (**novo**, *vem desligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens; linha opcional no tooltip do item.
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
 - **Combates** (*vem desligado*) — veja abaixo.
 - **Saques** — o que você pegou, com filtros · **Alarmes** — hora local ou do servidor, com soneca · **Avisos** — o histórico, dia a dia.

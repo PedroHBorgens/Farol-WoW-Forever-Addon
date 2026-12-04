@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.39.0 — Where is the item
+- New **Where is the item** (off until you turn it on): Farol notes the bags and equipped gear of each of your
+  characters (a couple of seconds after they change) and the bank (only while you have it open), and searches all of
+  them: total per item, one line per character (bags, bank, equipped, when seen), filters All / Bags / Bank / Equipped,
+  and when each character's bags and bank were last seen.
+- Optional line in the item tooltip (its own option, off), sharing the kept items hook.
+- Hub section **Where is the item** (below Kept items), **Where is the item...** in the Tools tab, one more feature in
+  Getting started (cards with five rows), `/farol where` (`/farol onde`) `[item|on|off|tooltip|clear]`.
+- Saved data (`whereChars`, `whereNames`) validated on load; forgetting a character also forgets its notes.
+- The hub side bar is a little more compact to fit the new section. New CurseForge image 31.
+
 ## 3.38.0 — Timeline
 - New **Timeline** (off until you turn it on): one summary per day, only numbers, up to 90 days — account gold at the
   end of the day, the day's balance, best and most expensive day, average per day played, where the gold came from

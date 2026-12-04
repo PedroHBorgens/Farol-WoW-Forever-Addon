@@ -68,6 +68,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `on`/`off`/`tooltip`/`clear`) |
+| `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
@@ -449,6 +450,26 @@ Only the item number and the amount (plus the item name), only your own characte
 auction house are not read (that would need requests to the server). **Clear notes** (asks first) deletes it all, and
 forgetting a character also forgets what was noted from it.
 
+## Reputations (since 3.41)
+
+**Off** until you turn it on (`/farol reputations on`, Getting started or the button in the window). Every faction of
+your character's reputation panel in one list:
+
+- Each faction with its standing (Hated … Exalted), a progress bar colored by standing (hostile / neutral / friendly),
+  **progress** in the current standing, how much it went up **today** and, at your pace, **next** standing in "~N days"
+  ("--" while there is no pace yet; nothing at the highest standing).
+- At the top: how many factions, today's and the last 7 days' gains; filters **All**, **Rising** (went up today) and
+  **This week**.
+- **Details** of the chosen faction: missing to the next standing, today, 7 days, **daily average** (counts only the
+  days your reputation went up) and "Revered in ~12 days"; a chart of the **last 14 days**.
+- Options (off): a **notice** when a faction reaches a new standing (same popup as the warnings) and the forecast in
+  the **Rep** bar item tooltip.
+- `/farol reputations guard` answers in chat; the hub search also finds factions by name.
+
+Only numbers per faction and per day (up to 30 days, per character), only on your computer — the faction names come
+from the game. Collapsed groups of the game's reputation panel are never expanded (Farol only says how many are
+collapsed). Nothing is sent and there are no requests to the server.
+
 ## Hub search (since 3.40)
 
 **On** (it is a hub tool; turn it off in Menu > General > "Hub search" or with `/farol search off`). A box at the top of
@@ -506,11 +527,11 @@ hub)"); `/farol hub off` or the **Simple style** button goes back.
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
-  Kept items · Where is the item · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+  Kept items · Where is the item · Reputations · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,
   kept item reminders), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP
-  per hour, tasks) and general (where XP and gold come from, login summary, colorblind colors). **Turn on the
+  per hour, tasks) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
   recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary (it only turns things
   on; **Undo** puts them back), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
   first time, only once; if you are updating, it never opens by itself (`/farol hub start` opens it).

@@ -2,6 +2,22 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.41.0 — Reputations
+- New **Reputations** (off until you turn it on): every faction of the character's reputation panel with its standing,
+  a progress bar colored by standing, progress, today's gain and, at the pace of the days your reputation went up, the
+  next standing in "~N days". Header with today's and the last 7 days' gains; filters All / Rising / This week.
+- **Details** of the chosen faction (missing, today, 7 days, daily average, "Revered in ~12 days") and a chart of the
+  last 14 days.
+- Options (off): a notice on a new standing (same popup as the warnings; `Warnings.Notice`) and the forecast in the
+  **Rep** bar item tooltip.
+- Hub section **Reputations** (below Where is the item), **Reputations...** in the Tools tab, one more feature in
+  Getting started, the hub search also finds factions, `/farol reputations` (`/farol reputacoes`)
+  `[faction|on|off|notice|tooltip|clear]`.
+- Read-only: only numbers per faction and per day (`FarolCharDB.rep`, up to 30 days, validated on load); names come
+  from the game and are not saved; collapsed groups of the reputation panel are never expanded; nothing is sent and
+  there are no requests to the server. The hub side bar is a little more compact to fit the new section. New
+  CurseForge image 33.
+
 ## 3.40.0 — Hub search
 - New **Hub search** (on — approved by the owner; Menu > General > "Hub search" or `/farol search off` turns it off): a
   box at the top of the Farol hub searches, as you type, everything Farol already has — sections and options (bar items,

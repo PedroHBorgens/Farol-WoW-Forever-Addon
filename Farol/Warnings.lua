@@ -690,6 +690,7 @@ local KIND_ICON = {
     questReady = "Interface\\Icons\\INV_Misc_Book_08", questLevel = "Interface\\Icons\\INV_Misc_Book_08",
     hearthReady = "Interface\\Icons\\INV_Misc_Rune_01", tasks = "Interface\\Icons\\INV_Misc_Note_01",
     pause = "Interface\\Icons\\Spell_Nature_TimeStop", water = "Interface\\Icons\\INV_Drink_07",
+    rep = "Interface\\Icons\\INV_Misc_Ribbon_01", -- reputação subiu (Reputation.lua, 3.41)
 }
 local KIND_LEVEL = { durab = "bad", ammo = "bad", reag = "bad", bags = "warn", questFull = "warn", tasks = "warn",
     pause = "warn", water = "warn" } -- o resto é informação (faixa dourada)
@@ -935,6 +936,13 @@ local function Announce(text, key)
     end
     queue[#queue + 1] = { key = key, text = text, minutes = DefaultMinutes() }
     ShowNext()
+end
+
+-- Aviso de outro módulo (3.41: reputação subiu de nível): mesma janelinha, chat, histórico e som dos avisos.
+-- Só mostra; não tem estado aqui (Silenciar/Lembrar não guardam nada para essa chave).
+function Warnings.Notice(text, key)
+    if type(text) ~= "string" or text == "" or type(key) ~= "string" then return end
+    Announce(text, key)
 end
 
 local function ValidRemind(minutes)

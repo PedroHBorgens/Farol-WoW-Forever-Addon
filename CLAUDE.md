@@ -219,7 +219,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
   chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
   Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
-  barra lateral da Central: 17 seções, 27 px cada.
+  barra lateral da Central: 18 seções (3.41), 26 px cada.
 - **Busca na Central (3.40, Search.lua):** `db.hubSearch` vem **ligada** (aprovado pelo dono: lista `ON_GENERAL` do
   `test_defaults.lua`; vale para quem atualiza também). Caixa `FarolHubSearch` no topo da Central (`Search.BuildBox`,
   só com a opção ligada; `Search.RefreshBox` no `Hub.Refresh`); página `pages.search` fora da barra lateral
@@ -233,6 +233,17 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   são cortados com "..." por `Search.Fit` (mede com `GetStringWidth`, folga de 18%); o tooltip mostra o texto inteiro.
   Sem a Central, `/farol buscar` responde no chat. Nada é salvo além da opção. Caixinha "Busca na Central" é a
   **última** criada no `BuildControls` (os testes contam por posição).
+- **Reputações (3.41, Reputation.lua):** `db.repLog` + `db.repWarn` + `db.repTip` (desligados) e
+  `FarolCharDB.rep = { d = { {k = AAAAMMDD, f = { [id] = {s, e} }} } }` (máx. 30 dias crescentes sem repetir, 100 facções
+  por dia; só números: o nome **não** é salvo, vem do jogo). Leitura: `C_Reputation.GetNumFactions`/
+  `GetFactionDataByIndex` (modernos; campos `factionID`, `reaction`, `currentReactionThreshold`, `nextReactionThreshold`,
+  `currentStanding`, `isHeader`, `isHeaderWithRep`, `isCollapsed`) ou `GetNumFactions`/`GetFactionInfo` (antigos; 14º
+  valor = id). Grupo fechado: **nunca** abrir (só contar e avisar). No login, até 5 s depois de `UPDATE_FACTION` e no
+  `PLAYER_LOGOUT`; leitura vazia não apaga a anterior. O dia começa no último valor conhecido (`s` = `e` do dia anterior
+  com a facção). Média = só os dias com ganho; "próximo em ~N dias" = falta / média. Aviso de nível novo pela
+  janelinha dos avisos: `Warnings.Notice(texto, chave)` (exportado na 3.41; sem estado, Silenciar/Lembrar não guardam
+  nada). Cor da barra só pela paleta (≤3 `bad`, 4 `warn`, ≥5 `good`). Busca: facções entram no cartão "Personagens e
+  reputações" (`Reputation.Find`). Testes trocam `Reputation.clock`. Simulador: `H.factions`.
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -241,7 +252,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -273,12 +284,14 @@ Farol/
                     masmorras; janela/seção "timeline" da Central; /farol linha)
   Where.lua         onde está o item (3.39, desligado: bolsas, banco e vestido de cada personagem anotados; busca,
                     filtros, linha opcional no tooltip do item; seção "where" da Central; /farol onde)
+  Reputation.lua    reputações (3.41, desligado: todas as facções, ganho por dia até 30 dias, previsão do próximo nível,
+                    aviso opcional; seção "reps" da Central; /farol reputacoes)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 16 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 17 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -555,6 +568,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Linha do tempo (janela / seção da Central) | 30 |
 | Onde está o item (janela / seção da Central, linha no tooltip) | 31 |
 | Busca na Central (caixa no topo, página de resultados) | 32 |
+| Reputações (janela / seção da Central) | 33 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

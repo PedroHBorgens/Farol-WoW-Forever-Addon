@@ -83,6 +83,31 @@ local function WhereData(H)
     for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 40 * 86400, b = { [7201] = i }, k = {}, e = {} } end
 end
 
+-- 3.41: reputações com muitas facções, nomes compridos, números grandes, grupos fechados e 14 dias de ganhos.
+local function RepFactions(H)
+    local list = { { name = "Grupo", header = true }, { name = "Fechado", header = true, collapsed = true }, { name = "Outro", header = true, collapsed = true } }
+    local names = { "Irmandade dos Guardiões do Vale Esquecido do Norte", "Mercadores do Porto", "Ordem Antiga", "Os Esquecidos",
+        "Bandidos da Costa", "Liga dos Exploradores", "Círculo Verde", "Vigias da Fronteira" }
+    for i = 1, 20 do
+        local lv = (i % 8) + 1
+        list[#list + 1] = { name = names[(i - 1) % #names + 1] .. (i > 8 and (" " .. i) or ""), reaction = lv, min = 0,
+            max = i == 3 and 999999 or 21000, value = i == 3 and 999998 or 20999, id = 100 + i }
+    end
+    H.factions = list
+end
+local function RepData(H)
+    local db = H.ns.GetDB()
+    db.repLog, db.repWarn, db.repTip = true, true, true
+    RepFactions(H)
+    local d = {}
+    for i = 13, 0, -1 do
+        local f = {}
+        for id = 101, 120 do f[id] = { s = 0, e = (id == 101 and 99999 or 1) * (14 - i) } end
+        d[#d + 1] = { k = tonumber(os.date("%Y%m%d", os.time() - i * 86400)), f = f }
+    end
+    H.env.FarolCharDB.rep = { d = d }
+end
+
 local function Scenario(T, Mock, locale)
     local undo = LC.Install()
     local ok, err = pcall(function()
@@ -131,6 +156,15 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolWhereClear); check(H, "FarolWhere", "where clear asks")
         wbox:SetText("nada assim"); wbox._scripts.OnTextChanged(wbox, true); check(H, "FarolWhere", "where nothing found")
         wbox:SetText(""); wbox._scripts.OnTextChanged(wbox, true); H.env.FarolWhere:Hide()
+        open("reputacoes", "FarolRep") -- desligado
+        open("reputacoes", "FarolRep", function() RepData(H) end)
+        H:slash("reputacoes")
+        H:click(H.env.FarolRepRow3); check(H, "FarolRep", "rep at max-ish selected")
+        H:click(H.env.FarolRepRow2); check(H, "FarolRep", "rep long name selected")
+        H:click(H.env.FarolRepFilter2); check(H, "FarolRep", "rep rising")
+        H:click(H.env.FarolRepFilter3); check(H, "FarolRep", "rep week")
+        H:click(H.env.FarolRepClear); check(H, "FarolRep", "rep clear asks")
+        H:click(H.env.FarolRepFilter1); H.env.FarolRep:Hide()
         open("guardar", "FarolKeep", function()
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
@@ -158,7 +192,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -183,6 +217,10 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where off")
         E:slash("onde ligar"); E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where just turned on")
         E:slash("onde desligar")
+        E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps off")
+        E:slash("reputacoes ligar"); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps just turned on (nothing read)")
+        RepFactions(E); E.ns.Reputation.Sample(); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps first day")
+        E:slash("reputacoes desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
         local edb = E.ns.GetDB()
@@ -222,7 +260,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

@@ -179,6 +179,9 @@ local GROUPS = {
         { id = "summary", icon = "Interface\\Icons\\INV_Letter_15",
           get = function() local db = DB() return db and db.summary == true or false end,
           set = function(v) Call(ns.SetSummary, v) end },
+        { id = "reps", icon = "Interface\\Icons\\INV_Misc_Ribbon_01", -- 3.41
+          get = function() local db = DB() return db and db.repLog == true or false end,
+          set = function(v) if Mod("Reputation") then Call(ns.Reputation.SetEnabled, v) end end },
         { id = "colorblind", icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
           get = function() local db = DB() return db and db.colorblind == true or false end,
           set = function(v) Call(ns.SetColorblind, v) end },

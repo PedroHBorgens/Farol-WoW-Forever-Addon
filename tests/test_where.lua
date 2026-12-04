@@ -221,8 +221,8 @@ return {
         local E = Mock.new({ locale = "enUS" }); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
-        T.eq(E:text(tools[#tools]), "Where is the item...")
-        E:click(tools[#tools]); T.ok(E.env.FarolWhere:IsShown())
+        T.eq(E:text(tools[#tools - 1]), "Where is the item...")
+        E:click(tools[#tools - 1]); T.ok(E.env.FarolWhere:IsShown())
         E:slash("where on"); T.eq(E.env.FarolDB.itemWhere, true)
         E:slash("where tooltip maybe"); T.has(E:lastMsg(), "usage: /farol where")
         E:slash("where wool"); T.has(E:lastMsg(), 'no noted item with "wool".')

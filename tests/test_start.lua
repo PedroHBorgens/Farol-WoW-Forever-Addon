@@ -58,10 +58,11 @@ return {
             elseif id == "where" then return db.itemWhere
             elseif id == "sources" then return db.sources
             elseif id == "summary" then return db.summary
+            elseif id == "reps" then return db.repLog
             elseif id == "colorblind" then return db.colorblind end
         end
         local ids = { "combat", "qrec", "goals", "keep", "where", "pause", "water", "supply", "qready", "goldh", "xph", "tasks",
-                      "timeline", "sources", "summary", "colorblind" }
+                      "timeline", "sources", "summary", "reps", "colorblind" }
         T.eq(#page(H).rows, #ids, "one row per feature")
         for _, id in ipairs(ids) do
             local r = row(H, id); T.ok(r, id)
@@ -79,7 +80,7 @@ return {
         -- menu sincronizado: ligar a origem do XP aqui marca a caixinha da aba Geral
         H:click(row(H, "sources").button)
         T.eq(db.sources, true); T.has(chat(H), "de onde vem o XP e o ouro")
-        T.has(H:text(page(H).count), "de 16 ligadas")
+        T.has(H:text(page(H).count), "de 17 ligadas")
     end },
 
     { "turn on the recommended: only turns things on, says how many, Undo puts them back", function(T, Mock)
@@ -115,7 +116,7 @@ return {
         H:slash("hub start")
         T.eq(H:text(page(H).intro.title), "Getting started"); T.eq(H:text(H.env.FarolHubNavstart.text), "Getting started")
         T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(H:text(row(H, "combat").button), "Turn on")
-        T.eq(H:text(page(H).rec), "Turn on the recommended"); T.has(H:text(page(H).count), " of 16 on")
+        T.eq(H:text(page(H).rec), "Turn on the recommended"); T.has(H:text(page(H).count), " of 17 on")
         H.ns.Combat.SetEnabled = function() error("boom") end
         H:click(row(H, "combat").button) -- não quebra
         T.eq(H:text(row(H, "combat").button), "Turn on")
@@ -141,7 +142,7 @@ return {
         H:click(page(H).rec); H:click(page(H).undo); T.ok(pcall(H.ns.Start.Undo)); T.eq(db.items.goldh, false)
         -- a contagem nunca passa do total, mesmo com leitura que dá erro
         H.ns.Start.GROUPS[1].list[1].get = function() error("bloqueado") end
-        local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 16)
+        local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 17)
         T.ok(pcall(H.ns.Hub.Refresh)); T.has(H:text(row(H, "combat").desc), "desligado")
         -- esconder e mostrar a Central no meio
         H.env.FarolHub:Hide(); T.ok(pcall(H.ns.Start.Toggle, "goldh")); T.eq(db.items.goldh, true)

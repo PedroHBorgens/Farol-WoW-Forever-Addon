@@ -9,7 +9,8 @@
       (20 reinos x 60 personagens; até 600 itens diferentes nas bolsas e no banco, 30 vestidos; só os próprios)
   FarolDB.whereNames[id] = { n = nome (<= 40 letras), q = qualidade, t = quando foi visto } (máx. 4000, os mais recentes)
 
-  Desligado até o jogador ligar (regra 8: db.itemWhere; a linha no tooltip do item é outra opção, db.itemWhereTip).
+  Sempre ligado (decisão do dono, 3.41.1: não há como desligar e não está nos Primeiros passos); a linha no tooltip
+  do item é uma opção à parte, desligada (db.itemWhereTip).
   Só lê: o banco só é lido enquanto o próprio jogador o deixa aberto; nunca move, usa ou vende itens; nada é enviado
   e não há pedido ao servidor. Tudo é validado ao carregar.
 ]]
@@ -36,9 +37,8 @@ local STRINGS = {
     pt = {
         help_where     = "  /farol onde [item]    - onde está o item: bolsas, banco e vestido de todos os personagens",
         tool_where     = "Onde está o item...",   tool_where_desc = "bolsas e banco de todos os personagens",
-        news_where     = "Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens — desligado (ligue em /farol onde)",
+        news_where     = "Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (/farol onde)",
         hub_where      = "Onde está o item",
-        st_where       = "Onde está o item",      st_where_d = "bolsas e banco de todos",
         hub_forget_where = "%d itens anotados",   hub_forget_where_1 = "1 item anotado",
         wh_title       = "Onde está o item",
         wh_sub         = "bolsas, banco e vestido de todos os personagens",
@@ -61,13 +61,8 @@ local STRINGS = {
         wh_bank_note   = "O banco só é lido quando você o abre. Abra-o uma vez em cada personagem.",
         wh_opts_title  = "Opções",
         wh_tip_opt     = "Mostrar onde está no tooltip dos itens",
-        wh_turn_on     = "Ligar registro",        wh_turn_off = "Desligar registro",
         wh_clear       = "Apagar anotações",
         wh_clear_ask   = "Apagar %d personagens?", wh_clear_ask_1 = "Apagar 1 personagem?",
-        wh_off_title   = "Onde está o item (desligado)",
-        wh_off_text    = "Anota o que cada personagem tem nas bolsas, no banco e vestido, para você procurar um item em todos.\nSó o número e a quantidade de cada item, só no seu computador. Nada é anotado até você ligar.",
-        wh_on          = "onde está o item: ligado. Abra o banco uma vez em cada personagem para ele entrar na busca.",
-        wh_off         = "onde está o item: desligado (o que já foi anotado continua lá).",
         wh_cleared     = "onde está o item: anotações apagadas.",
         wh_tip_on      = "onde está o item no tooltip dos itens: ligado.",
         wh_tip_off     = "onde está o item no tooltip dos itens: desligado.",
@@ -77,16 +72,15 @@ local STRINGS = {
         wh_chat_none   = "nenhum item com \"%s\" anotado.",
         wh_chat_more   = "... e mais %d itens (veja na janela: /farol onde).",
         wh_chat_more_1 = "... e mais 1 item (veja na janela: /farol onde).",
-        wh_off_hint    = "onde está o item está desligado: /farol onde ligar",
-        wh_usage       = "uso: /farol onde [item||ligar||desligar||tooltip||limpar]",
+        wh_always      = "onde está o item fica sempre ligado; só a linha no tooltip do item é opcional (/farol onde tooltip).",
+        wh_usage       = "uso: /farol onde [item||tooltip||limpar]",
         wh_unknown     = "item %d",
     },
     en = {
         help_where     = "  /farol where [item]   - where is the item: bags, bank and equipped of all your characters",
         tool_where     = "Where is the item...",  tool_where_desc = "bags and bank of all your characters",
-        news_where     = "Where is the item: search an item in the bags, bank and equipped gear of all your characters — off (turn it on in /farol where)",
+        news_where     = "Where is the item: search an item in the bags, bank and equipped gear of all your characters (/farol where)",
         hub_where      = "Where is the item",
-        st_where       = "Where is the item",     st_where_d = "bags and bank of everyone",
         hub_forget_where = "%d noted items",      hub_forget_where_1 = "1 noted item",
         wh_title       = "Where is the item",
         wh_sub         = "bags, bank and equipped of all characters",
@@ -109,13 +103,8 @@ local STRINGS = {
         wh_bank_note   = "The bank is only read while you have it open. Open it once on each character.",
         wh_opts_title  = "Options",
         wh_tip_opt     = "Show where it is in item tooltips",
-        wh_turn_on     = "Turn on",               wh_turn_off = "Turn off",
         wh_clear       = "Clear notes",
         wh_clear_ask   = "Clear %d characters?",  wh_clear_ask_1 = "Clear 1 character?",
-        wh_off_title   = "Where is the item (off)",
-        wh_off_text    = "Notes what each character has in the bags, in the bank and equipped, so you can search an item on all of them.\nOnly the number and the amount of each item, only on your computer. Nothing is noted until you turn it on.",
-        wh_on          = "where is the item: on. Open the bank once on each character so it shows up in the search.",
-        wh_off         = "where is the item: off (what was already noted stays there).",
         wh_cleared     = "where is the item: notes cleared.",
         wh_tip_on      = "where is the item in item tooltips: on.",
         wh_tip_off     = "where is the item in item tooltips: off.",
@@ -125,8 +114,8 @@ local STRINGS = {
         wh_chat_none   = "no noted item with \"%s\".",
         wh_chat_more   = "... and %d more items (see the window: /farol where).",
         wh_chat_more_1 = "... and 1 more item (see the window: /farol where).",
-        wh_off_hint    = "where is the item is off: /farol where on",
-        wh_usage       = "usage: /farol where [item||on||off||tooltip||clear]",
+        wh_always      = "where is the item is always on; only the line in the item tooltip is optional (/farol where tooltip).",
+        wh_usage       = "usage: /farol where [item||tooltip||clear]",
         wh_unknown     = "item %d",
     },
 }
@@ -153,13 +142,13 @@ local function Clock()
     return ok and Int(t, 0, 4e9) or 0
 end
 
+-- Sempre ligado (3.41.1): só depende de os dados salvos já estarem carregados.
 function Where.Enabled()
-    local db = DB()
-    return db and db.itemWhere == true or false
+    return DB() ~= nil
 end
 local function TipOn()
     local db = DB()
-    return db and db.itemWhere == true and db.itemWhereTip == true or false
+    return db and db.itemWhereTip == true or false
 end
 
 ---------------------------------------------------------------------------
@@ -532,20 +521,6 @@ function Where.Refresh()
     if RefreshWindow then pcall(RefreshWindow) end
 end
 
-function Where.SetEnabled(value)
-    local db = DB()
-    if not db then return end
-    db.itemWhere = value == true
-    Print(db.itemWhere and T("wh_on") or T("wh_off"))
-    if db.itemWhere then
-        pcall(Where.ScanBags)
-        pcall(Where.ScanBank)
-        if db.itemWhereTip and ns.Keep then pcall(ns.Keep.HookTooltip) end
-    end
-    if ns.RefreshOptions then pcall(ns.RefreshOptions) end
-    Where.Refresh()
-end
-
 function Where.SetTip(value)
     local db = DB()
     if not db then return end
@@ -729,11 +704,6 @@ local function CreateWindow()
     frame.rows = {}
     for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
     -- Desligado / opções
-    frame.offText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.offText:SetJustifyH("LEFT"); frame.offText:SetJustifyV("TOP")
-    frame.toggle = CreateFrame("Button", "FarolWhereToggle", frame, "UIPanelButtonTemplate")
-    frame.toggle:SetSize(170, 22)
-    frame.toggle:SetScript("OnClick", function() Where.SetEnabled(not Where.Enabled()) end)
     frame.clear = CreateFrame("Button", "FarolWhereClear", frame, "UIPanelButtonTemplate")
     frame.clear:SetSize(170, 22)
     frame.clear:SetScript("OnClick", function(self)
@@ -762,7 +732,7 @@ local function HideAll(frame)
     for _, row in ipairs(frame.rows) do row:Hide() end
     frame.search:Hide()
     for _, b in ipairs(frame.filters) do b:Hide() end
-    frame.offText:Hide(); frame.toggle:Hide(); frame.clear:Hide(); frame.tip:Hide()
+    frame.clear:Hide(); frame.tip:Hide()
     local K = Kit()
     if K then K.ShowPanels(frame, false) end
 end
@@ -833,24 +803,11 @@ RefreshWindow = function()
     local K = Kit()
     frame.title:SetText(T("wh_title"))
     if frame.farolInHub then frame.title:Hide() else frame.title:Show() end
-    frame.toggle:SetText(Where.Enabled() and T("wh_turn_off") or T("wh_turn_on"))
     if not frame.clear.farolAsk then frame.clear:SetText(T("wh_clear")) end
     HideAll(frame)
     local top = frame.farolInHub and -10 or -44
-    if not Where.Enabled() or not K then
-        frame.offText:ClearAllPoints(); frame.offText:SetPoint("TOPLEFT", 30, top - 40); frame.offText:SetWidth(700)
-        frame.offText:SetText(T("wh_off_text")); frame.offText:Show()
-        if K then
-            local p = K.Panel(frame, "off", 10, top, 750, 150)
-            for _, part in ipairs(p.parts) do part:Show() end
-            p.title:SetText(T("wh_off_title")); p.sub:SetText("")
-        end
-        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
-        return
-    end
+    if not K then return end
     K.ShowPanels(frame, true)
-    local off = frame.farolPanels and frame.farolPanels.off
-    if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Lista
     local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
     list.title:SetText(T("wh_title")); list.sub:SetText(T("wh_sub"))
@@ -912,8 +869,7 @@ RefreshWindow = function()
     frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", SIDE_X + 10, top - 322)
     frame.tip.label:SetText(T("wh_tip_opt"))
     frame.tip:SetChecked(TipOn()); frame.tip:Show()
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 420); frame.clear:Show()
-    frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.clear:Show()
 end
 
 function Where.ToggleWindow()
@@ -948,18 +904,14 @@ function Where.HandleCommand(rest)
     local action = WORDS[string.lower(word or "")]
     if rest == "" then
         Where.ToggleWindow()
-    elseif action == "on" and tail == "" then
-        Where.SetEnabled(true)
-    elseif action == "off" and tail == "" then
-        Where.SetEnabled(false)
+    elseif (action == "on" or action == "off") and tail == "" then
+        Print(T("wh_always"))
     elseif action == "clear" and tail == "" then
         Where.Clear()
     elseif action == "tip" then
         local value = SWITCH[string.lower(tail)]
         if tail == "" then value = not TipOn() end
         if value == nil then Print(T("wh_usage")) else Where.SetTip(value) end
-    elseif not Where.Enabled() then
-        Print(T("wh_off_hint"))
     else
         pcall(Where.ScanBags)
         local results = Where.Search(rest)

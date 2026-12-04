@@ -83,7 +83,6 @@ local DEFAULTS = {
     questRecord = false, -- registrar missões entregues (Completed.lua): regra 8, só o jogador liga
     combatLog = false, -- registro de combate (Combat.lua, 3.35): regra 8, só o jogador liga
     timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
-    itemWhere = false, -- onde está o item (Where.lua, 3.39): regra 8, só o jogador liga
     itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
     repLog = false,     -- reputações (Reputation.lua, 3.41): regra 8, só o jogador liga
     repWarn = false,    -- aviso ao subir de nível de reputação (Reputation.lua, 3.41)

@@ -250,7 +250,7 @@ local function Items(q, linkId)
         if linkId then return id == linkId and 1 or nil end
         return Score(name, q)
     end
-    if rawget(db, "itemWhere") == true and ns.Where and ns.Where.Search then
+    if ns.Where and ns.Where.Search then -- onde está o item: sempre ligado (3.41.1)
         local ok, list = pcall(ns.Where.Search, "", "")
         if ok and type(list) == "table" then
             for _, r in ipairs(list) do

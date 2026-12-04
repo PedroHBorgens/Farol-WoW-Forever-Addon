@@ -211,7 +211,8 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   (`PLAYER_LEVEL_UP`), masmorras (`Runs.Finish` → `Timeline.OnRun`), missões e tempo jogado (`GetTime`, no máx. 60 s
   por amostra). Amostra a cada 10 s, no `PLAYER_ENTERING_WORLD` e no `PLAYER_LOGOUT`. Relógio: `Timeline.clock` (testes)
   ou `time`. Comando `/farol linha` (`historico` já é o histórico de avisos).
-- **Onde está o item (3.39, Where.lua):** `db.itemWhere` + `db.itemWhereTip` (desligados) e `FarolDB.whereChars[reino][nome]
+- **Onde está o item (3.39, Where.lua):** **sempre ligado** (decisão do dono, 3.41.1: sem opção `itemWhere`, sem
+  botão/comando de desligar, fora dos Primeiros passos; `itemWhere` salvo é descartado) + `db.itemWhereTip` (desligado) e `FarolDB.whereChars[reino][nome]
   = { t, kt?, b = {[id] = qtd}, k = {...}, e = {...} }` (bolsas/banco/vestido; 20 reinos × 60 nomes, 600 itens por
   mapa, 30 vestidos; banco sem `kt` = nunca visto e é descartado) + `whereNames[id] = { n ≤ 40, q?, t }` (máx. 4000, os
   mais recentes). Bolsas por `ns.ReadBagSlot` 2 s depois de `BAG_UPDATE`/`PLAYER_EQUIPMENT_CHANGED`; banco só entre
@@ -284,7 +285,7 @@ Farol/
   Sources.lua       de onde vem o XP e o ouro (opção "sources", desligada; tooltips XP/ouro, resumo, /farol origem)
   Timeline.lua      linha do tempo (3.38, desligada: um resumo por dia até 90 dias — ouro da conta, origens, níveis,
                     masmorras; janela/seção "timeline" da Central; /farol linha)
-  Where.lua         onde está o item (3.39, desligado: bolsas, banco e vestido de cada personagem anotados; busca,
+  Where.lua         onde está o item (3.39, sempre ligado desde a 3.41.1: bolsas, banco e vestido de cada personagem anotados; busca,
                     filtros, linha opcional no tooltip do item; seção "where" da Central; /farol onde)
   Reputation.lua    reputações (3.41, desligado: todas as facções, ganho por dia até 30 dias, previsão do próximo nível,
                     aviso opcional; seção "reps" da Central; /farol reputacoes)
@@ -293,7 +294,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 17 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 16 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)

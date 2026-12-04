@@ -24,7 +24,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
 - **Tasks** — daily and weekly lists that reset on their own · **Notes** — an account notepad · **Kept items** — materials you save for later, with a reason and reminders.
 - **Search** (*on*) — a box at the top of the hub that searches everything in Farol (sections, options, items, notes, tasks, quests, characters, commands) and takes you straight there; features that start off show **Turn on** right in the result.
-- **Where is the item** (*starts off*) — search an item in the bags, bank and equipped gear of all your characters; optional line in the item tooltip.
+- **Where is the item** (*always on*) — search an item in the bags, bank and equipped gear of all your characters; optional line in the item tooltip.
 - **Reputations** (**new**, *starts off*) — every faction with today's and this week's gains, a 14-day chart and how many days to the next standing at your pace; optional notice on a new standing.
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
@@ -84,7 +84,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).
 - **Tarefas** — listas diárias e semanais que zeram sozinhas · **Anotações** — bloco de notas da conta · **Guardados** — materiais que você guarda para depois, com motivo e lembretes.
 - **Busca** (*ligada*) — caixa no topo da Central que procura em tudo do Farol (seções, opções, itens, anotações, tarefas, missões, personagens, comandos) e leva direto ao lugar; funções que vêm desligadas mostram **Ligar** no próprio resultado.
-- **Onde está o item** (*vem desligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens; linha opcional no tooltip do item.
+- **Onde está o item** (*sempre ligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens; linha opcional no tooltip do item.
 - **Reputações** (**novo**, *vem desligado*) — todas as facções com o que subiu hoje e na semana, gráfico de 14 dias e em quantos dias chega ao próximo nível pelo seu ritmo; aviso opcional ao subir de nível.
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
 - **Combates** (*vem desligado*) — veja abaixo.

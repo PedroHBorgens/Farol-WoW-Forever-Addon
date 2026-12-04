@@ -2,6 +2,12 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.41.1 — Where is the item always on
+- **Where is the item** is now always on (owner's decision): it notes bags, bank (only while open) and equipped gear
+  without having to turn it on, there is no switch to turn it off (`/farol where on|off` only says it is always on) and
+  it left Getting started (back to 16 features). The line in the item tooltip is still an option, off. An old saved
+  `itemWhere` is dropped on load.
+
 ## 3.41.0 — Reputations
 - New **Reputations** (off until you turn it on): every faction of the character's reputation panel with its standing,
   a progress bar colored by standing, progress, today's gain and, at the pace of the days your reputation went up, the

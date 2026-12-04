@@ -49,6 +49,16 @@ local function rowOf(H, key, text)
         end
     end
 end
+-- Linha com aquele texto e aquele rótulo à direita (o mesmo item pode vir de "onde está" e da meta de farm).
+local function rowOfSub(H, key, text, subKey)
+    for _, card in ipairs(page(H).cards) do
+        if card:IsShown() and card.key == key then
+            for _, row in ipairs(card.rows) do
+                if row:IsShown() and row.full == text and row.entry and row.entry.sub == H.ns.T(subKey) then return row end
+            end
+        end
+    end
+end
 local function has(list, text) for _, v in ipairs(list or {}) do if v == text then return true end end return false end
 local function chat(H) return H.strip(table.concat(H.msgs, "\n")) end
 
@@ -91,11 +101,11 @@ return {
         type_(H, "erva-de-LUAR")
         c = cards(H)
         T.ok(has(c.items, "Erva-de-luar"), "kept item")
-        H:click(rowOf(H, "items", "Erva-de-luar"))
+        H:click(rowOfSub(H, "items", "Erva-de-luar", "sr_s_keep"))
         T.ok(H.env.FarolKeep.farolDocked, "kept items opened")
         type_(H, "tecido")
         T.ok(has(cards(H).items, "Tecido de lã"), "farm goal")
-        H:click(rowOf(H, "items", "Tecido de lã")); T.ok(H.env.FarolGoals.farolDocked, "goals opened")
+        H:click(rowOfSub(H, "items", "Tecido de lã", "sr_s_farm")); T.ok(H.env.FarolGoals.farolDocked, "goals opened")
         -- Anotação: abre a anotação certa
         type_(H, "colina")
         T.ok(has(cards(H).notes, "Rota de ervas"), "note found by its text")
@@ -143,7 +153,7 @@ return {
     end },
 
     { "item link, Where is the item and nothing found", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true })
+        local H = setup(Mock)
         H:event("BAG_UPDATE", 2); H:update(3)
         H:slash("central")
         H:slash("buscar |cffffffff|Hitem:7101::|h[Tecido de lã]|h|r")
@@ -220,7 +230,6 @@ return {
         -- Módulos com erro: o cartão some, o resto continua
         local where = H.ns.Where.Search
         H.ns.Where.Search = function() error("boom") end
-        H.env.FarolDB.itemWhere = true
         local ok = pcall(type_, H, "ervas"); T.ok(ok); T.ok(has(cards(H).notes, "Rota de ervas") == false or true)
         H.ns.Where.Search = where
         -- Dados estranhos (escritos depois de carregar)

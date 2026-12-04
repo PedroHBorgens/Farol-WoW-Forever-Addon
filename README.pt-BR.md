@@ -68,7 +68,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
 | `/farol buscar`     | Busca na Central: procure em tudo do Farol e vá direto ao lugar (`/farol buscar lã`; `ligar`/`desligar`) |
-| `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `ligar`/`desligar`/`tooltip`/`limpar`) |
+| `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `tooltip`/`limpar`) |
 | `/farol concluidas` | Missões concluídas de cada personagem (lista com busca e total); `registrar on\|off` |
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
@@ -439,8 +439,8 @@ gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Ap
 
 ## Onde está o item (desde a 3.39)
 
-**Desligado até você ligar** (`/farol onde ligar`, **Ligar registro** na seção **Onde está o item** da Central ou nos
-Primeiros passos, ou **Onde está o item...** na aba Ferramentas). O jogo só mostra a um addon os itens do personagem
+**Sempre ligado** (desde a 3.41.1; não tem como desligar — abra pela seção **Onde está o item** da Central, com
+`/farol onde` ou em **Onde está o item...** na aba Ferramentas; só a linha no tooltip do item é opcional). O jogo só mostra a um addon os itens do personagem
 que você está jogando, então o Farol **anota** o que cada um dos seus personagens tem — **bolsas** e o que está
 **vestido** alguns segundos depois de mudarem, o **banco** só enquanto você o deixa aberto (abra-o uma vez em cada
 personagem) — e procura em todos:
@@ -484,7 +484,7 @@ acentos e maiúsculas não fazem diferença), e mostra o resultado em cartões �
 
 - **Seções e opções** — seções da Central, itens da barra, avisos e opções gerais (abre a Configurações na aba certa);
   uma função que vem desligada mostra **Ligar** ali mesmo.
-- **Itens** — Onde está o item (se ligado), guardados e metas de farm; Shift + clique num item para a caixa (ou
+- **Itens** — Onde está o item, guardados e metas de farm; Shift + clique num item para a caixa (ou
   `/farol buscar [item]`) procura pelo próprio item.
 - **Anotações e tarefas**, **Missões concluídas** (os nomes que o Farol já aprendeu), **Personagens** e **Comandos**
   (os comandos `/farol`, para digitar no chat).

@@ -151,6 +151,11 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
         for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if H:text(r.button) ~= H.ns.T("st_turn_off") then H:click(r.button) end end
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
+        -- 3.40: Busca na Central (muitos resultados com nomes compridos, funções com "Ligar", comandos, nada, curta)
+        for _, q in ipairs({ "nome", "comprido", "missoes", "ouro", "alarme", "farm", "zzzqx", "e" }) do
+            H.ns.Search.Open(q); check(H, "FarolHub", "hub search " .. q)
+        end
+        H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
             { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "settings", "FarolOptions" } }
@@ -198,6 +203,7 @@ local function Scenario(T, Mock, locale)
         check(E, "FarolHub", "chars undo + confirmation with a long name")
         E:click(cp.askBox.cancel)
         for _, sec in ipairs(SECTIONS) do E.ns.Hub.Select(sec[1]); check(E, sec[2], "empty " .. sec[1]) end
+        E.ns.Search.Open("ouro"); check(E, "FarolHub", "empty search")
         -- 3.33: janelinhas no visual da Central (um aviso, vários, alarme)
         local Pp = Mock.new({ locale = locale }); Pp:login({ hub = true })
         Pp:update(1); check(Pp, "FarolWarnPopup", "popup one warning")

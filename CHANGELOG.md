@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.40.0 — Hub search
+- New **Hub search** (on — approved by the owner; Menu > General > "Hub search" or `/farol search off` turns it off): a
+  box at the top of the Farol hub searches, as you type, everything Farol already has — sections and options (bar items,
+  warnings, general options; features that start off show **Turn on**), items (Where is the item, kept items, farm
+  goals; also by item link), notes and tasks, completed quests (learned names), characters and `/farol` commands —
+  in cards of up to 5 lines; a click goes to the section, the right Settings tab, the note or the filtered list.
+- Accents and capital letters make no difference; Esc clears the box. `/farol search <text>` (`/farol buscar`) opens
+  the hub with the result, or answers in chat in the simple style.
+- Read-only: the search lives only in memory, nothing is sent and there are no requests to the server. New option
+  `hubSearch` (validated on load). New CurseForge image 32.
+
 ## 3.39.0 — Where is the item
 - New **Where is the item** (off until you turn it on): Farol notes the bags and equipped gear of each of your
   characters (a couple of seconds after they change) and the bank (only while you have it open), and searches all of

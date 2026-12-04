@@ -951,4 +951,28 @@ navs = _navs
 page("farol-31-where-is-the-item", f'<div style="display:flex;justify-content:center;margin-top:30px">{wh_html}</div>',
      "Where is the item: bags and bank of all your characters", "Onde está o item: bolsas e banco de todos os seus personagens",
      HCSS + TCSS + WHCSS)
+# 32. Hub search (3.40): a box at the top of the hub; results in cards that take you there
+SRCSS = """.hsb{position:absolute;left:62px;top:14px;width:230px;border:1px solid #6b5a35;border-radius:3px;background:#050403;color:#fff;font-size:13px;padding:3px 8px;z-index:3}
+.hsb b{color:#ffd100;font-weight:normal}.srh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px}.srh b{color:#ffd75a;font:bold 17px 'DejaVu Serif',serif}
+.sr{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 4px;border-bottom:1px solid #ffffff10}
+.sr .ic2{font-family:'Noto Color Emoji';font-size:14px}.sr .s{color:#a89a78;font-size:11px}.sr .on{color:#5fd35f;font-size:11px}
+.srm{color:#a89a78;font-size:11px;margin:4px 0 0 32px}.hub{height:640px!important}"""
+def srow(icon, name, sub="", btn=None, on=False):
+    right = f'<span class="bt">{btn}</span>' if btn else (f'<span class="on">on</span>' if on else f'<span class="s">{sub}</span>')
+    return f'<div class="sr"><span class="ic2">{icon}</span><span>{name}</span>{right}</div>'
+def scard(title, count, rows, more=""):
+    return f'<div class="hpan" style="margin:0"><h4>{title}<small>{count}</small></h4>' + "".join(rows) + (f'<div class="srm">{more}</div>' if more else "") + '</div>'
+sr_main = ('<div class="hmain" style="display:block"><div class="srh"><b>Search: "quest"</b><span class="dim">14 results</span></div><div class="g2">'
+    + scard("Sections and options", "8", [srow("📜", "Quests", "hub section"), srow("📜", "Completed quests", btn="Turn on"), srow("📜", "Quests ready", on=True),
+        srow("📒", "Quests (log)", "Settings: Bar"), srow("🔔", "Quest log from", "Settings: Warnings")], "and 3 more")
+    + scard("Completed quests", "2", [srow("📖", "The Old Mill Quest", "quest 1204"), srow("📖", "A Quest for the Weaver", "quest 1311")])
+    + scard("Notes and tasks", "2", [srow("📒", "Quest chain in the swamp", "Note"), srow("📋", "Daily quest at the camp", "Task")])
+    + scard("Commands", "2", [srow("📝", "/farol quests", "quest log and ready quests"), srow("📝", "/farol completed", "completed quests of each character")])
+    + '</div></div>')
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+sr_html = hub_small("", sr_main, scale=.82).replace('<div class="htop">', '<div class="hsb">quest<b>|</b></div><div class="htop">', 1)
+navs = _navs
+page("farol-32-hub-search", f'<div style="display:flex;justify-content:center;margin-top:30px">{sr_html}</div>',
+     "Search: find anything in Farol and go straight there", "Busca: ache qualquer coisa no Farol e vá direto ao lugar",
+     HCSS + TCSS + SCSS + STCSS.replace(".hub{height:700px!important}", "") + SRCSS)
 print("pages ok")

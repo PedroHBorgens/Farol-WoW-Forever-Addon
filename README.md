@@ -66,6 +66,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol dungeon`    | Your last 10 dungeons and raids: time, XP, gold, loot, deaths (`/farol run`) |
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
+| `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `on`/`off`/`tooltip`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
@@ -448,6 +449,23 @@ Only the item number and the amount (plus the item name), only your own characte
 auction house are not read (that would need requests to the server). **Clear notes** (asks first) deletes it all, and
 forgetting a character also forgets what was noted from it.
 
+## Hub search (since 3.40)
+
+**On** (it is a hub tool; turn it off in Menu > General > "Hub search" or with `/farol search off`). A box at the top of
+the Farol hub searches everything Farol already has, as you type (2 letters or more; accents and capital letters make no
+difference), and shows the results in cards — a click takes you there:
+
+- **Sections and options** — hub sections, bar items, warnings and general options (it opens Settings on the right
+  tab); a feature that starts off shows **Turn on** right there.
+- **Items** — Where is the item (when on), kept items and farm goals; Shift-click an item into the box (or
+  `/farol search [item]`) to search by the item itself.
+- **Notes and tasks**, **Completed quests** (the names Farol has learned), **Characters** and **Commands** (the
+  `/farol` commands, to type in chat).
+
+Up to 5 lines per card ("and N more"). Esc clears the box. `/farol search wool` opens the hub with the result; with the
+simple style it answers in chat. The search lives only in memory: nothing is saved, nothing is sent and there are no
+requests to the server.
+
 ## Daily and weekly tasks
 
 Your own checklist of things to do, per character (up to 10): open it with `/farol task` or **Tasks...** in the
@@ -486,6 +504,7 @@ everything in one panel, the **Farol hub**. Since 3.28 a **new install** starts 
 used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or Menu > General > "Detailed style (Farol
 hub)"); `/farol hub off` or the **Simple style** button goes back.
 
+- A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
   Kept items · Where is the item · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or

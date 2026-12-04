@@ -196,6 +196,11 @@ local function State(f)
     return ok and on == true
 end
 
+function Start.IsOn(id) -- 3.40: a Busca na Central mostra "ligado" / "Ligar"
+    local f = BY_ID[id]
+    return f ~= nil and State(f)
+end
+
 function Start.Count()
     local on, total = 0, 0
     for _, group in ipairs(GROUPS) do

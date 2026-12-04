@@ -1446,6 +1446,8 @@ local function CreateHub()
     frame.medal:SetSize(28, 28)
     frame.medal:SetPoint("LEFT", frame.topBack, "LEFT", 8, 0)
     frame.medal:SetTexture("Interface\\AddOns\\Farol\\Media\\Farol") -- arquivo do ícone (ns.ICON é o código do chat)
+    -- Busca na Central (3.40, Search.lua): caixa no topo, à esquerda do título; o resultado é uma página própria.
+    if ns.Search then ns.Search.BuildBox(frame) end
     frame.version = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     frame.version:SetPoint("TOPRIGHT", -300, -28)
     frame.lang = ns.CreateDropdown(frame, "FarolHubLang", 86, function()
@@ -1520,6 +1522,12 @@ local function CreateHub()
     frame.pages.profs:SetPoint("TOPLEFT", 0, 0)
     frame.pages.profs:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
     BuildProfs(frame.pages.profs)
+    if ns.Search then
+        frame.pages.search = CreateFrame("Frame", nil, frame.content)
+        frame.pages.search:SetPoint("TOPLEFT", 0, 0)
+        frame.pages.search:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+        ns.Search.Build(frame.pages.search)
+    end
     if ns.Start then
         frame.pages.start = CreateFrame("Frame", nil, frame.content)
         frame.pages.start:SetPoint("TOPLEFT", 0, 0)
@@ -1616,11 +1624,19 @@ function Hub.Refresh()
     if current == "home" then pcall(RefreshHome, hub.pages.home)
     elseif current == "chars" then pcall(RefreshChars, hub.pages.chars)
     elseif current == "profs" then pcall(RefreshProfs, hub.pages.profs)
-    elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start) end
+    elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start)
+    elseif current == "search" and ns.Search and hub.pages.search then pcall(ns.Search.Refresh, hub.pages.search) end
+    if ns.Search then pcall(ns.Search.RefreshBox, hub) end
 end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
 function Hub.Select(key)
+    if key == "search" and hub and hub.pages.search then -- 3.40: página da busca (fora da barra lateral)
+        if docked then Release(docked, true) end
+        current = "search"
+        Hub.Refresh()
+        return
+    end
     local section = BY_KEY[key]
     if not section or not hub then return end
     if docked and (not section.frame or docked:GetName() ~= section.frame) then Release(docked, true) end
@@ -1652,6 +1668,9 @@ function Hub.Open(key)
     Hub.openedThisSession = true
     Hub.Select(key or "home")
 end
+
+function Hub.Current() return hub and hub:IsShown() and current or nil end
+function Hub.Frame() return hub end
 
 function Hub.Toggle()
     if hub and hub:IsShown() then hub:Hide() else Hub.Open("home") end

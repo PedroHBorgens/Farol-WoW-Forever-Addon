@@ -68,7 +68,7 @@ end
 -- 3.39: onde está o item com vários personagens (nomes compridos), números grandes e itens de nome comprido.
 local function WhereData(H)
     local db = H.ns.GetDB()
-    db.itemWhere, db.itemWhereTip = true, true
+    db.itemWhereTip = true
     H.items[7201] = { "Tecido de lã", 1, 10 }; H.items[7202] = { "Rolo de tecido de lã pesado", 1, 40 }
     H.items[7203] = { "Capa de lã reforçada do caçador", 3, 500 }
     H.items[7204] = { "Item Com Um Nome Bem Comprido Demais Aqui", 4, 500 }
@@ -146,7 +146,7 @@ local function Scenario(T, Mock, locale)
         open("linha 90", "FarolTimeline")
         open("linha 60", "FarolTimeline", function() H.env.FarolDB.sources = false end)
         H.env.FarolDB.sources = true
-        open("onde", "FarolWhere") -- desligado
+        open("onde", "FarolWhere") -- sempre ligado (3.41.1): só as bolsas deste personagem
         open("onde", "FarolWhere", function() WhereData(H) end)
         H:slash("onde"); local wbox = H.env.FarolWhereSearch
         wbox:SetText("lã"); wbox._scripts.OnTextChanged(wbox, true)
@@ -214,9 +214,7 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
         E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
         E:slash("linha desligar")
-        E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where off")
-        E:slash("onde ligar"); E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where just turned on")
-        E:slash("onde desligar")
+        E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where (new install, little noted)")
         E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps off")
         E:slash("reputacoes ligar"); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps just turned on (nothing read)")
         RepFactions(E); E.ns.Reputation.Sample(); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps first day")

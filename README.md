@@ -67,7 +67,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
-| `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `on`/`off`/`tooltip`/`clear`) |
+| `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
@@ -434,8 +434,8 @@ saved while it is off; turning it off keeps what was saved, and **Clear history*
 
 ## Where is the item (since 3.39)
 
-**Off until you turn it on** (`/farol where on`, **Turn on** in the hub's **Where is the item** section or in Getting
-started, or **Where is the item...** in the Tools tab). The game only shows an add-on the items of the character you
+**Always on** (since 3.41.1; it has no off switch — open it in the hub's **Where is the item** section, with
+`/farol where` or with **Where is the item...** in the Tools tab; only the line in the item tooltip is optional). The game only shows an add-on the items of the character you
 are playing, so Farol **notes** what each of your characters has — **bags** and **equipped** gear a couple of seconds
 after they change, the **bank** only while you have it open (open it once on each character) — and searches all of them:
 
@@ -478,7 +478,7 @@ difference), and shows the results in cards — a click takes you there:
 
 - **Sections and options** — hub sections, bar items, warnings and general options (it opens Settings on the right
   tab); a feature that starts off shows **Turn on** right there.
-- **Items** — Where is the item (when on), kept items and farm goals; Shift-click an item into the box (or
+- **Items** — Where is the item, kept items and farm goals; Shift-click an item into the box (or
   `/farol search [item]`) to search by the item itself.
 - **Notes and tasks**, **Completed quests** (the names Farol has learned), **Characters** and **Commands** (the
   `/farol` commands, to type in chat).

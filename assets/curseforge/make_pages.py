@@ -812,11 +812,11 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 17 on</span></div>'
-    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:29%"></span></div></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 16 on</span></div>'
+    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:31%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
-        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready"), fx("🔍", "Where is the item", "bags and bank of everyone")])
+        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready")])
     + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
         fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
     + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),

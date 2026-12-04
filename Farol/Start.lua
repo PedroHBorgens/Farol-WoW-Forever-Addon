@@ -148,9 +148,6 @@ local GROUPS = {
               if (db.keepMerchant == true) ~= v then Call(ns.Keep.SetOption, "keepMerchant", v) end
               if (db.keepReady == true) ~= v then Call(ns.Keep.SetOption, "keepReady", v) end
           end },
-        { id = "where", icon = "Interface\\Icons\\INV_Misc_Spyglass_02", -- 3.39
-          get = function() local db = DB() return db and db.itemWhere == true or false end,
-          set = function(v) if Mod("Where") then Call(ns.Where.SetEnabled, v) end end },
     } },
     { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),

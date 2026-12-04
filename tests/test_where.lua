@@ -51,24 +51,23 @@ end
 local function chat(H) return H.strip(table.concat(H.msgs, "\n")) end
 
 return {
-    { "off by default: nothing is noted, the window explains it and the command says how to turn it on", function(T, Mock)
+    { "always on (owner's decision, 3.41.1): notes right away, no switch, no window button; only the tooltip is optional", function(T, Mock)
         local H = setup(Mock)
-        T.eq(H.env.FarolDB.itemWhere, false); T.eq(H.env.FarolDB.itemWhereTip, false)
-        H:event("BAG_UPDATE", 0); H:update(5)
-        H.bankSlots = { [-1] = 28 }; H.bagItems[-1] = { [1] = { WOOL, 40 } }; H:event("BANKFRAME_OPENED"); H:event("BANKFRAME_CLOSED")
-        T.eq(next(data(H)), nil, "nothing noted while off")
-        H:slash("onde lã"); T.has(H:lastMsg(), "onde está o item está desligado: /farol onde ligar")
-        H:slash("onde"); local win = H.env.FarolWhere
-        T.ok(win:IsShown()); T.has(H:text(win.offText), "Nada é anotado até você ligar")
-        T.eq(H:text(H.env.FarolWhereToggle), "Ligar registro")
-        H:click(H.env.FarolWhereToggle); T.eq(H.env.FarolDB.itemWhere, true)
-        T.has(chat(H), "onde está o item: ligado"); T.ok(H.env.FarolWhereSearch:IsShown())
-        local entry = me(H); T.eq(entry.b[WOOL], 12, "bags read right away"); T.eq(entry.e[CLOAK], 1, "equipped too")
+        T.eq(rawget(H.ns.GetDB(), "itemWhere"), nil, "there is no on/off option anymore")
+        T.eq(H.env.FarolDB.itemWhereTip, false, "the tooltip line still starts off")
+        local entry = me(H); T.eq(entry.b[WOOL], 12, "bags noted without turning anything on"); T.eq(entry.e[CLOAK], 1, "equipped too")
         T.eq(entry.kt, nil, "bank not read: it is closed")
+        H:slash("onde desligar"); T.has(H:lastMsg(), "onde está o item fica sempre ligado")
+        H:slash("onde ligar"); T.has(H:lastMsg(), "fica sempre ligado")
+        H:slash("onde"); local win = H.env.FarolWhere
+        T.ok(win:IsShown()); T.ok(H.env.FarolWhereSearch:IsShown()); T.eq(H.env.FarolWhereToggle, nil, "no turn off button")
+        -- um "itemWhere = false" salvo por uma versão antiga é descartado e não desliga nada
+        local O = setup(Mock, nil, { itemWhere = false })
+        T.eq(rawget(O.ns.GetDB(), "itemWhere"), nil); T.eq(me(O).b[WOOL], 12)
     end },
 
     { "bags, equipped and bank (only while open) are noted; search by part of the name; chat lines", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true })
+        local H = setup(Mock)
         local entry = me(H)
         T.eq(entry.b[WOOL], 12); T.ok(entry.b[9001], "other bag items too"); T.eq(entry.e[CLOAK], 1)
         T.eq(rawget(H.ns.GetDB(), "whereNames")[WOOL].n, "Tecido de lã")
@@ -98,7 +97,7 @@ return {
     end },
 
     { "other characters: totals, the item opens a line per character, filters, seen panel; English", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true }); others(H)
+        local H = setup(Mock); others(H)
         local name = H.ns.CurrentCharacter()
         H:slash("onde"); local box = H.env.FarolWhereSearch
         box:SetText("lã"); box._scripts.OnTextChanged(box, true)
@@ -119,16 +118,16 @@ return {
         T.eq(txt(H, "seen1"), name .. " (você)"); T.eq(txt(H, "seen1b"), "bolsas: agora")
         T.eq(txt(H, "seen3"), "Tor"); T.eq(txt(H, "seen3k"), "banco: nunca aberto")
         box:SetText("banana"); box._scripts.OnTextChanged(box, true); T.eq(txt(H, "foot"), 'Nenhum item com "banana".')
-        local E = setup(Mock, { locale = "enUS" }, { itemWhere = true }); others(E)
+        local E = setup(Mock, { locale = "enUS" }, nil); others(E)
         E:slash("where"); local ebox = E.env.FarolWhereSearch; ebox:SetText("lã"); ebox._scripts.OnTextChanged(ebox, true)
         E:click(E.env.FarolWhereRow3)
         T.eq(rows(E)[4], "CHARACTER|BAGS|BANK|EQUIPPED|SEEN"); T.has(rows(E)[6], "Mira|-|20|-|Yesterday")
-        T.eq(E:text(E.env.FarolWhereFilter4), "Equipped"); T.eq(E:text(E.env.FarolWhereToggle), "Turn off")
+        T.eq(E:text(E.env.FarolWhereFilter4), "Equipped");
         T.eq(E:text(E.env.FarolWhere.tip.label), "Show where it is in item tooltips")
     end },
 
     { "item tooltip line: its own option (off), hooked once, protected", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true }); others(H)
+        local H = setup(Mock); others(H)
         local calls = {}
         H.env.TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) calls[#calls + 1] = { kind, fn } end }
         H.env.Enum = { TooltipDataType = { Item = 0 } }
@@ -144,11 +143,11 @@ return {
         calls[1][2]({ AddLine = function() error("boom") end }, { id = WOOL }); T.ok(true, "errors are swallowed")
         H:slash("onde tooltip off"); tip.lines = {}; calls[1][2](tip, { id = WOOL }); T.eq(#tip.lines, 0)
         H:slash("onde tooltip on"); H:slash("onde desligar"); tip.lines = {}; calls[1][2](tip, { id = WOOL })
-        T.eq(#tip.lines, 0, "feature off: no tooltip line either")
+        T.ok(#tip.lines > 0, "\"off\" does not turn it off: the feature is always on")
     end },
 
     { "forgetting a character removes what was noted (listed in the confirmation); Undo brings it back", function(T, Mock)
-        local H = setup(Mock, { locale = "ptBR" }, { itemWhere = true })
+        local H = setup(Mock, { locale = "ptBR" }, nil)
         local _, _, realm = me(H)
         local now = os.time()
         H.env.FarolDB.chars[realm] = H.env.FarolDB.chars[realm] or {}
@@ -175,7 +174,7 @@ return {
             [5] = {}, ["Vazio"] = "x" },
             whereNames = { [WOOL] = { n = "Tecido|cffff0000 de lã", q = 9, t = 1 }, [BOLT] = { n = 5 }, x = { n = "y" } } })
         local db = H.ns.GetDB()
-        T.eq(db.itemWhere, false); T.eq(db.itemWhereTip, false)
+        T.eq(rawget(db, "itemWhere"), nil); T.eq(db.itemWhereTip, false)
         local chars = rawget(db, "whereChars")
         local ana = chars["Bom"]["Ana"]
         T.eq(ana.b[WOOL], 5); T.eq(ana.b[BOLT], nil); T.eq(ana.b.x, nil); T.eq(ana.b[-3], nil); T.eq(ana.b[CLOAK], nil)
@@ -198,7 +197,7 @@ return {
     end },
 
     { "clear asks first; the hub, Getting started, Tools tab and English command", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true }); others(H)
+        local H = setup(Mock); others(H)
         H:slash("onde")
         local clear = H.env.FarolWhereClear
         H:click(clear); T.eq(H:text(clear), "Apagar 3 personagens?"); T.ok(next(data(H)))
@@ -211,25 +210,22 @@ return {
         T.eq(keys.where, keys.keep + 1)
         U:slash("onde"); T.ok(U.env.FarolWhere:IsShown()); T.ok(U.env.FarolWhere.farolDocked, "opens inside the hub")
         T.ok(U.env.FarolHubNavwhere.mark:IsShown()); T.eq(U:text(U.env.FarolHubNavwhere.text), "Onde está o item")
-        -- Primeiros passos
+        -- Primeiros passos: não aparece (sempre ligado, 3.41.1)
         U:slash("central passos")
-        local found
-        for _, r in ipairs(U.env.FarolHub.pages.start.rows) do if r.f.id == "where" then found = r end end
-        T.ok(found); T.eq(U:text(found.name), "Onde está o item")
-        U:click(found.button); T.eq(U.env.FarolDB.itemWhere, true); U:click(found.button); T.eq(U.env.FarolDB.itemWhere, false)
+        for _, r in ipairs(U.env.FarolHub.pages.start.rows) do T.ok(r.f.id ~= "where", "not in Getting started") end
         -- Ferramentas: botão no fim
         local E = Mock.new({ locale = "enUS" }); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
         T.eq(E:text(tools[#tools - 1]), "Where is the item...")
         E:click(tools[#tools - 1]); T.ok(E.env.FarolWhere:IsShown())
-        E:slash("where on"); T.eq(E.env.FarolDB.itemWhere, true)
+        E:slash("where on"); T.has(E:lastMsg(), "where is the item is always on")
         E:slash("where tooltip maybe"); T.has(E:lastMsg(), "usage: /farol where")
         E:slash("where wool"); T.has(E:lastMsg(), 'no noted item with "wool".')
     end },
 
     { "adversarial: failing game reads, odd values and clicks out of order never break it", function(T, Mock)
-        local H = setup(Mock, nil, { itemWhere = true })
+        local H = setup(Mock)
         local before = me(H).b[WOOL]
         -- o jogo não mostra as bolsas (0 espaços): nada é apagado
         local real = H.env.C_Container.GetContainerNumSlots

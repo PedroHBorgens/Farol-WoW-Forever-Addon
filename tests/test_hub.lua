@@ -104,7 +104,7 @@ return {
         local name, realm = H.ns.CurrentCharacter()
         local now = H.env.time()
         H.env.FarolDB.chars[realm]["Mira"] = { gold = 10000000, level = 34, t = now - 3600, rest = 1500, max = 1000, inn = true,
-            bind = "Vila do Vale", locks = { { n = "Cripta Antiga", k = 2, b = 5, r = now + 2 * 86400 } } }
+            bind = "Vila do Vale", locks = { { n = "Cripta Antiga", k = 2, b = 5, r = now + 2 * 86400 + 120 } } } -- folga: o relógio pode virar o segundo no meio do teste
         H.env.FarolDB.chars[realm]["Tor"] = { gold = 500, level = 12, t = now - 86400, rest = 100, max = 1000, inn = true }
         H:slash("central"); H:click(H.env.FarolHubNavchars)
         local chars = H.env.FarolHub.pages.chars

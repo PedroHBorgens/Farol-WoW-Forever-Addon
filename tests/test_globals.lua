@@ -11,7 +11,7 @@ local function allowed(name)
     return false
 end
 
-local FILES = { "Core", "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep", "Quests", "Hearth", "Runs", "Combat", "Completed", "Sources", "Diag", "Hub", "Start", "MinimapButton" }
+local FILES = { "Core", "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep", "Quests", "Hearth", "Runs", "Combat", "Completed", "Sources", "Timeline", "Diag", "Hub", "Start", "MinimapButton" }
 
 return {
     { "using every feature creates no global outside the Farol names", function(T, Mock)

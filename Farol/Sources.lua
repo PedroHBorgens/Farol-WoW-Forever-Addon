@@ -105,6 +105,7 @@ local s = {}
 local state = { inCombat = false, combatEnd = -1e9, lootOpen = false, lootEnd = -1e9, merchant = false }
 
 function Sources.Reset()
+    Sources.epoch = (Sources.epoch or 0) + 1 -- a linha do tempo (Timeline.lua) vê que a sessão recomeçou
     s = { qx = 0, mx = 0, qn = 0, qg = 0, lg = 0, sg = 0, bg = 0 }
     state.lastMoney = ns.Money and ns.Money() or nil
     state.startMoney = state.lastMoney

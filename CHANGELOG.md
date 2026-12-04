@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.38.0 — Timeline
+- New **Timeline** (off until you turn it on): one summary per day, only numbers, up to 90 days — account gold at the
+  end of the day, the day's balance, best and most expensive day, average per day played, where the gold came from
+  (quests, loot, merchant, other; uses "where the XP and gold come from"), levels gained, XP, quests turned in,
+  dungeons and time played. Chart for 30, 60 or 90 days with a tooltip per day.
+- Hub section **Timeline** (below Characters), **Timeline...** in the Tools tab, one more feature in Getting started,
+  `/farol timeline` (`/farol linha`) `on|off|clear|30|60|90`. Saved data (`timelineDays`) validated on load.
+- The hub side bar is a little more compact to fit the new section. New CurseForge image 30.
+
 ## 3.37.0 — Forget a character
 - Hub > **Characters**: a red **X** on each row (not on your current character) forgets a character you deleted in
   the game. A confirmation opens right below the row and lists what leaves Farol (gold, level, rested XP, saved

@@ -50,6 +50,21 @@ local function Fights(H)
     end
 end
 
+-- 3.38: 90 dias de linha do tempo com os maiores valores (nível novo a cada 3 dias, dias sem jogar, um dia só de gastos).
+local function TimelineData(H)
+    local db = H.env.FarolDB
+    db.timeline, db.sources = true, true
+    local list = {}
+    for i = 89, 0, -1 do
+        if i % 11 ~= 5 then
+            local t = os.time() - i * 86400
+            list[#list + 1] = { d = tonumber(os.date("%Y%m%d", t)), g = 2147483647, qg = 99999999 + i, lg = 88888888, sg = i == 40 and -999999999 or 7777777,
+                og = -12345678, x = 9876543, n = 120, r = 9, u = i % 3 == 0 and 1 or 0, v = i % 3 == 0 and (60 - math.floor(i / 3)) or nil, p = 86400 }
+        end
+    end
+    db.timelineDays = list
+end
+
 local function Scenario(T, Mock, locale)
     local undo = LC.Install()
     local ok, err = pcall(function()
@@ -83,6 +98,11 @@ local function Scenario(T, Mock, locale)
         open("notas", "FarolNotes", function() H:slash("notas nova Rota de farm de couro com nome comprido"); H:slash("notas nova Comprar"); H:slash("notas") end)
         open("combate", "FarolCombat") -- desligado
         open("combate", "FarolCombat", function() Fights(H) end)
+        open("linha", "FarolTimeline") -- desligada
+        open("linha", "FarolTimeline", function() TimelineData(H) end)
+        open("linha 90", "FarolTimeline")
+        open("linha 60", "FarolTimeline", function() H.env.FarolDB.sources = false end)
+        H.env.FarolDB.sources = true
         open("guardar", "FarolKeep", function()
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
@@ -105,7 +125,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -124,6 +144,9 @@ local function Scenario(T, Mock, locale)
         E:slash("central"); check(E, "FarolHub", "empty start (first opening of a new install)")
         T.ok(E.env.FarolHubNavstart.mark:IsShown(), "new install opens on Getting started")
         E.ns.Hub.Select("home"); check(E, "FarolHub", "empty home")
+        E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
+        E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
+        E:slash("linha desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
         local edb = E.ns.GetDB()
@@ -161,7 +184,8 @@ end
 local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2560, 1080 } }
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
-    { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" } }
+    { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
+    { "linha", "FarolTimeline" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

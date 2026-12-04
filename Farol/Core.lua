@@ -82,6 +82,7 @@ local DEFAULTS = {
     runSummary = true,  -- resumo no chat ao sair de uma masmorra ou raide (Runs.lua)
     questRecord = false, -- registrar missões entregues (Completed.lua): regra 8, só o jogador liga
     combatLog = false, -- registro de combate (Combat.lua, 3.35): regra 8, só o jogador liga
+    timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
     chatWindow = "",    -- janela de chat das mensagens do Farol ("" = chat principal; nome de uma aba do jogador)
@@ -2735,7 +2736,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4250,6 +4251,7 @@ local function BuildControls(parent, top)
         { "summary", function() ns.SummaryNow() end },
         { "keep", function() ns.Keep.ToggleWindow() end }, -- 3.26 (no fim: os testes contam os botões por posição)
         { "combat", function() ns.Combat.ToggleWindow() end }, -- 3.35
+        { "timeline", function() ns.Timeline.ToggleWindow() end }, -- 3.38
     }
     for i, entry in ipairs(tools) do
         local button = CreateButton(page, 170, entry[2])
@@ -4788,6 +4790,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.chatWindow = Profiles.CleanChatName(db.chatWindow) -- janela de chat das mensagens (3.20)
         db.notes = ns.Notes.Sanitize(type(saved) == "table" and saved.notes or nil) -- bloco de notas da conta (3.22)
         db.keep = ns.Keep.Sanitize(type(saved) == "table" and saved.keep or nil) -- itens guardados (3.26)
+        db.timelineDays = ns.Timeline.Sanitize(type(saved) == "table" and saved.timelineDays or nil) -- linha do tempo (3.38)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa
@@ -4887,7 +4890,7 @@ end)
 local function ShowHelp()
     Print(T("help_title"))
     for _, key in ipairs({ "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap",
                            "help_version", "help_lang" }) do
         Print(T(key))
     end
@@ -4984,6 +4987,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Order.HandleCommand(rest)
     elseif cmd == "aparencia" or cmd == "appearance" or cmd == "look" then
         ns.Appearance.HandleCommand(rest)
+    elseif cmd == "linha" or cmd == "linhadotempo" or cmd == "timeline" then
+        ns.Timeline.HandleCommand(rest)
     elseif cmd == "historico" or cmd == "history" then
         ns.Warnings.ToggleHistory()
     elseif cmd == "aviso" or cmd == "avisos" or cmd == "warn" or cmd == "warning" or cmd == "warnings" then

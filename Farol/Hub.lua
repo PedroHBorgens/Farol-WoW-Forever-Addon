@@ -270,6 +270,7 @@ local SECTIONS = {
     { key = "home", icon = "Interface\\Icons\\INV_Misc_Map_01", page = true },
     { key = "start", icon = "Interface\\Icons\\INV_Misc_Book_09", page = true }, -- Primeiros passos (3.36, Start.lua)
     { key = "chars", icon = "Interface\\Icons\\INV_Misc_Coin_01", page = true },
+    { key = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", frame = "FarolTimeline", open = function() ns.Timeline.ToggleWindow() end }, -- 3.38
     { key = "goals", icon = "Interface\\Icons\\Ability_Hunter_SniperShot", frame = "FarolGoals", open = function() ns.Goals.ToggleWindow() end },
     { key = "quests", icon = "Interface\\Icons\\INV_Misc_Book_08", frame = "FarolCompleted", open = function() ns.Completed.ToggleWindow() end },
     { key = "profs", icon = "Interface\\Icons\\Trade_Mining", page = true },
@@ -1475,8 +1476,8 @@ local function CreateHub()
     frame.nav = {}
     for i, section in ipairs(SECTIONS) do
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
-        b:SetSize(SIDE_W - 28, 30)
-        b:SetPoint("TOPLEFT", 20, -TOP_H - 14 - (i - 1) * 32)
+        b:SetSize(SIDE_W - 28, 27) -- 16 seções (3.38): 29 px cada, cabe acima do nome do personagem
+        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 29)
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b.mark = b:CreateTexture(nil, "BACKGROUND")
         b.mark:SetAllPoints()

@@ -629,6 +629,11 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
 - **Collapse the menu (3.44):** the arrow button under the side bar leaves only the icons (hover one to see its name)
   and the hub gets narrower; the data keeps its size. Want the data bigger? Collapse and drag the ◢ grip: same space,
   bigger text. Farol remembers your choice (expanded for whoever updates).
+- **Side bar in groups (3.45):** Home and Getting started on top, then **Characters** (characters, professions,
+  recipes, reputations, timeline), **Progress** (goals, quests, dungeons, combat), **Items** (where is the item, kept
+  items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings); **Settings** stays at the bottom. A feature
+  that is off shows dimmed with "off": it still opens (with its Turn on button) and nothing turns on by itself. Your
+  character's name and level moved to the bottom line, next to the version.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

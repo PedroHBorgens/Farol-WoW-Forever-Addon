@@ -470,10 +470,10 @@ return {
         H:slash("central"); local hub = H.env.FarolHub
         local wide, cw = hub:GetWidth(), hub.content:GetWidth()
         T.ok(H.env.FarolHubNavrecipes.text:IsShown(), "names shown")
-        H.env.GameTooltip.shown = false; H.env.FarolHubNavrecipes._scripts.OnEnter(H.env.FarolHubNavrecipes); T.ok(not H.env.GameTooltip:IsShown(), "no tooltip while expanded")
+        H.env.GameTooltip.shown = false; H.env.FarolHubNavnotes._scripts.OnEnter(H.env.FarolHubNavnotes); T.ok(not H.env.GameTooltip:IsShown(), "no tooltip while expanded (a section that is on)")
         H:click(H.env.FarolHubCollapse)
         T.eq(H.env.FarolDB.hubCollapsed, true); T.ok(not H.env.FarolHubNavrecipes.text:IsShown(), "icons only")
-        T.ok(H.env.FarolHubNavrecipes.icon:IsShown()); T.ok(not hub.who:IsShown(), "character name hidden")
+        T.ok(H.env.FarolHubNavrecipes.icon:IsShown()); T.ok(hub.who:IsShown(), "character name stays in the footer (3.45)")
         T.eq(hub:GetWidth(), wide - 154, "the hub gets narrower"); T.eq(hub.content:GetWidth(), cw, "data area keeps its size")
         H.env.GameTooltip.lines = {}; H.env.FarolHubNavrecipes._scripts.OnEnter(H.env.FarolHubNavrecipes)
         T.ok(H.env.GameTooltip:IsShown()); T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Receitas")
@@ -504,5 +504,48 @@ return {
         if S.env.FarolOptions:GetParent() == S.env.UIParent then
             S:check(sset.hub, false); T.eq(S.env.FarolDB.hub, false, "outside the hub: at once")
         end
+    end },
+
+    { "3.45: side bar in groups, settings pinned at the bottom, features that are off dimmed with 'off'", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true })
+        H:slash("central"); local hub = H.env.FarolHub
+        local heads = {}
+        for _, head in pairs(hub.groupHeads) do heads[#heads + 1] = H:text(head.text) end
+        table.sort(heads); T.eq(table.concat(heads, ","), "Dia a dia,Itens,Personagens,Progresso")
+        -- ordem na tela: cada grupo de cima para baixo, sem sobrepor; Configurações no pé
+        local last, n = nil, 0
+        for _, group in ipairs(H.ns.Hub.NAV_GROUPS) do
+            for _, key in ipairs(group[2]) do
+                local b = H.env["FarolHubNav" .. key]; local y = b._y
+                if last then T.ok(y <= last - 22, key .. " below the one before") end
+                last = y; n = n + 1
+            end
+        end
+        T.eq(n + 1, #H.ns.Hub.SECTIONS, "every section in a group, plus the pinned one")
+        T.eq(H.env.FarolHubNavsettings._anchorPoint, "BOTTOMLEFT", "settings pinned at the bottom")
+        -- desligadas: apagadas, com "off", clicáveis e com tooltip
+        local mail = H.env.FarolHubNavmail
+        T.ok(mail.tag:IsShown()); T.eq(H:text(mail.tag), "off"); T.eq(mail.farolOff, true)
+        T.ok(not H.env.FarolHubNavwhere.tag:IsShown(), "where is always on: never dimmed")
+        T.ok(not H.env.FarolHubNavkeep.tag:IsShown()); T.ok(not H.env.FarolHubNavruns.tag:IsShown())
+        H.env.GameTooltip.lines = {}; mail._scripts.OnEnter(mail)
+        T.ok(H.env.GameTooltip:IsShown()); T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Correio · off")
+        T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "clique para ver e ligar")
+        H:click(mail); T.eq(H.env.FarolMail:GetParent(), H.env.FarolHubContent, "an off section still opens")
+        T.eq(H.env.FarolDB.mailLog, false, "rule 8: clicking never turns it on")
+        T.ok(not mail.tag:IsShown(), "the open section is never dimmed")
+        H:slash("correio ligar"); H:update(1)
+        H:click(H.env.FarolHubNavhome); T.ok(not mail.tag:IsShown(), "turned on: no longer dimmed"); T.eq(mail.farolOff, false)
+        T.ok(H.env.FarolHubNavrecipes.tag:IsShown())
+        -- recolhida: títulos viram filetes, sem "off" (o cinza fica)
+        H:click(H.env.FarolHubCollapse)
+        for _, head in pairs(hub.groupHeads) do T.ok(not head.text:IsShown()); T.ok(head.line:IsShown()) end
+        T.ok(not H.env.FarolHubNavrecipes.tag:IsShown()); T.eq(H.env.FarolHubNavrecipes.farolOff, true)
+        -- nome e nível no rodapé
+        T.ok(hub.who:IsShown()); T.has(H:text(hub.whoInfo), "Nível")
+        local E = Mock.new({ locale = "enUS" }):login({ items = { fps = true }, hub = true })
+        E:slash("hub"); local eh = {}
+        for _, head in pairs(E.env.FarolHub.groupHeads) do eh[#eh + 1] = E:text(head.text) end
+        table.sort(eh); T.eq(table.concat(eh, ","), "Characters,Day to day,Items,Progress")
     end },
 }

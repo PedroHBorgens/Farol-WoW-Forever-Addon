@@ -2,6 +2,18 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.45.0 — Side bar in groups
+- The hub's side bar is now in groups (approved by the owner): Home and Getting started on top, then **Characters**
+  (characters, professions, recipes, reputations, timeline), **Progress** (goals, quests, dungeons, combat), **Items**
+  (where is the item, kept items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings). **Settings** is
+  pinned at the bottom, above the collapse button. Collapsed, the group titles become thin lines.
+- A section whose feature is **off** (timeline, completed quests, reputations, mail, recipes, combat) shows dimmed
+  with "off"; hovering says "Off: click to see it and turn it on". It still opens (the section has its Turn on
+  button) and nothing turns on by itself. Updated once a second while the hub is open. The open section is never
+  dimmed; features that always work (where is the item, kept items, dungeons...) are never dimmed.
+- The character's name and level moved from the side bar to the bottom line, next to the version (the groups needed
+  the room); the side bar rows are 3 px closer. CurseForge images 20 and 36 updated.
+
 ## 3.44.0 — Cleaner hub, collapsible menu
 - **Collapse the side menu:** the arrow button under the hub's side bar leaves only the icons (hover one to see the
   section's name) and the hub gets 154 px narrower; the data area keeps its size, so every page stays the same. Want

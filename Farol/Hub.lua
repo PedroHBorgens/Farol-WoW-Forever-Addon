@@ -17,6 +17,7 @@ ns.Hub = Hub
 local WIDTH, HEIGHT = 1000, 640
 local SIDE_W = 206
 local SIDE_C = 52 -- barra lateral recolhida (3.44): só os ícones
+local NAV_H, NAV_ROW, NAV_HEAD = 21, 22, 15 -- botão da lateral, passo entre botões e título de grupo (3.45)
 local TOP_H, FOOT_H = 52, 34
 
 ---------------------------------------------------------------------------
@@ -41,6 +42,9 @@ local STRINGS = {
         hub_settings  = "Configurações",
         hub_summary   = "Resumo agora",
         hub_collapse  = "Recolher o menu (só os ícones)",
+        hub_grp_chars = "Personagens", hub_grp_progress = "Progresso", hub_grp_items = "Itens", hub_grp_day = "Dia a dia",
+        hub_tag_off   = "off",
+        hub_off_tip   = "Desligada: clique para ver e ligar.",
         hub_expand    = "Abrir o menu (ícones com nomes)",
         hub_foot      = "Clique num cartão para abrir a seção · tudo só leitura; nada é enviado",
         hub_session   = "Esta sessão",
@@ -131,6 +135,7 @@ local STRINGS = {
         opt_hub       = "Estilo detalhado (Central do Farol)",
         opt_hub_ask   = "Clique de novo: volta às janelas simples",
         opt_sec_shortcuts = "Atalhos",
+        news_hubgroups = "Barra lateral da Central em grupos (Personagens, Progresso, Itens, Dia a dia); funções desligadas aparecem apagadas, com \"off\"",
         news_hubside  = "Central mais limpa: o botão de seta embaixo do menu recolhe a barra lateral (só os ícones); idioma e estilo simples ficam em Configurações › Geral",
         opt_summary_now_hint = "o resumo desta sessão, no chat",
         help_hub      = "  /farol central       - Central do Farol: todas as janelas num painel só (estilo detalhado)",
@@ -153,6 +158,9 @@ local STRINGS = {
         hub_settings  = "Settings",
         hub_summary   = "Summary now",
         hub_collapse  = "Collapse the menu (icons only)",
+        hub_grp_chars = "Characters", hub_grp_progress = "Progress", hub_grp_items = "Items", hub_grp_day = "Day to day",
+        hub_tag_off   = "off",
+        hub_off_tip   = "Off: click to see it and turn it on.",
         hub_expand    = "Expand the menu (icons with names)",
         hub_foot      = "Click a card to open its section · read-only; nothing is sent",
         hub_session   = "This session",
@@ -243,6 +251,7 @@ local STRINGS = {
         opt_hub       = "Detailed style (Farol hub)",
         opt_hub_ask   = "Click again: back to simple windows",
         opt_sec_shortcuts = "Shortcuts",
+        news_hubgroups = "Hub side bar in groups (Characters, Progress, Items, Day to day); features that are off show dimmed, with \"off\"",
         news_hubside  = "Cleaner hub: the arrow button under the menu collapses the sidebar (icons only); language and simple style are in Settings › General",
         opt_summary_now_hint = "this session's summary, in chat",
         help_hub      = "  /farol hub           - Farol hub: every window in one panel (detailed style)",
@@ -294,10 +303,28 @@ local SECTIONS = {
     { key = "settings", icon = "Interface\\Icons\\INV_Misc_Gear_01", frame = "FarolOptions", open = function() ns.OpenOptions("bar") end },
 }
 Hub.SECTIONS = SECTIONS
+-- Barra lateral em grupos (3.45, aprovado pelo dono): a ordem aqui é a da tela; Configurações fica presa no pé.
+-- (SECTIONS continua na ordem de sempre: a Busca e os testes contam com ela.)
+Hub.NAV_GROUPS = {
+    { false, { "home", "start" } },
+    { "hub_grp_chars", { "chars", "profs", "recipes", "reps", "timeline" } },
+    { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
+    { "hub_grp_items", { "where", "keep", "loot", "mail" } },
+    { "hub_grp_day", { "tasks", "notes", "alarms", "warnings" } },
+}
+Hub.PINNED = "settings"
+-- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
+Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
+    recipes = "recipeLog", combat = "combatLog" }
 local BY_KEY, BY_FRAME = {}, {}
 for _, section in ipairs(SECTIONS) do
     BY_KEY[section.key] = section
     if section.frame then BY_FRAME[section.frame] = section end
+end
+
+function Hub.IsOff(key)
+    local option, db = Hub.OFF_OPTION[key], DB()
+    return option ~= nil and db ~= nil and db[option] ~= true
 end
 
 function Hub.Enabled()
@@ -1486,10 +1513,9 @@ local function CreateHub()
     frame.sideBack:SetSize(SIDE_W - 12, HEIGHT - TOP_H - FOOT_H - 8)
     Fill(frame.sideBack, 0.05, 0.045, 0.035, 0.95)
     frame.nav = {}
-    for i, section in ipairs(SECTIONS) do
+    for _, section in ipairs(SECTIONS) do
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
-        b:SetSize(SIDE_W - 28, 23) -- 20 seções (3.43): 25 px cada, cabe acima do nome do personagem
-        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 25)
+        b:SetSize(SIDE_W - 28, NAV_H) -- posição pelos grupos (3.45): Hub.ApplySide
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b.mark = b:CreateTexture(nil, "BACKGROUND")
         b.mark:SetAllPoints()
@@ -1504,23 +1530,42 @@ local function CreateHub()
         b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         b.text:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
+        b.tag = ns.Dim(b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")) -- "off" (3.45)
+        b.tag:SetPoint("RIGHT", -6, 0)
         b.key = section.key
         b:SetScript("OnClick", function(self) Hub.Select(self.key) end)
-        b:SetScript("OnEnter", function(self) -- recolhida (3.44): o nome da seção aparece ao passar o mouse
-            if not Hub.Collapsed() then return end
+        b:SetScript("OnEnter", function(self) -- recolhida (3.44) ou desligada (3.45): nome e o que fazer
+            local off = Hub.IsOff(self.key)
+            if not (Hub.Collapsed() or off) then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine(T("hub_" .. self.key), 1, 1, 1)
+            GameTooltip:AddLine(T("hub_" .. self.key) .. (off and (" · " .. T("hub_tag_off")) or ""), 1, 1, 1)
+            if off then GameTooltip:AddLine(T("hub_off_tip"), 0.75, 0.75, 0.75, true) end
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         frame.nav[section.key] = b
     end
-    frame.who = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    frame.who:SetPoint("BOTTOMLEFT", 24, FOOT_H + 26)
+    -- Títulos dos grupos (3.45): texto pequeno + filete; recolhida, só o filete.
+    frame.groupHeads = {}
+    for i, group in ipairs(Hub.NAV_GROUPS) do
+        if group[1] then
+            local head = { key = group[1] }
+            head.text = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            head.text:SetTextColor(0.69, 0.54, 0.29)
+            head.line = frame:CreateTexture(nil, "ARTWORK")
+            head.line:SetHeight(1)
+            Fill(head.line, 0.3, 0.23, 0.11, 1)
+            frame.groupHeads[i] = head
+        end
+    end
+    frame.pinLine = frame:CreateTexture(nil, "ARTWORK")
+    frame.pinLine:SetHeight(1)
+    Fill(frame.pinLine, 0.3, 0.23, 0.11, 1)
+    -- Nome e nível do personagem: no rodapé (3.45), ao lado da versão; a lateral ficou para os grupos.
+    frame.who = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    frame.who:SetPoint("BOTTOMLEFT", 24, 20)
     frame.whoInfo = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    frame.whoInfo:SetPoint("TOPLEFT", frame.who, "BOTTOMLEFT", 0, -3)
-    frame.who:SetWidth(SIDE_W - 76); frame.who:SetJustifyH("LEFT")
-    if frame.who.SetWordWrap then frame.who:SetWordWrap(false) end -- nome comprido termina em "..." (o botão fica ao lado)
+    frame.whoInfo:SetPoint("LEFT", frame.who, "RIGHT", 6, 0)
     -- Recolher / abrir a barra lateral (3.44): o Farol lembra a escolha (db.hubCollapsed).
     frame.collapse = CreateFrame("Button", "FarolHubCollapse", frame)
     frame.collapse:SetSize(24, 24)
@@ -1572,7 +1617,7 @@ local function CreateHub()
     -- Rodapé de status (3.44): versão à esquerda e o lembrete à direita. Os atalhos (Resumo agora, Aparência...)
     -- ficam nas Configurações › Geral.
     frame.version = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    frame.version:SetPoint("BOTTOMLEFT", 24, 20)
+    frame.version:SetPoint("LEFT", frame.whoInfo, "RIGHT", 6, 0)
     frame.foot = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     frame.foot:SetPoint("BOTTOMRIGHT", -24, 20)
 
@@ -1603,6 +1648,7 @@ local function CreateHub()
         if elapsed < 1 then return end
         elapsed = 0
         if current == "home" then pcall(RefreshHome, frame.pages.home) end
+        pcall(Hub.UpdateNav, frame)
     end)
     frame:SetScript("OnShow", function() Hub.Refresh() end)
     frame:SetScript("OnHide", function() Release(docked, true) end)
@@ -1615,14 +1661,9 @@ end
 function Hub.Refresh()
     if not (hub and hub:IsShown()) then return end
     hub.title:SetText(T("hub_title"))
-    hub.version:SetText(Version())
-    for _, section in ipairs(SECTIONS) do
-        local b = hub.nav[section.key]
-        b.text:SetText(T("hub_" .. section.key))
-        local on = section.key == current
-        if on then b.mark:Show(); b.edge:Show() else b.mark:Hide(); b.edge:Hide() end
-        b.text:SetFontObject(on and "GameFontNormal" or "GameFontHighlight")
-    end
+    local version = Version()
+    hub.version:SetText(version ~= "" and ("· " .. version) or "")
+    Hub.UpdateNav(hub)
     local name, realm = nil, nil
     if ns.CurrentCharacter then
         local ok, n, r = pcall(ns.CurrentCharacter)
@@ -1634,7 +1675,7 @@ function Hub.Refresh()
         local ok, value = pcall(UnitLevel, "player")
         level = ok and Num(value, 1, 100)
     end
-    hub.whoInfo:SetText(level and string.format(T("hub_level"), level) or "")
+    hub.whoInfo:SetText(level and ("· " .. string.format(T("hub_level"), level)) or "")
     hub.foot:SetText(T("hub_foot"))
     for key, page in pairs(hub.pages) do
         if key == current then page:Show() else page:Hide() end
@@ -1699,21 +1740,69 @@ function Hub.ApplySide(frame)
         frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
     end
     frame.sideBack:SetSize(side - 12, HEIGHT - TOP_H - FOOT_H - 8)
+    local width = col and (side - 24) or (SIDE_W - 28)
     for _, section in ipairs(SECTIONS) do
         local b = frame.nav[section.key]
-        b:SetSize(col and (side - 24) or (SIDE_W - 28), 23)
+        b:SetSize(width, NAV_H)
         b.icon:ClearAllPoints()
         if col then b.icon:SetPoint("CENTER", 0, 0); b.text:Hide() else b.icon:SetPoint("LEFT", 8, 0); b.text:Show() end
     end
-    if col then frame.who:Hide(); frame.whoInfo:Hide() else frame.who:Show(); frame.whoInfo:Show() end
+    -- Grupos (3.45): de cima para baixo; Configurações presa no pé, acima do botão de recolher.
+    local y = -(TOP_H + 8)
+    for i, group in ipairs(Hub.NAV_GROUPS) do
+        local head = frame.groupHeads[i]
+        if head then
+            head.text:ClearAllPoints(); head.line:ClearAllPoints()
+            if col then
+                head.text:Hide()
+                head.line:SetPoint("TOPLEFT", 18, y - 7); head.line:SetWidth(side - 36)
+            else
+                head.text:Show(); head.text:SetPoint("TOPLEFT", 24, y - 1)
+                head.line:SetPoint("TOPLEFT", 24, y - 13); head.line:SetWidth(SIDE_W - 50)
+            end
+            y = y - NAV_HEAD
+        end
+        for _, key in ipairs(group[2]) do
+            local b = frame.nav[key]
+            b:ClearAllPoints(); b:SetPoint("TOPLEFT", 20, y)
+            y = y - NAV_ROW
+        end
+    end
+    local pin = frame.nav[Hub.PINNED]
+    pin:ClearAllPoints(); pin:SetPoint("BOTTOMLEFT", 20, FOOT_H + 38)
+    frame.pinLine:ClearAllPoints(); frame.pinLine:SetPoint("BOTTOMLEFT", 18, FOOT_H + 63); frame.pinLine:SetWidth(side - 36)
     frame.collapse:ClearAllPoints()
-    if col then frame.collapse:SetPoint("BOTTOMLEFT", (side - 24) / 2 + 2, FOOT_H + 22)
-    else frame.collapse:SetPoint("BOTTOMLEFT", SIDE_W - 42, FOOT_H + 22) end
+    if col then frame.collapse:SetPoint("BOTTOMLEFT", (side - 24) / 2 + 2, FOOT_H + 10)
+    else frame.collapse:SetPoint("BOTTOMLEFT", SIDE_W - 42, FOOT_H + 10) end
+    Hub.UpdateNav(frame)
     local arrow = col and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
     frame.collapse:SetNormalTexture(arrow .. "Up")
     frame.collapse:SetPushedTexture(arrow .. "Down")
     frame.content:ClearAllPoints()
     frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8)
+end
+
+-- Estado de cada botão da lateral (3.45): aberta (dourada), desligada (apagada + "off") ou normal. Roda no Refresh e
+-- uma vez por segundo com a Central aberta (uma função ligada em outro lugar aparece sem precisar reabrir).
+function Hub.UpdateNav(frame)
+    frame = frame or hub
+    if not (frame and frame.nav) then return end
+    local col = Hub.Collapsed()
+    for _, section in ipairs(SECTIONS) do
+        local b = frame.nav[section.key]
+        local on, off = section.key == current, Hub.IsOff(section.key)
+        b.text:SetText(T("hub_" .. section.key))
+        if on then b.mark:Show(); b.edge:Show() else b.mark:Hide(); b.edge:Hide() end
+        b.text:SetFontObject(on and "GameFontNormal" or "GameFontHighlight")
+        off = off and not on -- a seção aberta nunca fica apagada (ela já mostra o "Ligar")
+        if off then b.text:SetTextColor(0.55, 0.52, 0.45) elseif on then b.text:SetTextColor(1, 0.82, 0) else b.text:SetTextColor(1, 1, 1) end
+        if b.icon.SetDesaturated then b.icon:SetDesaturated(off) end
+        b.icon:SetAlpha(off and 0.6 or 1)
+        b.farolOff = off
+        b.tag:SetText(T("hub_tag_off"))
+        if off and not col then b.tag:Show() else b.tag:Hide() end
+    end
+    for _, head in pairs(frame.groupHeads or {}) do head.text:SetText(T(head.key)) end
 end
 
 function Hub.SetCollapsed(value)

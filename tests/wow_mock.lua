@@ -13,7 +13,7 @@
 local Mock = {}
 
 local ADDON_DIR = "Farol/"
-local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function noop() end
 
@@ -336,6 +336,35 @@ function Mock.new(opts)
     env.GetInventoryItemLink = function(_, slot) if slot == 1 then return "[Elmo]" end end
     H.equipped = {} -- [espaço] = id do item vestido (onde está o item, 3.39)
     env.GetInventoryItemID = function(_, slot) return H.equipped[slot] end
+    -- Caixa de correio (3.42): H.mail = { {sender, subject, money, cod, days, items = { {id, count} }, returned?} }
+    -- (o jogo só mostra as cartas com a caixa aberta; H.mailTotal = total na caixa, se maior do que o mostrado)
+    H.mail = {}
+    env.ATTACHMENTS_MAX_RECEIVE = 16
+    env.GetInboxNumItems = function() return #H.mail, H.mailTotal or #H.mail end
+    env.GetInboxHeaderInfo = function(i)
+        local m = H.mail[i]
+        if not m then return nil end
+        local has = m.items and #m.items > 0 and #m.items or nil
+        -- ícone, papel, remetente, assunto, dinheiro, cobrança, dias, itens, lida, devolvida, texto, responder, GM
+        return 133784, nil, m.sender or "Fulano", m.subject or "Carta", m.money or 0, m.cod or 0, m.days or 30, has,
+            false, m.returned or false, false, true, false
+    end
+    env.GetInboxItem = function(i, a)
+        local m = H.mail[i]
+        local it = m and m.items and m.items[a]
+        if not it then return nil end
+        local item = H.items[it[1]] or {}
+        -- moderno: nome, id, textura, quantidade, qualidade, pode usar, ... (confirmado no WoW Forever, 3.42:
+        -- "Carne-seca Dura", 117, 133972, 1, 1, true, false)
+        return item[1] or "item", it[1], 133784, it[2] or 1, item[2] or 1, true, false
+    end
+    env.GetInboxItemLink = function(i, a)
+        local m = H.mail[i]
+        local it = m and m.items and m.items[a]
+        if not it then return nil end
+        local item = H.items[it[1]] or {}
+        return "|cffffffff|Hitem:" .. it[1] .. "::::|h[" .. tostring(item[1]) .. "]|h|r"
+    end
     env.GetUnitSpeed = function() return 0, 7 end
     env.NUM_BAG_SLOTS = 4
     H.xp = { cur = 6200, max = 10000, level = 30, rested = 1500 } -- os testes podem alterar

@@ -41,7 +41,7 @@ local function rows(H)
             if row.kind == "item" then out[#out + 1] = H:text(row.name) .. "|" .. H:text(row.info) .. "|" .. H:text(row.total)
             else
                 local cols = {}
-                for c = 1, 5 do cols[c] = H:text(row.cols[c]) end
+                for c = 1, 6 do cols[c] = H:text(row.cols[c]) end
                 out[#out + 1] = table.concat(cols, "|")
             end
         end
@@ -107,10 +107,10 @@ return {
         T.eq(txt(H, "foot"), '3 itens com "lã" · clique num item para ver onde está')
         H:click(H.env.FarolWhereRow3)
         list = rows(H)
-        T.eq(list[4], "PERSONAGEM|BOLSAS|BANCO|VESTIDO|VISTO")
-        T.eq(list[5], name .. "|12|-|-|agora", "you first")
-        T.eq(list[6], "Mira|-|20|-|Ontem " .. os.date("%H:%M", os.time() - 86400))
-        T.has(list[7], "Tor|15|-|-|")
+        T.eq(list[4], "PERSONAGEM|BOLSAS|BANCO|VESTIDO|CORREIO|VISTO")
+        T.eq(list[5], name .. "|12|-|-|-|agora", "you first")
+        T.eq(list[6], "Mira|-|20|-|-|Ontem " .. os.date("%H:%M", os.time() - 86400))
+        T.has(list[7], "Tor|15|-|-|-|")
         H:click(H.env.FarolWhereRow3); T.eq(#rows(H), 3, "click again closes it")
         H:click(H.env.FarolWhereFilter3); T.eq(#rows(H), 2, "bank only"); T.eq(rows(H)[2], "Tecido de lã|Mira · banco|20")
         H:click(H.env.FarolWhereFilter4); T.eq(rows(H)[1], "Capa de lã reforçada|2 personagens|2")
@@ -121,7 +121,7 @@ return {
         local E = setup(Mock, { locale = "enUS" }, nil); others(E)
         E:slash("where"); local ebox = E.env.FarolWhereSearch; ebox:SetText("lã"); ebox._scripts.OnTextChanged(ebox, true)
         E:click(E.env.FarolWhereRow3)
-        T.eq(rows(E)[4], "CHARACTER|BAGS|BANK|EQUIPPED|SEEN"); T.has(rows(E)[6], "Mira|-|20|-|Yesterday")
+        T.eq(rows(E)[4], "CHARACTER|BAGS|BANK|EQUIPPED|MAIL|SEEN"); T.has(rows(E)[6], "Mira|-|20|-|-|Yesterday")
         T.eq(E:text(E.env.FarolWhereFilter4), "Equipped");
         T.eq(E:text(E.env.FarolWhere.tip.label), "Show where it is in item tooltips")
     end },
@@ -217,8 +217,8 @@ return {
         local E = Mock.new({ locale = "enUS" }); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
-        T.eq(E:text(tools[#tools - 1]), "Where is the item...")
-        E:click(tools[#tools - 1]); T.ok(E.env.FarolWhere:IsShown())
+        T.eq(E:text(tools[#tools - 2]), "Where is the item...")
+        E:click(tools[#tools - 2]); T.ok(E.env.FarolWhere:IsShown())
         E:slash("where on"); T.has(E:lastMsg(), "where is the item is always on")
         E:slash("where tooltip maybe"); T.has(E:lastMsg(), "usage: /farol where")
         E:slash("where wool"); T.has(E:lastMsg(), 'no noted item with "wool".')

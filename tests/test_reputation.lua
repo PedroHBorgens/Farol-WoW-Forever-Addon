@@ -267,8 +267,8 @@ return {
         local E = Mock.new({ locale = "enUS" }); E.factions = factions(); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
-        T.eq(E:text(tools[#tools]), "Reputations...")
-        E:click(tools[#tools]); T.ok(E.env.FarolRep:IsShown())
+        T.eq(E:text(tools[#tools - 1]), "Reputations...")
+        E:click(tools[#tools - 1]); T.ok(E.env.FarolRep:IsShown())
         E:slash("reputations on"); T.eq(E.env.FarolDB.repLog, true)
         E:slash("reputations guard"); T.has(chat(E), 'Reputations with "guard":')
         E:slash("reputations notice maybe"); T.has(E:lastMsg(), "usage: /farol reputations")

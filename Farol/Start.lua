@@ -148,6 +148,9 @@ local GROUPS = {
               if (db.keepMerchant == true) ~= v then Call(ns.Keep.SetOption, "keepMerchant", v) end
               if (db.keepReady == true) ~= v then Call(ns.Keep.SetOption, "keepReady", v) end
           end },
+        { id = "mail", icon = "Interface\\Icons\\INV_Letter_02", -- 3.42
+          get = function() local db = DB() return db and db.mailLog == true or false end,
+          set = function(v) if Mod("Mail") then Call(ns.Mail.SetEnabled, v) end end },
     } },
     { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),

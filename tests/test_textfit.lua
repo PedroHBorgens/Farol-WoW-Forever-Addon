@@ -108,6 +108,30 @@ local function RepData(H)
     H.env.FarolCharDB.rep = { d = d }
 end
 
+-- 3.42: correio com vários personagens (nomes compridos), ouro grande, muitos itens, cartas expirando e expiradas.
+local function MailData(H)
+    local db = H.ns.GetDB()
+    db.mailLog, db.mailWarn = true, true
+    H.items[7301] = { "Item Com Um Nome Bem Comprido Demais Para a Linha", 4, 1 }
+    local _, realm = H.ns.CurrentCharacter()
+    local chars = rawget(db, "mailChars")
+    chars[realm] = chars[realm] or {}
+    local now = os.time()
+    local function many(n)
+        local l = {}
+        for i = 1, n do
+            local items = {}
+            for id = 1, 16 do items[7300 + id] = 999999 end
+            l[i] = { x = now + (i - 3) * 43200, g = i % 2 == 0 and 99999999999 or nil, i = i % 3 ~= 0 and items or {} }
+            if not l[i].g and i % 3 == 0 then l[i].g = 1 end
+        end
+        return l
+    end
+    chars[realm]["Personagem Alternativo Longo"] = { t = now - 86400, n = 99999, l = many(60) }
+    chars[realm][(H.ns.CurrentCharacter())] = { t = now, l = many(5) }
+    for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 40 * 86400, l = many(i) } end
+end
+
 local function Scenario(T, Mock, locale)
     local undo = LC.Install()
     local ok, err = pcall(function()
@@ -165,6 +189,15 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolRepFilter3); check(H, "FarolRep", "rep week")
         H:click(H.env.FarolRepClear); check(H, "FarolRep", "rep clear asks")
         H:click(H.env.FarolRepFilter1); H.env.FarolRep:Hide()
+        open("correio", "FarolMail") -- desligado
+        open("correio", "FarolMail", function() MailData(H) end)
+        H:slash("correio")
+        H:click(H.env.FarolMailRow2); check(H, "FarolMail", "mail letter opened")
+        H:click(H.env.FarolMailFilter2); check(H, "FarolMail", "mail expiring")
+        H:click(H.env.FarolMailFilter3); check(H, "FarolMail", "mail this character")
+        H:click(H.env.FarolMailClear); check(H, "FarolMail", "mail clear asks")
+        H:click(H.env.FarolMailFilter1); H.env.FarolMail:Hide()
+        H:slash("onde"); check(H, "FarolWhere", "where with mail"); H.env.FarolWhere:Hide()
         open("guardar", "FarolKeep", function()
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
@@ -192,7 +225,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -219,6 +252,9 @@ local function Scenario(T, Mock, locale)
         E:slash("reputacoes ligar"); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps just turned on (nothing read)")
         RepFactions(E); E.ns.Reputation.Sample(); E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps first day")
         E:slash("reputacoes desligar")
+        E.ns.Hub.Select("mail"); check(E, "FarolMail", "hub mail off")
+        E:slash("correio ligar"); E.ns.Hub.Select("mail"); check(E, "FarolMail", "hub mail just turned on (nothing read)")
+        E:slash("correio desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
         local edb = E.ns.GetDB()
@@ -230,6 +266,9 @@ local function Scenario(T, Mock, locale)
         local qlist = {}
         for q = 1, 2000 do qlist[q] = { i = q, n = "Q", l = 1, t = os.time() } end
         rawget(edb, "completed")[r] = { ["Velho Pesado"] = { t = 1, list = qlist } }
+        local mlist = {}
+        for q = 1, 60 do mlist[q] = { x = os.time() + q, g = 1 } end
+        rawget(edb, "mailChars")[r] = { ["Velho Pesado"] = { t = 1, l = mlist } }
         E.ns.Hub.Refresh(); check(E, "FarolHub", "chars with old characters")
         local cp = E.env.FarolHub.pages.chars
         for _, row in ipairs(cp.rows) do if row.del.charName == "Velho Pesado" then E:click(row.del) end end
@@ -258,7 +297,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

@@ -691,6 +691,7 @@ local KIND_ICON = {
     hearthReady = "Interface\\Icons\\INV_Misc_Rune_01", tasks = "Interface\\Icons\\INV_Misc_Note_01",
     pause = "Interface\\Icons\\Spell_Nature_TimeStop", water = "Interface\\Icons\\INV_Drink_07",
     rep = "Interface\\Icons\\INV_Misc_Ribbon_01", -- reputação subiu (Reputation.lua, 3.41)
+    mail = "Interface\\Icons\\INV_Letter_02", -- cartas expirando (Mail.lua, 3.42)
 }
 local KIND_LEVEL = { durab = "bad", ammo = "bad", reag = "bad", bags = "warn", questFull = "warn", tasks = "warn",
     pause = "warn", water = "warn" } -- o resto é informação (faixa dourada)

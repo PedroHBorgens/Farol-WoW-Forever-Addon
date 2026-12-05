@@ -764,6 +764,9 @@ local function Lines(results)
         if r.id == selected then
             lines[#lines + 1] = { kind = "head" }
             for _, who in ipairs(r.chars) do lines[#lines + 1] = { kind = "char", who = who } end
+            -- quem sabe fazer (Recipes.lua, 3.43: só com o registro de receitas ligado)
+            local makers = ns.Recipes and ns.Recipes.Crafters and ns.Recipes.Crafters(r.id) or {}
+            if #makers > 0 then lines[#lines + 1] = { kind = "craft", makers = makers } end
         end
     end
     return lines
@@ -776,6 +779,7 @@ local function ShowRow(row, line)
     if line.kind == "item" then
         local r = line.r
         row.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(r.id) or nil); row.icon:Show()
+        row.name:SetWidth(280); row.name:SetFontObject("GameFontHighlight")
         row.name:SetText(r.n)
         local cr, cg, cb = QualityColor(r.q)
         if cr then row.name:SetTextColor(cr, cg, cb) else row.name:SetTextColor(1, 1, 1) end
@@ -792,6 +796,12 @@ local function ShowRow(row, line)
         end
         row.info:SetText(info); row.info:Show()
         row.total:SetText(Num(r.total)); row.total:Show()
+    elseif line.kind == "craft" then
+        row.name:SetWidth(LIST_W - 80); row.name:SetFontObject("GameFontHighlightSmall"); row.name:SetTextColor(1, 0.84, 0.35)
+        local text = string.format(T("rc_craft"), table.concat(line.makers, ", "))
+        local fit = ns.Search and ns.Search.Fit
+        if fit then pcall(fit, row.name, text, LIST_W - 80, true) else row.name:SetText(text) end
+        row.name:Show()
     elseif line.kind == "head" then
         local keys = { "wh_col_char", "wh_col_b", "wh_col_k", "wh_col_e", "wh_col_m", "wh_col_seen" }
         for c, fs in ipairs(row.cols) do

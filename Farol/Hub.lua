@@ -280,6 +280,7 @@ local SECTIONS = {
     { key = "where", icon = "Interface\\Icons\\INV_Misc_Spyglass_02", frame = "FarolWhere", open = function() ns.Where.ToggleWindow() end }, -- 3.39
     { key = "reps", icon = "Interface\\Icons\\INV_Misc_Ribbon_01", frame = "FarolRep", open = function() ns.Reputation.ToggleWindow() end }, -- 3.41
     { key = "mail", icon = "Interface\\Icons\\INV_Letter_02", frame = "FarolMail", open = function() ns.Mail.ToggleWindow() end }, -- 3.42
+    { key = "recipes", icon = "Interface\\Icons\\INV_Misc_Book_11", frame = "FarolRecipes", open = function() ns.Recipes.ToggleWindow() end }, -- 3.43
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -1256,6 +1257,7 @@ local function ForgetParts(info, short)
     if (info.quests or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_quests", info.quests), info.quests) end
     if (info.items or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_where", info.items), info.items) end
     if (info.mail or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_mail", info.mail), info.mail) end
+    if (info.recipes or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_recipes", info.recipes), info.recipes) end
     return table.concat(parts, " · ")
 end
 Hub.ForgetParts = ForgetParts
@@ -1500,8 +1502,8 @@ local function CreateHub()
     frame.nav = {}
     for i, section in ipairs(SECTIONS) do
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
-        b:SetSize(SIDE_W - 28, 24) -- 19 seções (3.42): 26 px cada, cabe acima do nome do personagem
-        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 26)
+        b:SetSize(SIDE_W - 28, 23) -- 20 seções (3.43): 25 px cada, cabe acima do nome do personagem
+        b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 25)
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b.mark = b:CreateTexture(nil, "BACKGROUND")
         b.mark:SetAllPoints()

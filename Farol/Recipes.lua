@@ -1,0 +1,963 @@
+--[[
+  Farol - receitas dos personagens (3.43)
+
+  O jogo só mostra a um addon as receitas da profissão que o próprio jogador está com a janela aberta. Por isso o
+  Farol ANOTA, quando o jogador abre a janela de uma profissão, as receitas que ele já aprendeu (o número da receita e
+  o item que ela faz) e a perícia; a janela mostra as de todos os seus personagens, com busca, e diz quem sabe fazer
+  cada item (também na Busca da Central, no "Onde está o item" e, se o jogador ligar, no tooltip do item).
+
+  FarolDB.recipeChars[reino][nome] = { t = quando foi lido, p = { [id da profissão] = { n = nome da profissão
+      (texto do jogo, até 40), s = perícia, m = limite, t = quando, r = { [id da receita] = id do item que faz (0 =
+      não informado) } } } }  (20 reinos x 60 personagens; até 12 profissões por personagem e 1000 receitas por
+      profissão; só os próprios personagens; só as receitas aprendidas)
+  FarolDB.recipeNames[id da receita] = { n = nome (texto do jogo, até 60), t }  (até 4000, os mais recentes: o jogo só
+      dá o nome com a janela daquela profissão aberta)
+
+  Confirmado no WoW Forever (3.43, /run): C_TradeSkillUI existe (GetNumTradeSkills não); GetAllRecipeIDs() lista
+  também as receitas que ainda não foram aprendidas (32 contra 12 aprendidas em Primeiros Socorros 150), por isso só
+  entram as com GetRecipeInfo(id).learned == true; GetRecipeSchematic(id, false).outputItemID = item que faz (ex.:
+  1230117 → 279968); GetBaseProfessionInfo() = professionName, skillLevel 150, maxSkillLevel 150, professionID 129;
+  IsTradeSkillReady() = true com a janela aberta. Com a janela fechada o jogo ainda responde com a última profissão
+  aberta: por isso a leitura só acontece entre TRADE_SKILL_SHOW e TRADE_SKILL_CLOSE.
+
+  Desligado até o jogador ligar (regra 8: db.recipeLog; a linha no tooltip é db.recipeTip). Só lê: nunca fabrica,
+  nunca abre nem fecha a janela da profissão, nunca muda filtros, não pede nada ao servidor; profissão de outro jogador
+  (link), da guilda ou de NPC não é anotada. Nada é enviado. Tudo é validado ao carregar.
+]]
+
+local _, ns = ...
+local Recipes = {}
+ns.Recipes = Recipes
+
+local MAX_REALMS, MAX_NAMES = 20, 60
+local MAX_PROFS = 12
+local MAX_RECIPES = 1000
+local MAX_READ = 3000        -- ids lidos no máximo de uma vez (a lista do jogo traz também as não aprendidas)
+local MAX_NAMES_DICT = 4000
+local MAX_ID = 10000000
+local MAX_PROF_ID = 100000
+local MAX_SKILL = 1000
+local READ_DELAY = 0.5       -- segundos depois do último aviso do jogo
+local ROWS = 16
+local ROW_H = 24
+local SEEN_ROWS = 5
+local WHO_MAX = 3            -- nomes mostrados antes do "+N"
+local CHAT_MAX = 5
+
+local STRINGS = {
+    pt = {
+        help_recipes   = "  /farol receitas [texto] - receitas de todos os personagens; com texto, quem sabe fazer",
+        tool_recipes   = "Receitas...",            tool_recipes_desc = "quem sabe fazer cada coisa",
+        news_recipes   = "Receitas: as receitas de todos os seus personagens e quem sabe fazer cada item — desligado (ligue em /farol receitas)",
+        hub_recipes    = "Receitas",
+        hub_forget_recipes = "%d receitas",        hub_forget_recipes_1 = "1 receita",
+        st_recipes     = "Receitas",               st_recipes_d = "quem sabe fazer cada coisa",
+        rc_title       = "Receitas",
+        rc_sub         = "receitas aprendidas de todos os personagens",
+        rc_head        = "%d receitas",            rc_head_1 = "1 receita",
+        rc_f_all       = "Todas",  rc_f_me = "Este personagem",
+        rc_search      = "Buscar receita...",
+        rc_who_more    = "+%d",
+        rc_none        = "Nenhuma receita anotada: abra a janela de uma profissão.",
+        rc_none_filter = "Nenhuma receita com \"%s\".",
+        rc_count       = "%d receitas com \"%s\"", rc_count_1 = "%d receita com \"%s\"",
+        rc_hover       = "passe o mouse para ver o item e quem sabe fazer",
+        rc_chars_title = "Personagens",            rc_chars_sub = "profissões e perícia",
+        rc_you         = "%s (você)",
+        rc_no_prof     = "nenhuma profissão anotada",
+        rc_more        = "e mais %d personagens",  rc_more_1 = "e mais 1 personagem",
+        rc_note        = "As receitas só são lidas quando você abre a janela da profissão. Abra cada uma uma vez em cada personagem.",
+        rc_opts_title  = "Opções",
+        rc_tip_opt     = "Quem sabe fazer, no tooltip",
+        rc_tip_hint    = "uma linha a mais ao passar o mouse num item",
+        rc_turn_on     = "Ligar registro",         rc_turn_off = "Desligar registro",
+        rc_clear       = "Apagar anotações",
+        rc_clear_ask   = "Apagar %d personagens?", rc_clear_ask_1 = "Apagar 1 personagem?",
+        rc_off_title   = "Receitas (desligado)",
+        rc_off_text    = "Anota, quando você abre a janela de uma profissão, as receitas que cada personagem já aprendeu, e mostra todas aqui com busca: quem sabe fazer cada item.\nSó números e nomes do jogo, só no seu computador. Nada é anotado até você ligar.",
+        rc_on          = "receitas: ligado. Abra a janela de cada profissão em cada personagem para anotar as receitas.",
+        rc_off         = "receitas: desligado (as receitas anotadas continuam lá).",
+        rc_cleared     = "receitas: anotações apagadas.",
+        rc_tip_on      = "receitas: quem sabe fazer, no tooltip do item, ligado.",
+        rc_tip_off     = "receitas: quem sabe fazer, no tooltip do item, desligado.",
+        rc_tip_prefix  = "Sabe fazer:",
+        rc_craft       = "Sabe fazer: %s",
+        rc_known       = "receita · %s",
+        rc_prof        = "%s %d",
+        rc_chat_head   = "Receitas:",
+        rc_chat_line   = "%s: %s",
+        rc_chat_none   = "receitas: nenhuma anotada (abra a janela de uma profissão).",
+        rc_chat_found  = "%s — %s",
+        rc_chat_nofind = "receitas: ninguém anotado sabe fazer \"%s\".",
+        rc_chat_more   = "... e mais %d (veja na janela: /farol receitas).",
+        rc_off_hint    = "receitas está desligado: /farol receitas ligar",
+        rc_usage       = "uso: /farol receitas [lista||ligar||desligar||tooltip||limpar||texto]",
+        rc_unknown     = "receita %d",
+    },
+    en = {
+        help_recipes   = "  /farol recipes [text]  - recipes of all your characters; with text, who can make it",
+        tool_recipes   = "Recipes...",             tool_recipes_desc = "who can make each thing",
+        news_recipes   = "Recipes: the recipes of all your characters and who can make each item — off (turn it on in /farol recipes)",
+        hub_recipes    = "Recipes",
+        hub_forget_recipes = "%d recipes",         hub_forget_recipes_1 = "1 recipe",
+        st_recipes     = "Recipes",                st_recipes_d = "who can make each thing",
+        rc_title       = "Recipes",
+        rc_sub         = "learned recipes of all characters",
+        rc_head        = "%d recipes",             rc_head_1 = "1 recipe",
+        rc_f_all       = "All",  rc_f_me = "This character",
+        rc_search      = "Search recipe...",
+        rc_who_more    = "+%d",
+        rc_none        = "No recipe noted: open a profession window.",
+        rc_none_filter = "No recipe with \"%s\".",
+        rc_count       = "%d recipes with \"%s\"", rc_count_1 = "%d recipe with \"%s\"",
+        rc_hover       = "hover to see the item and who can make it",
+        rc_chars_title = "Characters",             rc_chars_sub = "professions and skill",
+        rc_you         = "%s (you)",
+        rc_no_prof     = "no profession noted",
+        rc_more        = "and %d more characters", rc_more_1 = "and 1 more character",
+        rc_note        = "Recipes are only read when you open the profession window. Open each one once on each character.",
+        rc_opts_title  = "Options",
+        rc_tip_opt     = "Crafters in item tooltips",
+        rc_tip_hint    = "one more line when you hover an item",
+        rc_turn_on     = "Turn on",                rc_turn_off = "Turn off",
+        rc_clear       = "Clear notes",
+        rc_clear_ask   = "Clear %d characters?",   rc_clear_ask_1 = "Clear 1 character?",
+        rc_off_title   = "Recipes (off)",
+        rc_off_text    = "When you open a profession window, notes the recipes each character has learned, and shows them all here with a search: who can make each item.\nOnly numbers and game names, only on your computer. Nothing is noted until you turn it on.",
+        rc_on          = "recipes: on. Open each profession window on each character to note its recipes.",
+        rc_off         = "recipes: off (the noted recipes stay there).",
+        rc_cleared     = "recipes: notes cleared.",
+        rc_tip_on      = "recipes: who can make it, in the item tooltip, on.",
+        rc_tip_off     = "recipes: who can make it, in the item tooltip, off.",
+        rc_tip_prefix  = "Can make it:",
+        rc_craft       = "Can make it: %s",
+        rc_known       = "recipe · %s",
+        rc_prof        = "%s %d",
+        rc_chat_head   = "Recipes:",
+        rc_chat_line   = "%s: %s",
+        rc_chat_none   = "recipes: none noted (open a profession window).",
+        rc_chat_found  = "%s — %s",
+        rc_chat_nofind = "recipes: no noted character can make \"%s\".",
+        rc_chat_more   = "... and %d more (see the window: /farol recipes).",
+        rc_off_hint    = "recipes is off: /farol recipes on",
+        rc_usage       = "usage: /farol recipes [list||on||off||tooltip||clear||text]",
+        rc_unknown     = "recipe %d",
+    },
+}
+for lang, entries in pairs(STRINGS) do
+    for key, value in pairs(entries) do ns.STRINGS[lang][key] = value end
+end
+
+local function T(key) return ns.T(key) end
+local function Print(msg) ns.Print(msg) end
+local function DB() return ns.GetDB and ns.GetDB() end
+
+-- Inteiro dentro da faixa (nada de fração, NaN, infinito ou valor bloqueado).
+local function Int(v, lo, hi)
+    if type(v) ~= "number" or v ~= v or v ~= math.floor(v) or v < lo or v > hi then return nil end
+    if ns.IsSecret and ns.IsSecret(v) then return nil end
+    return v
+end
+local function Clean(text, limit)
+    if type(text) ~= "string" or (ns.IsSecret and ns.IsSecret(text)) then return "" end
+    if ns.Farm and ns.Farm.CleanName then return ns.Farm.CleanName(text, limit or 40) end
+    return ""
+end
+local function Fold(text)
+    if ns.Search and ns.Search.Fold then return ns.Search.Fold(text) end
+    return string.lower(text or "")
+end
+
+-- Relógio do computador (os testes trocam Recipes.clock).
+local function Clock()
+    local fn = Recipes.clock or time
+    local ok, t = pcall(fn)
+    return ok and Int(t, 0, 4e9) or 0
+end
+
+function Recipes.Enabled()
+    local db = DB()
+    return db and db.recipeLog == true or false
+end
+local function TipOn()
+    local db = DB()
+    return db and db.recipeLog == true and db.recipeTip == true or false
+end
+
+---------------------------------------------------------------------------
+-- Dados salvos (da conta: todos os personagens)
+---------------------------------------------------------------------------
+
+local function CleanProf(e)
+    if type(e) ~= "table" then return nil end
+    local name = Clean(e.n, 40)
+    local t = Int(e.t, 0, 4e9)
+    if name == "" or not t then return nil end
+    local r, n, seen = {}, 0, 0
+    if type(e.r) == "table" then
+        for id, item in pairs(e.r) do
+            seen = seen + 1
+            if seen > MAX_RECIPES * 4 then break end -- arquivo adulterado enorme: tempo limitado
+            id, item = Int(id, 1, MAX_ID), Int(item, 0, MAX_ID)
+            if id and item and n < MAX_RECIPES then r[id] = item; n = n + 1 end
+        end
+    end
+    if n == 0 then return nil end
+    local s = Int(e.s, 0, MAX_SKILL) or 0
+    local m = Int(e.m, 0, MAX_SKILL) or 0
+    return { n = name, s = s, m = math.max(m, s), t = t, r = r }
+end
+
+local function CleanChar(info)
+    if type(info) ~= "table" then return nil end
+    local t = Int(info.t, 0, 4e9)
+    if not t or type(info.p) ~= "table" then return nil end
+    local p, n, seen = {}, 0, 0
+    for id, prof in pairs(info.p) do
+        seen = seen + 1
+        if seen > MAX_PROFS * 4 then break end
+        id = Int(id, 1, MAX_PROF_ID)
+        local clean = id and CleanProf(prof)
+        if clean and n < MAX_PROFS then p[id] = clean; n = n + 1 end
+    end
+    if n == 0 then return nil end
+    return { t = t, p = p }
+end
+
+function Recipes.Sanitize(saved)
+    local clean = {}
+    if type(saved) ~= "table" then return clean end
+    local realms = 0
+    for realm, chars in pairs(saved) do
+        realms = realms + 1
+        if realms > MAX_REALMS * 4 then break end
+        if ns.ValidName(realm) and type(chars) == "table" then
+            local list, count, seen = {}, 0, 0
+            for name, info in pairs(chars) do
+                seen = seen + 1
+                if seen > MAX_NAMES * 4 then break end
+                local entry = ns.ValidName(name) and CleanChar(info)
+                if entry then list[name] = entry; count = count + 1 end
+            end
+            if count > 0 then clean[realm] = ns.KeepRecent(list, MAX_NAMES, function(c) return c.t end) end
+        end
+    end
+    return ns.KeepRecent(clean, MAX_REALMS, function(chars)
+        local latest = 0
+        for _, info in pairs(chars) do latest = math.max(latest, info.t) end
+        return latest
+    end)
+end
+
+-- Dicionário de nomes: escolhe os mais recentes pelos números ANTES de limpar o texto (arquivo enorme = tempo linear).
+function Recipes.SanitizeNames(saved)
+    if type(saved) ~= "table" then return {} end
+    local pick, seen = {}, 0
+    for id, e in pairs(saved) do
+        seen = seen + 1
+        if seen > MAX_NAMES_DICT * 4 then break end
+        id = Int(id, 1, MAX_ID)
+        local t = id and type(e) == "table" and Int(e.t, 0, 4e9)
+        if t then pick[id] = e end
+    end
+    pick = ns.KeepRecent(pick, MAX_NAMES_DICT, function(e) return e.t end)
+    local clean = {}
+    for id, e in pairs(pick) do
+        local name = Clean(e.n, 60)
+        if name ~= "" then clean[id] = { n = name, t = e.t } end
+    end
+    return clean
+end
+
+local function Chars()
+    local db = DB()
+    if not db then return {} end
+    if type(rawget(db, "recipeChars")) ~= "table" then rawset(db, "recipeChars", {}) end
+    return rawget(db, "recipeChars")
+end
+local function Names()
+    local db = DB()
+    if not db then return {} end
+    if type(rawget(db, "recipeNames")) ~= "table" then rawset(db, "recipeNames", {}) end
+    return rawget(db, "recipeNames")
+end
+
+local function Me()
+    if not ns.CurrentCharacter then return nil end
+    local ok, name, realm = pcall(ns.CurrentCharacter)
+    if ok and ns.ValidName(name) and ns.ValidName(realm) then return name, realm end
+    return nil
+end
+
+---------------------------------------------------------------------------
+-- Leitura (só com a janela da profissão aberta pelo jogador; nunca fabrica nem mexe na janela)
+---------------------------------------------------------------------------
+
+local function Call(name, ...)
+    local api = C_TradeSkillUI
+    local fn = type(api) == "table" and api[name]
+    if type(fn) ~= "function" then return false end
+    return pcall(fn, ...)
+end
+
+-- Janela de outro jogador (link), da guilda ou de NPC: não é do personagem, não anota.
+local function Foreign()
+    for _, name in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsTradeSkillGuildMember", "IsNPCCrafting" }) do
+        local ok, value = Call(name)
+        if ok and value then return true end
+    end
+    return false
+end
+
+-- Lê a profissão aberta. Devolve id da profissão, { n, s, m, t, r } e os nomes { [id] = nome }; nil se não deu.
+function Recipes.ReadOpen()
+    if type(C_TradeSkillUI) ~= "table" then return nil end
+    local okReady, ready = Call("IsTradeSkillReady")
+    if okReady and ready == false then return nil end -- ainda carregando
+    if Foreign() then return nil end
+    local ok, info = Call("GetBaseProfessionInfo")
+    if not ok or type(info) ~= "table" then return nil end
+    local profId = Int(info.professionID, 1, MAX_PROF_ID)
+    local profName = Clean(info.professionName, 40)
+    if not profId or profName == "" then return nil end
+    local okIds, ids = Call("GetAllRecipeIDs")
+    if not okIds or type(ids) ~= "table" then return nil end
+    local r, names, n = {}, {}, 0
+    for i = 1, math.min(#ids, MAX_READ) do
+        local id = Int(ids[i], 1, MAX_ID)
+        if id and r[id] == nil and n < MAX_RECIPES then
+            local okR, recipe = Call("GetRecipeInfo", id)
+            if okR and type(recipe) == "table" and recipe.learned == true then
+                local item = 0
+                local okS, schematic = Call("GetRecipeSchematic", id, false)
+                if okS and type(schematic) == "table" then item = Int(schematic.outputItemID, 1, MAX_ID) or 0 end
+                r[id] = item; n = n + 1
+                local name = Clean(recipe.name, 60)
+                if name ~= "" then names[id] = name end
+            end
+        end
+    end
+    if n == 0 then return nil end -- leitura vazia: não apaga o que já estava anotado
+    local s = Int(info.skillLevel, 0, MAX_SKILL) or 0
+    local m = Int(info.maxSkillLevel, 0, MAX_SKILL) or 0
+    return profId, { n = profName, s = s, m = math.max(m, s), t = Clock(), r = r }, names
+end
+
+local tradeOpen = false
+
+local function Learn(names, now)
+    local dict = Names()
+    local count = 0
+    for _ in pairs(dict) do count = count + 1 end
+    for id, name in pairs(names) do
+        if dict[id] then
+            dict[id].n, dict[id].t = name, now
+        elseif count < MAX_NAMES_DICT then
+            dict[id] = { n = name, t = now }; count = count + 1
+        end
+    end
+end
+
+function Recipes.Scan()
+    if not (Recipes.Enabled() and tradeOpen) then return false end
+    local profId, prof, names = Recipes.ReadOpen()
+    if not profId then return false end
+    local name, realm = Me()
+    if not name then return false end
+    local chars = Chars()
+    local realmList = chars[realm]
+    if not realmList then
+        local n = 0
+        for _ in pairs(chars) do n = n + 1 end
+        if n >= MAX_REALMS then return false end
+        realmList = {}
+        chars[realm] = realmList
+    end
+    local entry = realmList[name]
+    if not entry then
+        local n = 0
+        for _ in pairs(realmList) do n = n + 1 end
+        if n >= MAX_NAMES then return false end
+        entry = { t = prof.t, p = {} }
+        realmList[name] = entry
+    end
+    if not entry.p[profId] then
+        local n = 0
+        for _ in pairs(entry.p) do n = n + 1 end
+        if n >= MAX_PROFS then return false end
+    end
+    entry.p[profId] = prof
+    entry.t = prof.t
+    Learn(names, prof.t)
+    return true
+end
+
+---------------------------------------------------------------------------
+-- Contas
+---------------------------------------------------------------------------
+
+-- Personagens do reino atual com o que foi anotado (o atual primeiro).
+local function RealmChars()
+    local me, realm = Me()
+    local out = {}
+    local list = realm and Chars()[realm]
+    if type(list) ~= "table" then return out end
+    for name, info in pairs(list) do
+        if type(info) == "table" and type(info.p) == "table" then
+            out[#out + 1] = { name = name, info = info, me = name == me }
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.me ~= b.me then return a.me end
+        return a.name < b.name
+    end)
+    return out
+end
+Recipes.RealmChars = RealmChars
+
+function Recipes.NameOf(id, item)
+    local e = Names()[id]
+    if type(e) == "table" and type(e.n) == "string" then return e.n end
+    if item and item > 0 and ns.Where and ns.Where.NameOf then
+        local name = ns.Where.NameOf(item)
+        if name then return name end
+    end
+    return string.format(T("rc_unknown"), id)
+end
+
+-- Profissões de um personagem: "Alquimia 215 · Culinária 150" (em ordem de nome).
+local function ProfLine(info)
+    local list = {}
+    for _, prof in pairs(info.p or {}) do list[#list + 1] = prof end
+    table.sort(list, function(a, b) return a.n < b.n end)
+    local parts = {}
+    for _, prof in ipairs(list) do parts[#parts + 1] = string.format(T("rc_prof"), prof.n, prof.s) end
+    return table.concat(parts, " · ")
+end
+Recipes.ProfLine = ProfLine
+
+-- Receitas do reino atual, uma por número: { id, item, n, prof, who = { nomes } , me }. filter "all" ou "me";
+-- query = texto (procura no nome da receita, do item e da profissão).
+function Recipes.List(filter, query)
+    local q = Fold(Clean(query or "", 60))
+    local byId, out = {}, {}
+    for _, c in ipairs(RealmChars()) do
+        if filter ~= "me" or c.me then
+            for _, prof in pairs(c.info.p) do
+                for id, item in pairs(prof.r) do
+                    local e = byId[id]
+                    if not e then
+                        e = { id = id, item = item, prof = prof.n, who = {}, me = false }
+                        byId[id] = e
+                    end
+                    if e.item == 0 and item > 0 then e.item = item end
+                    e.who[#e.who + 1] = c.name
+                    if c.me then e.me = true end
+                end
+            end
+        end
+    end
+    for _, e in pairs(byId) do
+        e.n = Recipes.NameOf(e.id, e.item)
+        local hit = q == "" or string.find(Fold(e.n), q, 1, true) or string.find(Fold(e.prof), q, 1, true)
+        if not hit and e.item > 0 and ns.Where and ns.Where.NameOf then
+            local itemName = ns.Where.NameOf(e.item)
+            hit = itemName and string.find(Fold(itemName), q, 1, true)
+        end
+        if hit then out[#out + 1] = e end
+    end
+    table.sort(out, function(a, b)
+        local na, nb = string.lower(a.n), string.lower(b.n)
+        if na ~= nb then return na < nb end
+        return a.id < b.id
+    end)
+    local me = Me()
+    for _, e in ipairs(out) do
+        table.sort(e.who, function(a, b)
+            if (a == me) ~= (b == me) then return a == me end
+            return a < b
+        end)
+    end
+    return out
+end
+
+-- Quem (do reino atual) sabe fazer o item: lista de nomes, o atual primeiro. Só com o registro ligado.
+function Recipes.Crafters(item)
+    item = Int(item, 1, MAX_ID)
+    if not item or not Recipes.Enabled() then return {} end
+    local out = {}
+    for _, c in ipairs(RealmChars()) do
+        local found = false
+        for _, prof in pairs(c.info.p) do
+            for _, made in pairs(prof.r) do
+                if made == item then found = true break end
+            end
+            if found then break end
+        end
+        if found then out[#out + 1] = c.name end
+    end
+    return out
+end
+
+-- "Aldric, Mira +2"
+local function WhoText(who, max)
+    local shown = {}
+    for i = 1, math.min(max or WHO_MAX, #who) do shown[i] = who[i] end
+    local text = table.concat(shown, ", ")
+    if #who > #shown then text = text .. " " .. string.format(T("rc_who_more"), #who - #shown) end
+    return text
+end
+Recipes.WhoText = WhoText
+
+-- Busca da Central (cartão Itens): receitas que casam com score(nome).
+function Recipes.Find(score)
+    local out = {}
+    if not Recipes.Enabled() or type(score) ~= "function" then return out end
+    for _, e in ipairs(Recipes.List("all", "")) do
+        local s = score(e.n)
+        if s then out[#out + 1] = { e = e, score = s } end
+    end
+    return out
+end
+
+-- Linha no tooltip do item (opcional; o gancho é o dos itens guardados: Keep.HookTooltip).
+function Recipes.AddTooltipLine(tooltip, data)
+    if not (TipOn() and tooltip and tooltip.AddLine and ns.Keep and ns.Keep.TooltipItemId) then return end
+    local id = ns.Keep.TooltipItemId(tooltip, data)
+    if not Int(id, 1, MAX_ID) then return end
+    local who = Recipes.Crafters(id)
+    if #who == 0 then return end
+    tooltip:AddLine(T("rc_tip_prefix") .. " " .. WhoText(who), 1, 0.84, 0.35, true)
+end
+
+---------------------------------------------------------------------------
+-- Ligar, desligar, apagar e esquecer um personagem
+---------------------------------------------------------------------------
+
+local window, RefreshWindow
+local filter, query, offset = "all", "", 0
+local lastLines = 0
+
+function Recipes.Refresh()
+    if RefreshWindow then pcall(RefreshWindow) end
+end
+
+local function RefreshOthers()
+    if ns.RefreshOptions then pcall(ns.RefreshOptions) end
+    if ns.Where and ns.Where.Refresh then pcall(ns.Where.Refresh) end
+    Recipes.Refresh()
+end
+
+function Recipes.SetEnabled(value)
+    local db = DB()
+    if not db then return end
+    db.recipeLog = value == true
+    Print(db.recipeLog and T("rc_on") or T("rc_off"))
+    if db.recipeLog and tradeOpen then pcall(Recipes.Scan) end
+    if db.recipeLog and db.recipeTip and ns.Keep then pcall(ns.Keep.HookTooltip) end
+    RefreshOthers()
+end
+
+function Recipes.SetTip(value)
+    local db = DB()
+    if not db then return end
+    db.recipeTip = value == true
+    if db.recipeTip and ns.Keep then pcall(ns.Keep.HookTooltip) end
+    Print(db.recipeTip and T("rc_tip_on") or T("rc_tip_off"))
+    RefreshOthers()
+end
+
+function Recipes.CountChars()
+    local n = 0
+    for _, list in pairs(Chars()) do
+        if type(list) == "table" then for _ in pairs(list) do n = n + 1 end end
+    end
+    return n
+end
+
+function Recipes.Clear()
+    local db = DB()
+    if not db then return end
+    rawset(db, "recipeChars", {})
+    rawset(db, "recipeNames", {})
+    offset = 0
+    Print(T("rc_cleared"))
+    if Recipes.Enabled() and tradeOpen then pcall(Recipes.Scan) end
+    RefreshOthers()
+end
+
+-- Esquecer personagem (Core/Hub): quantas receitas, tirar/devolver, ficar só com o atual.
+function Recipes.Count(realm, name)
+    local list = Chars()[realm]
+    local info = type(list) == "table" and list[name]
+    if type(info) ~= "table" or type(info.p) ~= "table" then return 0 end
+    local n = 0
+    for _, prof in pairs(info.p) do
+        if type(prof) == "table" and type(prof.r) == "table" then for _ in pairs(prof.r) do n = n + 1 end end
+    end
+    return n
+end
+function Recipes.Take(realm, name)
+    local chars = Chars()
+    local list = chars[realm]
+    local entry = type(list) == "table" and list[name] or nil
+    if type(list) == "table" then
+        list[name] = nil
+        if next(list) == nil then chars[realm] = nil end
+    end
+    return type(entry) == "table" and entry or nil
+end
+function Recipes.Put(realm, name, entry)
+    if type(entry) ~= "table" or type(realm) ~= "string" or type(name) ~= "string" then return end
+    local chars = Chars()
+    chars[realm] = chars[realm] or {}
+    if chars[realm][name] == nil then chars[realm][name] = entry end
+end
+function Recipes.KeepOnly(realm, name)
+    local list = Chars()[realm]
+    if type(list) ~= "table" then return end
+    for other in pairs(list) do if other ~= name then list[other] = nil end end
+end
+
+---------------------------------------------------------------------------
+-- Janela (estilo simples) — dentro da Central ganha o visual em cartões (frame.farolDetail)
+---------------------------------------------------------------------------
+
+local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
+local FILTERS = { { "all", 84 }, { "me", 150 } }
+local FILTER_KEY = { all = "rc_f_all", me = "rc_f_me" }
+local BOOK = "Interface\\Icons\\INV_Misc_Book_11"
+
+local function Kit() return ns.Hub and ns.Hub.Kit end
+local function Fit(fs, text, width, small)
+    if ns.Search and ns.Search.Fit then ns.Search.Fit(fs, text, width, small) else fs:SetText(text) end
+end
+
+local function CreateRow(frame, i)
+    local row = CreateFrame("Button", "FarolRecipesRow" .. i, frame)
+    row:SetSize(LIST_W - 22, ROW_H - 2)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetSize(20, 20); row.icon:SetPoint("LEFT", 4, 0)
+    local function Fs(template, x, w, justify)
+        local fs = row:CreateFontString(nil, "OVERLAY", template)
+        fs:SetPoint("LEFT", row, "LEFT", x, 0); fs:SetWidth(w); fs:SetJustifyH(justify or "LEFT")
+        if fs.SetWordWrap then fs:SetWordWrap(false) end
+        return fs
+    end
+    row.name = Fs("GameFontHighlight", 30, 240)
+    row.who = ns.Dim(Fs("GameFontHighlightSmall", 276, 170, "RIGHT"))
+    row:SetScript("OnEnter", function(self)
+        local e = self.e
+        if not (e and GameTooltip) then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if not (e.item > 0 and GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, e.item)) then
+            GameTooltip:AddLine(e.n, 1, 1, 1)
+        end
+        GameTooltip:AddLine(e.prof, 0.75, 0.75, 0.75)
+        GameTooltip:AddLine(string.format(T("rc_craft"), table.concat(e.who, ", ")), 1, 0.84, 0.35, true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    row:EnableMouseWheel(true)
+    row:SetScript("OnMouseWheel", function(_, delta) Recipes.Scroll(-(tonumber(delta) or 0) * 3) end)
+    return row
+end
+
+local function CreateWindow()
+    local frame = CreateFrame("Frame", "FarolRecipes", UIParent, ns.backdropTemplate)
+    frame:SetSize(770, 566)
+    frame:SetPoint("CENTER", 0, 20)
+    frame:SetFrameStrata("DIALOG")
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+    if frame.SetBackdrop then
+        frame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
+            edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", tile = true, tileSize = 32, edgeSize = 32,
+            insets = { left = 11, right = 12, top = 12, bottom = 11 } })
+    end
+    frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    frame.title:SetPoint("TOP", 0, -18)
+    local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+    frame.farolClose = close
+    close:SetPoint("TOPRIGHT", -6, -6)
+    local box = CreateFrame("EditBox", "FarolRecipesSearch", frame, "InputBoxTemplate")
+    box:SetSize(150, 22)
+    box:SetAutoFocus(false)
+    box:SetMaxLetters(60)
+    box:SetScript("OnTextChanged", function(self)
+        local text = self:GetText() or ""
+        if text ~= query then query = text; offset = 0; pcall(RefreshWindow) end
+    end)
+    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    frame.search = box
+    ns.Placeholder(box, "rc_search")
+    frame.filters = {}
+    for i, f in ipairs(FILTERS) do
+        local b = CreateFrame("Button", "FarolRecipesFilter" .. i, frame, "UIPanelButtonTemplate")
+        b:SetSize(f[2], 22)
+        b.key = f[1]
+        b:SetScript("OnClick", function(self) filter = self.key; offset = 0; pcall(RefreshWindow) end)
+        frame.filters[i] = b
+    end
+    frame.rows = {}
+    for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
+    frame.offText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    frame.offText:SetJustifyH("LEFT"); frame.offText:SetJustifyV("TOP")
+    frame.toggle = CreateFrame("Button", "FarolRecipesToggle", frame, "UIPanelButtonTemplate")
+    frame.toggle:SetSize(170, 22)
+    frame.toggle:SetScript("OnClick", function() Recipes.SetEnabled(not Recipes.Enabled()) end)
+    frame.clear = CreateFrame("Button", "FarolRecipesClear", frame, "UIPanelButtonTemplate")
+    frame.clear:SetSize(170, 22)
+    frame.clear:SetScript("OnClick", function(self)
+        if ns.ConfirmClick then ns.ConfirmClick(self, Recipes.CountChars(), "rc_clear_ask", Recipes.Clear) else Recipes.Clear() end
+    end)
+    local check = CreateFrame("CheckButton", "FarolRecipesTip", frame, "UICheckButtonTemplate")
+    check:SetSize(24, 24)
+    check.label = check:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    check.label:SetPoint("TOPLEFT", check, "TOPRIGHT", 2, -5)
+    check.label:SetWidth(SIDE_W - 56); check.label:SetJustifyH("LEFT")
+    check:SetScript("OnClick", function(self) Recipes.SetTip(self:GetChecked() and true or false) end)
+    frame.tip = check
+    frame.farolDetail = function(on) frame.farolInHub = on and true or false; pcall(RefreshWindow) end
+    frame.farolDetailSize = { 770, 530 }
+    frame:SetScript("OnShow", function() pcall(RefreshWindow) end)
+    frame:Hide()
+    tinsert(UISpecialFrames, "FarolRecipes")
+    ns.MakeToplevel(frame)
+    return frame
+end
+
+local function HideAll(frame)
+    for _, row in ipairs(frame.rows) do row:Hide() end
+    for _, b in ipairs(frame.filters) do b:Hide() end
+    frame.search:Hide(); frame.offText:Hide(); frame.toggle:Hide(); frame.clear:Hide(); frame.tip:Hide()
+    local K = Kit()
+    if K then K.ShowPanels(frame, false) end
+end
+
+local function ShowRow(row, e)
+    row.e = e
+    row.icon:SetTexture(e.item > 0 and ns.ItemIcon and ns.ItemIcon(e.item) or BOOK)
+    Fit(row.name, e.n, 240)
+    if e.me and ns.C then row.name:SetText(ns.C.warn .. row.name:GetText() .. "|r") end
+    Fit(row.who, WhoText(e.who), 170, true)
+    row:Show()
+end
+
+function Recipes.Scroll(step)
+    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - ROWS)))
+    pcall(RefreshWindow)
+end
+
+RefreshWindow = function()
+    if not window or not window:IsShown() then return end
+    local frame = window
+    local K = Kit()
+    frame.title:SetText(T("rc_title"))
+    if frame.farolInHub then frame.title:Hide() else frame.title:Show() end
+    frame.toggle:SetText(Recipes.Enabled() and T("rc_turn_off") or T("rc_turn_on"))
+    if not frame.clear.farolAsk then frame.clear:SetText(T("rc_clear")) end
+    HideAll(frame)
+    local top = frame.farolInHub and -10 or -44
+    if not Recipes.Enabled() or not K then
+        frame.offText:ClearAllPoints(); frame.offText:SetPoint("TOPLEFT", 30, top - 40); frame.offText:SetWidth(700)
+        frame.offText:SetText(T("rc_off_text")); frame.offText:Show()
+        if K then
+            local p = K.Panel(frame, "off", 10, top, 750, 150)
+            for _, part in ipairs(p.parts) do part:Show() end
+            p.title:SetText(T("rc_off_title")); p.sub:SetText("")
+        end
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
+        return
+    end
+    K.ShowPanels(frame, true)
+    local off = frame.farolPanels and frame.farolPanels.off
+    if off then for _, part in ipairs(off.parts) do part:Hide() end end
+    -- Lista de receitas
+    local all = Recipes.List("all", "")
+    local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
+    list.title:SetText(T("rc_title"))
+    list.sub:SetText(#all > 0 and string.format(ns.TN("rc_head", #all), #all) or T("rc_sub"))
+    frame.search:ClearAllPoints(); frame.search:SetPoint("TOPLEFT", 30, top - 36); frame.search:Show()
+    ns.UpdatePlaceholder(frame.search)
+    local x = 186
+    for _, b in ipairs(frame.filters) do
+        b:SetText(T(FILTER_KEY[b.key]))
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, top - 36); b:Show()
+        x = x + b:GetWidth() + 4
+        if b.key == filter then b:LockHighlight() else b:UnlockHighlight() end
+    end
+    local shown = Recipes.List(filter, query)
+    lastLines = #shown
+    offset = math.max(0, math.min(offset, math.max(0, #shown - ROWS)))
+    for i, row in ipairs(frame.rows) do
+        local e = shown[offset + i]
+        row:ClearAllPoints(); row:SetPoint("TOPLEFT", 24, top - 66 - (i - 1) * ROW_H)
+        if e then ShowRow(row, e) end
+    end
+    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - ROWS * ROW_H - 8, LIST_W - 28))
+    local clean = Clean(query, 60)
+    if #all == 0 then
+        foot:SetText(T("rc_none"))
+    elseif #shown == 0 then
+        Fit(foot, string.format(T("rc_none_filter"), clean), LIST_W - 28, true)
+    elseif clean ~= "" then
+        Fit(foot, string.format(ns.TN("rc_count", #shown), #shown, clean), LIST_W - 28, true)
+    else
+        foot:SetText(T("rc_hover"))
+    end
+    -- Personagens: profissões e perícia
+    local chars = RealmChars()
+    local side = K.Panel(frame, "chars", SIDE_X, top, SIDE_W, 280)
+    side.title:SetText(T("rc_chars_title")); side.sub:SetText(T("rc_chars_sub"))
+    local inner = SIDE_W - 24
+    for i = 1, SEEN_ROWS do
+        local c = chars[i]
+        local y = top - 34 - (i - 1) * 36
+        local name = K.Text(frame, "char" .. i, "GameFontHighlight", SIDE_X + 12, y, inner)
+        local profs = ns.Dim(K.Text(frame, "char" .. i .. "p", "GameFontHighlightSmall", SIDE_X + 12, y - 16, inner))
+        if c then
+            local label = c.me and string.format(T("rc_you"), c.name) or c.name
+            Fit(name, label, inner)
+            if c.me and ns.C then name:SetText(ns.C.warn .. name:GetText() .. "|r") end
+            local line = ProfLine(c.info)
+            Fit(profs, line ~= "" and line or T("rc_no_prof"), inner, true)
+        else
+            name:SetText(""); profs:SetText("")
+        end
+    end
+    local more = ns.Dim(K.Text(frame, "charsMore", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36, inner))
+    more:SetText(#chars > SEEN_ROWS and string.format(ns.TN("rc_more", #chars - SEEN_ROWS), #chars - SEEN_ROWS) or "")
+    local note = ns.Dim(K.Text(frame, "charsNote", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
+    if note.SetWordWrap then note:SetWordWrap(true) end
+    note:SetText(T("rc_note"))
+    -- Opções
+    local opts = K.Panel(frame, "opts", SIDE_X, top - 288, SIDE_W, 212)
+    opts.title:SetText(T("rc_opts_title")); opts.sub:SetText("")
+    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", SIDE_X + 10, top - 322)
+    frame.tip.label:SetText(T("rc_tip_opt")); frame.tip:SetChecked(TipOn()); frame.tip:Show()
+    local hint = ns.Dim(K.Text(frame, "tipHint", "GameFontHighlightSmall", SIDE_X + 40, top - 348, SIDE_W - 52))
+    if hint.SetWordWrap then hint:SetWordWrap(true) end
+    hint:SetText(T("rc_tip_hint"))
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 424); frame.clear:Show()
+    frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+end
+
+function Recipes.ToggleWindow()
+    window = window or CreateWindow()
+    if window:IsShown() then window:Hide() else window:Show() end
+end
+
+function Recipes.Open()
+    window = window or CreateWindow()
+    if not window:IsShown() then window:Show() else pcall(RefreshWindow) end
+end
+
+-- Abre a janela já com uma busca (Busca da Central).
+function Recipes.Show(text)
+    Recipes.Open()
+    local box = window and window.search
+    if box then
+        box:SetText(type(text) == "string" and text or "")
+        query = box:GetText() or ""; offset = 0
+        pcall(RefreshWindow)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Comando: /farol receitas [lista | ligar | desligar | tooltip | limpar | texto]
+---------------------------------------------------------------------------
+
+local WORDS = {
+    ligar = "on", on = "on", desligar = "off", off = "off",
+    limpar = "clear", apagar = "clear", clear = "clear",
+    tooltip = "tip", dica = "tip", tip = "tip",
+    lista = "list", list = "list", resumo = "list",
+}
+local SWITCH = { on = true, ligar = true, sim = true, off = false, desligar = false, nao = false }
+
+function Recipes.HandleCommand(rest)
+    rest = ns.Trim(rest or "")
+    if #rest > 200 then Print(T("rc_usage")) return end
+    local word, tail = string.match(rest, "^(%a*)%s*(.-)$")
+    local action = WORDS[string.lower(word or "")]
+    if rest == "" then
+        Recipes.ToggleWindow()
+    elseif action == "on" and tail == "" then
+        Recipes.SetEnabled(true)
+    elseif action == "off" and tail == "" then
+        Recipes.SetEnabled(false)
+    elseif action == "clear" and tail == "" then
+        Recipes.Clear()
+    elseif action == "tip" then
+        local value = SWITCH[string.lower(tail)]
+        if tail == "" then value = not TipOn() end
+        if value == nil then Print(T("rc_usage")) else Recipes.SetTip(value) end
+    elseif action == "list" and tail == "" then
+        if not Recipes.Enabled() then Print(T("rc_off_hint")) return end
+        local rows = RealmChars()
+        if #rows == 0 then Print(T("rc_chat_none")) return end
+        Print(T("rc_chat_head"))
+        for i = 1, math.min(CHAT_MAX, #rows) do
+            Print(string.format(T("rc_chat_line"), rows[i].name, ProfLine(rows[i].info)))
+        end
+        if #rows > CHAT_MAX then Print(string.format(T("rc_chat_more"), #rows - CHAT_MAX)) end
+    else
+        -- texto: quem sabe fazer
+        if not Recipes.Enabled() then Print(T("rc_off_hint")) return end
+        local text = Clean(rest, 60)
+        if text == "" then Print(T("rc_usage")) return end
+        local found = Recipes.List("all", text)
+        if #found == 0 then Print(string.format(T("rc_chat_nofind"), text)) return end
+        for i = 1, math.min(CHAT_MAX, #found) do
+            Print(string.format(T("rc_chat_found"), found[i].n, table.concat(found[i].who, ", ")))
+        end
+        if #found > CHAT_MAX then Print(string.format(T("rc_chat_more"), #found - CHAT_MAX)) end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Eventos: só com a janela da profissão aberta pelo jogador
+---------------------------------------------------------------------------
+
+local events = CreateFrame("Frame")
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE",
+                         "TRADE_SKILL_DATA_SOURCE_CHANGED", "NEW_RECIPE_LEARNED", "TRADE_SKILL_CLOSE" }) do
+    pcall(events.RegisterEvent, events, event)
+end
+local clock, dirty, dirtyAt = 0, false, 0
+local function ReadNow()
+    dirty = false
+    local ok, saved = pcall(Recipes.Scan)
+    if ok and saved then
+        if window and window:IsShown() then pcall(RefreshWindow) end
+        if ns.Where and ns.Where.Refresh then pcall(ns.Where.Refresh) end
+    end
+end
+events:SetScript("OnEvent", function(_, event)
+    if not DB() then return end
+    if event == "TRADE_SKILL_SHOW" then
+        tradeOpen = true
+        if Recipes.Enabled() then dirty, dirtyAt = true, clock end
+    elseif event == "TRADE_SKILL_CLOSE" then
+        if dirty and Recipes.Enabled() then ReadNow() end
+        tradeOpen, dirty = false, false
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        if TipOn() and ns.Keep then pcall(ns.Keep.HookTooltip) end
+    elseif tradeOpen and Recipes.Enabled() then
+        -- a lista mudou (carregou, aprendeu uma receita, trocou de profissão): lê um pouco depois do último aviso
+        dirty, dirtyAt = true, clock
+    end
+end)
+events:SetScript("OnUpdate", function(_, elapsed)
+    clock = clock + (tonumber(elapsed) or 0)
+    if dirty and clock - dirtyAt >= READ_DELAY then
+        if Recipes.Enabled() and tradeOpen then ReadNow() else dirty = false end
+    end
+end)

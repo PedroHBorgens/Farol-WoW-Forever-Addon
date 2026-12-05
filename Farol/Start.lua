@@ -139,7 +139,6 @@ local GROUPS = {
         { id = "qrec", icon = "Interface\\Icons\\INV_Misc_Book_08",
           get = function() local db = DB() return db and db.questRecord == true or false end,
           set = function(v) if Mod("Completed") then Call(ns.Completed.SetRecording, v) end end },
-        ItemFeature("goals", "Interface\\Icons\\Ability_Hunter_SniperShot", "goals"),
         { id = "keep", icon = "Interface\\Icons\\INV_Box_01",
           get = function() local db = DB() return db and db.keepMerchant == true and db.keepReady == true or false end,
           set = function(v)
@@ -151,6 +150,9 @@ local GROUPS = {
         { id = "mail", icon = "Interface\\Icons\\INV_Letter_02", -- 3.42
           get = function() local db = DB() return db and db.mailLog == true or false end,
           set = function(v) if Mod("Mail") then Call(ns.Mail.SetEnabled, v) end end },
+        { id = "recipes", icon = "Interface\\Icons\\INV_Misc_Book_11", -- 3.43
+          get = function() local db = DB() return db and db.recipeLog == true or false end,
+          set = function(v) if Mod("Recipes") then Call(ns.Recipes.SetEnabled, v) end end },
     } },
     { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),
@@ -168,6 +170,7 @@ local GROUPS = {
         ItemFeature("goldh", "Interface\\Icons\\INV_Misc_Coin_01", "goldh"),
         ItemFeature("xph", "Interface\\Icons\\Spell_Holy_HolyBolt", "xph"),
         ItemFeature("tasks", "Interface\\Icons\\INV_Scroll_03", "tasks"),
+        ItemFeature("goals", "Interface\\Icons\\Ability_Hunter_SniperShot", "goals"), -- 3.43: veio da Central (5 por cartão)
     } },
     { key = "general", list = {
         { id = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", -- 3.38

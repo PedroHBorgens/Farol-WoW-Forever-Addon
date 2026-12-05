@@ -572,6 +572,7 @@ function Keep.HookTooltip()
     local function Safe(tooltip, data)
         pcall(Keep.AddTooltipLine, tooltip, data)
         if ns.Where and ns.Where.AddTooltipLine then pcall(ns.Where.AddTooltipLine, tooltip, data) end -- 3.39
+        if ns.Recipes and ns.Recipes.AddTooltipLine then pcall(ns.Recipes.AddTooltipLine, tooltip, data) end -- 3.43
     end
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
         and Enum.TooltipDataType.Item then

@@ -337,8 +337,8 @@ return {
         local E = Mock.new({ locale = "enUS" }); E:login({ items = { fps = true }, hub = false })
         E:slash("menu")
         local tools = E.env.FarolOptions.controls.tools
-        T.eq(E:text(tools[#tools]), "Mail...")
-        E:click(tools[#tools]); T.ok(E.env.FarolMail:IsShown())
+        T.eq(E:text(tools[#tools - 1]), "Mail...")
+        E:click(tools[#tools - 1]); T.ok(E.env.FarolMail:IsShown())
         T.eq(E:text(E.env.FarolMail.toggle), "Turn on")
         E:slash("mail on"); T.eq(E.env.FarolDB.mailLog, true)
         E:slash("mail list"); T.has(E:lastMsg(), "mail: no letter with items or gold noted")

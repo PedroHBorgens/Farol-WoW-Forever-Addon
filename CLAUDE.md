@@ -515,6 +515,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 - **Fechar a Central (3.31.2):** o jogo dispara o `OnHide` das janelas de dentro quando a Central some (elas continuam
   `IsShown()`); o `Hub.Watch` fecha a janela junto (`Release(self, true)`), senão ela se soltava e ficava aberta sozinha.
   O simulador faz o mesmo (filhos primeiro). Dentro da Central o X de cada janela (`frame.farolClose`) fica escondido.
+- **Topo limpo e menu recolhível (3.44, revisão de design com o dono):** o topo da Central tem só ícone, busca, título
+  e X (nada de idioma/versão/"Estilo simples" lá: idioma = cartão Idioma, estilo = caixinha `set.hub` em Configurações ›
+  Geral; dentro da Central desmarcar pede 2º clique em 5 s, `Profiles.HubCheck`/`HubAsking`, rótulo `opt_hub_ask`).
+  Rodapé = linha de status (`hub.version` + `hub.foot`); "Resumo agora" = cartão Atalhos (`set.summaryNow`, criado no
+  `DetailLayout`). Botão `FarolHubCollapse` (seta, embaixo da lateral) → `Hub.SetCollapsed` grava `db.hubCollapsed`
+  (boolean, desligado) e `Hub.ApplySide`: lateral `SIDE_C` (52 px, só ícones; tooltip com o nome), Central 154 px mais
+  estreita (canto de cima à esquerda fixo), **área dos dados igual** (opção A do dono: páginas não mudam; dados maiores
+  = alça ◢). O `test_textfit` mede as seções também recolhidas. Próximos passos aprovados: grupos na lateral com funções
+  desligadas **apagadas** (3.45) e botões de ligar/desligar mais claros, vermelho só para perigo (3.46).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 
@@ -612,6 +621,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Reputações (janela / seção da Central) | 33 |
 | Correio (janela / seção da Central) | 34 |
 | Receitas (janela / seção da Central, linha "Sabe fazer") | 35 |
+| Central: lateral recolhida (e topo/rodapé de todas as telas da Central: 20–36) | 36 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

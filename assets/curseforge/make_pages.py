@@ -514,6 +514,8 @@ HCSS = """.hub{position:relative;width:1060px;height:540px;background:linear-gra
 .hside{border-right:2px solid #3e3018;background:#100e0a;padding:22px 8px 8px;display:flex;flex-direction:column;gap:1px}
 .hnav{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:4px;color:#d8cfb4;font-size:13px}.hnav i{font-style:normal;width:18px;font-family:'Noto Color Emoji'}
 .hnav.on{background:linear-gradient(90deg,#5a3f12,#2a1f0d);color:#ffd75a;box-shadow:inset 3px 0 0 #ffd100;font-weight:bold}
+.hx{position:absolute;right:12px;top:11px;width:22px;height:22px;border-radius:4px;background:#7a1c12;border:1px solid #d8a24a;color:#ffd;font:bold 14px/20px sans-serif;text-align:center}
+.harr{float:right;margin-top:3px;width:20px;height:20px;border:1px solid #6e5b2e;border-radius:3px;background:#1b150b;color:#ffd75a;font:11px/18px sans-serif;text-align:center}
 .hwho{margin-top:auto;border-top:1px solid #3e3018;padding:6px 10px 0;font-size:12px}.hwho b{color:#ffd75a}
 .hmain{padding:10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start}
 .hcard{border:1px solid #7a5f2a;border-radius:6px;background:linear-gradient(#1c170f,#120f0a);padding:7px 10px}
@@ -527,9 +529,9 @@ def pbar2(p, c):
 def hcard(title, rows, extra=""):
     return f'<div class="hcard" style="{extra}"><h3>{title}</h3>' + "".join(f'<div class="hrow"><span>{a}</span><span>{b}</span></div>' for a, b in rows) + '</div>'
 hub_html = (f'<div class="hub" style="height:610px;transform:scale(.8);margin-top:20px"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-    '<div class="htop"><span class="hban">Farol</span><div class="hmeta"><span>v3.27</span><span class="hpill">English ▾</span><span class="hpill">Simple style</span><span class="btn" style="padding:0 6px">×</span></div></div>'
+    '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
     '<div class="hside">' + "".join(f'<div class="hnav{" on" if on else ""}"><i>{e}</i>{n}</div>' for e, n, on in navs)
-    + '<div class="hwho"><b>Aldric</b><br><span class="dim">Level 26</span></div></div>'
+    + '<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>'
     '<div class="hmain">'
     '<div class="hcard" style="grid-column:1/4"><h3>This session · 1h 12m</h3><div style="display:flex;gap:46px">'
     '<div><div class="dim" style="font-size:11px">Session gold</div><div class="hbig">+38<span class="gold">g</span> 12<span class="silver">s</span></div></div>'
@@ -545,7 +547,7 @@ hub_html = (f'<div class="hub" style="height:610px;transform:scale(.8);margin-to
     + hcard("Gear and bags", [("Durability", '<span class="y">34%</span>'), (pbar2(34, "#ffd75a"), ""), ("Bags", "72/80 used"), (pbar2(90, "#ff8a33"), ""), ("Junk", "3g 26s (3)"), ("Hearthstone", "Lighthouse Bay - ready")])
     + hcard("Warnings and reminders", [("Last warning", '<span class="dim">Today 21:40</span>'), ('<span class="y">Bags almost full</span>', ""), ("Pending notes", "2/5"), ("Kept items", '4 · <span class="g">1 ready</span>'), ("Next alarm", "07:30")])
     + hcard("Characters and professions", [("Account gold (this realm)", "1482g 10s"), ("Characters noted", "3"), ("Professions", "First Aid 133/150 · Fishing 40/75")], "grid-column:1/4")
-    + '</div><div class="hfoot"><span class="btn">Summary now</span><span class="btn">Bar...</span><span class="btn">Appearance...</span><span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
+    + '</div><div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
 page("farol-20-hub-detailed-style", hub_html, "Two styles: simple, or everything in the Farol hub",
      "Dois estilos: simples, ou tudo na Central do Farol (barra lateral e cartões)", HCSS)
 # 21. Hub: professions and characters (3.28)
@@ -579,9 +581,9 @@ chars_main = ('<div class="hmain" style="display:block"><div class="hcard"><h3 s
 def hub_page(active, main):
     side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i>{n}</div>' for e, n, _ in navs)
     return (f'<div style="width:590px;height:310px;position:relative"><div class="hub" style="transform:scale(.555);transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        '<div class="htop"><span class="hban">Farol</span><div class="hmeta"><span>v3.28</span><span class="hpill">English ▾</span><span class="hpill">Simple style</span></div></div>'
-        f'<div class="hside">{side}<div class="hwho"><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
-        '<div class="hfoot"><span class="btn">Summary now</span><span class="btn">Bar...</span><span class="btn">Appearance...</span></div></div></div>')
+        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
+        f'<div class="hside">{side}<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
+        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 page("farol-21-hub-professions-characters", f'<div style="display:flex;gap:28px;align-items:center;margin-top:40px">{hub_page("Professions", profs_main)}{hub_page("Characters", chars_main)}</div>',
      "Professions to your limit, and all your characters", "Profissões até o seu limite e todos os seus personagens (Central do Farol)", HCSS + PCSS)
 # 22. Hub: tasks, notes and kept items in cards (3.29)
@@ -593,9 +595,9 @@ TCSS = """.hpan{border:1px solid #7a5f2a;border-radius:6px;background:linear-gra
 def hub_small(active, main, scale=.455):
     side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i>{n}</div>' for e, n, _ in navs)
     return (f'<div style="width:{int(1066*scale)}px;height:{int(546*scale)}px;position:relative"><div class="hub" style="transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        '<div class="htop"><span class="hban">Farol</span><div class="hmeta"><span>v3.29</span><span class="hpill">English ▾</span><span class="hpill">Simple style</span></div></div>'
-        f'<div class="hside">{side}<div class="hwho"><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
-        '<div class="hfoot"><span class="btn">Summary now</span><span class="btn">Bar...</span><span class="btn">Appearance...</span></div></div></div>')
+        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
+        f'<div class="hside">{side}<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
+        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 def tk(done, name, kind=""):
     return f'<div class="tk"><span class="box">{"✓" if done else ""}</span><span class="{"dim" if done else ""}">{name}</span><span class="btn" style="margin-left:auto;padding:0 5px">X</span></div>'
 def tcol(title, sub, pct, items):
@@ -1109,4 +1111,26 @@ navs = _navs
 page("farol-35-recipes", f'<div style="display:flex;justify-content:center;margin-top:30px">{rc_html}</div>',
      "Recipes: who can make each thing, on every character", "Receitas: quem sabe fazer cada coisa, em cada personagem",
      HCSS + TCSS + RPCSS + RCCSS)
+# 36. Central com a barra lateral recolhida (3.44): só os ícones; com a alça, os dados ficam maiores no mesmo espaço
+COLCSS = """.hub{height:640px!important}.hub.col .hnav{justify-content:center;padding:4px 0}.hub.col .hnav i{width:auto}
+.hub.col .hwho{border:0;padding:0;display:flex;justify-content:center}.hub.col .harr{float:none}
+.htip2{position:absolute;left:50px;background:#0b0a12f2;border:1px solid #8a8aa8;border-radius:5px;padding:4px 9px;font-size:12.5px;color:#fff;z-index:9;box-shadow:0 4px 14px #000a;white-space:nowrap}
+.clb{font:700 17px 'Inter',sans-serif;color:#fff;text-align:center;margin-bottom:8px;text-shadow:0 2px 4px #000}.clb small{display:block;font-weight:500;font-size:13px;color:#c9d4e4}"""
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+def hub_col(main, active, scale, tip=None):
+    W = 1060 - 146
+    side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i></div>' for e, n, _ in navs) + '<div class="hwho"><span class="harr">▶</span></div>'
+    t = f'<div class="htip2" style="top:{tip[0]}px">{tip[1]}</div>' if tip else ""
+    return (f'<div style="width:{int(W*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub col" style="width:{W}px;grid-template-columns:44px 1fr;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0">'
+        f'<div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
+        f'<div class="hside">{side}</div>{main}'
+        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div>'
+        f'{t}</div></div>')
+col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:26px">'
+    f'<div><div class="clb">Collapsed · Recolhida<small>icons only · só os ícones</small></div>{hub_col(rc_main, "Recipes", .55, (400, "Recipes"))}</div>'
+    f'<div><div class="clb">Collapsed + size grip ◢ · Recolhida + alça ◢<small>same space, bigger data · mesmo espaço, dados maiores</small></div>{hub_col(rc_main, "Recipes", .55 * 1060 / 914)}</div></div>')
+navs = _navs
+page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",
+     "Recolha o menu: mais espaço para o que importa (só os ícones)", HCSS + TCSS + RPCSS + RCCSS + COLCSS)
 print("pages ok")

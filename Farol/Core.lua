@@ -91,6 +91,7 @@ local DEFAULTS = {
     mailWarn = false,   -- aviso no login de cartas expirando (Mail.lua, 3.42)
     recipeLog = false,  -- receitas dos personagens (Recipes.lua, 3.43): regra 8, só o jogador liga
     recipeTip = false,  -- quem sabe fazer, no tooltip do item (Recipes.lua, 3.43)
+    hubCollapsed = false, -- Central com a barra lateral recolhida, só os ícones (Hub.lua, 3.44): lembra a escolha
     hubSearch = true,   -- caixa de busca da Central (Search.lua, 3.40): ligada por padrão, aprovado pelo dono
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
@@ -2757,7 +2758,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4187,7 +4188,7 @@ local function BuildControls(parent, top)
     set.minimapLock = CreateCheck(page, 330, -284, function(value) ns.MinimapButton.SetLocked(value) end)
     set.colorblind = CreateCheck(page, 20, -308, function(value) Profiles.SetColorblind(value) end)
     set.sources = CreateCheck(page, 20, -128, function(value) ns.Sources.SetEnabled(value) end)
-    set.hub = CreateCheck(page, 330, -180, function(value) ns.Hub.SetEnabled(value) end) -- 3.27: estilo detalhado
+    set.hub = CreateCheck(page, 330, -180, function(value) Profiles.HubCheck(set, value) end) -- 3.27: estilo detalhado
     set.chatLabel = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     set.chatLabel:SetPoint("TOPLEFT", 24, -82)
     set.chat = ns.CreateDropdown(page, "FarolChatWindow" .. index, 240, function() return Profiles.ChatItems() end)
@@ -4352,7 +4353,7 @@ RefreshOptions = function()
         set.colorblind.label:SetText(T("opt_colorblind"))
         set.colorblind:SetChecked(db.colorblind)
         set.sources.label:SetText(T("opt_sources"))
-        set.hub.label:SetText(T("opt_hub"))
+        set.hub.label:SetText(Profiles.HubAsking(set) and (ns.C.warn .. T("opt_hub_ask") .. "|r") or T("opt_hub"))
         set.hub:SetChecked(db.hub)
         set.hubSearch.label:SetText(T("opt_hubsearch"))
         set.hubSearch:SetChecked(db.hubSearch)
@@ -4458,6 +4459,15 @@ function Profiles.DetailLayout(set)
     Card(page, "barclock", 390, -96, 372, 164, T("opt_sec_bar"))
     Put(set.serverTime, 400, -122); Put(set.hub, 400, -146); Put(set.hubSearch, 400, -170); Put(set.goldTotal, 400, -194)
     Put(set.appearanceAll, 402, -226); set.appearanceHint:SetWidth(196)
+    -- Atalhos (3.44): o "Resumo agora" saiu do rodapé da Central.
+    if not set.summaryNow then
+        set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
+        set.summaryHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+        set.summaryHint:SetJustifyH("LEFT")
+    end
+    Card(page, "shortcuts", 8, -346, 372, 60, T("opt_sec_shortcuts"))
+    set.summaryNow:SetText(T("hub_summary")); Put(set.summaryNow, 20, -372)
+    set.summaryHint:SetText(T("opt_summary_now_hint")); set.summaryHint:SetWidth(192); Put(set.summaryHint, 180, -374)
     local restore = Card(page, "restore", 390, -268, 372, 112, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r")
     Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
     for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
@@ -4468,6 +4478,24 @@ function Profiles.DetailLayout(set)
         set.warnings.detail = true
         ns.Warnings.DetailSet(set.warnings)
     end
+end
+
+-- Estilo detalhado (3.44): dentro da Central, desmarcar pede um 2º clique em até 5 s, porque a Central fecha e cada
+-- seção volta a abrir na própria janela. Fora da Central (menu de sempre) muda direto, como antes.
+function Profiles.HubAsking(set)
+    local now = GetTime and GetTime() or 0
+    return set.hubAsk ~= nil and now - set.hubAsk >= 0 and now - set.hubAsk <= 5
+end
+
+function Profiles.HubCheck(set, value)
+    if not value and db.hub and set.detail and not Profiles.HubAsking(set) then
+        set.hubAsk = GetTime and GetTime() or 0
+        set.hub:SetChecked(true)
+        set.hub.label:SetText(ns.C.warn .. T("opt_hub_ask") .. "|r")
+        return
+    end
+    set.hubAsk = nil
+    ns.Hub.SetEnabled(value)
 end
 
 -- Janela própria, criada só na primeira vez que for aberta.

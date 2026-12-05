@@ -812,20 +812,20 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 17 on</span></div>'
-    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:29%"></span></div></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 18 on</span></div>'
+    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:28%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
-        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready"),
-        fx("✉️", "Mail", "what expires in the mail")])
+        fx("📦", "Kept item reminders", "at vendors and when ready"),
+        fx("✉️", "Mail", "what expires in the mail"), fx("📖", "Recipes", "who can make each thing")])
     + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
         fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
     + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
-        fx("📋", "Daily and weekly tasks", "they reset on their own"), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
+        fx("📋", "Daily and weekly tasks", "they reset on their own"), fx("🎯", "Gold and level goals", "how much is left, at your pace", True), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
     + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
-navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.78)
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
@@ -1063,10 +1063,50 @@ ml_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">at login, if something expires in less than 3 days</div>'
     '<span class="btn">Clear notes</span> <span class="btn">Turn off</span></div></div>')
 ml_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + ml_list + ml_side + '</div>'
-navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 ml_html = hub_small("Mail", ml_main, scale=.82)
 navs = _navs
 page("farol-34-mail", f'<div style="display:flex;justify-content:center;margin-top:30px">{ml_html}</div>',
      "Mail: what expires in each character's mailbox", "Correio: o que expira na caixa de cada personagem",
      HCSS + TCSS + RPCSS + MLCSS)
+# 35. Recipes (3.43): learned recipes of all your characters, who can make each item
+RCCSS = """.rr{display:grid;grid-template-columns:22px 1fr 150px;gap:8px;align-items:center;font-size:12.5px;padding:4px 6px;border-bottom:1px solid #ffffff10}
+.rr .ic2{font-family:'Noto Color Emoji';font-size:15px}.rr .w{text-align:right;font-size:11.5px;color:#a89a78}.rr.on{background:linear-gradient(90deg,#2c2210,#15110a);box-shadow:inset 0 0 0 1px #ffd100}
+.sbox{display:inline-block;width:150px;border:1px solid #6b5a3a;border-radius:3px;background:#0b0906;color:#fff;font-size:12px;padding:2px 6px}
+.ttp{position:absolute;left:150px;top:150px;width:250px;background:#0b0a12f2;border:1px solid #8a8aa8;border-radius:5px;padding:8px 10px;font-size:12px;z-index:5;box-shadow:0 4px 14px #000a}
+.ttp .t{color:#fff;font-size:13px}.ttp .y{color:#ffd700}.ttp .g{color:#bbb}
+.mc{margin-bottom:9px}.mc .l2{font-size:11px;color:#a89a78}
+.hub{height:640px!important}"""
+def rrow(icon, name, who, me=False, on=False):
+    nm = f'<span style="color:{W2}">{name}</span>' if me else f'<span>{name}</span>'
+    return f'<div class="rr{" on" if on else ""}"><span class="ic2">{icon}</span>{nm}<span class="w">{who}</span></div>'
+rc_list = ('<div class="hpan" style="flex:1.75;position:relative"><h4>Recipes<small>64 recipes</small></h4>'
+    '<div style="display:flex;gap:6px;margin-bottom:7px;align-items:center"><span class="sbox">bandage</span><span class="rf on">All</span><span class="rf">This character</span></div>'
+    + rrow("🩹", "Heavy linen bandage", "Aldric, Mira", True, True)
+    + rrow("🩹", "Heavy wool bandage", "Mira")
+    + rrow("🩹", "Linen bandage", "Aldric, Mira, Tor", True)
+    + rrow("🩹", "Silk bandage", "Mira")
+    + rrow("🩹", "Wool bandage", "Aldric, Mira", True)
+    + '<div class="dim" style="font-size:11px;margin-top:5px">5 recipes with "bandage"</div>'
+    + '<div class="ttp"><div class="t">Heavy linen bandage</div><div class="g">Use: heals 114 health over 6 sec.</div><div class="g" style="margin-top:4px">First aid</div>'
+      '<div class="y">Can make it: Aldric, Mira</div></div>'
+    + '</div>')
+def rchar(name, profs, me=False):
+    nm = f'<span style="color:{W2}">{name} (you)</span>' if me else name
+    return f'<div class="mc"><div style="font-size:13px;color:#fff">{nm}</div><div class="l2">{profs}</div></div>'
+rc_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
+    '<div class="hpan"><h4>Characters<small>professions and skill</small></h4>'
+    + rchar("Aldric", "First aid 150 · Cooking 75", True) + rchar("Bram", "Mining 120 · Smithing 110") + rchar("Lena", "Herbalism 210 · Alchemy 205")
+    + rchar("Mira", "First aid 225 · Tailoring 230") + rchar("Tor", "Skinning 90 · First aid 60")
+    + '<div class="dim" style="font-size:11px">Recipes are only read when you open the profession window. Open each one once on each character.</div></div>'
+    '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Crafters in item tooltips</div>'
+    '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">one more line when you hover an item</div>'
+    '<span class="btn">Clear notes</span> <span class="btn">Turn off</span></div></div>')
+rc_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rc_list + rc_side + '</div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+rc_html = hub_small("Recipes", rc_main, scale=.82)
+navs = _navs
+page("farol-35-recipes", f'<div style="display:flex;justify-content:center;margin-top:30px">{rc_html}</div>',
+     "Recipes: who can make each thing, on every character", "Receitas: quem sabe fazer cada coisa, em cada personagem",
+     HCSS + TCSS + RPCSS + RCCSS)
 print("pages ok")

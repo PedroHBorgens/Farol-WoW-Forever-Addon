@@ -132,6 +132,30 @@ local function MailData(H)
     for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 40 * 86400, l = many(i) } end
 end
 
+-- 3.43: receitas de vários personagens (nomes compridos), muitas profissões, receitas e nomes compridos.
+local function RecipeData(H)
+    local db = H.ns.GetDB()
+    db.recipeLog, db.recipeTip = true, true
+    local _, realm = H.ns.CurrentCharacter()
+    local chars = rawget(db, "recipeChars")
+    local names = rawget(db, "recipeNames")
+    chars[realm] = chars[realm] or {}
+    local now = os.time()
+    local function profs(n)
+        local p = {}
+        for k = 1, n do
+            local r = {}
+            for id = 1, 40 do r[k * 1000 + id] = 7300 + id end
+            p[100 + k] = { n = k == 1 and "Alquimia para o nível alto" or ("Profissão " .. k), s = 999, m = 999, t = now, r = r }
+        end
+        return p
+    end
+    for id = 1001, 1040 do names[id] = { n = "Receita Com Um Nome Bem Comprido Demais Para a Linha " .. id, t = now } end
+    chars[realm]["Personagem Alternativo Longo"] = { t = now - 86400, p = profs(12) }
+    chars[realm][(H.ns.CurrentCharacter())] = { t = now, p = profs(2) }
+    for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 86400, p = profs(1) } end
+end
+
 local function Scenario(T, Mock, locale)
     local undo = LC.Install()
     local ok, err = pcall(function()
@@ -198,6 +222,20 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolMailClear); check(H, "FarolMail", "mail clear asks")
         H:click(H.env.FarolMailFilter1); H.env.FarolMail:Hide()
         H:slash("onde"); check(H, "FarolWhere", "where with mail"); H.env.FarolWhere:Hide()
+        open("receitas", "FarolRecipes") -- desligado
+        open("receitas", "FarolRecipes", function() RecipeData(H) end)
+        H:slash("receitas")
+        H:click(H.env.FarolRecipesFilter2); check(H, "FarolRecipes", "recipes this character")
+        local rbox = H.env.FarolRecipesSearch
+        rbox:SetText("Receita Com Um Nome Bem Comprido"); rbox._scripts.OnTextChanged(rbox, true); check(H, "FarolRecipes", "recipes search")
+        rbox:SetText("nada assim mesmo de jeito nenhum"); rbox._scripts.OnTextChanged(rbox, true); check(H, "FarolRecipes", "recipes nothing found")
+        rbox:SetText(""); rbox._scripts.OnTextChanged(rbox, true)
+        H:click(H.env.FarolRecipesClear); check(H, "FarolRecipes", "recipes clear asks")
+        H:click(H.env.FarolRecipesFilter1); H.env.FarolRecipes:Hide()
+        local wbox2 = H.env.FarolWhereSearch
+        H:slash("onde"); wbox2:SetText("Item Com Um Nome"); wbox2._scripts.OnTextChanged(wbox2, true)
+        H:click(H.env.FarolWhereRow1); check(H, "FarolWhere", "where with who can make it"); wbox2:SetText(""); wbox2._scripts.OnTextChanged(wbox2, true)
+        H.env.FarolWhere:Hide()
         open("guardar", "FarolKeep", function()
             H.items[7001] = { "Erva-de-luar com um nome bem comprido", 2, 25 }; H.itemCounts[7001] = 4
             H:slash("guardar |cff1eff00|Hitem:7001::|h[Erva-de-luar com um nome bem comprido]|h|r: receita de Alquimia para o nível alto")
@@ -225,7 +263,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -255,6 +293,9 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("mail"); check(E, "FarolMail", "hub mail off")
         E:slash("correio ligar"); E.ns.Hub.Select("mail"); check(E, "FarolMail", "hub mail just turned on (nothing read)")
         E:slash("correio desligar")
+        E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes off")
+        E:slash("receitas ligar"); E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes just turned on (nothing read)")
+        E:slash("receitas desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
         local edb = E.ns.GetDB()
@@ -269,6 +310,9 @@ local function Scenario(T, Mock, locale)
         local mlist = {}
         for q = 1, 60 do mlist[q] = { x = os.time() + q, g = 1 } end
         rawget(edb, "mailChars")[r] = { ["Velho Pesado"] = { t = 1, l = mlist } }
+        local rlist = {}
+        for q = 1, 1000 do rlist[q] = q end
+        rawget(edb, "recipeChars")[r] = { ["Velho Pesado"] = { t = 1, p = { [1] = { n = "P", s = 1, m = 1, t = 1, r = rlist } } } }
         E.ns.Hub.Refresh(); check(E, "FarolHub", "chars with old characters")
         local cp = E.env.FarolHub.pages.chars
         for _, row in ipairs(cp.rows) do if row.del.charName == "Velho Pesado" then E:click(row.del) end end
@@ -297,7 +341,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

@@ -67,6 +67,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
+| `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
 | `/farol buscar`     | Busca na Central: procure em tudo do Farol e vá direto ao lugar (`/farol buscar lã`; `ligar`/`desligar`) |
 | `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `tooltip`/`limpar`) |
@@ -448,7 +449,8 @@ personagem) — e procura em todos:
 
 - Digite parte do nome (ou `/farol onde lã`, ou Shift + clique num item depois de `/farol onde `): cada item mostra o
   total e, ao clicar, uma linha por personagem com bolsas, banco, vestido e quando foi visto. Filtros: Todos, Bolsas,
-  Banco, Vestido. Com o [Correio](#correio-desde-a-342) ligado, o que está no correio aparece também (coluna **Correio**).
+  Banco, Vestido. Com o [Correio](#correio-desde-a-342) ligado, o que está no correio aparece também (coluna **Correio**);
+  com as [Receitas](#receitas-desde-a-343) ligadas, o item aberto diz também quem sabe fazê-lo ("Sabe fazer: Aldric, Mira").
 - **Anotado** mostra quando as bolsas e o banco de cada personagem foram vistos ("nunca aberto" para um banco que o
   Farol ainda não viu).
 - Linha opcional no **tooltip do item** (opção própria, desligada): "Farol: Aldric 52 · Mira 20 (banco) · Tor 15".
@@ -476,6 +478,26 @@ painel de reputação do personagem numa lista:
 Só números por facção e por dia (até 30 dias, por personagem), só no seu computador — os nomes das facções vêm do jogo.
 Grupos fechados do painel de reputação do jogo nunca são abertos (o Farol só diz quantos estão fechados). Nada é enviado
 e não há pedido ao servidor.
+
+## Receitas (desde a 3.43)
+
+**Desligado** até você ligar (`/farol receitas ligar`, Primeiros passos ou o botão da janela). O jogo só mostra a um
+addon as receitas da profissão que está com a janela aberta, então o Farol **anota**, quando você abre a janela de uma
+profissão, as receitas que aquele personagem **já aprendeu** (e a perícia) — e mostra as de todos os seus personagens
+numa lista só:
+
+- Uma linha por receita com quem sabe ("Aldric, Mira +2"; o seu personagem primeiro); passe o mouse para ver o item
+  que ela faz. **Busca** pelo nome da receita, do item ou da profissão; filtros **Todas** e **Este personagem**.
+- **Personagens**: as profissões e a perícia de cada um ("Alquimia 215 · Culinária 150"). Abra cada profissão uma vez
+  em cada personagem.
+- **Quem sabe fazer** aparece também no [Onde está o item](#onde-está-o-item-desde-a-339), na busca da Central e, com
+  opção própria (desligada), numa linha a mais no **tooltip do item** ("Sabe fazer: Aldric, Mira").
+  `/farol receitas bandagem` responde no chat; `/farol receitas lista` mostra as profissões de cada personagem.
+
+Só números (a receita, o item que ela faz, a perícia) e os nomes que o jogo dá, só os seus personagens, só no seu
+computador. O Farol nunca fabrica, nunca abre nem fecha a janela da profissão e nunca muda os filtros dela; profissão
+de outro jogador (link), da guilda ou de NPC não é anotada; não há pedidos ao servidor. **Apagar anotações** (pergunta
+antes) apaga tudo, e esquecer um personagem também esquece as receitas dele.
 
 ## Correio (desde a 3.42)
 
@@ -557,12 +579,12 @@ detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simple
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
-  Anotações · Guardados · Onde está o item · Reputações · Correio · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
+  Anotações · Guardados · Onde está o item · Reputações · Correio · Receitas · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
-  metas de ouro e nível, lembretes dos guardados, correio), avisos (pausa, beber água, munição e reagentes, missões prontas),
-  barra (ouro por hora, XP por hora, tarefas) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
+  lembretes dos guardados, correio, receitas), avisos (pausa, beber água, munição e reagentes, missões prontas),
+  barra (ouro por hora, XP por hora, tarefas, metas de ouro e nível) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
   daltonismo). **Ligar o recomendado** liga ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar
   (só liga; **Desfazer** volta como estava), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a
   Central nesta página na primeira vez, uma vez só; quem atualiza nunca a vê abrir sozinha (`/farol central passos`

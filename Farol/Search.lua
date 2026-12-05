@@ -272,6 +272,19 @@ local function Items(q, linkId)
             end
         end
     end
+    -- Receitas (3.43, Recipes.lua): só com o registro ligado; "receita · quem sabe fazer"
+    if not linkId and ns.Recipes and ns.Recipes.Find then
+        local ok, found = pcall(ns.Recipes.Find, function(name) return Score(name, q) end)
+        for _, f in ipairs(ok and found or {}) do
+            local e = f.e
+            out[#out + 1] = { text = e.n, sub = string.format(T("rc_known"), ns.Recipes.WhoText(e.who)),
+                icon = e.item > 0 and ItemIcon(e.item) or "Interface\\Icons\\INV_Misc_Book_11", score = f.score,
+                go = function()
+                    if ns.Hub then ns.Hub.Select("recipes") end
+                    pcall(ns.Recipes.Show, e.n)
+                end }
+        end
+    end
     local keep = rawget(db, "keep")
     if type(keep) == "table" then
         for _, e in ipairs(keep) do

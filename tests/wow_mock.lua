@@ -13,7 +13,7 @@
 local Mock = {}
 
 local ADDON_DIR = "Farol/"
-local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function noop() end
 
@@ -364,6 +364,42 @@ function Mock.new(opts)
         if not it then return nil end
         local item = H.items[it[1]] or {}
         return "|cffffffff|Hitem:" .. it[1] .. "::::|h[" .. tostring(item[1]) .. "]|h|r"
+    end
+    -- Profissões (3.43): H.trade = { prof = {professionID, professionName, skillLevel, maxSkillLevel}, ready, linked,
+    -- recipes = { {id, name, learned, item} } }. Como no WoW Forever (confirmado com /run): GetAllRecipeIDs também lista
+    -- as não aprendidas; o jogo responde mesmo com a janela fechada (a última profissão aberta).
+    H.trade = nil
+    if mode ~= "wotlk" then
+        local function Rec(id)
+            for _, r in ipairs(H.trade and H.trade.recipes or {}) do if r[1] == id then return r end end
+        end
+        env.C_TradeSkillUI = {
+            IsTradeSkillReady = function() return H.trade ~= nil and H.trade.ready ~= false end,
+            IsTradeSkillLinked = function() return H.trade ~= nil and H.trade.linked == true end,
+            IsTradeSkillGuild = function() return false end,
+            IsNPCCrafting = function() return false end,
+            GetBaseProfessionInfo = function()
+                local p = H.trade and H.trade.prof
+                if not p then return {} end
+                return { professionID = p[1], professionName = p[2], skillLevel = p[3], maxSkillLevel = p[4],
+                         expansionName = "", isPrimaryProfession = true }
+            end,
+            GetAllRecipeIDs = function()
+                local ids = {}
+                for i, r in ipairs(H.trade and H.trade.recipes or {}) do ids[i] = r[1] end
+                return ids
+            end,
+            GetRecipeInfo = function(id)
+                local r = Rec(id)
+                if not r then return nil end
+                return { recipeID = id, name = r[2], learned = r[3] == true, icon = 133784, categoryID = 1 }
+            end,
+            GetRecipeSchematic = function(id)
+                local r = Rec(id)
+                if not r then return nil end
+                return { recipeID = id, outputItemID = r[4], quantityMin = 1, quantityMax = 1 }
+            end,
+        }
     end
     env.GetUnitSpeed = function() return 0, 7 end
     env.NUM_BAG_SLOTS = 4

@@ -220,7 +220,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
   chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
   Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
-  barra lateral da Central: 19 seções (3.42), 26 px cada. Correio (3.42): `Where.Search` soma `ns.Mail.Items(reino, nome)`
+  barra lateral da Central: 20 seções (3.43), 25 px cada. Correio (3.42): `Where.Search` soma `ns.Mail.Items(reino, nome)`
   (só com `mailLog` e só cartas não expiradas) no campo `m` (coluna CORREIO; VISTO na fonte pequena); `Where.NameOf` exportado.
 - **Busca na Central (3.40, Search.lua):** `db.hubSearch` vem **ligada** (aprovado pelo dono: lista `ON_GENERAL` do
   `test_defaults.lua`; vale para quem atualiza também). Caixa `FarolHubSearch` no topo da Central (`Search.BuildBox`,
@@ -262,6 +262,24 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   (5 s depois do 1º `PLAYER_ENTERING_WORLD`, 1 vez por sessão) por `Warnings.Notice(texto, "mail")`. Esquecer
   personagem: `Mail.Count/Take/Put/KeepOnly` (Core); a lista da confirmação (`Hub.FitParts`) corta com "..." e mostra
   tudo no tooltip. Testes trocam `Mail.clock`; simulador `H.mail`/`H.mailTotal`.
+- **Receitas dos personagens (3.43, Recipes.lua):** `db.recipeLog` + `db.recipeTip` (desligados) e
+  `FarolDB.recipeChars[reino][nome] = { t, p = { [id da profissão] = { n ≤ 40, s, m, t, r = {[id da receita] = id do item
+  (0 = não informado)} } } }` (20 reinos × 60 nomes; 12 profissões, 1000 receitas cada; só as aprendidas) +
+  `FarolDB.recipeNames[id] = { n ≤ 60, t }` (máx. 4000; `SanitizeNames` escolhe pelos números antes de limpar o texto).
+  **Confirmado no WoW Forever (3.43, `/run`):** `C_TradeSkillUI` existe e `GetNumTradeSkills` não; `GetAllRecipeIDs()`
+  traz **também as não aprendidas** (32 contra 12 em Primeiros Socorros) → filtra `GetRecipeInfo(id).learned == true`;
+  `GetRecipeSchematic(id, false).outputItemID` = item (1230117 → 279968; os ids de item do Forever são grandes);
+  `GetBaseProfessionInfo()` = professionName, skillLevel 150, maxSkillLevel 150, professionID 129; `IsTradeSkillReady()`
+  = true com a janela aberta; **com a janela fechada o jogo ainda responde com a última profissão** → lê só entre
+  `TRADE_SKILL_SHOW` e `TRADE_SKILL_CLOSE` (0,5 s depois de `TRADE_SKILL_LIST_UPDATE`/`DATA_SOURCE_CHANGED`/
+  `NEW_RECIPE_LEARNED`). Link de outro jogador, guilda ou NPC (`IsTradeSkillLinked`/`Guild`/`GuildMember`/
+  `IsNPCCrafting`) não anota; leitura vazia não apaga. **Nunca** fabricar, abrir/fechar a janela nem mudar filtros
+  (proibidas no `test_toc`). Quem sabe fazer: `Recipes.Crafters(item)` (só com `recipeLog`) usado pelo `Where` (linha
+  `kind = "craft"` embaixo do item aberto), pela Busca (cartão Itens, `Recipes.Find`) e pelo tooltip (gancho do
+  `Keep.HookTooltip` → `Recipes.AddTooltipLine`, só com `recipeTip`). Esquecer personagem: `Recipes.Count/Take/Put/
+  KeepOnly` (Core). Testes trocam `Recipes.clock`; simulador `H.trade = { prof = {id, nome, s, m}, ready, linked,
+  recipes = { {id, nome, aprendida, item} } }` (sem `C_TradeSkillUI` no modo `wotlk`). Primeiros passos: "Metas de
+  ouro e nível" foi para o cartão Barra (cada cartão tem 5 linhas).
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -270,7 +288,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -306,12 +324,15 @@ Farol/
                     aviso opcional; seção "reps" da Central; /farol reputacoes)
   Mail.lua          caixa de correio (3.42, desligado: cartas com itens ou ouro de todos os personagens, anotadas com a
                     caixa aberta, e quando expiram; aviso opcional no login; seção "mail" da Central; /farol correio)
+  Recipes.lua       receitas dos personagens (3.43, desligado: receitas aprendidas de cada personagem, anotadas com a
+                    janela da profissão aberta; quem sabe fazer cada item, também no Onde está o item, na Busca e no
+                    tooltip opcional; seção "recipes" da Central; /farol receitas)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 17 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 18 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -590,6 +611,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Busca na Central (caixa no topo, página de resultados) | 32 |
 | Reputações (janela / seção da Central) | 33 |
 | Correio (janela / seção da Central) | 34 |
+| Receitas (janela / seção da Central, linha "Sabe fazer") | 35 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

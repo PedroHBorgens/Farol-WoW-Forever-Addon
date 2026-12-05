@@ -70,6 +70,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
 | `/farol mail`       | Mail: letters with items or gold of all your characters and when they expire (`list`/`on`/`off`/`notice`/`clear`) |
+| `/farol recipes`    | Recipes: the learned recipes of all your characters; with text, who can make it (`/farol recipes bandage`; `list`/`on`/`off`/`tooltip`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
@@ -442,7 +443,8 @@ after they change, the **bank** only while you have it open (open it once on eac
 
 - Type part of a name (or `/farol where wool`, or Shift-click an item into `/farol where `): each item shows the total,
   and a click opens one line per character with bags, bank, equipped and when it was last seen. Filters: All, Bags,
-  Bank, Equipped. With [Mail](#mail-since-342) on, what is in the mail shows up too (a **Mail** column).
+  Bank, Equipped. With [Mail](#mail-since-342) on, what is in the mail shows up too (a **Mail** column); with
+  [Recipes](#recipes-since-343) on, the opened item also says who can make it ("Can make it: Aldric, Mira").
 - **Noted** shows when the bags and the bank of each character were last seen ("never opened" for a bank Farol has not
   seen yet).
 - Optional line in the **item tooltip** (its own option, off): "Farol: Aldric 52 · Mira 20 (bank) · Tor 15".
@@ -491,6 +493,26 @@ Only the expiry, the gold and the items (number and amount), only your own chara
 sender is not saved** (it may be another player). Farol never takes, returns, deletes or sends letters, and does not
 ask the server for the mail (the game's own mailbox does that when you open it). **Clear notes** (asks first) deletes
 it all, and forgetting a character also forgets its mail.
+
+## Recipes (since 3.43)
+
+**Off** until you turn it on (`/farol recipes on`, Getting started or the button in the window). The game only shows
+an add-on the recipes of the profession whose window you have open, so Farol **notes**, when you open a profession
+window, the recipes that character has **already learned** (and the skill) — and shows the recipes of all your
+characters in one list:
+
+- One line per recipe with who knows it ("Aldric, Mira +2"; your character first); hover to see the item it makes.
+  **Search** by recipe, item or profession name; filters **All** and **This character**.
+- **Characters**: each one's professions and skill ("Alchemy 215 · Cooking 150"). Open each profession once on each
+  character.
+- **Who can make it** also shows in [Where is the item](#where-is-the-item-since-339), in the hub search and, with
+  its own option (off), as one more line in the **item tooltip** ("Can make it: Aldric, Mira").
+  `/farol recipes bandage` answers in chat; `/farol recipes list` lists each character's professions.
+
+Only numbers (the recipe, the item it makes, the skill) and the names the game gives, only your own characters, only
+on your computer. Farol never crafts, never opens or closes the profession window and never changes its filters; a
+profession linked by another player, a guild's or an NPC's is not noted; there are no requests to the server. **Clear
+notes** (asks first) deletes it all, and forgetting a character also forgets its recipes.
 
 ## Hub search (since 3.40)
 
@@ -549,11 +571,11 @@ hub)"); `/farol hub off` or the **Simple style** button goes back.
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
-  Kept items · Where is the item · Reputations · Mail · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+  Kept items · Where is the item · Reputations · Mail · Recipes · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
-  off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,
-  kept item reminders, mail), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP
-  per hour, tasks) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
+  off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, kept item reminders,
+  mail, recipes), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP per hour,
+  tasks, gold and level goals) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
   recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary (it only turns things
   on; **Undo** puts them back), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
   first time, only once; if you are updating, it never opens by itself (`/farol hub start` opens it).

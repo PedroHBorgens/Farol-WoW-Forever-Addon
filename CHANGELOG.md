@@ -2,6 +2,26 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.43.0 — Recipes
+- New **Recipes** (off until you turn it on): when you open a profession window, Farol notes the recipes that
+  character has **already learned** (the recipe, the item it makes) and the skill, and shows the recipes of all your
+  characters in one list with who knows each one ("Aldric, Mira +2"), a search (recipe, item or profession name) and
+  the filters All / This character; hover a recipe to see its item. A Characters panel shows each one's professions
+  and skill.
+- **Who can make it** also shows in **Where is the item** (a "Can make it: ..." line under the opened item), in the
+  hub search (Items card) and, with its own option (off), as one more line in the item tooltip.
+  `/farol recipes <text>` answers in chat; `/farol recipes list` lists each character's professions.
+- Hub section **Recipes** (below Mail; the side bar items are 1 px closer to fit 20 sections), **Recipes...** in the
+  Tools tab (the tool buttons are 2 px closer), one more feature in Getting started (18; "Gold and level goals" moved
+  to the Bar card, so each card keeps 5), `/farol recipes` (`/farol receitas`) `[list|on|off|tooltip|clear|text]`.
+- Forgetting a character also forgets its recipes (with Undo).
+- Read-only: `FarolDB.recipeChars` keeps only numbers per profession (skill, recipe → item; up to 12 professions per
+  character and 1000 recipes per profession) and `FarolDB.recipeNames` the recipe names the game gave (up to 4000);
+  validated on load. Only learned recipes are noted (the game also lists the ones not learned yet — checked in the
+  game). Read only while the profession window is open and ready; a profession linked by another player, a guild's or
+  an NPC's is not noted. Farol never crafts, never opens or closes the window and never changes its filters (the
+  `test_toc` forbids those game functions). New CurseForge image 35; images 28 and 34 updated (side bar).
+
 ## 3.42.0 — Mail
 - New **Mail** (off until you turn it on): when you open the mailbox, Farol notes each letter with **items or gold**
   and when it expires, and shows the letters of all your characters in one list, the one expiring first on top

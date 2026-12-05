@@ -864,6 +864,7 @@ SimpleLayout = function(frame)
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 26, -110); frame.empty:SetWidth(580)
     local bottom = -104 - ROWS * ROW_H - 10
     frame.record:ClearAllPoints(); frame.record:SetPoint("TOPLEFT", 20, bottom)
+    frame.record:Show(); frame.record.label:Show()
     frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPRIGHT", -30, bottom - 6)
     frame.old:ClearAllPoints(); frame.old:SetPoint("TOPLEFT", 20, bottom - 24)
     frame.note:ClearAllPoints(); frame.note:SetPoint("TOPLEFT", 24, bottom - 54); frame.note:SetWidth(590)
@@ -918,9 +919,10 @@ DetailLayout = function(frame, info, total)
     frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPRIGHT", -20, foot - 4)
     frame.linkLabel:ClearAllPoints(); frame.linkLabel:SetPoint("TOPLEFT", 200, foot - 4)
     frame.link:ClearAllPoints(); frame.link:SetPoint("TOPLEFT", 320, foot)
-    Kit.Panel(frame, "opts", 8, -414, 754, 62)
-    frame.record:ClearAllPoints(); frame.record:SetPoint("TOPLEFT", 18, -420)
-    frame.old:ClearAllPoints(); frame.old:SetPoint("TOPLEFT", 18, -442)
+    -- 3.47: o "Registro" é o interruptor do cabeçalho da seção (Hub.UpdateHead); aqui fica só a outra opção
+    Kit.Panel(frame, "opts", 8, -414, 754, 40)
+    frame.record:Hide(); frame.record.label:Hide()
+    frame.old:ClearAllPoints(); frame.old:SetPoint("TOPLEFT", 18, -422)
     frame.note:Hide() -- na Central, o lugar da nota é o do link (rodapé da lista)
 end
 

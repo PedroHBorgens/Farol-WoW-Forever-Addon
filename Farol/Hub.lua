@@ -14,11 +14,13 @@ local _, ns = ...
 local Hub = {}
 ns.Hub = Hub
 
-local WIDTH, HEIGHT = 1000, 640
+local WIDTH, HEIGHT = 1000, 682 -- 3.47: +42 px para o cabeçalho das seções (a área dos dados não mudou)
 local SIDE_W = 206
 local SIDE_C = 52 -- barra lateral recolhida (3.44): só os ícones
 local NAV_H, NAV_ROW, NAV_HEAD = 21, 22, 15 -- botão da lateral, passo entre botões e título de grupo (3.45)
 local TOP_H, FOOT_H = 52, 34
+local HEAD_H = 42 -- cabeçalho padrão das seções (3.47): faixa de 34 px + 8 de espaço
+local CONTENT_H = HEIGHT - TOP_H - FOOT_H - 16 - HEAD_H
 
 ---------------------------------------------------------------------------
 -- Textos / Strings
@@ -44,6 +46,29 @@ local STRINGS = {
         hub_collapse  = "Recolher o menu (só os ícones)",
         hub_grp_chars = "Personagens", hub_grp_progress = "Progresso", hub_grp_items = "Itens", hub_grp_day = "Dia a dia",
         hub_tag_off   = "off",
+        hub_st_home = "a sessão de agora, metas, missões e avisos",
+        hub_st_start = "%d de %d funções ligadas",
+        hub_st_chars = "%d personagens neste reino", hub_st_chars_1 = "%d personagem neste reino",
+        hub_st_profs = "%d profissões", hub_st_profs_1 = "%d profissão",
+        hub_st_recipes = "%d receitas", hub_st_recipes_1 = "%d receita",
+        hub_st_noted = "%d personagens anotados", hub_st_noted_1 = "%d personagem anotado",
+        hub_st_mail = "%d cartas", hub_st_mail_1 = "%d carta",
+        hub_st_reps = "%d facções", hub_st_reps_1 = "%d facção",
+        hub_st_days = "%d dias anotados", hub_st_days_1 = "%d dia anotado",
+        hub_st_fights = "%d lutas salvas", hub_st_fights_1 = "%d luta salva",
+        hub_st_quests = "%d missões no registro deste personagem", hub_st_quests_1 = "%d missão no registro deste personagem",
+        hub_st_goals = "metas de ouro, de nível e de itens",
+        hub_st_runs = "%d masmorras salvas", hub_st_runs_1 = "%d masmorra salva",
+        hub_st_keep = "%d itens guardados", hub_st_keep_1 = "%d item guardado",
+        hub_st_ready = "prontos: %d",
+        hub_st_loot = "%d saques no histórico", hub_st_loot_1 = "%d saque no histórico",
+        hub_st_tasks = "diárias %d de %d · semanais %d de %d",
+        hub_st_notes = "pendentes: %d de %d",
+        hub_st_alarm = "próximo: %s (%s)", hub_st_noalarm = "nenhum alarme ligado",
+        hub_st_warns = "%d avisos no histórico", hub_st_warns_1 = "%d aviso no histórico",
+        hub_st_settings = "barra, avisos, ferramentas e geral",
+        hub_st_search = "resultados em cartões: clique para ir ao lugar",
+        hub_st_off = "desligado · nada é anotado",
         hub_tog_on    = "On", hub_tog_off = "Off",
         hub_switch_log = "Registro",
         hub_tog_click_on  = "Clique para ligar.", hub_tog_click_off = "Clique para desligar.",
@@ -138,6 +163,7 @@ local STRINGS = {
         opt_hub       = "Estilo detalhado (Central do Farol)",
         opt_hub_ask   = "Clique de novo: volta às janelas simples",
         opt_sec_shortcuts = "Atalhos",
+        news_hubhead = "Cabeçalho igual em toda seção da Central: nome, estado e, nas seções com registro, o interruptor e o apagar sempre no mesmo lugar",
         news_hubbuttons = "Botões mais claros na Central: interruptor dourado para ligar/desligar (Primeiros passos e seções com registro); apagar em vermelho com ⚠",
         news_hubgroups = "Barra lateral da Central em grupos (Personagens, Progresso, Itens, Dia a dia); funções desligadas aparecem apagadas, com \"off\"",
         news_hubside  = "Central mais limpa: o botão de seta embaixo do menu recolhe a barra lateral (só os ícones); idioma e estilo simples ficam em Configurações › Geral",
@@ -164,6 +190,29 @@ local STRINGS = {
         hub_collapse  = "Collapse the menu (icons only)",
         hub_grp_chars = "Characters", hub_grp_progress = "Progress", hub_grp_items = "Items", hub_grp_day = "Day to day",
         hub_tag_off   = "off",
+        hub_st_home = "this session, goals, quests and warnings",
+        hub_st_start = "%d of %d features on",
+        hub_st_chars = "%d characters on this realm", hub_st_chars_1 = "%d character on this realm",
+        hub_st_profs = "%d professions", hub_st_profs_1 = "%d profession",
+        hub_st_recipes = "%d recipes", hub_st_recipes_1 = "%d recipe",
+        hub_st_noted = "%d characters noted", hub_st_noted_1 = "%d character noted",
+        hub_st_mail = "%d letters", hub_st_mail_1 = "%d letter",
+        hub_st_reps = "%d factions", hub_st_reps_1 = "%d faction",
+        hub_st_days = "%d days noted", hub_st_days_1 = "%d day noted",
+        hub_st_fights = "%d fights saved", hub_st_fights_1 = "%d fight saved",
+        hub_st_quests = "%d quests recorded for this character", hub_st_quests_1 = "%d quest recorded for this character",
+        hub_st_goals = "gold, level and item goals",
+        hub_st_runs = "%d dungeon runs saved", hub_st_runs_1 = "%d dungeon run saved",
+        hub_st_keep = "%d items kept", hub_st_keep_1 = "%d item kept",
+        hub_st_ready = "ready: %d",
+        hub_st_loot = "%d loots in the history", hub_st_loot_1 = "%d loot in the history",
+        hub_st_tasks = "daily %d of %d · weekly %d of %d",
+        hub_st_notes = "pending: %d of %d",
+        hub_st_alarm = "next: %s (%s)", hub_st_noalarm = "no alarm on",
+        hub_st_warns = "%d warnings in the history", hub_st_warns_1 = "%d warning in the history",
+        hub_st_settings = "bar, warnings, tools and general",
+        hub_st_search = "results in cards: click to go there",
+        hub_st_off = "off · nothing is noted",
         hub_tog_on    = "On", hub_tog_off = "Off",
         hub_switch_log = "Recording",
         hub_tog_click_on  = "Click to turn on.", hub_tog_click_off = "Click to turn off.",
@@ -258,6 +307,7 @@ local STRINGS = {
         opt_hub       = "Detailed style (Farol hub)",
         opt_hub_ask   = "Click again: back to simple windows",
         opt_sec_shortcuts = "Shortcuts",
+        news_hubhead = "The same header on every hub section: name, state and, in sections that record, the switch and the clear button always in the same place",
         news_hubbuttons = "Clearer hub buttons: a gold switch to turn things on/off (Getting started and sections that record); deleting in red with ⚠",
         news_hubgroups = "Hub side bar in groups (Characters, Progress, Items, Day to day); features that are off show dimmed, with \"off\"",
         news_hubside  = "Cleaner hub: the arrow button under the menu collapses the sidebar (icons only); language and simple style are in Settings › General",
@@ -351,7 +401,7 @@ local switching = false
 
 local function FitScale(frame)
     local w, h = frame:GetWidth() or 0, frame:GetHeight() or 0
-    local cw, ch = WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16
+    local cw, ch = WIDTH - SIDE_W - 24, CONTENT_H
     if w <= 0 or h <= 0 then return 1 end
     return math.min(1, cw / w, ch / h)
 end
@@ -1064,33 +1114,6 @@ function Kit.Toggle(parent, name, onClick)
     return t
 end
 
--- Linha "rótulo ............ [On ●]" de um painel (some junto com os painéis: ShowPanels). Criada uma vez por chave.
-function Kit.Switch(frame, key, x, y, w, label, on, onClick)
-    frame.farolPanels = frame.farolPanels or {}
-    local p = frame.farolPanels["switch:" .. key]
-    if not p then
-        local t = Kit.Toggle(frame, nil, function(value) if p.onClick then p.onClick(value) end end)
-        p = { parts = { t }, toggle = t }
-        frame.farolPanels["switch:" .. key] = p
-    end
-    p.onClick = onClick
-    local t = p.toggle
-    t:ClearAllPoints(); t:SetPoint("TOPLEFT", x + w - 70, y); t:Show()
-    Kit.Text(frame, "switch:" .. key, "GameFontHighlight", x, y - 4, w - 76):SetText(label or "")
-    t.farolTip = label
-    t:SetOn(on)
-    return t
-end
-
--- Esconde a linha do interruptor (fora da Central, onde ficam os botões do jogo).
-function Kit.NoSwitch(frame, key)
-    local panels = frame.farolPanels or {}
-    for _, k in ipairs({ "switch:" .. key, "text:switch:" .. key }) do
-        local p = panels[k]
-        if p then for _, part in ipairs(p.parts) do part:Hide() end end
-    end
-end
-
 -- Pele de um botão do jogo (UIPanelButtonTemplate), reversível: kind = "normal" | "primary" | "danger" | nil (volta
 -- ao do jogo). Só esconde (alfa 0) as partes do modelo; nada do botão muda de lugar ou de função.
 local SKIN = {
@@ -1615,6 +1638,148 @@ local function Version()
     return ""
 end
 
+---------------------------------------------------------------------------
+-- Cabeçalho padrão das seções (3.47, aprovado pelo dono): ícone + nome + uma linha de estado à esquerda; à direita,
+-- nas seções com registro, o interruptor "Registro" e o botão de apagar (perigo), sempre no mesmo lugar. Nas outras
+-- seções, só o estado. Liga/desliga pelo caminho de cada módulo; o "apagar" é o próprio botão da janela (o mesmo
+-- 2º clique de confirmação), só mostrado aqui.
+---------------------------------------------------------------------------
+
+local function CharDB() return type(FarolCharDB) == "table" and FarolCharDB or nil end
+local function Len(t) return type(t) == "table" and #t or 0 end
+local function Mod(name) return ns[name] end
+local function TN(key, n, ...) return string.format(ns.TN and ns.TN(key, n) or T(key), n, ...) end
+
+Hub.HEAD_SET = {
+    recipes  = function(v) Mod("Recipes").SetEnabled(v) end,
+    mail     = function(v) Mod("Mail").SetEnabled(v) end,
+    reps     = function(v) Mod("Reputation").SetEnabled(v) end,
+    timeline = function(v) Mod("Timeline").SetEnabled(v) end,
+    combat   = function(v) Mod("Combat").SetEnabled(v) end,
+    quests   = function(v) Mod("Completed").SetRecording(v) end,
+}
+-- Seções cujo botão de apagar aparece no cabeçalho (o botão é o frame.clear da janela).
+Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true }
+
+Hub.HEAD_STATE = {
+    home = function() return T("hub_st_home") end,
+    start = function() local on, total = Mod("Start").Count(); return string.format(T("hub_st_start"), on, total) end,
+    chars = function() local n = Len(ns.CharDetails and ns.CharDetails()); return TN("hub_st_chars", n) end,
+    profs = function() local n = Len(ns.ReadProfessions and ns.ReadProfessions()); return TN("hub_st_profs", n) end,
+    recipes = function()
+        local r = Len(Mod("Recipes").List("all", "")); local c = Mod("Recipes").CountChars()
+        return TN("hub_st_recipes", r) .. " · " .. TN("hub_st_noted", c)
+    end,
+    mail = function()
+        local l = Len(Mod("Mail").Letters("all")); local c = Mod("Mail").CountChars()
+        return TN("hub_st_mail", l) .. " · " .. TN("hub_st_noted", c)
+    end,
+    reps = function() local n = Mod("Reputation").Totals(); return TN("hub_st_reps", tonumber(n) or 0) end,
+    timeline = function() local db = DB(); return TN("hub_st_days", Len(db and db.timelineDays)) end,
+    combat = function() local c = CharDB(); return TN("hub_st_fights", Len(c and c.combat and c.combat.list)) end,
+    quests = function()
+        local name, realm = ns.CurrentCharacter()
+        return TN("hub_st_quests", name and Mod("Completed").Count(realm, name) or 0)
+    end,
+    goals = function() return T("hub_st_goals") end,
+    runs = function() local c = CharDB(); return TN("hub_st_runs", Len(c and c.runs and c.runs.list)) end,
+    where = function() return TN("hub_st_noted", Mod("Where").CountChars()) end,
+    keep = function()
+        local db = DB(); local n = Len(db and db.keep)
+        return TN("hub_st_keep", n) .. " · " .. string.format(T("hub_st_ready"), Mod("Keep").ReadyCount() or 0)
+    end,
+    loot = function() local c = CharDB(); return TN("hub_st_loot", Len(c and c.items)) end,
+    tasks = function()
+        local c = Mod("Tasks").SplitCounts()
+        return string.format(T("hub_st_tasks"), c.dd, c.dt, c.wd, c.wt)
+    end,
+    notes = function() local pending, total = Mod("Notes").Counts(); return string.format(T("hub_st_notes"), pending, total) end,
+    alarms = function()
+        local at, left = Mod("Alarm").Next()
+        if not at then return T("hub_st_noalarm") end
+        return string.format(T("hub_st_alarm"), at, left or "")
+    end,
+    warnings = function() local c = CharDB(); return TN("hub_st_warns", Len(c and c.warnHistory)) end,
+    settings = function() return T("hub_st_settings") end,
+    search = function() return T("hub_st_search") end,
+}
+
+local function HeadClear(key)
+    local section = BY_KEY[key]
+    local w = section and section.frame and _G[section.frame]
+    return w and w.clear or nil
+end
+
+function Hub.BuildHead(frame)
+    local h = CreateFrame("Frame", "FarolHubHead", frame)
+    h:SetSize(WIDTH - SIDE_W - 24, HEAD_H - 8)
+    h:SetPoint("TOPLEFT", SIDE_W + 12, -TOP_H - 8)
+    h.bg = h:CreateTexture(nil, "BACKGROUND"); h.bg:SetAllPoints(); Fill(h.bg, 0.13, 0.1, 0.06, 0.95)
+    h.edges = {}
+    for i, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local e = h:CreateTexture(nil, "BORDER"); e:SetPoint(side[1]); e:SetPoint(side[2])
+        if i <= 2 then e:SetHeight(1) else e:SetWidth(1) end
+        Fill(e, 0.79, 0.64, 0.29, 1); h.edges[i] = e
+    end
+    h.icon = h:CreateTexture(nil, "ARTWORK"); h.icon:SetSize(22, 22); h.icon:SetPoint("LEFT", 10, 0)
+    h.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    h.title = h:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    h.title:SetPoint("TOPLEFT", 40, -4); h.title:SetJustifyH("LEFT")
+    h.state = ns.Dim(h:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    h.state:SetPoint("TOPLEFT", 40, -19); h.state:SetJustifyH("LEFT")
+    if h.title.SetWordWrap then h.title:SetWordWrap(false); h.state:SetWordWrap(false) end
+    h.clear = CreateFrame("Button", "FarolHubHeadClear", h, "UIPanelButtonTemplate")
+    h.clear:SetSize(170, 22); h.clear:SetPoint("RIGHT", -8, 0)
+    h.clear:SetScript("OnClick", function()
+        local b = HeadClear(current)
+        local fn = b and b.GetScript and b:GetScript("OnClick")
+        if fn then pcall(fn, b) end
+        pcall(Hub.UpdateHead, frame)
+    end)
+    Kit.Skin(h.clear, "danger")
+    h.switch = Kit.Toggle(h, "FarolHubHeadSwitch", function(value)
+        local set = Hub.HEAD_SET[current]
+        if set then pcall(set, value) end
+        if ns.RefreshOptions then pcall(ns.RefreshOptions) end
+        pcall(Hub.UpdateNav, frame); pcall(Hub.UpdateHead, frame)
+    end)
+    h.label = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    h.label:SetPoint("RIGHT", h.switch, "LEFT", -6, 0); h.label:SetJustifyH("RIGHT")
+    frame.head = h
+end
+
+function Hub.UpdateHead(frame)
+    frame = frame or hub
+    local h = frame and frame.head
+    if not h then return end
+    local key = current
+    local section = BY_KEY[key]
+    h.icon:SetTexture(section and section.icon or "Interface\\Icons\\INV_Misc_Spyglass_02")
+    h.title:SetText(T("hub_" .. key))
+    local ok, state = pcall(Hub.HEAD_STATE[key] or function() return "" end)
+    local off = Hub.IsOff(key)
+    if Hub.OFF_OPTION[key] and off then state = T("hub_st_off") end
+    h.state:SetText(ok and type(state) == "string" and state or "")
+    local right = 0 -- largura usada à direita (para o estado não passar por baixo dos botões)
+    local b = Hub.HEAD_CLEAR[key] and not off and HeadClear(key)
+    if b then
+        h.clear:SetText(b:GetText() or "")
+        h.clear:Show(); right = 178
+    else
+        h.clear:Hide()
+    end
+    if Hub.OFF_OPTION[key] then
+        h.switch:ClearAllPoints(); h.switch:SetPoint("RIGHT", -(right + 8), 0)
+        h.switch.farolTip = T("hub_switch_log"); h.switch:SetOn(not off); h.switch:Show()
+        h.label:SetText(T("hub_switch_log")); h.label:Show()
+        right = right + 70 + 8 + 80
+    else
+        h.switch:Hide(); h.label:Hide()
+    end
+    local w = (h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)) - 40 - right - 16
+    h.title:SetWidth(w); h.state:SetWidth(w)
+end
+
 local function CreateHub()
     local frame = CreateFrame("Frame", "FarolHub", UIParent, ns.backdropTemplate)
     frame:SetSize(WIDTH, HEIGHT)
@@ -1730,31 +1895,32 @@ local function CreateHub()
 
     -- Área da direita: páginas próprias e janelas encaixadas.
     frame.content = CreateFrame("Frame", "FarolHubContent", frame)
-    frame.content:SetPoint("TOPLEFT", SIDE_W + 12, -TOP_H - 8)
-    frame.content:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+    frame.content:SetPoint("TOPLEFT", SIDE_W + 12, -TOP_H - 8 - HEAD_H)
+    frame.content:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
+    Hub.BuildHead(frame)
     frame.pages = {}
     frame.pages.home = CreateFrame("Frame", nil, frame.content)
     frame.pages.home:SetPoint("TOPLEFT", 0, 0)
-    frame.pages.home:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+    frame.pages.home:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
     BuildHome(frame.pages.home)
     frame.pages.chars = CreateFrame("Frame", nil, frame.content)
     frame.pages.chars:SetPoint("TOPLEFT", 0, 0)
-    frame.pages.chars:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+    frame.pages.chars:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
     BuildChars(frame.pages.chars)
     frame.pages.profs = CreateFrame("Frame", nil, frame.content)
     frame.pages.profs:SetPoint("TOPLEFT", 0, 0)
-    frame.pages.profs:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+    frame.pages.profs:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
     BuildProfs(frame.pages.profs)
     if ns.Search then
         frame.pages.search = CreateFrame("Frame", nil, frame.content)
         frame.pages.search:SetPoint("TOPLEFT", 0, 0)
-        frame.pages.search:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+        frame.pages.search:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
         ns.Search.Build(frame.pages.search)
     end
     if ns.Start then
         frame.pages.start = CreateFrame("Frame", nil, frame.content)
         frame.pages.start:SetPoint("TOPLEFT", 0, 0)
-        frame.pages.start:SetSize(WIDTH - SIDE_W - 24, HEIGHT - TOP_H - FOOT_H - 16)
+        frame.pages.start:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
         ns.Start.Build(frame.pages.start)
     end
 
@@ -1799,6 +1965,7 @@ local function CreateHub()
         elapsed = 0
         if current == "home" then pcall(RefreshHome, frame.pages.home) end
         pcall(Hub.UpdateNav, frame)
+        pcall(Hub.UpdateHead, frame)
     end)
     frame:SetScript("OnShow", function() Hub.Refresh() end)
     frame:SetScript("OnHide", function() Release(docked, true) end)
@@ -1836,6 +2003,7 @@ function Hub.Refresh()
     elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start)
     elseif current == "search" and ns.Search and hub.pages.search then pcall(ns.Search.Refresh, hub.pages.search) end
     if ns.Search then pcall(ns.Search.RefreshBox, hub) end
+    pcall(Hub.UpdateHead, hub)
 end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
@@ -1929,7 +2097,8 @@ function Hub.ApplySide(frame)
     frame.collapse:SetNormalTexture(arrow .. "Up")
     frame.collapse:SetPushedTexture(arrow .. "Down")
     frame.content:ClearAllPoints()
-    frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8)
+    frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8 - HEAD_H)
+    if frame.head then frame.head:ClearAllPoints(); frame.head:SetPoint("TOPLEFT", side + 12, -TOP_H - 8) end
 end
 
 -- Estado de cada botão da lateral (3.45): aberta (dourada), desligada (apagada + "off") ou normal. Roda no Refresh e

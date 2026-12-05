@@ -571,7 +571,8 @@ return {
         local st = H.env.FarolHub.pages.start
         T.eq(st.rec.farolSkin, "primary"); T.eq(st.settings.farolSkin, "normal"); T.eq(st.undo.farolSkin, "normal")
         for _, r in ipairs(st.rows) do T.ok(r.button.SetOn, r.f.id .. " is a switch") end
-        -- seções com registro: na Central = interruptor + apagar vermelho; fora dela = botões do jogo
+        -- seções com registro (3.47): interruptor e apagar vermelho no cabeçalho; a janela esconde os dela
+        local head = H.env.FarolHubHead
         local cases = { { "recipes", "recipeLog", "FarolRecipes" }, { "mail", "mailLog", "FarolMail" },
                         { "reps", "repLog", "FarolRep" }, { "timeline", "timeline", "FarolTimeline" } }
         for _, c in ipairs(cases) do
@@ -579,12 +580,15 @@ return {
             H:click(H.env["FarolHubNav" .. c[1]]); H:update(1)
             local w = H.env[c[3]]
             T.ok(w and w.farolInHub, c[1] .. " docked")
-            local sw = w.farolPanels and w.farolPanels["switch:on"]
-            T.ok(sw and sw.toggle:IsShown(), c[1] .. " shows the switch"); T.eq(sw.toggle.farolOn, true)
-            T.ok(not w.toggle:IsShown(), c[1] .. " hides the old on/off button")
-            T.eq(w.clear.farolSkin, "danger", c[1] .. " clear is the danger button")
-            H:click(sw.toggle); T.eq(H.env.FarolDB[c[2]], false, c[1] .. " switch turns it off")
+            T.ok(head.switch:IsShown(), c[1] .. " header switch"); T.eq(head.switch.farolOn, true)
+            T.ok(head.clear:IsShown(), c[1] .. " header clear"); T.eq(head.clear.farolSkin, "danger")
+            T.eq(H:text(head.clear), H:text(w.clear), c[1] .. " header clear mirrors the window's button")
+            T.ok(not w.toggle:IsShown(), c[1] .. " hides the old on/off button"); T.ok(not w.clear:IsShown())
+            H:click(head.switch); T.eq(H.env.FarolDB[c[2]], false, c[1] .. " switch turns it off")
+            T.eq(head.switch.farolOn, false); T.ok(not head.clear:IsShown(), c[1] .. " off: nothing to clear")
+            T.has(H:text(head.state), "desligado")
             T.ok(w.toggle:IsShown(), c[1] .. " off: the call to action is back"); T.eq(w.toggle.farolSkin, "primary")
+            H:click(head.switch); T.eq(H.env.FarolDB[c[2]], true, c[1] .. " and back on")
         end
         -- estilo simples: nada muda
         local S = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = false, recipeLog = true })
@@ -592,7 +596,43 @@ return {
         local w = S.env.FarolRecipes
         T.ok(w:IsShown()); T.ok(w.toggle:IsShown(), "simple style keeps the game's button")
         T.eq(w.clear.farolSkin, nil)
-        local sw = w.farolPanels and w.farolPanels["switch:on"]
-        T.ok(not (sw and sw.toggle:IsShown()), "no switch outside the hub")
+        T.ok(w.clear:IsShown(), "simple style keeps its Clear button")
+    end },
+    { "3.47 section header: name, state and actions always in the same place", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, startPending = false, recipeLog = true })
+        H:slash("central"); H:update(1)
+        local head = H.env.FarolHubHead
+        T.ok(head:IsShown()); T.eq(H:text(head.title), "Início"); T.ok(not head.switch:IsShown(), "home: state only")
+        T.ok(H:text(head.state) ~= "", "home has a state line")
+        -- todas as seções: título, estado, nada quebra; interruptor só nas com registro
+        for _, section in ipairs(H.ns.Hub.SECTIONS) do
+            H.ns.Hub.Select(section.key); H:update(1)
+            T.eq(H:text(head.title), H:text(H.env["FarolHubNav" .. section.key].text), section.key .. " title")
+            T.ok(H:text(head.state) ~= "", section.key .. " state")
+            T.eq(head.switch:IsShown(), H.ns.Hub.OFF_OPTION[section.key] ~= nil, section.key .. " switch only with recording")
+        end
+        -- Tarefas: só o estado
+        H:slash("tarefa add pescar"); H.ns.Hub.Select("tasks"); H:update(1)
+        T.has(H:text(head.state), "diárias 0 de 1"); T.ok(not head.clear:IsShown())
+        -- apagar pelo cabeçalho: usa o botão da janela (lista vazia apaga direto, com a mensagem de sempre)
+        H.ns.Hub.Select("recipes"); H:update(1)
+        T.ok(head.clear:IsShown()); H.msgs = {}; H:click(head.clear)
+        T.has(H.strip(table.concat(H.msgs, " ")), "receitas: anotações apagadas.")
+        -- Missões concluídas: a caixinha virou o interruptor do cabeçalho
+        H.ns.Hub.Select("quests"); H:update(1)
+        T.ok(head.switch:IsShown()); T.eq(head.switch.farolOn, false)
+        T.ok(not H.env.FarolCompleted.record:IsShown(), "the checkbox leaves the hub view")
+        H:click(head.switch); T.eq(H.env.FarolDB.questRecord, true, "header switch turns recording on")
+        T.eq(head.switch.farolOn, true); T.ok(not head.clear:IsShown(), "completed quests: no clear button")
+        H:click(head.switch); T.eq(H.env.FarolDB.questRecord, false)
+        -- recolhida: o cabeçalho anda junto com a área dos dados
+        H:click(H.env.FarolHubCollapse); T.ok(head:IsShown())
+        -- estilo simples: a caixinha volta
+        local S = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = false })
+        S:slash("concluidas"); T.ok(S.env.FarolCompleted.record:IsShown(), "simple style keeps the checkbox")
+        -- inglês
+        local E = Mock.new({ locale = "enUS" }):login({ items = { fps = true }, hub = true, startPending = false })
+        E:slash("hub"); E.ns.Hub.Select("combat"); E:update(1)
+        T.has(E:text(E.env.FarolHubHead.state), "off"); T.eq(E:text(E.env.FarolHubHead.label), "Recording")
     end },
 }

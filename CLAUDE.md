@@ -536,12 +536,18 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 - **Botões da Central (3.46):** `Hub.Kit.Toggle(pai, nome, onClick)` = interruptor (arte própria `Media/ToggleTrack.tga`
   e `ToggleKnob.tga`, brancas, pintadas com `SetVertexColor`; `:SetOn(bool)`, `farolOn`, `state` "On"/"Off",
   `farolTip` no tooltip; o clique só chama `onClick(novo)` e quem chama grava pelo caminho do módulo e chama `SetOn`).
-  `Kit.Switch(frame, chave, x, y, w, rótulo, on, onClick)` = linha "rótulo + interruptor" guardada em `farolPanels`
-  (some com `ShowPanels`; `Kit.NoSwitch` esconde fora da Central). `Kit.Skin(botão, "normal"|"primary"|"danger"|nil)` =
+  `Kit.Skin(botão, "normal"|"primary"|"danger"|nil)` =
   pele reversível de um `UIPanelButtonTemplate` (alfa 0 nas partes do jogo, só tabelas; `farolSkin`); "danger" (⚠,
   vermelho) **só para apagar**. Só dentro da Central (`farolInHub`): fora dela, os botões do jogo. As caixinhas das
-  Configurações **não mudam** (decisão do dono). Seção com registro: "Desligar" vira `Kit.Switch` "Registro", "Limpar"
-  vira "danger" e o "Ligar" da tela desligada vira "primary".
+  Configurações **não mudam** (decisão do dono). Seção com registro: "Registro" e "Limpar" ficam no cabeçalho
+  (3.47) e o "Ligar" da tela desligada vira "primary".
+- **Cabeçalho das seções (3.47, aprovado pelo dono):** `FarolHubHead` (`Hub.BuildHead`/`Hub.UpdateHead`, no Refresh e
+  1x/s) acima da área dos dados em **toda** seção: ícone + `hub_<seção>` + estado (`Hub.HEAD_STATE[seção]`, textos
+  `hub_st_*` com plural `_1`; só leituras dos módulos, em `pcall`). Seções de `OFF_OPTION`: interruptor "Registro"
+  (`Hub.HEAD_SET` = caminho do módulo; Missões concluídas = `Completed.SetRecording`, a caixinha some na Central) e, em
+  `Hub.HEAD_CLEAR`, o botão "danger" que chama o `OnClick` do `frame.clear` da janela (mesmo 2º clique; o texto é
+  espelhado). Dentro da Central as janelas escondem o `toggle`/`clear` delas; desligada, o "Ligar" (primary) fica no
+  corpo. `HEIGHT` 682 (`HEAD_H` 42); `CONTENT_H` = área dos dados, igual à de antes. Seção nova: entra em `HEAD_STATE`.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

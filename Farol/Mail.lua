@@ -863,13 +863,10 @@ RefreshWindow = function()
     if hint.SetWordWrap then hint:SetWordWrap(true) end
     hint:SetText(T("ml_warn_hint"))
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 424); frame.clear:Show()
-    -- 3.46: na Central, apagar = perigo (vermelho com ⚠) e desligar = interruptor; fora dela, os botões do jogo
-    if K.Skin then K.Skin(frame.clear, frame.farolInHub and "danger" or nil) end
-    if frame.farolInHub and K.Switch then
-        frame.toggle:Hide()
-        K.Switch(frame, "on", SIDE_X + 14, top - 450, SIDE_W - 28, T("hub_switch_log"), true, function(v) Mail.SetEnabled(v) end)
+    -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
+    if frame.farolInHub then
+        frame.clear:Hide(); frame.toggle:Hide()
     else
-        if K and K.NoSwitch then K.NoSwitch(frame, "on") end
         frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
     end
 end

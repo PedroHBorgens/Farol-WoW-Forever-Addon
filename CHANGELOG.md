@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.47.0 — Section header
+- Every hub section starts with the same header (approved by the owner): icon, name and one line of state — e.g.
+  "64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2", "next: 07:30 (in 9h 12m)", or "off · nothing is
+  noted". Sections that record (recipes, mail, reputations, timeline, combat, completed quests) have the **Recording**
+  switch and the red clear button on its right, always in the same place; the other sections show only the state.
+- Inside the hub the windows no longer show their own Turn off / Clear buttons (the header's clear button is the
+  window's, with the same second-click confirmation). Completed quests: the "Record" checkbox became the header switch.
+  When a feature is off, its "Turn on" stays in the section as the main button.
+- The hub is 42 px taller; the data area keeps its size (every page stays the same). Simple style unchanged.
+  CurseForge images 20–36 updated.
+
 ## 3.46.0 — Clearer hub buttons
 - Three kinds of button inside the hub (approved by the owner): **switch** for on/off — gold with the knob on the right
   and "On" when on, dark with the knob on the left and "Off" when off (our own art, `Media/ToggleTrack.tga` and

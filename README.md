@@ -638,6 +638,10 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   right = on; dark = off) in Getting started and in the sections that record (recipes, mail, reputations, timeline,
   combat); other buttons are bronze, the main one with a gold border, and only **deleting** is red with ⚠. Checkboxes
   in Settings stay as they were; the simple style keeps the game's buttons.
+- **Section header (3.47):** every hub section starts with the same strip: icon, name and one line of state
+  ("64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2"...). In sections that record (recipes, mail,
+  reputations, timeline, combat, completed quests) the **Recording** switch and the red clear button are always on its
+  right; the other sections show just the state. Completed quests' "Record" checkbox became that switch inside the hub.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

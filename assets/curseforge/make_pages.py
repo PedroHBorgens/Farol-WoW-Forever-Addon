@@ -1,3 +1,4 @@
+import re
 import base64, os
 OUT = os.path.dirname(os.path.abspath(__file__))
 logo = base64.b64encode(open(os.path.join(OUT, '..', 'farol-icon-512.png'),'rb').read()).decode()
@@ -567,13 +568,46 @@ def grouped_side(active, col=False):
         if title: h += '<div class="gdv"></div>' if col else f'<div class="ghd">{title}</div>'
         h += "".join(nav(e, n) for e, n in items)
     return h + nav("⚙️", "Settings", True) + f'<div class="harr2">{"▶" if col else "◀"}</div>'
-FOOT_WHO = '<span style="color:#ffd75a;font-size:11px">Aldric</span><span class="dim" style="font-size:11px">· Level 26 · v3.46</span>'
+FOOT_WHO = '<span style="color:#ffd75a;font-size:11px">Aldric</span><span class="dim" style="font-size:11px">· Level 26 · v3.47</span>'
 def htop(q=None):
     box = f'<div class="hsb">{q}<b>|</b></div>' if q else '<div class="hsb"><span class="dim">Search Farol...</span></div>'
     return box + '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-hub_html = (f'<div class="hub" style="height:640px;transform:scale(.78);margin-top:10px"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+# Cabeçalho padrão das seções (3.47): ícone + nome + estado; à direita "Recording" + interruptor e o apagar vermelho
+HCSS += """.shd{display:flex;align-items:center;gap:10px;border:1px solid #c9a24a;border-radius:4px;background:#211a0f;padding:0 10px;margin:0 0 8px;height:34px;box-sizing:border-box}
+.shd .si{font-family:'Noto Color Emoji';font-size:18px}.shd b{font:bold 13px 'DejaVu Sans';color:#ffd75a;display:block;line-height:1.2}
+.shd .st{font-size:11px;color:#a89a78;line-height:1.2}.shd .rt{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px}"""
+HEADS = {
+    "Home": ("🏠", "this session, goals, quests and warnings"), "Getting started": ("🧭", "5 of 18 features on"),
+    "Characters": ("👥", "4 characters on this realm"), "Professions": ("⚒️", "3 professions"),
+    "Recipes": ("📖", "64 recipes · 5 characters noted", "⚠ Clear notes"), "Reputations": ("🎖️", "9 factions", "⚠ Clear noted days"),
+    "Timeline": ("📈", "90 days noted", "⚠ Clear history"), "Goals": ("🎯", "gold, level and item goals"),
+    "Quests": ("📜", "146 quests recorded for this character", "sw"), "Dungeons": ("🗝️", "10 dungeon runs saved"),
+    "Combat": ("⚔️", "12 fights saved", "⚠ Clear"), "Where is the item": ("🔍", "3 characters noted"),
+    "Kept items": ("📦", "4 items kept · ready: 1"), "Loot": ("👜", "38 loots in the history"),
+    "Mail": ("✉️", "9 letters · 5 characters noted", "⚠ Clear notes"), "Tasks": ("📋", "daily 2 of 3 · weekly 0 of 2"),
+    "Notes": ("📒", "pending: 2 of 3"), "Alarms": ("⏰", "next: 07:30 (in 9h 12m)"),
+    "Warnings": ("🔔", "7 warnings in the history"), "Settings": ("⚙️", "bar, warnings, tools and general"),
+    "": ("🔍", "results in cards: click to go there"),
+}
+HEAD_TITLE = {"": "Search"}
+def shead(active):
+    e = HEADS.get(active)
+    if not e: return ""
+    right = ""
+    if len(e) > 2:
+        right = '<span>Recording</span>' + tog(True) + (f'<span class="k6d">{e[2]}</span>' if e[2] != "sw" else "")
+    return (f'<div class="shd"><span class="si">{e[0]}</span><div><b>{HEAD_TITLE.get(active, active)}</b><div class="st">{e[1]}</div></div>'
+            f'<div class="rt">{right}</div></div>')
+def with_head(main, active):
+    m = re.match(r'<div class="hmain"( style="([^"]*)")?>', main)
+    if not m or not main.endswith('</div>') or active not in HEADS: return main
+    style = m.group(2) or ""
+    inner = main[m.end():-6]
+    return ('<div class="hmain" style="display:block">' + shead(active)
+            + f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start;{style}">' + inner + '</div></div>')
+hub_html = (f'<div class="hub" style="height:682px;transform:scale(.74);margin-top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
     + htop() + '<div class="hside g">' + grouped_side("Home") + '</div>'
-    '<div class="hmain">'
+    '<div class="hmain" style="display:block">' + shead("Home") + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start">'
     '<div class="hcard" style="grid-column:1/4"><h3>This session · 1h 12m</h3><div style="display:flex;gap:46px">'
     '<div><div class="dim" style="font-size:11px">Session gold</div><div class="hbig">+38<span class="gold">g</span> 12<span class="silver">s</span></div></div>'
     '<div><div class="dim" style="font-size:11px">Gold per hour</div><div class="hbig">+31<span class="gold">g</span> 45<span class="silver">s</span></div></div>'
@@ -588,7 +622,7 @@ hub_html = (f'<div class="hub" style="height:640px;transform:scale(.78);margin-t
     + hcard("Gear and bags", [("Durability", '<span class="y">34%</span>'), (pbar2(34, "#ffd75a"), ""), ("Bags", "72/80 used"), (pbar2(90, "#ff8a33"), ""), ("Junk", "3g 26s (3)"), ("Hearthstone", "Lighthouse Bay - ready")])
     + hcard("Warnings and reminders", [("Last warning", '<span class="dim">Today 21:40</span>'), ('<span class="y">Bags almost full</span>', ""), ("Pending notes", "2/5"), ("Kept items", '4 · <span class="g">1 ready</span>'), ("Next alarm", "07:30")])
     + hcard("Characters and professions", [("Account gold (this realm)", "1482g 10s"), ("Characters noted", "3"), ("Professions", "First Aid 133/150 · Fishing 40/75")], "grid-column:1/4")
-    + '</div><div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
+    + '</div></div><div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
 page("farol-20-hub-detailed-style", hub_html, "Two styles: simple, or everything in the Farol hub",
      "Dois estilos: simples, ou tudo na Central do Farol (barra lateral e cartões)", HCSS)
 # 21. Hub: professions and characters (3.28)
@@ -620,8 +654,8 @@ chars_main = ('<div class="hmain" style="display:block"><div class="hcard"><h3 s
     '<div style="height:8px"></div>' + hcard("Saved instances", [("Tor — Ancient Crypt", "2 of 5 bosses · resets in 2d 4h"), ("Mira — Sunken Tower", "5 of 5 bosses · resets in 5h 12m")])
     + '<div style="height:8px"></div>' + hcard("Rested XP", [("Mira (34)", '<span class="g">fully rested: ready to level</span>'), ("Tor (12)", "62% · full in ~2d 6h")]) + '</div>')
 def hub_page(active, main):
-    return (f'<div style="width:590px;height:{int(646*.555)}px;position:relative"><div class="hub" style="height:640px;transform:scale(.555);transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        + htop() + f'<div class="hside g">{grouped_side(active)}</div>{main}'
+    return (f'<div style="width:590px;height:{int(688*.555)}px;position:relative"><div class="hub" style="height:682px;transform:scale(.555);transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+        + htop() + f'<div class="hside g">{grouped_side(active)}</div>{with_head(main, active)}'
         '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 page("farol-21-hub-professions-characters", f'<div style="display:flex;gap:28px;align-items:center;margin-top:40px">{hub_page("Professions", profs_main)}{hub_page("Characters", chars_main)}</div>',
      "Professions to your limit, and all your characters", "Profissões até o seu limite e todos os seus personagens (Central do Farol)", HCSS + PCSS)
@@ -631,9 +665,9 @@ TCSS = """.hpan{border:1px solid #7a5f2a;border-radius:6px;background:linear-gra
 .tbar{height:7px;border:1px solid #000;border-radius:3px;background:#222;margin:2px 0 6px;overflow:hidden}.tbar span{display:block;height:100%;background:#3fbf3f}
 .tk{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12.5px}.tk .box{width:13px;height:13px;font-size:10px}
 .kc{display:flex;gap:8px;align-items:center;border:1px solid #5a4520;border-radius:5px;background:#16120b;padding:4px 7px;font-size:12px}.kc .ki{font-size:22px;font-family:'Noto Color Emoji'}"""
-def hub_small(active, main, scale=.40, search=None):
-    return (f'<div style="width:{int(1066*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub" style="height:640px;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        + htop(search) + f'<div class="hside g">{grouped_side(active)}</div>{main}'
+def hub_small(active, main, scale=.37, search=None):
+    return (f'<div style="width:{int(1066*scale)}px;height:{int(688*scale)}px;position:relative"><div class="hub" style="height:682px;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+        + htop(search) + f'<div class="hside g">{grouped_side(active)}</div>{with_head(main, active)}'
         '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 def tk(done, name, kind=""):
     return f'<div class="tk"><span class="box">{"✓" if done else ""}</span><span class="{"dim" if done else ""}">{name}</span><span class="btn" style="margin-left:auto;padding:0 5px">X</span></div>'
@@ -696,7 +730,7 @@ quests_main = ('<div class="hmain" style="display:block"><div style="display:fle
     + gqr(24, "Wolves on the north road", "Mill Valley", "Today 21:42", True) + gqr(25, "A parcel for the smith", "Lighthouse Bay", "Today 21:10")
     + gqr(25, "The lost diary", "Grey Hills", "Today 20:31") + gqr(23, "Herbs for the healer", "Mill Valley", "Yesterday")
     + '<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span class="dim" style="font-size:11px">Wowhead (Ctrl+C):</span><span class="kin" style="flex:1;font-style:normal;color:#fff">https://www.wowhead.com/forever/quest=1520</span></div></div>'
-    '<div class="hpan"><div class="tk"><span class="box">✓</span>Record turned-in quests (on this computer only; nothing is sent)</div></div></div>')
+    '<div class="hpan"><div class="tk"><span class="box"></span>Also show quests from before the record (by ID)</div></div></div>')
 def grc(n, tm, xp, gold, loot, dead): return f'<div class="rc"><span>{n}</span><span>{tm}</span><span class="blue">{xp}</span><span>{gold}</span><span>{loot}</span><span>{dead}</span></div>'
 runs_main = ('<div class="hmain" style="display:block"><div style="display:flex;gap:8px">'
     '<div class="hpan" style="flex:1.2;border-color:#c9a24a"><h4>Now: Ancient Crypt<small>dungeon · since 21:05</small></h4>' + gstat([("Time", "37m"), ("XP", "+14.2k"), ("Gold", '+6<span class="gold">g</span> 40<span class="silver">s</span>'), ("Loot", "23 (2 rares)")]) + '</div>'
@@ -836,7 +870,7 @@ cb_main = ('<div class="hmain" style="display:flex;gap:8px;align-items:flex-star
     + '<div style="display:flex;gap:8px">' + cb_pos + cb_neg + '</div>' + cb_part + '</div></div>')
 _navs = navs
 navs = _navs[:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-cb_html = hub_small("Combat", cb_main, scale=.78)
+cb_html = hub_small("Combat", cb_main, scale=.74)
 navs = _navs
 page("farol-27-combat-log", f'<div style="display:flex;justify-content:center;margin-top:54px">{cb_html}</div>',
      "Combat log: your fights, abilities and what hit you", "Registro de combate: suas lutas, habilidades e o que te acertou",
@@ -847,7 +881,7 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 .bt{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #2a0a05;color:#ffd100;font:bold 11px 'DejaVu Sans';padding:2px 10px;border-radius:3px;min-width:52px;text-align:center}
 .stin{border:1px solid #c9a24a;border-radius:6px;background:linear-gradient(#2a2112,#16120b);padding:7px 12px;margin-bottom:7px;font-size:12.5px}
 .stin b{color:#ffd75a;font:bold 15px 'DejaVu Serif',serif}.prog{height:7px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:6px 0 1px}.prog span{display:block;height:100%;background:#5fd35f}
-.hub{height:700px!important}"""
+.hub{height:742px!important}"""
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     nm = f'<b>{name}</b>' if on else f'<b style="color:#e8e2d0">{name}</b>'
@@ -866,7 +900,7 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n pri">Turn on the recommended</span><span class="k6n">Go to Settings</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-st_html = hub_small("Getting started", st_main, scale=.72)
+st_html = hub_small("Getting started", st_main, scale=.68)
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
      "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
@@ -897,7 +931,7 @@ fg_main = ('<div class="hmain" style="display:block"><div class="sug"><b style="
     + fgrow("Lena", 8, "4g 02s", "150%", "Old Harbor", "6 months ago", odd=True, old=True) + '</div>'
     '<div style="height:8px"></div>' + hcard("Saved instances", [("Tor — Ancient Crypt", "2 of 5 bosses · resets in 2d 4h")]) + '</div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-fg_html = hub_small("Characters", fg_main, scale=.78)
+fg_html = hub_small("Characters", fg_main, scale=.74)
 navs = _navs
 page("farol-29-forget-character", f'<div style="display:flex;justify-content:center;margin-top:40px">{fg_html}</div>',
      "Deleted a character? Forget it with a click, with Undo", "Excluiu um personagem? Esqueça com um clique, com Desfazer",
@@ -908,7 +942,7 @@ TLCSS = """.seg{display:flex;margin-bottom:6px}.seg span{border:1px solid #7a5f2
 .tst{display:flex;justify-content:space-between}.tst .dim{font-size:11px}.tbig{font-size:18px;font-weight:bold;color:#fff}
 .lvb{position:absolute;top:0;font-size:10px;color:#ffd75a;border:1px solid #6e5b2e;border-radius:8px;padding:0 4px;background:#1c170f}
 .ttip{position:absolute;left:250px;top:12px;width:290px;border:1px solid #c9a24a;border-radius:5px;background:#0d0b08f0;padding:6px 9px;font-size:11.5px;z-index:5}
-.hub{height:640px!important}"""
+.hub{height:682px!important}"""
 import random as _rnd
 _rnd.seed(7)
 _days = []
@@ -950,7 +984,7 @@ tl_lv = ('<div class="hpan" style="flex:1"><h4>Levels and XP<small></small></h4>
     + fr("Days played", "77 of 90") + fr("Dungeons", "21") + fr("Quests turned in", "284") + fr("Time played", "96h 20m") + '</div>')
 tl_main = '<div class="hmain" style="display:block">' + tl_top + '<div style="display:flex;gap:8px">' + tl_src + tl_lv + '</div></div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-tl_html = hub_small("Timeline", tl_main, scale=.78)
+tl_html = hub_small("Timeline", tl_main, scale=.74)
 navs = _navs
 page("farol-30-timeline", f'<div style="display:flex;justify-content:center;margin-top:30px">{tl_html}</div>',
      "Timeline: account gold and levels day by day", "Linha do tempo: ouro da conta e níveis dia a dia",
@@ -962,7 +996,7 @@ WHCSS = """.sbx{flex:1;border:1px solid #7a5f2a;border-radius:4px;background:#00
 .wih{display:flex;align-items:center;gap:8px;font-size:12.5px}.wic{font-family:'Noto Color Emoji';font-size:15px;width:20px;height:20px;line-height:20px;text-align:center;border:1px solid #000;background:#222}
 .wtot{margin-left:auto;font-weight:bold;color:#fff}.wr{display:grid;grid-template-columns:1fr 54px 54px 68px 110px;gap:4px;font-size:12px;padding:2px 0 2px 28px;border-top:1px solid #ffffff10}
 .wr.h{color:#ffb347;font-size:10px;letter-spacing:1px;font-weight:bold;border:none}.wn{text-align:right}
-.hub{height:640px!important}"""
+.hub{height:682px!important}"""
 def wrow(n, b, k, e, t, me=False):
     f = lambda v: f'<span class="wn">{v}</span>' if v else '<span class="wn dim">-</span>'
     nm = f'<span style="color:{Y}">{n}</span>' if me else n
@@ -987,7 +1021,7 @@ wh_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     f'<div style="color:{Y}">Farol: Aldric 52 · Mira 20 (bank) · Tor 15</div></div><div style="font-size:12px">☐ Show where it is in item tooltips</div></div></div>')
 wh_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + wh_list + wh_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-wh_html = hub_small("Where is the item", wh_main, scale=.78)
+wh_html = hub_small("Where is the item", wh_main, scale=.74)
 navs = _navs
 page("farol-31-where-is-the-item", f'<div style="display:flex;justify-content:center;margin-top:30px">{wh_html}</div>',
      "Where is the item: bags and bank of all your characters", "Onde está o item: bolsas e banco de todos os seus personagens",
@@ -997,7 +1031,7 @@ SRCSS = """.hsb{position:absolute;left:62px;top:14px;width:230px;border:1px soli
 .hsb b{color:#ffd100;font-weight:normal}.srh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px}.srh b{color:#ffd75a;font:bold 17px 'DejaVu Serif',serif}
 .sr{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 4px;border-bottom:1px solid #ffffff10}
 .sr .ic2{font-family:'Noto Color Emoji';font-size:14px}.sr .s{color:#a89a78;font-size:11px}.sr .on{color:#5fd35f;font-size:11px}
-.srm{color:#a89a78;font-size:11px;margin:4px 0 0 32px}.hub{height:640px!important}"""
+.srm{color:#a89a78;font-size:11px;margin:4px 0 0 32px}.hub{height:682px!important}"""
 def srow(icon, name, sub="", btn=None, on=False):
     right = f'<span class="bt">{btn}</span>' if btn else (f'<span class="on">on</span>' if on else f'<span class="s">{sub}</span>')
     return f'<div class="sr"><span class="ic2">{icon}</span><span>{name}</span>{right}</div>'
@@ -1011,11 +1045,11 @@ sr_main = ('<div class="hmain" style="display:block"><div class="srh"><b>Search:
     + scard("Commands", "2", [srow("📝", "/farol quests", "quest log and ready quests"), srow("📝", "/farol completed", "completed quests of each character")])
     + '</div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-sr_html = hub_small("", sr_main, scale=.78, search="quest")
+sr_html = hub_small("", sr_main, scale=.74, search="quest")
 navs = _navs
 page("farol-32-hub-search", f'<div style="display:flex;justify-content:center;margin-top:30px">{sr_html}</div>',
      "Search: find anything in Farol and go straight there", "Busca: ache qualquer coisa no Farol e vá direto ao lugar",
-     HCSS + TCSS + SCSS + STCSS.replace(".hub{height:700px!important}", "") + SRCSS)
+     HCSS + TCSS + SCSS + STCSS.replace(".hub{height:742px!important}", "") + SRCSS)
 # 33. Reputations (3.41): every faction, today's and this week's gains, days to the next standing
 RPCSS = """.rf{border:1px solid #7a5f2a;border-radius:3px;padding:1px 12px;font-size:11.5px;color:#ffd100;background:linear-gradient(#a3281a,#5e130b)}.rf.on{box-shadow:inset 0 0 0 1px #ffd100;background:linear-gradient(#c0392b,#7a1a10)}
 .rr{display:grid;grid-template-columns:1.6fr 92px 70px 82px 52px 70px;gap:6px;align-items:center;font-size:12.5px;padding:4px 6px;border-bottom:1px solid #ffffff10}
@@ -1023,7 +1057,7 @@ RPCSS = """.rf{border:1px solid #7a5f2a;border-radius:3px;padding:1px 12px;font-
 .rr .n{text-align:right}.rr>span:first-child{white-space:nowrap;overflow:hidden}.rr .lv{font-size:11.5px}.rb{height:6px;background:#1f1f1f;border:1px solid #000}.rb span{display:block;height:100%}
 .pp{display:flex;justify-content:space-between;font-size:12.5px;margin:3px 0}.pp span:first-child{color:#a89a78}
 .ch{display:flex;align-items:flex-end;gap:5px;height:84px;margin:6px 4px 2px;border-bottom:1px solid #ffffff20}.ch span{flex:1;background:#5fd35f;min-height:1px}.ch span.z{background:#4a4a4a}
-.hub{height:640px!important}"""
+.hub{height:682px!important}"""
 G2, W2, R2 = "#5fd35f", "#ffd75a", "#ff6666"
 def rrow(name, lv, pct, color, prog, today, nxt, on=False):
     t = f'<span class="n" style="color:{G2}">+{today}</span>' if today else '<span class="n dim">-</span>'
@@ -1056,10 +1090,10 @@ rp_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + "".join(f'<span{" class=z" if v == 0 else ""} style="height:{max(1, round(80 * v / 760))}px"></span>' for v in bars)
     + '</div><div class="dim" style="display:flex;justify-content:space-between;font-size:11px"><span>13 days ago</span><span>today</span></div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:4px">☑ Notice on new standing</div>'
-    '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div><span class="k6d">⚠ Clear noted days</span>' + swrow() + '</div></div>')
+    '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div>' + '</div></div>')
 rp_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rp_list + rp_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-rp_html = hub_small("Reputations", rp_main, scale=.78)
+rp_html = hub_small("Reputations", rp_main, scale=.74)
 navs = _navs
 page("farol-33-reputations", f'<div style="display:flex;justify-content:center;margin-top:30px">{rp_html}</div>',
      "Reputations: what went up and when you get there", "Reputações: o que subiu e quando você chega lá",
@@ -1070,7 +1104,7 @@ MLCSS = """.mr{display:grid;grid-template-columns:22px 150px 1fr 90px;gap:8px;al
 .mi{display:grid;grid-template-columns:18px 1fr 70px;gap:8px;align-items:center;font-size:11.5px;padding:2px 6px 2px 34px;border-bottom:1px solid #ffffff08}
 .mi .ic2{font-family:'Noto Color Emoji';font-size:12px}.mi .n{text-align:right}.gc{color:#ffd700}.sc{color:#c7c7cf}
 .mc{margin-bottom:9px}.mc .l2{display:flex;justify-content:space-between;font-size:11px;color:#a89a78}
-.hub{height:640px!important}"""
+.hub{height:682px!important}"""
 def mrow(icon, who, what, when, color="", on=False, me=False):
     nm = f'<span style="color:{W2}">{who}</span>' if (on or me) else f'<span>{who}</span>'
     wh = f'<span class="n" style="color:{color}">{when}</span>' if color else f'<span class="n">{when}</span>'
@@ -1101,10 +1135,10 @@ ml_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + '<div class="dim" style="font-size:11px">The mail is only read when you open the mailbox. Open it once on each character.</div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Notice of expiring letters</div>'
     '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">at login, if something expires in less than 3 days</div>'
-    '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
+    '</div></div>')
 ml_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + ml_list + ml_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-ml_html = hub_small("Mail", ml_main, scale=.78)
+ml_html = hub_small("Mail", ml_main, scale=.74)
 navs = _navs
 page("farol-34-mail", f'<div style="display:flex;justify-content:center;margin-top:30px">{ml_html}</div>',
      "Mail: what expires in each character's mailbox", "Correio: o que expira na caixa de cada personagem",
@@ -1116,7 +1150,7 @@ RCCSS = """.rr{display:grid;grid-template-columns:22px 1fr 150px;gap:8px;align-i
 .ttp{position:absolute;left:150px;top:150px;width:250px;background:#0b0a12f2;border:1px solid #8a8aa8;border-radius:5px;padding:8px 10px;font-size:12px;z-index:5;box-shadow:0 4px 14px #000a}
 .ttp .t{color:#fff;font-size:13px}.ttp .y{color:#ffd700}.ttp .g{color:#bbb}
 .mc{margin-bottom:9px}.mc .l2{font-size:11px;color:#a89a78}
-.hub{height:640px!important}"""
+.hub{height:682px!important}"""
 def rrow(icon, name, who, me=False, on=False):
     nm = f'<span style="color:{W2}">{name}</span>' if me else f'<span>{name}</span>'
     return f'<div class="rr{" on" if on else ""}"><span class="ic2">{icon}</span>{nm}<span class="w">{who}</span></div>'
@@ -1141,16 +1175,16 @@ rc_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + '<div class="dim" style="font-size:11px">Recipes are only read when you open the profession window. Open each one once on each character.</div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Crafters in item tooltips</div>'
     '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">one more line when you hover an item</div>'
-    '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
+    '</div></div>')
 rc_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rc_list + rc_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-rc_html = hub_small("Recipes", rc_main, scale=.78)
+rc_html = hub_small("Recipes", rc_main, scale=.74)
 navs = _navs
 page("farol-35-recipes", f'<div style="display:flex;justify-content:center;margin-top:30px">{rc_html}</div>',
      "Recipes: who can make each thing, on every character", "Receitas: quem sabe fazer cada coisa, em cada personagem",
      HCSS + TCSS + RPCSS + RCCSS)
 # 36. Central com a barra lateral recolhida (3.44): só os ícones; com a alça, os dados ficam maiores no mesmo espaço
-COLCSS = """.hub{height:640px!important}.hub.col .hnav{justify-content:center;padding:4px 0}.hub.col .hnav i{width:auto}
+COLCSS = """.hub{height:682px!important}.hub.col .hnav{justify-content:center;padding:4px 0}.hub.col .hnav i{width:auto}
 .hub.col .hwho{border:0;padding:0;display:flex;justify-content:center}.hub.col .harr{float:none}
 .htip2{position:absolute;left:50px;background:#0b0a12f2;border:1px solid #8a8aa8;border-radius:5px;padding:4px 9px;font-size:12.5px;color:#fff;z-index:9;box-shadow:0 4px 14px #000a;white-space:nowrap}
 .clb{font:700 17px 'Inter',sans-serif;color:#fff;text-align:center;margin-bottom:8px;text-shadow:0 2px 4px #000}.clb small{display:block;font-weight:500;font-size:13px;color:#c9d4e4}"""
@@ -1159,9 +1193,9 @@ def hub_col(main, active, scale, tip=None):
     W = 1060 - 146
     side = grouped_side(active, True)
     t = f'<div class="htip2" style="top:{tip[0]}px">{tip[1]}</div>' if tip else ""
-    return (f'<div style="width:{int(W*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub col" style="width:{W}px;grid-template-columns:44px 1fr;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0">'
+    return (f'<div style="width:{int(W*scale)}px;height:{int(688*scale)}px;position:relative"><div class="hub col" style="width:{W}px;grid-template-columns:44px 1fr;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0">'
         f'<div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        + htop() + f'<div class="hside g">{side}</div>{main}'
+        + htop() + f'<div class="hside g">{side}</div>{with_head(main, active)}'
         '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div>'
         f'{t}</div></div>')
 col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:26px">'

@@ -531,6 +531,7 @@ HCSS = """.hub{position:relative;width:1060px;height:540px;background:linear-gra
 .hrow{display:flex;justify-content:space-between;margin:2px 0;font-size:12.5px}.hbig{font-size:19px;font-weight:bold;color:#fff}
 .hfoot{grid-column:1/3;border-top:2px solid #3e3018;display:flex;align-items:center;gap:6px;padding:0 12px;background:#0f0c08;border-radius:0 0 8px 8px}
 .hrow>span:first-child:has(>div){flex:1}.hnew{display:inline-block;background:#3a6a2a;color:#d8ffd0;font-size:9px;border-radius:3px;padding:0 4px;margin-left:4px;letter-spacing:0}"""
+HCSS += """.hsb{position:absolute;left:62px;top:14px;width:230px;border:1px solid #6b5a35;border-radius:3px;background:#050403;color:#fff;font-size:13px;padding:3px 8px;z-index:3}.hsb b{color:#ffd100;font-weight:normal}.hsb .dim{color:#8a8270}"""
 # 3.46: botões da Central — interruptor, normal (bronze), principal (borda dourada) e perigo (vermelho com ⚠)
 HCSS += """.k6t{width:34px;height:17px;border-radius:9px;border:1px solid #6e5b2e;background:#1c1710;position:relative;display:inline-block;vertical-align:middle}
 .k6t i{position:absolute;top:1px;left:1px;width:13px;height:13px;border-radius:50%;background:#7d7464}
@@ -566,10 +567,12 @@ def grouped_side(active, col=False):
         if title: h += '<div class="gdv"></div>' if col else f'<div class="ghd">{title}</div>'
         h += "".join(nav(e, n) for e, n in items)
     return h + nav("⚙️", "Settings", True) + f'<div class="harr2">{"▶" if col else "◀"}</div>'
-FOOT_WHO = '<span style="color:#ffd75a;font-size:11px">Aldric</span><span class="dim" style="font-size:11px">· Level 26 · v3.45</span>'
+FOOT_WHO = '<span style="color:#ffd75a;font-size:11px">Aldric</span><span class="dim" style="font-size:11px">· Level 26 · v3.46</span>'
+def htop(q=None):
+    box = f'<div class="hsb">{q}<b>|</b></div>' if q else '<div class="hsb"><span class="dim">Search Farol...</span></div>'
+    return box + '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
 hub_html = (f'<div class="hub" style="height:640px;transform:scale(.78);margin-top:10px"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-    '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-    '<div class="hside g">' + grouped_side("Home") + '</div>'
+    + htop() + '<div class="hside g">' + grouped_side("Home") + '</div>'
     '<div class="hmain">'
     '<div class="hcard" style="grid-column:1/4"><h3>This session · 1h 12m</h3><div style="display:flex;gap:46px">'
     '<div><div class="dim" style="font-size:11px">Session gold</div><div class="hbig">+38<span class="gold">g</span> 12<span class="silver">s</span></div></div>'
@@ -617,11 +620,9 @@ chars_main = ('<div class="hmain" style="display:block"><div class="hcard"><h3 s
     '<div style="height:8px"></div>' + hcard("Saved instances", [("Tor — Ancient Crypt", "2 of 5 bosses · resets in 2d 4h"), ("Mira — Sunken Tower", "5 of 5 bosses · resets in 5h 12m")])
     + '<div style="height:8px"></div>' + hcard("Rested XP", [("Mira (34)", '<span class="g">fully rested: ready to level</span>'), ("Tor (12)", "62% · full in ~2d 6h")]) + '</div>')
 def hub_page(active, main):
-    side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i>{n}</div>' for e, n, _ in navs)
-    return (f'<div style="width:590px;height:310px;position:relative"><div class="hub" style="transform:scale(.555);transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-        f'<div class="hside">{side}<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
-        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
+    return (f'<div style="width:590px;height:{int(646*.555)}px;position:relative"><div class="hub" style="height:640px;transform:scale(.555);transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+        + htop() + f'<div class="hside g">{grouped_side(active)}</div>{main}'
+        '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 page("farol-21-hub-professions-characters", f'<div style="display:flex;gap:28px;align-items:center;margin-top:40px">{hub_page("Professions", profs_main)}{hub_page("Characters", chars_main)}</div>',
      "Professions to your limit, and all your characters", "Profissões até o seu limite e todos os seus personagens (Central do Farol)", HCSS + PCSS)
 # 22. Hub: tasks, notes and kept items in cards (3.29)
@@ -630,12 +631,10 @@ TCSS = """.hpan{border:1px solid #7a5f2a;border-radius:6px;background:linear-gra
 .tbar{height:7px;border:1px solid #000;border-radius:3px;background:#222;margin:2px 0 6px;overflow:hidden}.tbar span{display:block;height:100%;background:#3fbf3f}
 .tk{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12.5px}.tk .box{width:13px;height:13px;font-size:10px}
 .kc{display:flex;gap:8px;align-items:center;border:1px solid #5a4520;border-radius:5px;background:#16120b;padding:4px 7px;font-size:12px}.kc .ki{font-size:22px;font-family:'Noto Color Emoji'}"""
-def hub_small(active, main, scale=.455):
-    side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i>{n}</div>' for e, n, _ in navs)
-    return (f'<div style="width:{int(1066*scale)}px;height:{int(546*scale)}px;position:relative"><div class="hub" style="transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-        f'<div class="hside">{side}<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>{main}'
-        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
+def hub_small(active, main, scale=.40, search=None):
+    return (f'<div style="width:{int(1066*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub" style="height:640px;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+        + htop(search) + f'<div class="hside g">{grouped_side(active)}</div>{main}'
+        '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div></div></div>')
 def tk(done, name, kind=""):
     return f'<div class="tk"><span class="box">{"✓" if done else ""}</span><span class="{"dim" if done else ""}">{name}</span><span class="btn" style="margin-left:auto;padding:0 5px">X</span></div>'
 def tcol(title, sub, pct, items):
@@ -837,7 +836,7 @@ cb_main = ('<div class="hmain" style="display:flex;gap:8px;align-items:flex-star
     + '<div style="display:flex;gap:8px">' + cb_pos + cb_neg + '</div>' + cb_part + '</div></div>')
 _navs = navs
 navs = _navs[:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-cb_html = hub_small("Combat", cb_main, scale=.9)
+cb_html = hub_small("Combat", cb_main, scale=.78)
 navs = _navs
 page("farol-27-combat-log", f'<div style="display:flex;justify-content:center;margin-top:54px">{cb_html}</div>',
      "Combat log: your fights, abilities and what hit you", "Registro de combate: suas lutas, habilidades e o que te acertou",
@@ -867,7 +866,7 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n pri">Turn on the recommended</span><span class="k6n">Go to Settings</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-st_html = hub_small("Getting started", st_main, scale=.78)
+st_html = hub_small("Getting started", st_main, scale=.72)
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
      "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
@@ -898,7 +897,7 @@ fg_main = ('<div class="hmain" style="display:block"><div class="sug"><b style="
     + fgrow("Lena", 8, "4g 02s", "150%", "Old Harbor", "6 months ago", odd=True, old=True) + '</div>'
     '<div style="height:8px"></div>' + hcard("Saved instances", [("Tor — Ancient Crypt", "2 of 5 bosses · resets in 2d 4h")]) + '</div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-fg_html = hub_small("Characters", fg_main, scale=.82)
+fg_html = hub_small("Characters", fg_main, scale=.78)
 navs = _navs
 page("farol-29-forget-character", f'<div style="display:flex;justify-content:center;margin-top:40px">{fg_html}</div>',
      "Deleted a character? Forget it with a click, with Undo", "Excluiu um personagem? Esqueça com um clique, com Desfazer",
@@ -951,7 +950,7 @@ tl_lv = ('<div class="hpan" style="flex:1"><h4>Levels and XP<small></small></h4>
     + fr("Days played", "77 of 90") + fr("Dungeons", "21") + fr("Quests turned in", "284") + fr("Time played", "96h 20m") + '</div>')
 tl_main = '<div class="hmain" style="display:block">' + tl_top + '<div style="display:flex;gap:8px">' + tl_src + tl_lv + '</div></div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-tl_html = hub_small("Timeline", tl_main, scale=.82)
+tl_html = hub_small("Timeline", tl_main, scale=.78)
 navs = _navs
 page("farol-30-timeline", f'<div style="display:flex;justify-content:center;margin-top:30px">{tl_html}</div>',
      "Timeline: account gold and levels day by day", "Linha do tempo: ouro da conta e níveis dia a dia",
@@ -988,7 +987,7 @@ wh_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     f'<div style="color:{Y}">Farol: Aldric 52 · Mira 20 (bank) · Tor 15</div></div><div style="font-size:12px">☐ Show where it is in item tooltips</div></div></div>')
 wh_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + wh_list + wh_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-wh_html = hub_small("Where is the item", wh_main, scale=.82)
+wh_html = hub_small("Where is the item", wh_main, scale=.78)
 navs = _navs
 page("farol-31-where-is-the-item", f'<div style="display:flex;justify-content:center;margin-top:30px">{wh_html}</div>',
      "Where is the item: bags and bank of all your characters", "Onde está o item: bolsas e banco de todos os seus personagens",
@@ -1012,7 +1011,7 @@ sr_main = ('<div class="hmain" style="display:block"><div class="srh"><b>Search:
     + scard("Commands", "2", [srow("📝", "/farol quests", "quest log and ready quests"), srow("📝", "/farol completed", "completed quests of each character")])
     + '</div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-sr_html = hub_small("", sr_main, scale=.82).replace('<div class="htop">', '<div class="hsb">quest<b>|</b></div><div class="htop">', 1)
+sr_html = hub_small("", sr_main, scale=.78, search="quest")
 navs = _navs
 page("farol-32-hub-search", f'<div style="display:flex;justify-content:center;margin-top:30px">{sr_html}</div>',
      "Search: find anything in Farol and go straight there", "Busca: ache qualquer coisa no Farol e vá direto ao lugar",
@@ -1060,7 +1059,7 @@ rp_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div><span class="k6d">⚠ Clear noted days</span>' + swrow() + '</div></div>')
 rp_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rp_list + rp_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-rp_html = hub_small("Reputations", rp_main, scale=.82)
+rp_html = hub_small("Reputations", rp_main, scale=.78)
 navs = _navs
 page("farol-33-reputations", f'<div style="display:flex;justify-content:center;margin-top:30px">{rp_html}</div>',
      "Reputations: what went up and when you get there", "Reputações: o que subiu e quando você chega lá",
@@ -1105,7 +1104,7 @@ ml_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
 ml_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + ml_list + ml_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-ml_html = hub_small("Mail", ml_main, scale=.82)
+ml_html = hub_small("Mail", ml_main, scale=.78)
 navs = _navs
 page("farol-34-mail", f'<div style="display:flex;justify-content:center;margin-top:30px">{ml_html}</div>',
      "Mail: what expires in each character's mailbox", "Correio: o que expira na caixa de cada personagem",
@@ -1145,7 +1144,7 @@ rc_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
 rc_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rc_list + rc_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-rc_html = hub_small("Recipes", rc_main, scale=.82)
+rc_html = hub_small("Recipes", rc_main, scale=.78)
 navs = _navs
 page("farol-35-recipes", f'<div style="display:flex;justify-content:center;margin-top:30px">{rc_html}</div>',
      "Recipes: who can make each thing, on every character", "Receitas: quem sabe fazer cada coisa, em cada personagem",
@@ -1162,8 +1161,7 @@ def hub_col(main, active, scale, tip=None):
     t = f'<div class="htip2" style="top:{tip[0]}px">{tip[1]}</div>' if tip else ""
     return (f'<div style="width:{int(W*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub col" style="width:{W}px;grid-template-columns:44px 1fr;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0">'
         f'<div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
-        '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-        f'<div class="hside g">{side}</div>{main}'
+        + htop() + f'<div class="hside g">{side}</div>{main}'
         '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div>'
         f'{t}</div></div>')
 col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:26px">'

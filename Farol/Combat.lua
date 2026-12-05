@@ -984,9 +984,17 @@ RefreshWindow = function()
         elseif not Combat.Enabled() then
             frame.offText:SetText(T("cbt_off_text"))
             frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
+            if K and K.Skin then K.Skin(frame.toggle, frame.farolInHub and "primary" or nil) end
         else
             frame.offText:SetText(T("cbt_empty"))
-            frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
+            if frame.farolInHub and K and K.Switch then
+                frame.toggle:Hide()
+                K.Switch(frame, "on", 30, top - 110, 160, T("hub_switch_log"), true, function(v) Combat.SetEnabled(v) end)
+            else
+                if K and K.NoSwitch then K.NoSwitch(frame, "on") end
+                frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
+                if K and K.Skin then K.Skin(frame.toggle, nil) end
+            end
         end
         frame.offText:Show()
         return
@@ -1002,8 +1010,16 @@ RefreshWindow = function()
     end
     frame.clear:Show()
     local listH = 30 + LIST_ROWS * 54 + 6
-    frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("LEFT", frame.clear, "RIGHT", 6, 0); frame.toggle:Show()
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", 22, top - listH - 4)
+    -- 3.46: na Central, apagar = perigo (vermelho com ⚠) e desligar = interruptor; fora dela, os botões do jogo
+    if K and K.Skin then K.Skin(frame.clear, frame.farolInHub and "danger" or nil) end
+    if frame.farolInHub and K and K.Switch then
+        frame.toggle:Hide()
+        K.Switch(frame, "on", 22 + 116, top - listH - 4, 160, T("hub_switch_log"), true, function(v) Combat.SetEnabled(v) end)
+    else
+        if K and K.NoSwitch then K.NoSwitch(frame, "on") end
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("LEFT", frame.clear, "RIGHT", 6, 0); frame.toggle:Show()
+    end
 end
 Combat.Refresh = function() pcall(RefreshWindow) end
 

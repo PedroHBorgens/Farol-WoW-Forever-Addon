@@ -254,7 +254,7 @@ local function Scenario(T, Mock, locale)
         -- 3.36: Primeiros passos com tudo desligado, com o recomendado ligado (e o Desfazer) e com tudo ligado
         H:click(H.env.FarolHubNavstart); check(H, "FarolHub", "hub start")
         H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
-        for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if H:text(r.button) ~= H.ns.T("st_turn_off") then H:click(r.button) end end
+        for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if not r.button.farolOn then H:click(r.button) end end
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
         -- 3.40: Busca na Central (muitos resultados com nomes compridos, funções com "Ligar", comandos, nada, curta)
         for _, q in ipairs({ "nome", "comprido", "missoes", "ouro", "alarme", "farm", "zzzqx", "e" }) do

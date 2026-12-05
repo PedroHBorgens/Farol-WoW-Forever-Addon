@@ -44,6 +44,9 @@ local STRINGS = {
         hub_collapse  = "Recolher o menu (só os ícones)",
         hub_grp_chars = "Personagens", hub_grp_progress = "Progresso", hub_grp_items = "Itens", hub_grp_day = "Dia a dia",
         hub_tag_off   = "off",
+        hub_tog_on    = "On", hub_tog_off = "Off",
+        hub_switch_log = "Registro",
+        hub_tog_click_on  = "Clique para ligar.", hub_tog_click_off = "Clique para desligar.",
         hub_off_tip   = "Desligada: clique para ver e ligar.",
         hub_expand    = "Abrir o menu (ícones com nomes)",
         hub_foot      = "Clique num cartão para abrir a seção · tudo só leitura; nada é enviado",
@@ -135,6 +138,7 @@ local STRINGS = {
         opt_hub       = "Estilo detalhado (Central do Farol)",
         opt_hub_ask   = "Clique de novo: volta às janelas simples",
         opt_sec_shortcuts = "Atalhos",
+        news_hubbuttons = "Botões mais claros na Central: interruptor dourado para ligar/desligar (Primeiros passos e seções com registro); apagar em vermelho com ⚠",
         news_hubgroups = "Barra lateral da Central em grupos (Personagens, Progresso, Itens, Dia a dia); funções desligadas aparecem apagadas, com \"off\"",
         news_hubside  = "Central mais limpa: o botão de seta embaixo do menu recolhe a barra lateral (só os ícones); idioma e estilo simples ficam em Configurações › Geral",
         opt_summary_now_hint = "o resumo desta sessão, no chat",
@@ -160,6 +164,9 @@ local STRINGS = {
         hub_collapse  = "Collapse the menu (icons only)",
         hub_grp_chars = "Characters", hub_grp_progress = "Progress", hub_grp_items = "Items", hub_grp_day = "Day to day",
         hub_tag_off   = "off",
+        hub_tog_on    = "On", hub_tog_off = "Off",
+        hub_switch_log = "Recording",
+        hub_tog_click_on  = "Click to turn on.", hub_tog_click_off = "Click to turn off.",
         hub_off_tip   = "Off: click to see it and turn it on.",
         hub_expand    = "Expand the menu (icons with names)",
         hub_foot      = "Click a card to open its section · read-only; nothing is sent",
@@ -251,6 +258,7 @@ local STRINGS = {
         opt_hub       = "Detailed style (Farol hub)",
         opt_hub_ask   = "Click again: back to simple windows",
         opt_sec_shortcuts = "Shortcuts",
+        news_hubbuttons = "Clearer hub buttons: a gold switch to turn things on/off (Getting started and sections that record); deleting in red with ⚠",
         news_hubgroups = "Hub side bar in groups (Characters, Progress, Items, Day to day); features that are off show dimmed, with \"off\"",
         news_hubside  = "Cleaner hub: the arrow button under the menu collapses the sidebar (icons only); language and simple style are in Settings › General",
         opt_summary_now_hint = "this session's summary, in chat",
@@ -1006,6 +1014,148 @@ function Kit.ColorOf(code)
     return tonumber(string.sub(hex, 1, 2), 16) / 255, tonumber(string.sub(hex, 3, 4), 16) / 255, tonumber(string.sub(hex, 5, 6), 16) / 255
 end
 Kit.Fill = Fill
+
+-- Botões da Central (3.46): interruptor (ligar/desligar) e pele dos botões (normal bronze, principal com borda
+-- dourada, perigo vermelho com ⚠ — só para apagar). Arte própria (Media/ToggleTrack, ToggleKnob), pintada por cor.
+local MEDIA = "Interface\\AddOns\\Farol\\Media\\"
+local TOGGLE_W, TOGGLE_H = 36, 18
+
+local function Tint(t, r, g, b, a)
+    if t and t.SetVertexColor then t:SetVertexColor(r, g, b, a or 1) end
+end
+
+local function PaintToggle(t)
+    local on = t.farolOn
+    if on then
+        Tint(t.edge, 1, 0.84, 0.35); Tint(t.fill, 0.85, 0.7, 0.35); Tint(t.knob, 1, 0.96, 0.86)
+    else
+        Tint(t.edge, 0.43, 0.36, 0.18); Tint(t.fill, 0.11, 0.09, 0.06); Tint(t.knob, 0.49, 0.45, 0.39)
+    end
+    t.knob:ClearAllPoints()
+    t.knob:SetPoint(on and "RIGHT" or "LEFT", t.edge, on and "RIGHT" or "LEFT", on and -2 or 2, 0)
+    t.state:SetText(T(on and "hub_tog_on" or "hub_tog_off"))
+    if on then t.state:SetTextColor(1, 0.84, 0.35) else t.state:SetTextColor(0.6, 0.57, 0.5) end
+end
+
+-- Interruptor: clique chama onClick(novo estado); quem chama decide e depois chama :SetOn com o estado real.
+function Kit.Toggle(parent, name, onClick)
+    local t = CreateFrame("Button", name, parent)
+    t:SetSize(70, 22)
+    t.edge = t:CreateTexture(nil, "BORDER")
+    t.edge:SetTexture(MEDIA .. "ToggleTrack"); t.edge:SetSize(TOGGLE_W, TOGGLE_H); t.edge:SetPoint("RIGHT", 0, 0)
+    t.fill = t:CreateTexture(nil, "ARTWORK")
+    t.fill:SetTexture(MEDIA .. "ToggleTrack"); t.fill:SetSize(TOGGLE_W - 2, TOGGLE_H - 2); t.fill:SetPoint("CENTER", t.edge, "CENTER", 0, 0)
+    t.knob = t:CreateTexture(nil, "OVERLAY")
+    t.knob:SetTexture(MEDIA .. "ToggleKnob"); t.knob:SetSize(TOGGLE_H - 4, TOGGLE_H - 4)
+    t.state = t:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    t.state:SetPoint("RIGHT", t.edge, "LEFT", -6, 0); t.state:SetJustifyH("RIGHT")
+    t.farolOn = false
+    function t:SetOn(value) self.farolOn = value and true or false; PaintToggle(self) end
+    t:SetScript("OnClick", function(self) if onClick then onClick(not self.farolOn) end end)
+    t:SetScript("OnEnter", function(self)
+        if not self.farolTip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(self.farolTip, 1, 1, 1, true)
+        GameTooltip:AddLine(T(self.farolOn and "hub_tog_click_off" or "hub_tog_click_on"), 0.75, 0.75, 0.75, true)
+        GameTooltip:Show()
+    end)
+    t:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    PaintToggle(t)
+    return t
+end
+
+-- Linha "rótulo ............ [On ●]" de um painel (some junto com os painéis: ShowPanels). Criada uma vez por chave.
+function Kit.Switch(frame, key, x, y, w, label, on, onClick)
+    frame.farolPanels = frame.farolPanels or {}
+    local p = frame.farolPanels["switch:" .. key]
+    if not p then
+        local t = Kit.Toggle(frame, nil, function(value) if p.onClick then p.onClick(value) end end)
+        p = { parts = { t }, toggle = t }
+        frame.farolPanels["switch:" .. key] = p
+    end
+    p.onClick = onClick
+    local t = p.toggle
+    t:ClearAllPoints(); t:SetPoint("TOPLEFT", x + w - 70, y); t:Show()
+    Kit.Text(frame, "switch:" .. key, "GameFontHighlight", x, y - 4, w - 76):SetText(label or "")
+    t.farolTip = label
+    t:SetOn(on)
+    return t
+end
+
+-- Esconde a linha do interruptor (fora da Central, onde ficam os botões do jogo).
+function Kit.NoSwitch(frame, key)
+    local panels = frame.farolPanels or {}
+    for _, k in ipairs({ "switch:" .. key, "text:switch:" .. key }) do
+        local p = panels[k]
+        if p then for _, part in ipairs(p.parts) do part:Hide() end end
+    end
+end
+
+-- Pele de um botão do jogo (UIPanelButtonTemplate), reversível: kind = "normal" | "primary" | "danger" | nil (volta
+-- ao do jogo). Só esconde (alfa 0) as partes do modelo; nada do botão muda de lugar ou de função.
+local SKIN = {
+    normal  = { bg = { 0.18, 0.14, 0.07 }, edge = { 0.54, 0.42, 0.18 }, text = { 1, 0.84, 0.35 } },
+    primary = { bg = { 0.34, 0.24, 0.07 }, edge = { 1, 0.84, 0.35 },    text = { 1, 0.84, 0.35 } },
+    danger  = { bg = { 0.5, 0.12, 0.08 },  edge = { 1, 0.54, 0.42 },    text = { 1, 0.88, 0.82 } },
+}
+local function GameParts(b)
+    local parts = {}
+    for _, key in ipairs({ "Left", "Middle", "Right" }) do
+        local tex = b[key]
+        if type(tex) == "table" then parts[#parts + 1] = tex end
+    end
+    for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture", "GetDisabledTexture" }) do
+        if type(b[get]) == "function" then
+            local ok, tex = pcall(b[get], b)
+            if ok and type(tex) == "table" then parts[#parts + 1] = tex end
+        end
+    end
+    return parts
+end
+
+function Kit.Skin(b, kind)
+    if not b then return end
+    local style = SKIN[kind]
+    if not style and not b.farolSkinParts then return end
+    if not b.farolSkinParts then
+        local p = {}
+        p.bg = b:CreateTexture(nil, "BACKGROUND"); p.bg:SetPoint("TOPLEFT", 1, -1); p.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+        p.hl = b:CreateTexture(nil, "HIGHLIGHT"); p.hl:SetPoint("TOPLEFT", 1, -1); p.hl:SetPoint("BOTTOMRIGHT", -1, 1)
+        Fill(p.hl, 1, 0.9, 0.6, 0.12)
+        p.edges = {}
+        for i, side in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+            local e = b:CreateTexture(nil, "BORDER")
+            e:SetPoint(side[1]); e:SetPoint(side[2])
+            if i <= 2 then e:SetHeight(1) else e:SetWidth(1) end
+            p.edges[i] = e
+        end
+        p.alert = b:CreateTexture(nil, "OVERLAY")
+        p.alert:SetTexture("Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew"); p.alert:SetSize(14, 14); p.alert:SetPoint("LEFT", 6, 0)
+        b.farolSkinParts = p
+    end
+    local p = b.farolSkinParts
+    local all = { p.bg, p.hl, p.alert, p.edges[1], p.edges[2], p.edges[3], p.edges[4] }
+    local fs = b.GetFontString and b:GetFontString()
+    if not style then
+        for _, part in ipairs(all) do part:Hide() end
+        for _, part in ipairs(GameParts(b)) do if part.SetAlpha then part:SetAlpha(1) end end
+        if fs and fs.SetTextColor then fs:SetTextColor(1, 0.82, 0) end
+        if fs and b.farolSkin == "danger" then fs:ClearAllPoints(); fs:SetPoint("CENTER", 0, 0) end
+        b.farolSkin = nil
+        return
+    end
+    for _, part in ipairs(GameParts(b)) do if part.SetAlpha then part:SetAlpha(0) end end
+    for _, part in ipairs(all) do part:Show() end
+    Fill(p.bg, style.bg[1], style.bg[2], style.bg[3], 0.95)
+    for _, e in ipairs(p.edges) do Fill(e, style.edge[1], style.edge[2], style.edge[3], 1) end
+    if kind == "danger" then p.alert:Show() else p.alert:Hide() end
+    -- o ⚠ fica à esquerda: o texto anda 8 px para a direita para não encostar nele
+    if fs and (kind == "danger" or b.farolSkin == "danger") then
+        fs:ClearAllPoints(); fs:SetPoint("CENTER", kind == "danger" and 8 or 0, 0)
+    end
+    if fs and fs.SetTextColor then fs:SetTextColor(style.text[1], style.text[2], style.text[3]) end
+    b.farolSkin = kind
+end
 
 -- Texto solto de um painel (some junto com os painéis fora da Central). justify: "LEFT" (padrão) ou "RIGHT".
 function Kit.Text(frame, key, template, x, y, w, justify)

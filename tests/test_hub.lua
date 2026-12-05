@@ -548,4 +548,51 @@ return {
         for _, head in pairs(E.env.FarolHub.groupHeads) do eh[#eh + 1] = E:text(head.text) end
         table.sort(eh); T.eq(table.concat(eh, ","), "Characters,Day to day,Items,Progress")
     end },
+    { "3.46 hub buttons: switch for on/off, bronze/primary buttons, red danger only for deleting", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, startPending = false })
+        local Kit = H.ns.Hub.Kit
+        -- interruptor: estado, texto curto, tooltip com a ação; o clique só pede, quem chama decide
+        local asked
+        local t = Kit.Toggle(H.env.UIParent, nil, function(v) asked = v end)
+        T.eq(t.farolOn, false); T.eq(H:text(t.state), "Off")
+        H:click(t); T.eq(asked, true); T.eq(t.farolOn, false, "the caller sets the real state")
+        t:SetOn(true); T.eq(H:text(t.state), "On"); H:click(t); T.eq(asked, false)
+        t.farolTip = "Receitas"; H.env.GameTooltip.lines = {}; t._scripts.OnEnter(t)
+        T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Clique para desligar.")
+        T.eq(t.edge._texture, "Interface\\AddOns\\Farol\\Media\\ToggleTrack"); T.eq(t.knob._texture, "Interface\\AddOns\\Farol\\Media\\ToggleKnob")
+        -- pele reversível
+        local b = H.env.CreateFrame("Button", nil, H.env.UIParent, "UIPanelButtonTemplate")
+        Kit.Skin(b, "danger"); T.eq(b.farolSkin, "danger"); T.ok(b.farolSkinParts.alert:IsShown(), "danger shows the alert icon")
+        Kit.Skin(b, "normal"); T.eq(b.farolSkin, "normal"); T.ok(not b.farolSkinParts.alert:IsShown())
+        Kit.Skin(b, nil); T.eq(b.farolSkin, nil); T.ok(not b.farolSkinParts.bg:IsShown(), "back to the game's button")
+        Kit.Skin(nil, "normal"); Kit.Skin(H.env.CreateFrame("Button"), nil) -- nada quebra
+        -- Primeiros passos: interruptores e botões de pele
+        H:slash("central passos")
+        local st = H.env.FarolHub.pages.start
+        T.eq(st.rec.farolSkin, "primary"); T.eq(st.settings.farolSkin, "normal"); T.eq(st.undo.farolSkin, "normal")
+        for _, r in ipairs(st.rows) do T.ok(r.button.SetOn, r.f.id .. " is a switch") end
+        -- seções com registro: na Central = interruptor + apagar vermelho; fora dela = botões do jogo
+        local cases = { { "recipes", "recipeLog", "FarolRecipes" }, { "mail", "mailLog", "FarolMail" },
+                        { "reps", "repLog", "FarolRep" }, { "timeline", "timeline", "FarolTimeline" } }
+        for _, c in ipairs(cases) do
+            H.env.FarolDB[c[2]] = true
+            H:click(H.env["FarolHubNav" .. c[1]]); H:update(1)
+            local w = H.env[c[3]]
+            T.ok(w and w.farolInHub, c[1] .. " docked")
+            local sw = w.farolPanels and w.farolPanels["switch:on"]
+            T.ok(sw and sw.toggle:IsShown(), c[1] .. " shows the switch"); T.eq(sw.toggle.farolOn, true)
+            T.ok(not w.toggle:IsShown(), c[1] .. " hides the old on/off button")
+            T.eq(w.clear.farolSkin, "danger", c[1] .. " clear is the danger button")
+            H:click(sw.toggle); T.eq(H.env.FarolDB[c[2]], false, c[1] .. " switch turns it off")
+            T.ok(w.toggle:IsShown(), c[1] .. " off: the call to action is back"); T.eq(w.toggle.farolSkin, "primary")
+        end
+        -- estilo simples: nada muda
+        local S = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = false, recipeLog = true })
+        S:slash("receitas"); S:update(1)
+        local w = S.env.FarolRecipes
+        T.ok(w:IsShown()); T.ok(w.toggle:IsShown(), "simple style keeps the game's button")
+        T.eq(w.clear.farolSkin, nil)
+        local sw = w.farolPanels and w.farolPanels["switch:on"]
+        T.ok(not (sw and sw.toggle:IsShown()), "no switch outside the hub")
+    end },
 }

@@ -634,6 +634,10 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings); **Settings** stays at the bottom. A feature
   that is off shows dimmed with "off": it still opens (with its Turn on button) and nothing turns on by itself. Your
   character's name and level moved to the bottom line, next to the version.
+- **Clearer buttons (3.46):** inside the hub, turning a feature on or off is a **switch** (gold with the knob on the
+  right = on; dark = off) in Getting started and in the sections that record (recipes, mail, reputations, timeline,
+  combat); other buttons are bronze, the main one with a gold border, and only **deleting** is red with ⚠. Checkboxes
+  in Settings stay as they were; the simple style keeps the game's buttons.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

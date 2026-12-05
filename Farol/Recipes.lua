@@ -774,6 +774,7 @@ RefreshWindow = function()
             p.title:SetText(T("rc_off_title")); p.sub:SetText("")
         end
         frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
+        if K and K.Skin then K.Skin(frame.toggle, frame.farolInHub and "primary" or nil) end
         return
     end
     K.ShowPanels(frame, true)
@@ -846,7 +847,15 @@ RefreshWindow = function()
     if hint.SetWordWrap then hint:SetWordWrap(true) end
     hint:SetText(T("rc_tip_hint"))
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 424); frame.clear:Show()
-    frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+    -- 3.46: na Central, apagar = perigo (vermelho com ⚠) e desligar = interruptor; fora dela, os botões do jogo
+    if K.Skin then K.Skin(frame.clear, frame.farolInHub and "danger" or nil) end
+    if frame.farolInHub and K.Switch then
+        frame.toggle:Hide()
+        K.Switch(frame, "on", SIDE_X + 14, top - 450, SIDE_W - 28, T("hub_switch_log"), true, function(v) Recipes.SetEnabled(v) end)
+    else
+        if K and K.NoSwitch then K.NoSwitch(frame, "on") end
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+    end
 end
 
 function Recipes.ToggleWindow()

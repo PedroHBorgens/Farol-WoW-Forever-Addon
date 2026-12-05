@@ -650,6 +650,11 @@ clique, 3.44).
   bolinha à direita = ligado; escuro = desligado) nos Primeiros passos e nas seções com registro (receitas, correio,
   reputações, linha do tempo, combate); os outros botões são bronze, o principal com borda dourada, e só **apagar** é
   vermelho com ⚠. As caixinhas das Configurações ficam como estavam; o estilo simples continua com os botões do jogo.
+- **Cabeçalho das seções (3.47):** toda seção da Central começa com a mesma faixa: ícone, nome e uma linha de estado
+  ("64 receitas · 5 personagens anotados", "diárias 2 de 3 · semanais 0 de 2"...). Nas seções com registro (receitas,
+  correio, reputações, linha do tempo, combate, missões concluídas) o interruptor **Registro** e o botão vermelho de
+  apagar ficam sempre à direita dela; nas outras, só o estado. A caixinha "Registro" das Missões concluídas virou esse
+  interruptor dentro da Central.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

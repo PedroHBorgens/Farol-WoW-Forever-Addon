@@ -987,11 +987,9 @@ RefreshWindow = function()
             if K and K.Skin then K.Skin(frame.toggle, frame.farolInHub and "primary" or nil) end
         else
             frame.offText:SetText(T("cbt_empty"))
-            if frame.farolInHub and K and K.Switch then
-                frame.toggle:Hide()
-                K.Switch(frame, "on", 30, top - 110, 160, T("hub_switch_log"), true, function(v) Combat.SetEnabled(v) end)
+            if frame.farolInHub then
+                frame.toggle:Hide() -- 3.47: o interruptor fica no cabeçalho da seção
             else
-                if K and K.NoSwitch then K.NoSwitch(frame, "on") end
                 frame.toggle:SetPoint("TOPLEFT", 30, top - 110); frame.toggle:Show()
                 if K and K.Skin then K.Skin(frame.toggle, nil) end
             end
@@ -1011,13 +1009,10 @@ RefreshWindow = function()
     frame.clear:Show()
     local listH = 30 + LIST_ROWS * 54 + 6
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", 22, top - listH - 4)
-    -- 3.46: na Central, apagar = perigo (vermelho com ⚠) e desligar = interruptor; fora dela, os botões do jogo
-    if K and K.Skin then K.Skin(frame.clear, frame.farolInHub and "danger" or nil) end
-    if frame.farolInHub and K and K.Switch then
-        frame.toggle:Hide()
-        K.Switch(frame, "on", 22 + 116, top - listH - 4, 160, T("hub_switch_log"), true, function(v) Combat.SetEnabled(v) end)
+    -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
+    if frame.farolInHub then
+        frame.clear:Hide(); frame.toggle:Hide()
     else
-        if K and K.NoSwitch then K.NoSwitch(frame, "on") end
         frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("LEFT", frame.clear, "RIGHT", 6, 0); frame.toggle:Show()
     end
 end

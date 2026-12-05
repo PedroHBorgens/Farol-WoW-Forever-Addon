@@ -757,13 +757,10 @@ RefreshWindow = function()
     for i, r in ipairs(rows) do Row(frame, "lv" .. i, 472, by - 34 - (i - 1) * 20, 274, 96, T(r[1]), r[2]) end
     -- Rodapé: apagar e desligar
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", CX, by - 166); frame.clear:Show()
-    -- 3.46: na Central, apagar = perigo (vermelho com ⚠) e desligar = interruptor; fora dela, os botões do jogo
-    if K.Skin then K.Skin(frame.clear, frame.farolInHub and "danger" or nil) end
-    if frame.farolInHub and K.Switch then
-        frame.toggle:Hide()
-        K.Switch(frame, "on", CX + 166, by - 166, 160, T("hub_switch_log"), true, function(v) Timeline.SetEnabled(v) end)
+    -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
+    if frame.farolInHub then
+        frame.clear:Hide(); frame.toggle:Hide()
     else
-        if K and K.NoSwitch then K.NoSwitch(frame, "on") end
         frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("LEFT", frame.clear, "RIGHT", 6, 0); frame.toggle:Show()
     end
 end

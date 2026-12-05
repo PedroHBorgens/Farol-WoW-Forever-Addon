@@ -73,7 +73,7 @@ return {
     end },
 
     { "appearance window: steppers, checkboxes and restore defaults", function(T, Mock)
-        local H = Mock.new({ locale = "enUS" }):login()
+        local H = Mock.new({ locale = "enUS" }):login({ hub = false }) -- o menu de sempre (3.44: a Central não tem mais o botão no rodapé)
         H.env.FarolFrame._scripts.OnMouseUp(H.env.FarolFrame, "RightButton")
         local button
         for _, frame in ipairs(H:framesOf("Button")) do

@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.44.0 — Cleaner hub, collapsible menu
+- **Collapse the side menu:** the arrow button under the hub's side bar leaves only the icons (hover one to see the
+  section's name) and the hub gets 154 px narrower; the data area keeps its size, so every page stays the same. Want
+  the data bigger? Collapse and drag the ◢ grip: the same space as before, ~16% bigger. Farol remembers the choice
+  (`FarolDB.hubCollapsed`, validated; expanded for whoever updates).
+- **Clean top:** only the icon, the search, the title and the close button. The language dropdown left the top (the
+  Language card in Settings › General already had it) and so did the **Simple style** button: the "Detailed style"
+  box in Settings › General does it, and inside the hub unchecking it asks for a second click within 5 s ("Click
+  again: back to simple windows"), because the hub closes. The regular menu changes it at once, as before.
+- **Status footer:** the version on the left and "read-only; nothing is sent" on the right. **Summary now** moved to a
+  new Shortcuts card in Settings › General; Bar... and Appearance... were already in Settings.
+- Design review of the hub with the owner (top bar, side bar, buttons); next steps: side bar groups with features
+  that are off dimmed, and clearer on/off buttons. CurseForge: new image 36; images 20–35 updated (top and footer).
+
 ## 3.43.0 — Recipes
 - New **Recipes** (off until you turn it on): when you open a profession window, Farol notes the recipes that
   character has **already learned** (the recipe, the item it makes) and the skill, and shows the recipes of all your

@@ -87,7 +87,12 @@ return {
         local first = chars.rows[1].cells
         T.has(H:text(first[1]), "— você", "current character first"); T.eq(H:text(first[6]), "agora")
         T.has(H:text(chars.locks.title), "Instâncias salvas"); T.has(H:text(chars.rest.title), "Descanso")
-        H:click(H.env.FarolHubSimple); T.eq(H.env.FarolDB.hub, false); T.ok(not hub:IsShown()); T.has(H:lastMsg(), "estilo simples")
+        -- 3.44: o "estilo simples" saiu do topo; fica em Configurações › Geral e pede um 2º clique
+        T.eq(H.env.FarolHubSimple, nil, "no simple-style button on top"); T.eq(H.env.FarolHubLang, nil, "no language dropdown on top")
+        H:click(H.env.FarolHubNavsettings); local dset = H.env.FarolOptions.detailControls; H:click(dset.tabs.general)
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true, "1st click only asks"); T.ok(hub:IsShown())
+        T.eq(dset.hub._checked, true); T.has(H:text(dset.hub.label), "Clique de novo")
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, false); T.ok(not hub:IsShown()); T.has(H:lastMsg(), "estilo simples")
         H:slash("notas"); T.eq(H.env.FarolNotes:GetParent(), H.env.UIParent, "simple again: not docked"); H:slash("notas")
         H:slash("menu"); local set = H.env.FarolOptions.controls; H:click(set.tabs.general)
         T.eq(H:text(set.hub.label), "Estilo detalhado (Central do Farol)"); T.eq(set.hub._checked, false)
@@ -443,16 +448,61 @@ return {
         end
         local E = Mock.new({ locale = "enUS" }):login({ hub = true })
         E:slash("hub"); local hub = E.env.FarolHub
-        T.eq(E:text(E.env.FarolHubNavhome.text), "Home"); T.eq(E:text(E.env.FarolHubSimple), "Simple style")
+        T.eq(E:text(E.env.FarolHubNavhome.text), "Home")
         T.has(E:text(hub.pages.home.hero.title), "This session")
-        E:click(E.env.FarolHubLang)
-        for i = 1, 3 do
-            local entry = E.env["FarolHubLangEntry" .. i]
-            if entry and E:text(entry.text) == "Português" then E:click(entry) end
-        end
+        T.ok(hub.version, "version in the footer"); T.has(E:text(hub.foot), "nothing is sent")
+        E:click(E.env.FarolHubNavsettings); local dset = E.env.FarolOptions.detailControls; E:click(dset.tabs.general)
+        E:click(dset.langs.pt) -- 3.44: o idioma fica só nas Configurações
         T.eq(E.env.FarolDB.lang, "pt"); T.eq(E:text(E.env.FarolHubNavhome.text), "Início", "hub follows the language")
-        E:slash("central"); E:slash("central")
-        T.eq(E:text(E.env.FarolHubSummary), "Resumo agora"); E:click(E.env.FarolHubSummary)
+        T.eq(E:text(dset.summaryNow), "Resumo agora"); E:click(dset.summaryNow)
         T.has(chat(E), "resumo da sessão")
+        T.has(E:text(dset.hub.label), "Estilo detalhado")
+    end },
+
+    { "3.44: sidebar collapses to icons, remembers the choice, the hub gets narrower and the data area keeps its size", function(T, Mock)
+        for _, bad in ipairs({ "sim", 1, 0 / 0, {} }) do
+            local X = Mock.new():login({ hubCollapsed = bad })
+            T.eq(X.env.FarolDB.hubCollapsed, false, "bad value goes back to expanded: " .. tostring(bad))
+        end
+        local U = Mock.new():login({ items = { fps = true }, hub = true })
+        T.eq(U.env.FarolDB.hubCollapsed, false, "rule 8: expanded for whoever updates")
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true })
+        H:slash("central"); local hub = H.env.FarolHub
+        local wide, cw = hub:GetWidth(), hub.content:GetWidth()
+        T.ok(H.env.FarolHubNavrecipes.text:IsShown(), "names shown")
+        H.env.GameTooltip.shown = false; H.env.FarolHubNavrecipes._scripts.OnEnter(H.env.FarolHubNavrecipes); T.ok(not H.env.GameTooltip:IsShown(), "no tooltip while expanded")
+        H:click(H.env.FarolHubCollapse)
+        T.eq(H.env.FarolDB.hubCollapsed, true); T.ok(not H.env.FarolHubNavrecipes.text:IsShown(), "icons only")
+        T.ok(H.env.FarolHubNavrecipes.icon:IsShown()); T.ok(not hub.who:IsShown(), "character name hidden")
+        T.eq(hub:GetWidth(), wide - 154, "the hub gets narrower"); T.eq(hub.content:GetWidth(), cw, "data area keeps its size")
+        H.env.GameTooltip.lines = {}; H.env.FarolHubNavrecipes._scripts.OnEnter(H.env.FarolHubNavrecipes)
+        T.ok(H.env.GameTooltip:IsShown()); T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Receitas")
+        H:click(H.env.FarolHubNavnotes); T.eq(H.env.FarolNotes:GetParent(), H.env.FarolHubContent, "sections still open while collapsed")
+        H:slash("central"); H:slash("central")
+        T.ok(not H.env.FarolHubNavhome.text:IsShown(), "stays collapsed when reopened")
+        local K = Mock.new():login({ items = { fps = true }, hub = true, hubCollapsed = true })
+        K:slash("central"); T.eq(K.env.FarolHub:GetWidth(), wide - 154, "remembered after reload")
+        K:click(K.env.FarolHubCollapse); T.eq(K.env.FarolDB.hubCollapsed, false); T.eq(K.env.FarolHub:GetWidth(), wide)
+        T.ok(K.env.FarolHubNavhome.text:IsShown(), "names back")
+    end },
+
+    { "3.44: the simple-style switch only asks inside the hub; the regular menu changes it at once", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true })
+        H:slash("central"); H:click(H.env.FarolHubNavsettings)
+        local dset = H.env.FarolOptions.detailControls; H:click(dset.tabs.general)
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true)
+        H.now = H.now + 6 -- passou do prazo: volta a perguntar
+        H.ns.RefreshOptions()
+        T.eq(H:text(dset.hub.label), "Estilo detalhado (Central do Farol)", "ask expired")
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true, "asks again after 5 s")
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, false)
+        H:slash("menu"); local set = H.env.FarolOptions.controls; H:click(set.tabs.general)
+        H:check(set.hub, true); T.eq(H.env.FarolDB.hub, true, "turning on never asks")
+        local S = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = false })
+        S.ns.Hub.SetEnabled(true); S.ns.Hub.Toggle()
+        S:slash("menu"); local sset = S.env.FarolOptions.controls
+        if S.env.FarolOptions:GetParent() == S.env.UIParent then
+            S:check(sset.hub, false); T.eq(S.env.FarolDB.hub, false, "outside the hub: at once")
+        end
     end },
 }

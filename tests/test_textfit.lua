@@ -272,6 +272,14 @@ local function Scenario(T, Mock, locale)
         for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
             H:click(detail.tabs[tab]); check(H, "FarolOptions", "hub settings " .. tab)
         end
+        -- 3.44: "Clique de novo" no lugar do rótulo do estilo detalhado; Central recolhida (só os ícones)
+        H:click(detail.tabs.general); H:check(detail.hub, false); check(H, "FarolOptions", "hub settings asking about the simple style")
+        T.eq(H.env.FarolDB.hub, true); detail.hubAsk = nil; H.ns.RefreshOptions()
+        H:click(H.env.FarolHubCollapse)
+        for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "collapsed hub " .. sec[1]) end
+        for _, key in ipairs({ "home", "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "collapsed hub " .. key) end
+        H.ns.Search.Open("missoes"); check(H, "FarolHub", "collapsed hub search")
+        H:click(H.env.FarolHubCollapse); H.ns.Hub.Select("settings")
         -- Central vazia (instalação nova) e um personagem visto hoje
         local E = Mock.new({ locale = locale }); E:login({ hub = true })
         local n, r = E.ns.CurrentCharacter()
@@ -363,6 +371,8 @@ local function Screens(T, Mock, locale)
         H.env.FarolDB.hubScale = 1.3
         H:slash("central"); fits(H, "FarolHub", "Central 130%")
         H.ns.Hub.Select("settings"); fits(H, "FarolHub", "Central 130% (Configurações)")
+        H:click(H.env.FarolHubCollapse); fits(H, "FarolHub", "Central 130% recolhida")
+        T.ok(H.env.FarolHub:GetWidth() < 1000, "collapsed hub is narrower"); H:click(H.env.FarolHubCollapse)
         H.env.FarolHub:Hide(); H:slash("central tamanho 70"); H:slash("central"); fits(H, "FarolHub", "Central 70%")
         T.ok(H.env.FarolHub:GetScale() <= 0.7 + 1e-9, "the hub never gets bigger than asked")
         H.env.FarolHub:Hide()

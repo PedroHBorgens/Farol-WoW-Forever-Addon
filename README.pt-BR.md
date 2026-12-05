@@ -575,7 +575,8 @@ digitar. Abra com `/farol notas` ou **Anotações...** em Menu > Ferramentas.
 Desde a 3.27 o Farol tem dois estilos. O **simples** funciona como sempre: cada janela abre sozinha. O **detalhado**
 junta tudo num painel só, a **Central do Farol**. Desde a 3.28 uma **instalação nova** já começa no estilo detalhado;
 quem já usava o Farol continua como estava até escolher. Ligue com `/farol central` (ou Menu > Geral > "Estilo
-detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simples** volta.
+detalhado (Central do Farol)"); `/farol central off` ou desmarcar essa caixinha volta (dentro da Central ela pede um 2º
+clique, 3.44).
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
@@ -635,7 +636,11 @@ detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simple
   Central começa pela **Início** (3.34.1).
 - As outras seções são as janelas de sempre, encaixadas na Central; arrastá-las move a Central. Com o estilo
   detalhado ligado, qualquer janela do Farol (por comando, pelo menu ou pelo botão do minimapa) abre dentro dela.
-- No topo: idioma e **Estilo simples**; no rodapé: Resumo agora, Barra... e Aparência....
+- **Topo limpo (3.44):** só a busca, o título e o fechar. Idioma e estilo detalhado/simples ficam em **Configurações ›
+  Geral**; o **Resumo agora** fica no cartão Atalhos de lá; a linha de baixo mostra a versão.
+- **Recolher o menu (3.44):** o botão de seta embaixo da barra lateral deixa só os ícones (passe o mouse para ver o
+  nome) e a Central fica mais estreita; os dados continuam do mesmo tamanho. Quer os dados maiores? Recolha e arraste a
+  alça ◢: mesmo espaço, texto maior. O Farol lembra a sua escolha (aberta para quem atualiza).
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

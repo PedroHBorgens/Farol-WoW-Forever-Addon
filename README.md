@@ -567,7 +567,7 @@ with `/farol notes` or **Notes...** in Menu > Tools.
 Since 3.27 Farol has two styles. **Simple** works as always: each window opens on its own. **Detailed** puts
 everything in one panel, the **Farol hub**. Since 3.28 a **new install** starts in the detailed style; if you already
 used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or Menu > General > "Detailed style (Farol
-hub)"); `/farol hub off` or the **Simple style** button goes back.
+hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it asks for a second click, 3.44).
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
@@ -624,7 +624,11 @@ hub)"); `/farol hub off` or the **Simple style** button goes back.
   on **Home** (3.34.1).
 - The other sections are the usual windows, placed inside the hub; dragging them moves the hub. With the detailed
   style on, opening any Farol window (by command, the menu or the minimap button) opens it inside the hub.
-- At the top: language and **Simple style**; at the bottom: Summary now, Bar... and Appearance....
+- **Clean top (3.44):** only the search, the title and the close button. Language and the detailed/simple style are in
+  **Settings › General**; **Summary now** is in the Shortcuts card there; the bottom line shows the version.
+- **Collapse the menu (3.44):** the arrow button under the side bar leaves only the icons (hover one to see its name)
+  and the hub gets narrower; the data keeps its size. Want the data bigger? Collapse and drag the ◢ grip: same space,
+  bigger text. Farol remembers your choice (expanded for whoever updates).
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

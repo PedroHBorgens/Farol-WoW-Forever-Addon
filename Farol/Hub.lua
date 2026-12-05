@@ -16,6 +16,7 @@ ns.Hub = Hub
 
 local WIDTH, HEIGHT = 1000, 640
 local SIDE_W = 206
+local SIDE_C = 52 -- barra lateral recolhida (3.44): só os ícones
 local TOP_H, FOOT_H = 52, 34
 
 ---------------------------------------------------------------------------
@@ -38,11 +39,9 @@ local STRINGS = {
         hub_alarms    = "Alarmes",
         hub_warnings  = "Avisos",
         hub_settings  = "Configurações",
-        hub_simple    = "Estilo simples",
-        hub_simple_tip = "Volta ao estilo simples: cada janela abre sozinha, como antes.",
         hub_summary   = "Resumo agora",
-        hub_bar       = "Barra...",
-        hub_appearance = "Aparência...",
+        hub_collapse  = "Recolher o menu (só os ícones)",
+        hub_expand    = "Abrir o menu (ícones com nomes)",
         hub_foot      = "Clique num cartão para abrir a seção · tudo só leitura; nada é enviado",
         hub_session   = "Esta sessão",
         hub_session_t = "Esta sessão · %s",
@@ -130,6 +129,10 @@ local STRINGS = {
         hub_size_set  = "tamanho da Central: %d%%.",
         hub_size_usage = "uso: /farol central tamanho 70-130 (porcentagem; 100 = normal)",
         opt_hub       = "Estilo detalhado (Central do Farol)",
+        opt_hub_ask   = "Clique de novo: volta às janelas simples",
+        opt_sec_shortcuts = "Atalhos",
+        news_hubside  = "Central mais limpa: o botão de seta embaixo do menu recolhe a barra lateral (só os ícones); idioma e estilo simples ficam em Configurações › Geral",
+        opt_summary_now_hint = "o resumo desta sessão, no chat",
         help_hub      = "  /farol central       - Central do Farol: todas as janelas num painel só (estilo detalhado)",
         news_hub      = "Central do Farol (estilo detalhado): um painel com barra lateral e um resumo em cartões; as janelas abrem dentro dela (/farol central)",
     },
@@ -148,11 +151,9 @@ local STRINGS = {
         hub_alarms    = "Alarms",
         hub_warnings  = "Warnings",
         hub_settings  = "Settings",
-        hub_simple    = "Simple style",
-        hub_simple_tip = "Back to the simple style: each window opens on its own, as before.",
         hub_summary   = "Summary now",
-        hub_bar       = "Bar...",
-        hub_appearance = "Appearance...",
+        hub_collapse  = "Collapse the menu (icons only)",
+        hub_expand    = "Expand the menu (icons with names)",
         hub_foot      = "Click a card to open its section · read-only; nothing is sent",
         hub_session   = "This session",
         hub_session_t = "This session · %s",
@@ -240,6 +241,10 @@ local STRINGS = {
         hub_size_set  = "hub size: %d%%.",
         hub_size_usage = "usage: /farol hub size 70-130 (percent; 100 = normal)",
         opt_hub       = "Detailed style (Farol hub)",
+        opt_hub_ask   = "Click again: back to simple windows",
+        opt_sec_shortcuts = "Shortcuts",
+        news_hubside  = "Cleaner hub: the arrow button under the menu collapses the sidebar (icons only); language and simple style are in Settings › General",
+        opt_summary_now_hint = "this session's summary, in chat",
         help_hub      = "  /farol hub           - Farol hub: every window in one panel (detailed style)",
         news_hub      = "Farol hub (detailed style): one panel with a side bar and a summary in cards; the windows open inside it (/farol hub)",
     },
@@ -1470,27 +1475,8 @@ local function CreateHub()
     frame.medal:SetTexture("Interface\\AddOns\\Farol\\Media\\Farol") -- arquivo do ícone (ns.ICON é o código do chat)
     -- Busca na Central (3.40, Search.lua): caixa no topo, à esquerda do título; o resultado é uma página própria.
     if ns.Search then ns.Search.BuildBox(frame) end
-    frame.version = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    frame.version:SetPoint("TOPRIGHT", -300, -28)
-    frame.lang = ns.CreateDropdown(frame, "FarolHubLang", 86, function()
-        local db = DB() or {}
-        local items = {}
-        for _, entry in ipairs({ { "auto", "Auto" }, { "pt", "Português" }, { "en", "English" } }) do
-            items[#items + 1] = { text = entry[2], checked = db.lang == entry[1], onClick = function() if ns.SetLang then ns.SetLang(entry[1]) end end }
-        end
-        return items
-    end)
-    frame.lang:SetPoint("TOPRIGHT", -196, -22)
-    frame.simple = CreateFrame("Button", "FarolHubSimple", frame, "UIPanelButtonTemplate")
-    frame.simple:SetSize(120, 22)
-    frame.simple:SetPoint("TOPRIGHT", -40, -22)
-    frame.simple:SetScript("OnClick", function() Hub.SetEnabled(false) end)
-    frame.simple:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-        GameTooltip:AddLine(T("hub_simple_tip"), 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    frame.simple:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    -- Topo limpo (3.44): só o ícone, a busca, o título e o fechar. Idioma e "estilo simples" ficam nas
+    -- Configurações › Geral; a versão foi para o rodapé.
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -8, -16)
 
@@ -1520,12 +1506,32 @@ local function CreateHub()
         b.text:SetPoint("LEFT", b.icon, "RIGHT", 10, 0)
         b.key = section.key
         b:SetScript("OnClick", function(self) Hub.Select(self.key) end)
+        b:SetScript("OnEnter", function(self) -- recolhida (3.44): o nome da seção aparece ao passar o mouse
+            if not Hub.Collapsed() then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(T("hub_" .. self.key), 1, 1, 1)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         frame.nav[section.key] = b
     end
     frame.who = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     frame.who:SetPoint("BOTTOMLEFT", 24, FOOT_H + 26)
     frame.whoInfo = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     frame.whoInfo:SetPoint("TOPLEFT", frame.who, "BOTTOMLEFT", 0, -3)
+    frame.who:SetWidth(SIDE_W - 76); frame.who:SetJustifyH("LEFT")
+    if frame.who.SetWordWrap then frame.who:SetWordWrap(false) end -- nome comprido termina em "..." (o botão fica ao lado)
+    -- Recolher / abrir a barra lateral (3.44): o Farol lembra a escolha (db.hubCollapsed).
+    frame.collapse = CreateFrame("Button", "FarolHubCollapse", frame)
+    frame.collapse:SetSize(24, 24)
+    frame.collapse:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    frame.collapse:SetScript("OnClick", function() Hub.SetCollapsed(not Hub.Collapsed()) end)
+    frame.collapse:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(T(Hub.Collapsed() and "hub_expand" or "hub_collapse"), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    frame.collapse:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
     -- Área da direita: páginas próprias e janelas encaixadas.
     frame.content = CreateFrame("Frame", "FarolHubContent", frame)
@@ -1563,17 +1569,10 @@ local function CreateHub()
     frame.footBack:SetPoint("BOTTOMRIGHT", -12, 12)
     frame.footBack:SetHeight(FOOT_H - 8)
     Fill(frame.footBack, 0.06, 0.05, 0.035, 0.95)
-    local function Foot(name, width, key, onClick, anchor)
-        local b = CreateFrame("Button", name, frame, "UIPanelButtonTemplate")
-        b:SetSize(width, 22)
-        if anchor then b:SetPoint("LEFT", anchor, "RIGHT", 6, 0) else b:SetPoint("BOTTOMLEFT", 20, 14) end
-        b:SetScript("OnClick", onClick)
-        b.key = key
-        return b
-    end
-    frame.summary = Foot("FarolHubSummary", 130, "hub_summary", function() if ns.SummaryNow then ns.SummaryNow() end end)
-    frame.barBtn = Foot("FarolHubBar", 100, "hub_bar", function() Hub.Select("settings") end, frame.summary)
-    frame.appBtn = Foot("FarolHubAppearance", 120, "hub_appearance", function() if ns.Appearance then ns.Appearance.ToggleWindow() end end, frame.barBtn)
+    -- Rodapé de status (3.44): versão à esquerda e o lembrete à direita. Os atalhos (Resumo agora, Aparência...)
+    -- ficam nas Configurações › Geral.
+    frame.version = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    frame.version:SetPoint("BOTTOMLEFT", 24, 20)
     frame.foot = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     frame.foot:SetPoint("BOTTOMRIGHT", -24, 20)
 
@@ -1594,6 +1593,7 @@ local function CreateHub()
     end)
     frame.grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
     frame.farolOwnScale = true
+    Hub.ApplySide(frame)
     if frame.SetScale then frame:SetScale(ns.ScreenFit and ns.ScreenFit(frame, Hub.Scale()) or Hub.Scale()) end
 
     -- Atualiza a página Início uma vez por segundo enquanto a Central está aberta.
@@ -1616,9 +1616,6 @@ function Hub.Refresh()
     if not (hub and hub:IsShown()) then return end
     hub.title:SetText(T("hub_title"))
     hub.version:SetText(Version())
-    local db = DB() or {}
-    hub.lang:SetText(db.lang == "pt" and "Português" or db.lang == "en" and "English" or "Auto")
-    hub.simple:SetText(T("hub_simple"))
     for _, section in ipairs(SECTIONS) do
         local b = hub.nav[section.key]
         b.text:SetText(T("hub_" .. section.key))
@@ -1638,7 +1635,6 @@ function Hub.Refresh()
         level = ok and Num(value, 1, 100)
     end
     hub.whoInfo:SetText(level and string.format(T("hub_level"), level) or "")
-    for _, b in ipairs({ hub.summary, hub.barBtn, hub.appBtn }) do b:SetText(T(b.key)) end
     hub.foot:SetText(T("hub_foot"))
     for key, page in pairs(hub.pages) do
         if key == current then page:Show() else page:Hide() end
@@ -1677,6 +1673,59 @@ function Hub.Select(key)
 end
 
 local ApplyScale -- definida mais abaixo (Tamanho da Central)
+
+-- Barra lateral recolhida (3.44, opção A aprovada pelo dono): só os ícones (o nome aparece no tooltip) e a
+-- Central fica SIDE_W - SIDE_C mais estreita. A área dos dados não muda de tamanho: páginas e janelas encaixadas
+-- continuam iguais (o teste de texto cortado vale para as duas larguras). Quem quer os dados maiores usa a alça.
+function Hub.Collapsed()
+    local db = DB()
+    return db ~= nil and db.hubCollapsed == true
+end
+
+function Hub.Width() return WIDTH - SIDE_W + (Hub.Collapsed() and SIDE_C or SIDE_W) end
+
+function Hub.ApplySide(frame)
+    frame = frame or hub
+    if not frame then return end
+    local col = Hub.Collapsed()
+    local side = col and SIDE_C or SIDE_W
+    -- Mantém o canto de cima à esquerda no lugar (a janela só encolhe/cresce para a direita).
+    local okL, left = pcall(frame.GetLeft, frame)
+    local okT, top = pcall(frame.GetTop, frame)
+    left, top = okL and tonumber(left), okT and tonumber(top)
+    frame:SetWidth(WIDTH - SIDE_W + side)
+    if left and top and left == left and top == top and math.abs(left) < 1e6 and math.abs(top) < 1e6 then
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+    end
+    frame.sideBack:SetSize(side - 12, HEIGHT - TOP_H - FOOT_H - 8)
+    for _, section in ipairs(SECTIONS) do
+        local b = frame.nav[section.key]
+        b:SetSize(col and (side - 24) or (SIDE_W - 28), 23)
+        b.icon:ClearAllPoints()
+        if col then b.icon:SetPoint("CENTER", 0, 0); b.text:Hide() else b.icon:SetPoint("LEFT", 8, 0); b.text:Show() end
+    end
+    if col then frame.who:Hide(); frame.whoInfo:Hide() else frame.who:Show(); frame.whoInfo:Show() end
+    frame.collapse:ClearAllPoints()
+    if col then frame.collapse:SetPoint("BOTTOMLEFT", (side - 24) / 2 + 2, FOOT_H + 22)
+    else frame.collapse:SetPoint("BOTTOMLEFT", SIDE_W - 42, FOOT_H + 22) end
+    local arrow = col and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
+    frame.collapse:SetNormalTexture(arrow .. "Up")
+    frame.collapse:SetPushedTexture(arrow .. "Down")
+    frame.content:ClearAllPoints()
+    frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8)
+end
+
+function Hub.SetCollapsed(value)
+    local db = DB()
+    if not db then return end
+    db.hubCollapsed = value and true or false
+    if hub then
+        Hub.ApplySide(hub)
+        if hub:IsShown() and ApplyScale then ApplyScale(Hub.Scale()) end -- a largura mudou: confere se cabe na tela
+        if GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
+    end
+end
 
 function Hub.Open(key)
     if not DB() then return end

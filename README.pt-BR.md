@@ -641,6 +641,11 @@ clique, 3.44).
 - **Recolher o menu (3.44):** o botão de seta embaixo da barra lateral deixa só os ícones (passe o mouse para ver o
   nome) e a Central fica mais estreita; os dados continuam do mesmo tamanho. Quer os dados maiores? Recolha e arraste a
   alça ◢: mesmo espaço, texto maior. O Farol lembra a sua escolha (aberta para quem atualiza).
+- **Barra lateral em grupos (3.45):** Início e Primeiros passos no alto, depois **Personagens** (personagens,
+  profissões, receitas, reputações, linha do tempo), **Progresso** (metas, missões, masmorras, combate), **Itens** (onde
+  está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos); **Configurações** fica
+  no pé. Função desligada aparece apagada, com "off": continua abrindo (com o botão Ligar) e nada liga sozinho. O nome e
+  o nível do personagem foram para a linha de baixo, ao lado da versão.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

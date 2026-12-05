@@ -220,7 +220,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
   chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
   Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
-  barra lateral da Central: 20 seções (3.43), 25 px cada. Correio (3.42): `Where.Search` soma `ns.Mail.Items(reino, nome)`
+  barra lateral da Central: 20 seções em grupos (3.45), 22 px cada. Correio (3.42): `Where.Search` soma `ns.Mail.Items(reino, nome)`
   (só com `mailLog` e só cartas não expiradas) no campo `m` (coluna CORREIO; VISTO na fonte pequena); `Where.NameOf` exportado.
 - **Busca na Central (3.40, Search.lua):** `db.hubSearch` vem **ligada** (aprovado pelo dono: lista `ON_GENERAL` do
   `test_defaults.lua`; vale para quem atualiza também). Caixa `FarolHubSearch` no topo da Central (`Search.BuildBox`,
@@ -524,6 +524,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   estreita (canto de cima à esquerda fixo), **área dos dados igual** (opção A do dono: páginas não mudam; dados maiores
   = alça ◢). O `test_textfit` mede as seções também recolhidas. Próximos passos aprovados: grupos na lateral com funções
   desligadas **apagadas** (3.45) e botões de ligar/desligar mais claros, vermelho só para perigo (3.46).
+- **Lateral em grupos (3.45):** `Hub.NAV_GROUPS` (ordem na tela; `SECTIONS` não mudou de ordem porque Busca e testes
+  contam com ela) com títulos `hub_grp_*` (`frame.groupHeads`: texto + filete; recolhida = só o filete) e
+  `Hub.PINNED = "settings"` no pé (`frame.pinLine`), acima do botão de recolher. Passo 22 px, botão 21, título 15
+  (`NAV_ROW`/`NAV_H`/`NAV_HEAD`). `Hub.OFF_OPTION` (seção → opção: timeline, questRecord, repLog, mailLog, recipeLog,
+  combatLog) + `Hub.IsOff`: desligada = ícone sem cor + texto apagado + `b.tag` "off" + tooltip `hub_off_tip`; nunca a
+  seção aberta; `b.farolOff` para os testes. `Hub.UpdateNav` no Refresh e 1x/s com a Central aberta. Nome/nível do
+  personagem no rodapé (`hub.who`/`whoInfo` antes de `hub.version`). Seção nova com interruptor: entra num grupo e em
+  `OFF_OPTION`.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

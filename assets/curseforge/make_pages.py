@@ -516,6 +516,14 @@ HCSS = """.hub{position:relative;width:1060px;height:540px;background:linear-gra
 .hnav.on{background:linear-gradient(90deg,#5a3f12,#2a1f0d);color:#ffd75a;box-shadow:inset 3px 0 0 #ffd100;font-weight:bold}
 .hx{position:absolute;right:12px;top:11px;width:22px;height:22px;border-radius:4px;background:#7a1c12;border:1px solid #d8a24a;color:#ffd;font:bold 14px/20px sans-serif;text-align:center}
 .harr{float:right;margin-top:3px;width:20px;height:20px;border:1px solid #6e5b2e;border-radius:3px;background:#1b150b;color:#ffd75a;font:11px/18px sans-serif;text-align:center}
+.hside.g{padding-top:8px}.hside.g .hnav{padding:2px 10px;font-size:12px}.hub.col .hside.g .hnav{justify-content:center;padding:2px 0}
+.ghd{font:bold 10px 'DejaVu Sans';letter-spacing:1.2px;color:#b08a4a;text-transform:uppercase;margin:5px 10px 1px;border-bottom:1px solid #3e3018;padding-bottom:1px}
+.gdv{height:1px;background:#4a3a1c;margin:6px 8px}
+.hnav.off{color:#7d7563}.hnav.off i{filter:grayscale(1) brightness(.75);opacity:.7}
+.hnav .offt{margin-left:auto;font-size:10px;color:#8a8270}
+.hnav.pin{margin-top:auto;border-top:1px solid #3e3018;border-radius:0;padding-top:6px!important}
+.harr2{width:22px;height:20px;border:1px solid #6e5b2e;border-radius:3px;background:#1b150b;color:#ffd75a;font:11px/18px sans-serif;text-align:center;margin:4px 0 0 auto}
+.hub.col .harr2{margin:4px auto 0}
 .hwho{margin-top:auto;border-top:1px solid #3e3018;padding:6px 10px 0;font-size:12px}.hwho b{color:#ffd75a}
 .hmain{padding:10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;align-content:start}
 .hcard{border:1px solid #7a5f2a;border-radius:6px;background:linear-gradient(#1c170f,#120f0a);padding:7px 10px}
@@ -528,10 +536,28 @@ def pbar2(p, c):
     return f'<div style="width:100%;height:6px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:-1px 0 3px"><div style="width:{p}%;height:100%;background:{c}"></div></div>'
 def hcard(title, rows, extra=""):
     return f'<div class="hcard" style="{extra}"><h3>{title}</h3>' + "".join(f'<div class="hrow"><span>{a}</span><span>{b}</span></div>' for a, b in rows) + '</div>'
-hub_html = (f'<div class="hub" style="height:610px;transform:scale(.8);margin-top:20px"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
+# Barra lateral em grupos (3.45): Personagens · Progresso · Itens · Dia a dia; Configurações presa no pé; desligadas apagadas
+GROUPED = [(None, [("🏠","Home"),("🧭","Getting started")]),
+    ("Characters", [("👥","Characters"),("⚒️","Professions"),("📖","Recipes"),("🎖️","Reputations"),("📈","Timeline")]),
+    ("Progress", [("🎯","Goals"),("📜","Quests"),("🗝️","Dungeons"),("⚔️","Combat")]),
+    ("Items", [("🔍","Where is the item"),("📦","Kept items"),("👜","Loot"),("✉️","Mail")]),
+    ("Day to day", [("📋","Tasks"),("📒","Notes"),("⏰","Alarms"),("🔔","Warnings")])]
+GROUPED_OFF = {"Timeline", "Reputations", "Mail", "Combat"}
+def grouped_side(active, col=False):
+    def nav(e, n, pin=False):
+        off = n in GROUPED_OFF and n != active
+        cls = "hnav" + (" on" if n == active else "") + (" off" if off else "") + (" pin" if pin else "")
+        if col: return f'<div class="{cls}"><i>{e}</i></div>'
+        return f'<div class="{cls}"><i>{e}</i>{n}' + ('<span class="offt">off</span>' if off else "") + '</div>'
+    h = ""
+    for title, items in GROUPED:
+        if title: h += '<div class="gdv"></div>' if col else f'<div class="ghd">{title}</div>'
+        h += "".join(nav(e, n) for e, n in items)
+    return h + nav("⚙️", "Settings", True) + f'<div class="harr2">{"▶" if col else "◀"}</div>'
+FOOT_WHO = '<span style="color:#ffd75a;font-size:11px">Aldric</span><span class="dim" style="font-size:11px">· Level 26 · v3.45</span>'
+hub_html = (f'<div class="hub" style="height:640px;transform:scale(.78);margin-top:10px"><div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
     '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-    '<div class="hside">' + "".join(f'<div class="hnav{" on" if on else ""}"><i>{e}</i>{n}</div>' for e, n, on in navs)
-    + '<div class="hwho"><span class="harr">◀</span><b>Aldric</b><br><span class="dim">Level 26</span></div></div>'
+    '<div class="hside g">' + grouped_side("Home") + '</div>'
     '<div class="hmain">'
     '<div class="hcard" style="grid-column:1/4"><h3>This session · 1h 12m</h3><div style="display:flex;gap:46px">'
     '<div><div class="dim" style="font-size:11px">Session gold</div><div class="hbig">+38<span class="gold">g</span> 12<span class="silver">s</span></div></div>'
@@ -547,7 +573,7 @@ hub_html = (f'<div class="hub" style="height:610px;transform:scale(.8);margin-to
     + hcard("Gear and bags", [("Durability", '<span class="y">34%</span>'), (pbar2(34, "#ffd75a"), ""), ("Bags", "72/80 used"), (pbar2(90, "#ff8a33"), ""), ("Junk", "3g 26s (3)"), ("Hearthstone", "Lighthouse Bay - ready")])
     + hcard("Warnings and reminders", [("Last warning", '<span class="dim">Today 21:40</span>'), ('<span class="y">Bags almost full</span>', ""), ("Pending notes", "2/5"), ("Kept items", '4 · <span class="g">1 ready</span>'), ("Next alarm", "07:30")])
     + hcard("Characters and professions", [("Account gold (this realm)", "1482g 10s"), ("Characters noted", "3"), ("Professions", "First Aid 133/150 · Fishing 40/75")], "grid-column:1/4")
-    + '</div><div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
+    + '</div><div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">Click a card to open its section · read-only; nothing is sent</span></div></div>')
 page("farol-20-hub-detailed-style", hub_html, "Two styles: simple, or everything in the Farol hub",
      "Dois estilos: simples, ou tudo na Central do Farol (barra lateral e cartões)", HCSS)
 # 21. Hub: professions and characters (3.28)
@@ -1119,16 +1145,16 @@ COLCSS = """.hub{height:640px!important}.hub.col .hnav{justify-content:center;pa
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 def hub_col(main, active, scale, tip=None):
     W = 1060 - 146
-    side = "".join(f'<div class="hnav{" on" if n == active else ""}"><i>{e}</i></div>' for e, n, _ in navs) + '<div class="hwho"><span class="harr">▶</span></div>'
+    side = grouped_side(active, True)
     t = f'<div class="htip2" style="top:{tip[0]}px">{tip[1]}</div>' if tip else ""
     return (f'<div style="width:{int(W*scale)}px;height:{int(646*scale)}px;position:relative"><div class="hub col" style="width:{W}px;grid-template-columns:44px 1fr;transform:scale({scale});transform-origin:top left;margin:0;position:absolute;left:0;top:0">'
         f'<div class="hmed"><img src="data:image/png;base64,{logo}" style="width:28px;height:28px;display:block"></div>'
         '<div class="htop"><span class="hban">Farol</span><span class="hx">×</span></div>'
-        f'<div class="hside">{side}</div>{main}'
-        '<div class="hfoot"><span class="dim" style="font-size:11px">v3.44</span><span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div>'
+        f'<div class="hside g">{side}</div>{main}'
+        '<div class="hfoot" style="gap:5px">' + FOOT_WHO + '<span class="dim" style="margin-left:auto;font-size:11px">read-only; nothing is sent</span></div>'
         f'{t}</div></div>')
 col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:26px">'
-    f'<div><div class="clb">Collapsed · Recolhida<small>icons only · só os ícones</small></div>{hub_col(rc_main, "Recipes", .55, (400, "Recipes"))}</div>'
+    f'<div><div class="clb">Collapsed · Recolhida<small>icons only · só os ícones</small></div>{hub_col(rc_main, "Recipes", .55, (152, "Recipes"))}</div>'
     f'<div><div class="clb">Collapsed + size grip ◢ · Recolhida + alça ◢<small>same space, bigger data · mesmo espaço, dados maiores</small></div>{hub_col(rc_main, "Recipes", .55 * 1060 / 914)}</div></div>')
 navs = _navs
 page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",

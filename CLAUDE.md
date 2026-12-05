@@ -254,7 +254,9 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   remetente nunca é salvo**). Leitura só com a caixa aberta pelo jogador: `MAIL_SHOW` marca aberta (a caixa ainda vem
   vazia), lê 0,5 s depois de `MAIL_INBOX_UPDATE` e no `MAIL_CLOSED`; `GetInboxNumItems` (mostradas, total),
   `GetInboxHeaderInfo(i)` (5º = dinheiro, 7º = dias com fração, 8º = tem item), item por `GetInboxItemLink` (id do link) e
-  `GetInboxItem` (moderno: nome, **id**, textura, qtd; antigo: nome, textura, qtd), `ATTACHMENTS_MAX_RECEIVE` validado.
+  `GetInboxItem` (moderno: nome, **id**, textura, qtd; antigo: nome, textura, qtd), `ATTACHMENTS_MAX_RECEIVE` validado. **Confirmado no WoW Forever (3.42, `/run`):** `GetInboxNumItems()` = 2, 2;
+  `GetInboxHeaderInfo` = dinheiro em cobre (1649), dias com fração (29.92), itens = número de anexos ou `nil`;
+  `GetInboxItem(1, 1)` = "Carne-seca Dura", **117**, 133972, 1, 1, true, false (formato moderno).
   Caixa vazia de verdade grava lista vazia; nenhuma carta lida (erro em todas) não apaga. **Nunca** pegar/devolver/apagar/
   enviar nem `CheckInbox` (pedido ao servidor; a janela do jogo é quem pede): proibidas no `test_toc`. Aviso no login
   (5 s depois do 1º `PLAYER_ENTERING_WORLD`, 1 vez por sessão) por `Warnings.Notice(texto, "mail")`. Esquecer

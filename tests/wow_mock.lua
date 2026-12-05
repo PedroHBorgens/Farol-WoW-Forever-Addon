@@ -354,8 +354,9 @@ function Mock.new(opts)
         local it = m and m.items and m.items[a]
         if not it then return nil end
         local item = H.items[it[1]] or {}
-        -- moderno: nome, id, textura, quantidade, qualidade, pode usar
-        return item[1] or "item", it[1], 133784, it[2] or 1, item[2] or 1, true
+        -- moderno: nome, id, textura, quantidade, qualidade, pode usar, ... (confirmado no WoW Forever, 3.42:
+        -- "Carne-seca Dura", 117, 133972, 1, 1, true, false)
+        return item[1] or "item", it[1], 133784, it[2] or 1, item[2] or 1, true, false
     end
     env.GetInboxItemLink = function(i, a)
         local m = H.mail[i]

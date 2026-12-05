@@ -11,6 +11,8 @@
 
   Sempre ligado (decisão do dono, 3.41.1: não há como desligar e não está nos Primeiros passos); a linha no tooltip
   do item é uma opção à parte, desligada (db.itemWhereTip).
+  Correio (3.42): com o registro do correio ligado (Mail.lua), os itens das cartas que ainda não expiraram entram na
+  busca como mais um lugar (campo "m", coluna CORREIO); nada do correio é salvo aqui.
   Só lê: o banco só é lido enquanto o próprio jogador o deixa aberto; nunca move, usa ou vende itens; nada é enviado
   e não há pedido ao servidor. Tudo é validado ao carregar.
 ]]
@@ -44,9 +46,9 @@ local STRINGS = {
         wh_sub         = "bolsas, banco e vestido de todos os personagens",
         wh_search      = "Procurar item...",
         wh_f_all       = "Todos",  wh_f_b = "Bolsas",  wh_f_k = "Banco",  wh_f_e = "Vestido",
-        wh_col_char    = "PERSONAGEM", wh_col_b = "BOLSAS", wh_col_k = "BANCO", wh_col_e = "VESTIDO", wh_col_seen = "VISTO",
+        wh_col_char    = "PERSONAGEM", wh_col_b = "BOLSAS", wh_col_k = "BANCO", wh_col_e = "VESTIDO", wh_col_m = "CORREIO", wh_col_seen = "VISTO",
         wh_chars       = "%d personagens",        wh_chars_1 = "1 personagem",
-        wh_in_b        = "bolsas",  wh_in_k = "banco",  wh_in_e = "vestido",
+        wh_in_b        = "bolsas",  wh_in_k = "banco",  wh_in_e = "vestido",  wh_in_m = "correio",
         wh_count       = "%d itens com \"%s\"",    wh_count_1 = "1 item com \"%s\"",
         wh_all         = "%d itens anotados",      wh_all_1 = "1 item anotado",
         wh_click       = "clique num item para ver onde está",
@@ -86,9 +88,9 @@ local STRINGS = {
         wh_sub         = "bags, bank and equipped of all characters",
         wh_search      = "Search item...",
         wh_f_all       = "All",  wh_f_b = "Bags",  wh_f_k = "Bank",  wh_f_e = "Equipped",
-        wh_col_char    = "CHARACTER", wh_col_b = "BAGS", wh_col_k = "BANK", wh_col_e = "EQUIPPED", wh_col_seen = "SEEN",
+        wh_col_char    = "CHARACTER", wh_col_b = "BAGS", wh_col_k = "BANK", wh_col_e = "EQUIPPED", wh_col_m = "MAIL", wh_col_seen = "SEEN",
         wh_chars       = "%d characters",         wh_chars_1 = "1 character",
-        wh_in_b        = "bags",  wh_in_k = "bank",  wh_in_e = "equipped",
+        wh_in_b        = "bags",  wh_in_k = "bank",  wh_in_e = "equipped",  wh_in_m = "mail",
         wh_count       = "%d items with \"%s\"",   wh_count_1 = "1 item with \"%s\"",
         wh_all         = "%d noted items",         wh_all_1 = "1 noted item",
         wh_click       = "click an item to see where it is",
@@ -395,7 +397,7 @@ end
 -- Busca
 ---------------------------------------------------------------------------
 
-local FIELDS = { b = "b", k = "k", e = "e" }
+local FIELDS = { b = "b", k = "k", e = "e", m = "m" }
 
 local function NameOf(id)
     local saved = Names()[id]
@@ -404,6 +406,7 @@ local function NameOf(id)
     if name then return name, quality end
     return string.format(T("wh_unknown"), id), nil
 end
+Where.NameOf = NameOf -- também usado pelo correio (Mail.lua)
 
 -- Personagens do reino atual (o atual primeiro), com o que foi anotado de cada um.
 local function RealmChars()
@@ -430,10 +433,18 @@ function Where.Search(query, filter)
     local wanted = not wantId and string.lower(Clean(query)) or ""
     local only = FIELDS[filter or ""]
     local byId, out = {}, {}
+    local _, realm = Me()
     for _, c in ipairs(RealmChars()) do
-        for _, field in ipairs({ "b", "k", "e" }) do
+        -- correio (3.42, Mail.lua): só com o registro do correio ligado e só as cartas que ainda não expiraram
+        local mail, mailT
+        if ns.Mail and ns.Mail.Items and realm then
+            local ok, map, t = pcall(ns.Mail.Items, realm, c.name)
+            if ok and type(map) == "table" then mail, mailT = map, t end
+        end
+        for _, field in ipairs({ "b", "k", "e", "m" }) do
             if not only or only == field then
-                for id, count in pairs(c.info[field] or {}) do
+                local source = field == "m" and (mail or {}) or (c.info[field] or {})
+                for id, count in pairs(source) do
                     if not wantId or id == wantId then
                         local r = byId[id]
                         if not r then
@@ -449,7 +460,8 @@ function Where.Search(query, filter)
                         if r then
                             local who = r.byName[c.name]
                             if not who then
-                                who = { name = c.name, me = c.me, b = 0, k = 0, e = 0, t = c.info.t, kt = c.info.kt, total = 0 }
+                                who = { name = c.name, me = c.me, b = 0, k = 0, e = 0, m = 0, t = c.info.t, kt = c.info.kt,
+                                        mt = mailT, total = 0 }
                                 r.byName[c.name] = who
                                 r.chars[#r.chars + 1] = who
                             end
@@ -482,7 +494,8 @@ end
 local function Part(who)
     local text = who.name .. " " .. who.total
     if who.k == who.total then text = text .. " (" .. T("wh_in_k") .. ")"
-    elseif who.e == who.total then text = text .. " (" .. T("wh_in_e") .. ")" end
+    elseif who.e == who.total then text = text .. " (" .. T("wh_in_e") .. ")"
+    elseif who.m == who.total then text = text .. " (" .. T("wh_in_m") .. ")" end
     return text
 end
 local function Parts(r, max)
@@ -595,7 +608,8 @@ local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
 local FILTERS = { "all", "b", "k", "e" }
 local FILTER_KEY = { all = "wh_f_all", b = "wh_f_b", k = "wh_f_k", e = "wh_f_e" }
 -- Colunas das linhas de personagem (x, largura, alinhamento)
-local COLS = { { 54, 136, "LEFT" }, { 194, 44, "RIGHT" }, { 242, 44, "RIGHT" }, { 290, 56, "RIGHT" }, { 350, 122, "RIGHT" } }
+local COLS = { { 54, 100, "LEFT" }, { 158, 44, "RIGHT" }, { 206, 44, "RIGHT" }, { 254, 56, "RIGHT" }, { 314, 50, "RIGHT" },
+               { 368, 104, "RIGHT" } } -- 3.42: coluna do correio; VISTO na fonte pequena para caber
 
 local function Kit() return ns.Hub and ns.Hub.Kit end
 
@@ -646,7 +660,12 @@ local function CreateRow(frame, i)
     end)
     -- o item inteiro (nome comprido, o que ele faz) no tooltip do próprio jogo, só leitura
     row:SetScript("OnEnter", function(self)
-        if self.kind ~= "item" or not self.r or not GameTooltip then return end
+        if not GameTooltip then return end
+        if self.kind == "char" and self.fullName then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine(self.fullName, 1, 1, 1); GameTooltip:Show()
+            return
+        end
+        if self.kind ~= "item" or not self.r then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if not (GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, self.r.id)) then
             GameTooltip:AddLine(self.r.n, 1, 1, 1)
@@ -766,14 +785,15 @@ local function ShowRow(row, line)
             local who = r.chars[1]
             info = who.name
             if who.k == who.total then info = info .. " · " .. T("wh_in_k")
-            elseif who.e == who.total then info = info .. " · " .. T("wh_in_e") end
+            elseif who.e == who.total then info = info .. " · " .. T("wh_in_e")
+            elseif who.m == who.total then info = info .. " · " .. T("wh_in_m") end
         else
             info = string.format(ns.TN("wh_chars", #r.chars), #r.chars)
         end
         row.info:SetText(info); row.info:Show()
         row.total:SetText(Num(r.total)); row.total:Show()
     elseif line.kind == "head" then
-        local keys = { "wh_col_char", "wh_col_b", "wh_col_k", "wh_col_e", "wh_col_seen" }
+        local keys = { "wh_col_char", "wh_col_b", "wh_col_k", "wh_col_e", "wh_col_m", "wh_col_seen" }
         for c, fs in ipairs(row.cols) do
             fs:SetFontObject("GameFontNormalSmall"); fs:SetText(T(keys[c])); fs:Show()
         end
@@ -782,11 +802,16 @@ local function ShowRow(row, line)
         -- o personagem atual já aparece como "agora" na coluna VISTO: o nome vai sem "(você)" para caber
         local values = { who.name,
             who.b > 0 and Num(who.b) or "-", who.k > 0 and Num(who.k) or "-", who.e > 0 and Num(who.e) or "-",
-            When(math.max(who.k > 0 and who.kt or 0, (who.b > 0 or who.e > 0) and who.t or 0), who.me) }
+            who.m > 0 and Num(who.m) or "-",
+            When(math.max(who.k > 0 and who.kt or 0, (who.b > 0 or who.e > 0) and who.t or 0, who.m > 0 and who.mt or 0), who.me) }
         for c, fs in ipairs(row.cols) do
-            fs:SetFontObject("GameFontHighlight"); fs:SetText(values[c]); fs:Show()
+            fs:SetFontObject(c == #row.cols and "GameFontHighlightSmall" or "GameFontHighlight"); fs:SetText(values[c]); fs:Show()
         end
-        if who.me and ns.C then row.cols[1]:SetText(ns.C.warn .. values[1] .. "|r") end
+        -- nome com sobrenome pode não caber na coluna: corta com "..." e o tooltip da linha mostra inteiro
+        row.fullName = who.name
+        local fit = ns.Search and ns.Search.Fit
+        if fit then pcall(fit, row.cols[1], who.name, COLS[1][2]) end
+        if who.me and ns.C then row.cols[1]:SetText(ns.C.warn .. (row.cols[1]:GetText() or values[1]) .. "|r") end
     end
     row:Show()
 end

@@ -279,6 +279,7 @@ local SECTIONS = {
     { key = "keep", icon = "Interface\\Icons\\INV_Box_01", frame = "FarolKeep", open = function() ns.Keep.ToggleWindow() end },
     { key = "where", icon = "Interface\\Icons\\INV_Misc_Spyglass_02", frame = "FarolWhere", open = function() ns.Where.ToggleWindow() end }, -- 3.39
     { key = "reps", icon = "Interface\\Icons\\INV_Misc_Ribbon_01", frame = "FarolRep", open = function() ns.Reputation.ToggleWindow() end }, -- 3.41
+    { key = "mail", icon = "Interface\\Icons\\INV_Letter_02", frame = "FarolMail", open = function() ns.Mail.ToggleWindow() end }, -- 3.42
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -1254,9 +1255,27 @@ local function ForgetParts(info, short)
     if info.profile then parts[#parts + 1] = T("hub_forget_profile") end
     if (info.quests or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_quests", info.quests), info.quests) end
     if (info.items or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_where", info.items), info.items) end
+    if (info.mail or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_mail", info.mail), info.mail) end
     return table.concat(parts, " · ")
 end
 Hub.ForgetParts = ForgetParts
+
+-- A lista do que some pode passar da largura (3.42: com o correio): corta com "..." e o quadro mostra tudo no tooltip.
+local function FitParts(fs, text, width, holder)
+    fs:SetWidth(width)
+    if ns.Search and ns.Search.Fit then ns.Search.Fit(fs, text, width, true) else fs:SetText(text) end
+    holder.farolFull = text
+    if holder.farolTipSet then return end
+    holder.farolTipSet = true
+    if holder.EnableMouse then holder:EnableMouse(true) end
+    holder:SetScript("OnEnter", function(self)
+        if not GameTooltip or not self.farolFull or fs:GetText() == self.farolFull then return end -- coube: sem tooltip
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(self.farolFull, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    holder:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+end
 
 local function Duration(seconds)
     seconds = math.max(0, math.floor(seconds or 0))
@@ -1289,7 +1308,7 @@ local function RefreshChars(page)
     page.undo:SetText(T("hub_forget_undo"))
     if last then
         page.banner.title:SetText(string.format(T("hub_forgot_title"), last.name))
-        page.bannerText:SetWidth(W - 150); page.bannerText:SetText(ForgetParts(last, true))
+        FitParts(page.bannerText, ForgetParts(last, true), W - 150, page.banner)
         page.undo:Show(); page.banner:Show(); y = -(BANNER_H + 6)
     elseif nStale > 0 then
         page.banner.title:SetText(string.format(ns.TN("hub_stale_title", nStale), nStale))
@@ -1343,7 +1362,7 @@ local function RefreshChars(page)
                 if info then
                     ask:ClearAllPoints(); ask:SetPoint("TOPLEFT", 12, ry + 2)
                     ask.title:SetText(ns.C.bad .. string.format(T("hub_forget_ask"), c.name) .. "|r")
-                    ask.what:SetText(ForgetParts(info))
+                    FitParts(ask.what, ForgetParts(info), W - 44, ask)
                     ask.note:SetText(T("hub_forget_note"))
                     ask.yes:SetText(T("hub_forget_yes")); ask.cancel:SetText(T("hub_forget_cancel"))
                     ask:Show()
@@ -1481,7 +1500,7 @@ local function CreateHub()
     frame.nav = {}
     for i, section in ipairs(SECTIONS) do
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
-        b:SetSize(SIDE_W - 28, 24) -- 18 seções (3.41): 26 px cada, cabe acima do nome do personagem
+        b:SetSize(SIDE_W - 28, 24) -- 19 seções (3.42): 26 px cada, cabe acima do nome do personagem
         b:SetPoint("TOPLEFT", 20, -TOP_H - 12 - (i - 1) * 26)
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b.mark = b:CreateTexture(nil, "BACKGROUND")

@@ -69,6 +69,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
+| `/farol mail`       | Mail: letters with items or gold of all your characters and when they expire (`list`/`on`/`off`/`notice`/`clear`) |
 | `/farol completed`  | Completed quests of each character (list with search and total); `record on\|off` |
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
@@ -441,13 +442,13 @@ after they change, the **bank** only while you have it open (open it once on eac
 
 - Type part of a name (or `/farol where wool`, or Shift-click an item into `/farol where `): each item shows the total,
   and a click opens one line per character with bags, bank, equipped and when it was last seen. Filters: All, Bags,
-  Bank, Equipped.
+  Bank, Equipped. With [Mail](#mail-since-342) on, what is in the mail shows up too (a **Mail** column).
 - **Noted** shows when the bags and the bank of each character were last seen ("never opened" for a bank Farol has not
   seen yet).
 - Optional line in the **item tooltip** (its own option, off): "Farol: Aldric 52 · Mira 20 (bank) · Tor 15".
 
-Only the item number and the amount (plus the item name), only your own characters, only on your computer; mail and
-auction house are not read (that would need requests to the server). **Clear notes** (asks first) deletes it all, and
+Only the item number and the amount (plus the item name), only your own characters, only on your computer; the
+auction house is not read (that would need requests to the server) and the mail only with [Mail](#mail-since-342) on. **Clear notes** (asks first) deletes it all, and
 forgetting a character also forgets what was noted from it.
 
 ## Reputations (since 3.41)
@@ -469,6 +470,27 @@ your character's reputation panel in one list:
 Only numbers per faction and per day (up to 30 days, per character), only on your computer — the faction names come
 from the game. Collapsed groups of the game's reputation panel are never expanded (Farol only says how many are
 collapsed). Nothing is sent and there are no requests to the server.
+
+## Mail (since 3.42)
+
+**Off** until you turn it on (`/farol mail on`, Getting started or the button in the window). The game only shows an
+add-on the mail of the character you are playing, and only with the mailbox open, so Farol **notes**, when you open the
+mailbox, each letter that has **items or gold** and when it **expires** — and shows the letters of all your
+characters in one list:
+
+- The letter that expires first on top: character, what it holds ("3 items · 12g 50s") and "in 2 days" (less than 3
+  days = alert, less than 7 = attention, by the palette); a click shows the gold and each item. Filters: **All**,
+  **Expiring** (less than 7 days) and **This character**.
+- **Characters**: how many letters each one has and when its mailbox was last opened (open it once on each character).
+- Option (off): a **notice at login** when something expires in less than 3 days ("Mail: 2 letters with items or gold
+  expire in less than 3 days (Mira, Tor)"), once per session, in the warnings popup.
+- [Where is the item](#where-is-the-item-since-339) and the hub search also find what is in the mail;
+  `/farol mail list` answers in chat.
+
+Only the expiry, the gold and the items (number and amount), only your own characters, only on your computer — **the
+sender is not saved** (it may be another player). Farol never takes, returns, deletes or sends letters, and does not
+ask the server for the mail (the game's own mailbox does that when you open it). **Clear notes** (asks first) deletes
+it all, and forgetting a character also forgets its mail.
 
 ## Hub search (since 3.40)
 
@@ -527,10 +549,10 @@ hub)"); `/farol hub off` or the **Simple style** button goes back.
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
-  Kept items · Where is the item · Reputations · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
+  Kept items · Where is the item · Reputations · Mail · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, gold and level goals,
-  kept item reminders), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP
+  kept item reminders, mail), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP
   per hour, tasks) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
   recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary (it only turns things
   on; **Undo** puts them back), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the

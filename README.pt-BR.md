@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
 | `/farol buscar`     | Busca na Central: procure em tudo do Farol e vá direto ao lugar (`/farol buscar lã`; `ligar`/`desligar`) |
 | `/farol onde`       | Onde está o item: procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (`/farol onde lã`; `tooltip`/`limpar`) |
@@ -447,13 +448,13 @@ personagem) — e procura em todos:
 
 - Digite parte do nome (ou `/farol onde lã`, ou Shift + clique num item depois de `/farol onde `): cada item mostra o
   total e, ao clicar, uma linha por personagem com bolsas, banco, vestido e quando foi visto. Filtros: Todos, Bolsas,
-  Banco, Vestido.
+  Banco, Vestido. Com o [Correio](#correio-desde-a-342) ligado, o que está no correio aparece também (coluna **Correio**).
 - **Anotado** mostra quando as bolsas e o banco de cada personagem foram vistos ("nunca aberto" para um banco que o
   Farol ainda não viu).
 - Linha opcional no **tooltip do item** (opção própria, desligada): "Farol: Aldric 52 · Mira 20 (banco) · Tor 15".
 
-Só o número e a quantidade de cada item (e o nome do item), só os seus personagens, só no seu computador; correio e
-leilão não são lidos (exigiriam pedidos ao servidor). **Apagar anotações** (pergunta antes) apaga tudo, e esquecer um
+Só o número e a quantidade de cada item (e o nome do item), só os seus personagens, só no seu computador; o leilão
+não é lido (exigiria pedidos ao servidor) e o correio só com o [Correio](#correio-desde-a-342) ligado. **Apagar anotações** (pergunta antes) apaga tudo, e esquecer um
 personagem também esquece o que foi anotado dele.
 
 ## Reputações (desde a 3.41)
@@ -475,6 +476,27 @@ painel de reputação do personagem numa lista:
 Só números por facção e por dia (até 30 dias, por personagem), só no seu computador — os nomes das facções vêm do jogo.
 Grupos fechados do painel de reputação do jogo nunca são abertos (o Farol só diz quantos estão fechados). Nada é enviado
 e não há pedido ao servidor.
+
+## Correio (desde a 3.42)
+
+**Desligado** até você ligar (`/farol correio ligar`, Primeiros passos ou o botão da janela). O jogo só mostra a um
+addon o correio do personagem que você está jogando, e só com a caixa aberta, então o Farol **anota**, quando você abre
+a caixa de correio, cada carta que tem **itens ou ouro** e quando ela **expira** — e mostra as cartas de todos os seus
+personagens numa lista só:
+
+- A carta que expira primeiro em cima: personagem, o que tem ("3 itens · 12g 50s") e "em 2 dias" (menos de 3 dias =
+  alerta, menos de 7 = atenção, pela paleta); um clique mostra o ouro e cada item. Filtros: **Todas**, **Expirando**
+  (menos de 7 dias) e **Este personagem**.
+- **Personagens**: quantas cartas cada um tem e quando a caixa dele foi aberta (abra-a uma vez em cada personagem).
+- Opção (desligada): **aviso no login** quando algo expira em menos de 3 dias ("Correio: 2 cartas com itens ou ouro
+  expiram em menos de 3 dias (Mira, Tor)"), uma vez por sessão, na janelinha dos avisos.
+- O [Onde está o item](#onde-está-o-item-desde-a-339) e a busca da Central também acham o que está no correio;
+  `/farol correio lista` responde no chat.
+
+Só quando expira, o ouro e os itens (número e quantidade), só os seus personagens, só no seu computador — **quem mandou
+não é salvo** (pode ser outro jogador). O Farol nunca pega, devolve, apaga nem envia cartas, e não pede o correio ao
+servidor (quem pede é a própria caixa do jogo quando você a abre). **Apagar anotações** (pergunta antes) apaga tudo, e
+esquecer um personagem também esquece o correio dele.
 
 ## Busca na Central (desde a 3.40)
 
@@ -535,11 +557,11 @@ detalhado (Central do Farol)"); `/farol central off` ou o botão **Estilo simple
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
-  Anotações · Guardados · Onde está o item · Reputações · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
+  Anotações · Guardados · Onde está o item · Reputações · Correio · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
-  metas de ouro e nível, lembretes dos guardados), avisos (pausa, beber água, munição e reagentes, missões prontas),
+  metas de ouro e nível, lembretes dos guardados, correio), avisos (pausa, beber água, munição e reagentes, missões prontas),
   barra (ouro por hora, XP por hora, tarefas) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
   daltonismo). **Ligar o recomendado** liga ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar
   (só liga; **Desfazer** volta como estava), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a

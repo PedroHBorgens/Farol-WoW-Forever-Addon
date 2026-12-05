@@ -812,11 +812,12 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 16 on</span></div>'
-    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:31%"></span></div></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 17 on</span></div>'
+    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:29%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
-        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready")])
+        fx("🎯", "Gold and level goals", "how much is left, at your pace", True), fx("📦", "Kept item reminders", "at vendors and when ready"),
+        fx("✉️", "Mail", "what expires in the mail")])
     + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
         fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
     + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
@@ -824,7 +825,7 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
     + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
     + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
-navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.78)
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
@@ -1023,4 +1024,49 @@ navs = _navs
 page("farol-33-reputations", f'<div style="display:flex;justify-content:center;margin-top:30px">{rp_html}</div>',
      "Reputations: what went up and when you get there", "Reputações: o que subiu e quando você chega lá",
      HCSS + TCSS + RPCSS)
+# 34. Mail (3.42): letters with items or gold of all your characters, the one expiring first on top
+MLCSS = """.mr{display:grid;grid-template-columns:22px 150px 1fr 90px;gap:8px;align-items:center;font-size:12.5px;padding:4px 6px;border-bottom:1px solid #ffffff10}
+.mr .ic2{font-family:'Noto Color Emoji';font-size:15px}.mr .n{text-align:right}.mr.on{background:linear-gradient(90deg,#2c2210,#15110a);box-shadow:inset 0 0 0 1px #ffd100}
+.mi{display:grid;grid-template-columns:18px 1fr 70px;gap:8px;align-items:center;font-size:11.5px;padding:2px 6px 2px 34px;border-bottom:1px solid #ffffff08}
+.mi .ic2{font-family:'Noto Color Emoji';font-size:12px}.mi .n{text-align:right}.gc{color:#ffd700}.sc{color:#c7c7cf}
+.mc{margin-bottom:9px}.mc .l2{display:flex;justify-content:space-between;font-size:11px;color:#a89a78}
+.hub{height:640px!important}"""
+def mrow(icon, who, what, when, color="", on=False, me=False):
+    nm = f'<span style="color:{W2}">{who}</span>' if (on or me) else f'<span>{who}</span>'
+    wh = f'<span class="n" style="color:{color}">{when}</span>' if color else f'<span class="n">{when}</span>'
+    return f'<div class="mr{" on" if on else ""}"><span class="ic2">{icon}</span>{nm}<span class="dim" style="font-size:11.5px">{what}</span>{wh}</div>'
+def mitem(icon, name, count, q=""):
+    return f'<div class="mi"><span class="ic2">{icon}</span><span class="{q}">{name}</span><span class="n">{count}</span></div>'
+GOLD = lambda g, sv: f'{g}<span class="gc">g</span> {sv}<span class="sc">s</span>'
+ml_list = ('<div class="hpan" style="flex:1.75"><h4>Mail<small>9 letters · ' + GOLD(48, 20) + '</small></h4>'
+    '<div style="display:flex;gap:6px;margin-bottom:7px"><span class="rf on">All</span><span class="rf">Expiring</span><span class="rf">This character</span></div>'
+    + mrow("🪙", "Mira", "1 item · " + GOLD(12, 50), "in 5 h", R2)
+    + mrow("⛏️", "Tor", "2 items", "in 2 days", R2, on=True)
+    + mitem("⛏️", "Copper ore", "x30") + mitem("🧵", "Linen cloth", "x5")
+    + mrow("💍", "Aldric", "1 item", "in 4 days", W2, me=True)
+    + mrow("🪙", "Lena", GOLD(35, 0), "in 6 days", W2)
+    + mrow("🌿", "Mira", "3 items", "in 12 days")
+    + mrow("🧪", "Aldric", "1 item", "in 19 days", me=True)
+    + mrow("📜", "Bram", "1 item", "in 23 days")
+    + mrow("🦴", "Tor", "4 items · " + GOLD(0, 70), "in 27 days")
+    + mrow("🗡️", "Lena", "1 item", "in 29 days")
+    + '<div class="dim" style="font-size:11px;margin-top:5px">click a letter to see what it holds</div></div>')
+def mchar(name, n, when, me=False):
+    nm = f'<span style="color:{W2}">{name} (you)</span>' if me else name
+    return f'<div class="mc"><div style="font-size:13px;color:#fff">{nm}</div><div class="l2"><span>{n}</span><span>{when}</span></div></div>'
+ml_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
+    '<div class="hpan"><h4>Characters<small>when last opened</small></h4>'
+    + mchar("Aldric", "2 letters", "now", True) + mchar("Bram", "1 letter", "Yesterday 21:40") + mchar("Lena", "2 letters", "Today 18:05")
+    + mchar("Mira", "2 letters", "02/12 20:12") + mchar("Tor", "2 letters", "29/11 19:30")
+    + '<div class="dim" style="font-size:11px">The mail is only read when you open the mailbox. Open it once on each character.</div></div>'
+    '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Notice of expiring letters</div>'
+    '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">at login, if something expires in less than 3 days</div>'
+    '<span class="btn">Clear notes</span> <span class="btn">Turn off</span></div></div>')
+ml_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + ml_list + ml_side + '</div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+ml_html = hub_small("Mail", ml_main, scale=.82)
+navs = _navs
+page("farol-34-mail", f'<div style="display:flex;justify-content:center;margin-top:30px">{ml_html}</div>',
+     "Mail: what expires in each character's mailbox", "Correio: o que expira na caixa de cada personagem",
+     HCSS + TCSS + RPCSS + MLCSS)
 print("pages ok")

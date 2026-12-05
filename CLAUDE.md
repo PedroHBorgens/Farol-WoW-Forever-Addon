@@ -220,7 +220,8 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
   chama `Where.AddTooltipLine`; `Keep.TooltipItemId`). Esquecer personagem: `Where.Take/Put/KeepOnly/Count` (Core).
   Números ≥ 100000 viram "999k"/"2.0M" (coluna estreita). Start: cartões com 5 linhas (`CARD_H` 210, `ROW_H` 34);
-  barra lateral da Central: 18 seções (3.41), 26 px cada.
+  barra lateral da Central: 19 seções (3.42), 26 px cada. Correio (3.42): `Where.Search` soma `ns.Mail.Items(reino, nome)`
+  (só com `mailLog` e só cartas não expiradas) no campo `m` (coluna CORREIO; VISTO na fonte pequena); `Where.NameOf` exportado.
 - **Busca na Central (3.40, Search.lua):** `db.hubSearch` vem **ligada** (aprovado pelo dono: lista `ON_GENERAL` do
   `test_defaults.lua`; vale para quem atualiza também). Caixa `FarolHubSearch` no topo da Central (`Search.BuildBox`,
   só com a opção ligada; `Search.RefreshBox` no `Hub.Refresh`); página `pages.search` fora da barra lateral
@@ -247,6 +248,18 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   janelinha dos avisos: `Warnings.Notice(texto, chave)` (exportado na 3.41; sem estado, Silenciar/Lembrar não guardam
   nada). Cor da barra só pela paleta (≤3 `bad`, 4 `warn`, ≥5 `good`). Busca: facções entram no cartão "Personagens e
   reputações" (`Reputation.Find`). Testes trocam `Reputation.clock`. Simulador: `H.factions`.
+- **Caixa de correio (3.42, Mail.lua):** `db.mailLog` + `db.mailWarn` (desligados) e `FarolDB.mailChars[reino][nome] =
+  { t, n? = total na caixa se maior que o mostrado, l = { {x = expira (time()), g? = cobre, i = {[id] = qtd}} } }` (20 reinos
+  × 60 nomes; 60 cartas por personagem, as que expiram primeiro; 16 itens por carta; só cartas com itens ou ouro; **o
+  remetente nunca é salvo**). Leitura só com a caixa aberta pelo jogador: `MAIL_SHOW` marca aberta (a caixa ainda vem
+  vazia), lê 0,5 s depois de `MAIL_INBOX_UPDATE` e no `MAIL_CLOSED`; `GetInboxNumItems` (mostradas, total),
+  `GetInboxHeaderInfo(i)` (5º = dinheiro, 7º = dias com fração, 8º = tem item), item por `GetInboxItemLink` (id do link) e
+  `GetInboxItem` (moderno: nome, **id**, textura, qtd; antigo: nome, textura, qtd), `ATTACHMENTS_MAX_RECEIVE` validado.
+  Caixa vazia de verdade grava lista vazia; nenhuma carta lida (erro em todas) não apaga. **Nunca** pegar/devolver/apagar/
+  enviar nem `CheckInbox` (pedido ao servidor; a janela do jogo é quem pede): proibidas no `test_toc`. Aviso no login
+  (5 s depois do 1º `PLAYER_ENTERING_WORLD`, 1 vez por sessão) por `Warnings.Notice(texto, "mail")`. Esquecer
+  personagem: `Mail.Count/Take/Put/KeepOnly` (Core); a lista da confirmação (`Hub.FitParts`) corta com "..." e mostra
+  tudo no tooltip. Testes trocam `Mail.clock`; simulador `H.mail`/`H.mailTotal`.
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -255,7 +268,7 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -289,12 +302,14 @@ Farol/
                     filtros, linha opcional no tooltip do item; seção "where" da Central; /farol onde)
   Reputation.lua    reputações (3.41, desligado: todas as facções, ganho por dia até 30 dias, previsão do próximo nível,
                     aviso opcional; seção "reps" da Central; /farol reputacoes)
+  Mail.lua          caixa de correio (3.42, desligado: cartas com itens ou ouro de todos os personagens, anotadas com a
+                    caixa aberta, e quando expiram; aviso opcional no login; seção "mail" da Central; /farol correio)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 16 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 17 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -572,6 +587,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Onde está o item (janela / seção da Central, linha no tooltip) | 31 |
 | Busca na Central (caixa no topo, página de resultados) | 32 |
 | Reputações (janela / seção da Central) | 33 |
+| Correio (janela / seção da Central) | 34 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

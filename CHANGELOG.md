@@ -2,6 +2,24 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.42.0 — Mail
+- New **Mail** (off until you turn it on): when you open the mailbox, Farol notes each letter with **items or gold**
+  and when it expires, and shows the letters of all your characters in one list, the one expiring first on top
+  ("in 2 days", colored by the palette: less than 3 days = alert, less than 7 = attention); a click shows the gold and
+  each item. Filters All / Expiring / This character; a Characters panel with how many letters each one has and when
+  its mailbox was last opened.
+- Option (off): a notice at login when letters expire in less than 3 days (once per session, warnings popup).
+- **Where is the item** shows what is in the mail too (new **Mail** column; the **Seen** column now uses the small
+  font), so the hub search finds it as well.
+- Hub section **Mail** (below Reputations), **Mail...** in the Tools tab (the tool buttons are 2 px closer to fit),
+  one more feature in Getting started (17), `/farol mail` (`/farol correio`) `[list|on|off|notice|clear]`.
+- Forgetting a character also forgets its mail (with Undo); the confirmation list is cut with "..." when it does not
+  fit and shows everything in its tooltip.
+- Read-only: `FarolDB.mailChars` keeps only the expiry, the gold and the items of each letter (up to 60 letters per
+  character, 16 items per letter; validated on load) — the sender is not saved. Farol never takes, returns, deletes or
+  sends letters, and does not ask the server for the mail (the game's mailbox does that when you open it); the
+  `test_toc` forbids those game functions. New CurseForge image 34; image 28 updated.
+
 ## 3.41.1 — Where is the item always on
 - **Where is the item** is now always on (owner's decision): it notes bags, bank (only while open) and equipped gear
   without having to turn it on, there is no switch to turn it off (`/farol where on|off` only says it is always on) and

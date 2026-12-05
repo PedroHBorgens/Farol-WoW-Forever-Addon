@@ -531,6 +531,18 @@ HCSS = """.hub{position:relative;width:1060px;height:540px;background:linear-gra
 .hrow{display:flex;justify-content:space-between;margin:2px 0;font-size:12.5px}.hbig{font-size:19px;font-weight:bold;color:#fff}
 .hfoot{grid-column:1/3;border-top:2px solid #3e3018;display:flex;align-items:center;gap:6px;padding:0 12px;background:#0f0c08;border-radius:0 0 8px 8px}
 .hrow>span:first-child:has(>div){flex:1}.hnew{display:inline-block;background:#3a6a2a;color:#d8ffd0;font-size:9px;border-radius:3px;padding:0 4px;margin-left:4px;letter-spacing:0}"""
+# 3.46: botões da Central — interruptor, normal (bronze), principal (borda dourada) e perigo (vermelho com ⚠)
+HCSS += """.k6t{width:34px;height:17px;border-radius:9px;border:1px solid #6e5b2e;background:#1c1710;position:relative;display:inline-block;vertical-align:middle}
+.k6t i{position:absolute;top:1px;left:1px;width:13px;height:13px;border-radius:50%;background:#7d7464}
+.k6t.on{background:linear-gradient(#d9b45a,#a07a2a);border-color:#ffd75a}.k6t.on i{left:18px;background:#fff6dc}
+.k6l{font-size:11px;min-width:24px;text-align:right;color:#8a8270;display:inline-block;vertical-align:middle;margin-right:6px}.k6l.on{color:#ffd75a;font-weight:bold}
+.k6n{display:inline-block;background:linear-gradient(#3a2e18,#241c0e);border:1px solid #8a6a2e;color:#ffd75a;font:bold 12px 'DejaVu Sans';padding:3px 11px;border-radius:4px;white-space:nowrap}
+.k6n.pri{background:linear-gradient(#6a4a14,#3a2a0e);border-color:#ffd75a;box-shadow:0 0 6px #ffd10044}
+.k6d{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #ff8a6a;color:#ffe0d0;font:bold 12px 'DejaVu Sans';padding:3px 11px;border-radius:4px;white-space:nowrap}
+.k6r{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:12.5px}"""
+def tog(on): return f'<span><span class="k6l{" on" if on else ""}">{"On" if on else "Off"}</span><span class="k6t{" on" if on else ""}"><i></i></span></span>'
+def swrow(label="Recording", on=True): return f'<div class="k6r"><span>{label}</span>{tog(on)}</div>'
+
 navs = [("🏠","Home",True),("👥","Characters",0),("🎯","Goals",0),("📜","Quests",0),("⚒️","Professions",0),("📋","Tasks",0),("📒","Notes",0),("📦","Kept items",0),("🗝️","Dungeons",0),("👜","Loot",0),("⏰","Alarms",0),("🔔","Warnings",0),("⚙️","Settings",0)]
 def pbar2(p, c):
     return f'<div style="width:100%;height:6px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:-1px 0 3px"><div style="width:{p}%;height:100%;background:{c}"></div></div>'
@@ -839,7 +851,8 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 .hub{height:700px!important}"""
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
-    return f'<div class="fx"><span class="ic2">{icon}</span><div><b>{name}</b><div class="d">{st} · {desc}</div></div><span class="bt">{"Turn off" if on else "Turn on"}</span></div>'
+    nm = f'<b>{name}</b>' if on else f'<b style="color:#e8e2d0">{name}</b>'
+    return f'<div class="fx"><span class="ic2">{icon}</span><div>{nm}<div class="d">{st} · {desc}</div></div>{tog(on)}</div>'
 st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 18 on</span></div>'
     'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:28%"></span></div></div>'
     '<div class="g2">'
@@ -852,7 +865,7 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
         fx("📋", "Daily and weekly tasks", "they reset on their own"), fx("🎯", "Gold and level goals", "how much is left, at your pace", True), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
     + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
-    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="btn">Turn on the recommended</span><span class="btn">Go to Settings</span></div></div>')
+    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n pri">Turn on the recommended</span><span class="k6n">Go to Settings</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.78)
 navs = _navs
@@ -1044,7 +1057,7 @@ rp_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + "".join(f'<span{" class=z" if v == 0 else ""} style="height:{max(1, round(80 * v / 760))}px"></span>' for v in bars)
     + '</div><div class="dim" style="display:flex;justify-content:space-between;font-size:11px"><span>13 days ago</span><span>today</span></div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:4px">☑ Notice on new standing</div>'
-    '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div><span class="btn">Clear noted days</span> <span class="btn">Turn off</span></div></div>')
+    '<div style="font-size:12px;margin-bottom:6px">☐ Forecast in the Rep tooltip</div><span class="k6d">⚠ Clear noted days</span>' + swrow() + '</div></div>')
 rp_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rp_list + rp_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 rp_html = hub_small("Reputations", rp_main, scale=.82)
@@ -1089,7 +1102,7 @@ ml_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + '<div class="dim" style="font-size:11px">The mail is only read when you open the mailbox. Open it once on each character.</div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Notice of expiring letters</div>'
     '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">at login, if something expires in less than 3 days</div>'
-    '<span class="btn">Clear notes</span> <span class="btn">Turn off</span></div></div>')
+    '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
 ml_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + ml_list + ml_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 ml_html = hub_small("Mail", ml_main, scale=.82)
@@ -1129,7 +1142,7 @@ rc_side = ('<div style="flex:1;display:flex;flex-direction:column;gap:0">'
     + '<div class="dim" style="font-size:11px">Recipes are only read when you open the profession window. Open each one once on each character.</div></div>'
     '<div class="hpan"><h4>Options<small></small></h4><div style="font-size:12px;margin-bottom:2px">☑ Crafters in item tooltips</div>'
     '<div class="dim" style="font-size:11px;margin:0 0 8px 18px">one more line when you hover an item</div>'
-    '<span class="btn">Clear notes</span> <span class="btn">Turn off</span></div></div>')
+    '<span class="k6d">⚠ Clear notes</span>' + swrow() + '</div></div>')
 rc_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + rc_list + rc_side + '</div>'
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 rc_html = hub_small("Recipes", rc_main, scale=.82)

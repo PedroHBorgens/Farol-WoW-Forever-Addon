@@ -2,6 +2,18 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.46.0 — Clearer hub buttons
+- Three kinds of button inside the hub (approved by the owner): **switch** for on/off — gold with the knob on the right
+  and "On" when on, dark with the knob on the left and "Off" when off (our own art, `Media/ToggleTrack.tga` and
+  `ToggleKnob.tga`); **normal** buttons in bronze, the main one with a gold border; **danger** in red with ⚠, only for
+  deleting.
+- Getting started: every row has a switch (the feature's name turns gold when on); "Turn on the recommended" is the
+  main button. Recipes, mail, reputations, timeline and combat: the "Turn off" button became a "Recording" switch, and
+  "Clear notes" is the red danger button; when the feature is off, "Turn on" is the main button. Completed quests:
+  "Turn on recording" is the main button.
+- Unchanged: checkboxes in Settings and the simple style (the game's buttons). Clicking does exactly what it did
+  before, through each module's own switch. CurseForge images updated.
+
 ## 3.45.0 — Side bar in groups
 - The hub's side bar is now in groups (approved by the owner): Home and Getting started on top, then **Characters**
   (characters, professions, recipes, reputations, timeline), **Progress** (goals, quests, dungeons, combat), **Items**

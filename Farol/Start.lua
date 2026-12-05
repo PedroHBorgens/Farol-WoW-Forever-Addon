@@ -309,7 +309,8 @@ function Start.Build(p)
             row.desc:SetWidth(COL_W - 42 - 100); row.desc:SetJustifyH("LEFT")
             -- uma linha só (3.36): o teste de texto cortado mede; quebrar encostaria na linha de baixo
             if row.name.SetWordWrap then row.name:SetWordWrap(false); row.desc:SetWordWrap(false) end
-            row.button = Button(card, "FarolStart_" .. f.id, 82, function() Start.Toggle(f.id) end)
+            -- 3.46: interruptor (dourado = ligado); o clique segue o caminho de sempre (Start.Toggle)
+            row.button = Kit.Toggle(card, "FarolStart_" .. f.id, function() Start.Toggle(f.id) end)
             row.button:SetPoint("TOPRIGHT", -12, ry - 4)
             p.rows[#p.rows + 1] = row
         end
@@ -333,6 +334,7 @@ function Start.Build(p)
     p.settings:SetPoint("TOPLEFT", 198, fy)
     p.undo = Button(p, "FarolStartUndo", 110, function() Start.Undo() end)
     p.undo:SetPoint("TOPRIGHT", 0, fy)
+    Kit.Skin(p.rec, "primary"); Kit.Skin(p.settings, "normal"); Kit.Skin(p.undo, "normal")
 end
 
 function Start.Refresh(p)
@@ -359,7 +361,9 @@ function Start.Refresh(p)
         if f.minutes then desc = string.format(desc, tostring(Minutes(f.minutes) or "--")) end
         local status = state and (ns.C.good .. T("st_on")) or (ns.C.dim .. T("st_off"))
         row.desc:SetText(status .. "|r · " .. ns.C.dim .. desc .. "|r")
-        row.button:SetText(T(state and "st_turn_off" or "st_turn_on"))
+        row.button:SetOn(state)
+        row.button.farolTip = T("st_" .. f.id)
+        if state then row.name:SetTextColor(1, 0.82, 0) else row.name:SetTextColor(0.92, 0.9, 0.84) end
     end
     p.rec:SetText(T("st_recommended"))
     p.settings:SetText(T("st_settings"))

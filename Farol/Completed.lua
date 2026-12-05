@@ -837,6 +837,8 @@ local function CreateWindow()
     frame.farolDetail = function(on)
         local Kit = ns.Hub and ns.Hub.Kit
         if Kit then Kit.ShowPanels(frame, on) end
+        -- 3.46: na Central, "Ligar registro" é o botão principal (borda dourada); fora dela, o do jogo
+        if Kit and Kit.Skin then Kit.Skin(frame.turnOn, on and "primary" or nil) end
         if not on then SimpleLayout(frame) end
         RefreshWindow()
     end

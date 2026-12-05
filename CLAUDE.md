@@ -337,6 +337,7 @@ Farol/
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
   Media/Farol.tga   ícone original (64×64)
+  Media/Toggle*.tga  arte do interruptor da Central (3.46: trilho 64×32 e bolinha 32×32, brancas, pintadas por cor)
 tests/              suíte de testes em Lua 5.1 com simulador da API do WoW
 assets/             ícones, texto do CurseForge, imagens de divulgação (assets/curseforge/ + gerador), vídeo (assets/video/)
 .github/            workflow de testes (ações fixadas por SHA) e Dependabot
@@ -532,6 +533,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   seção aberta; `b.farolOff` para os testes. `Hub.UpdateNav` no Refresh e 1x/s com a Central aberta. Nome/nível do
   personagem no rodapé (`hub.who`/`whoInfo` antes de `hub.version`). Seção nova com interruptor: entra num grupo e em
   `OFF_OPTION`.
+- **Botões da Central (3.46):** `Hub.Kit.Toggle(pai, nome, onClick)` = interruptor (arte própria `Media/ToggleTrack.tga`
+  e `ToggleKnob.tga`, brancas, pintadas com `SetVertexColor`; `:SetOn(bool)`, `farolOn`, `state` "On"/"Off",
+  `farolTip` no tooltip; o clique só chama `onClick(novo)` e quem chama grava pelo caminho do módulo e chama `SetOn`).
+  `Kit.Switch(frame, chave, x, y, w, rótulo, on, onClick)` = linha "rótulo + interruptor" guardada em `farolPanels`
+  (some com `ShowPanels`; `Kit.NoSwitch` esconde fora da Central). `Kit.Skin(botão, "normal"|"primary"|"danger"|nil)` =
+  pele reversível de um `UIPanelButtonTemplate` (alfa 0 nas partes do jogo, só tabelas; `farolSkin`); "danger" (⚠,
+  vermelho) **só para apagar**. Só dentro da Central (`farolInHub`): fora dela, os botões do jogo. As caixinhas das
+  Configurações **não mudam** (decisão do dono). Seção com registro: "Desligar" vira `Kit.Switch` "Registro", "Limpar"
+  vira "danger" e o "Ligar" da tela desligada vira "primary".
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

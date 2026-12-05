@@ -53,6 +53,22 @@ return {
         T.ok(read("Farol/Media/Farol.tga"), "icon file missing")
     end },
 
+    { "3.46 switch art: our own uncompressed 32-bit TGA files with power-of-two sizes", function(T)
+        for _, name in ipairs({ "ToggleTrack", "ToggleKnob" }) do
+            local file = io.open("Farol/Media/" .. name .. ".tga", "rb")
+            T.ok(file, name .. " missing")
+            if file then
+                local data = file:read("*a"); file:close()
+                local b = function(i) return string.byte(data, i) end
+                T.eq(b(3), 2, name .. " uncompressed true color"); T.eq(b(17), 32, name .. " 32 bits")
+                local w, h = b(13) + b(14) * 256, b(15) + b(16) * 256
+                local pow = { [8] = true, [16] = true, [32] = true, [64] = true, [128] = true, [256] = true }
+                T.ok(pow[w] and pow[h], name .. " size")
+                T.ok(#data >= 18 + w * h * 4, name .. " pixel data")
+            end
+        end
+    end },
+
     { "addon code never uses automation, messaging or dynamic code APIs", function(T)
         -- Regra nº 1 do projeto: só ler e mostrar. Comentários são ignorados.
         local forbidden = {

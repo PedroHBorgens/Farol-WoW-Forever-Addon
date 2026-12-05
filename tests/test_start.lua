@@ -69,10 +69,10 @@ return {
             local r = row(H, id); T.ok(r, id)
             local was = read(id) == true
             T.has(H:text(r.desc), was and "ligado" or "desligado")
-            T.eq(H:text(r.button), was and "Desligar" or "Ligar")
+            T.eq(r.button.farolOn, was and true or false); T.eq(H:text(r.button.state), was and "On" or "Off")
             H:click(r.button)
             T.eq(read(id) == true, not was, id .. " switched")
-            T.eq(H:text(r.button), was and "Ligar" or "Desligar", id .. " button follows")
+            T.eq(r.button.farolOn, not was, id .. " switch follows")
             H:click(r.button)
             T.eq(read(id) == true, was, id .. " back")
         end
@@ -116,11 +116,11 @@ return {
         local H = Mock.new({ locale = "enUS" }); H:login({ hub = true, items = { fps = true } })
         H:slash("hub start")
         T.eq(H:text(page(H).intro.title), "Getting started"); T.eq(H:text(H.env.FarolHubNavstart.text), "Getting started")
-        T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(H:text(row(H, "combat").button), "Turn on")
+        T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(row(H, "combat").button.farolOn, false)
         T.eq(H:text(page(H).rec), "Turn on the recommended"); T.has(H:text(page(H).count), " of 18 on")
         H.ns.Combat.SetEnabled = function() error("boom") end
         H:click(row(H, "combat").button) -- não quebra
-        T.eq(H:text(row(H, "combat").button), "Turn on")
+        T.eq(row(H, "combat").button.farolOn, false)
         H.ns.Warnings.SetEnabled = nil
         H:click(row(H, "pause").button); T.eq(H.ns.GetDB().warnings.pause, false)
     end },

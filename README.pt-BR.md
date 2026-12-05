@@ -646,6 +646,10 @@ clique, 3.44).
   está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos); **Configurações** fica
   no pé. Função desligada aparece apagada, com "off": continua abrindo (com o botão Ligar) e nada liga sozinho. O nome e
   o nível do personagem foram para a linha de baixo, ao lado da versão.
+- **Botões mais claros (3.46):** dentro da Central, ligar ou desligar uma função é um **interruptor** (dourado com a
+  bolinha à direita = ligado; escuro = desligado) nos Primeiros passos e nas seções com registro (receitas, correio,
+  reputações, linha do tempo, combate); os outros botões são bronze, o principal com borda dourada, e só **apagar** é
+  vermelho com ⚠. As caixinhas das Configurações ficam como estavam; o estilo simples continua com os botões do jogo.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

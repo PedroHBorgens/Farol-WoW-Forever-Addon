@@ -647,6 +647,10 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   hover it to see why), a **Quick start** card where each pack says what it turns on, "3 of 3 on" on every card, a
   single hint at the bottom with "13 of 31 items on the bar", and "⚙ set up" written next to items that have settings.
   Only "Forget characters" stays red. The checkboxes and the simple style stay as they were.
+- **Friendlier Warnings tab (3.49):** in the hub, "Recommended only" and "Turn all off" say what they do before you
+  click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
+  each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the
+  bottom ("5 of 17 warnings on") replaces the long paragraph — hover a warning to see what it does.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

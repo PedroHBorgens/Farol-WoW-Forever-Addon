@@ -686,4 +686,36 @@ return {
         T.has(E:text(e.tabs.bar), "Bar items"); T.eq(E:text(e.pages.bar.farolPanels.packcard.title), "Quick start")
         T.eq(E:text(e.packDesc[4]), "run, resets, ammo")
     end },
+    { "3.49 friendlier warnings tab: quick choice explained, N of M on, limits as a sentence, breaks on one line, one hint", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
+        H:slash("central"); H.ns.Hub.Select("settings")
+        local W = H.env.FarolOptions
+        local d = W.detailControls
+        H:click(d.tabs.warnings)
+        local w, p = d.warnings, d.pages.warnings.farolPanels
+        T.eq(H:text(p.wtop.title), "Escolha rápida"); T.ok(not w.topHint:IsShown())
+        T.has(H:text(w.hubText.rec), "liga os 5 avisos de sempre"); T.eq(H:text(w.hubText.off), "nenhum aviso · o histórico fica")
+        T.eq(H:text(p.wgear.sub), "2 de 4 ligados"); T.eq(H:text(p.wchar.sub), "3 de 5 ligados"); T.eq(H:text(p.wbreak.sub), "0 de 2 ligados")
+        T.eq(H:text(w.ammoYellowLabel), "avisar com menos de"); T.eq(H:text(w.ammoRedLabel), "· crítico")
+        T.eq(H:text(w.pauseAnywhere.label), "também em lutas"); T.has(H:text(w.hubText.breaknote), "espera a luta")
+        T.eq(H:text(w.remindLabel), "Adiar por padrão:"); T.eq(H:text(w.questReady.label), "Missões prontas (cidade ou estalagem)")
+        T.eq(H:text(w.hubText.count), "5 de 17 avisos ligados")
+        T.has(H:text(w.info), "Passe o mouse num aviso"); T.ok(not H:text(w.info):find("Tudo é opcional", 1, true), "the long paragraph is gone")
+        w.durab._scripts.OnEnter(w.durab); T.ok(H:text(w.info):find("Passe o mouse", 1, true) == nil, "hovering shows that warning")
+        w.durab._scripts.OnLeave(w.durab)
+        -- tudo cheio fica dourado; desligar todos zera a contagem
+        H:check(w.ammo, true); H:check(w.reag, true)
+        T.eq(H:text(p.wgear.sub), "4 de 4 ligados"); T.has(p.wgear.sub._text, "ffd100")
+        H:click(w.allOff); T.eq(H:text(w.hubText.count), "0 de 17 avisos ligados")
+        H:click(w.recommended); T.eq(H:text(w.hubText.count), "5 de 17 avisos ligados")
+        -- o menu de sempre (fora da Central) não muda
+        local simple = W.controls.warnings
+        T.eq(H:text(simple.remindLabel), "\"Lembrar em\" padrão:"); T.eq(H:text(simple.questReady.label), "Missões prontas (cidade/estalagem)")
+        T.eq(H:text(simple.ammoYellowLabel), "atenção:"); T.eq(simple.hubText, nil)
+        T.has(H:text(simple.info), "Tudo é opcional")
+        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
+        E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.warnings)
+        local ew = E.env.FarolOptions.detailControls.warnings
+        T.eq(E:text(ew.remindLabel), "Snooze by default:"); T.eq(E:text(ew.hubText.count), "5 of 17 warnings on")
+    end },
 }

@@ -661,6 +661,11 @@ clique, 3.44).
   liga, "3 de 3 ligados" em cada cartão, uma dica só no rodapé com "13 de 31 itens na barra" e "⚙ configurar" escrito
   ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e o estilo simples
   continuam como estavam.
+- **Aba Avisos mais amigável (3.49):** na Central, "Só os recomendados" e "Desligar todos" dizem o que fazem antes do
+  clique, cada cartão mostra "3 de 5 ligados", os limites de munição e reagentes se leem como frase ("avisar com menos
+  de 400 · crítico 200"), cada pausa tem "também em lutas" na mesma linha, "Adiar por padrão" substitui o rótulo
+  antigo e uma dica só no rodapé ("5 de 17 avisos ligados") substitui o parágrafo longo — passe o mouse num aviso para
+  ver o que ele faz.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

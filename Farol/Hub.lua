@@ -156,14 +156,23 @@ local STRINGS = {
         hub_profs_empty = "Nenhuma profissão encontrada.",
         hub_on        = "Central do Farol ligada (estilo detalhado): as janelas do Farol abrem dentro dela. /farol central off volta ao simples.",
         hub_off       = "estilo simples: cada janela do Farol abre sozinha, como antes.",
-        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130",
+        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
+        hub_look      = "Visual novo (prévia)",
+        hub_look_tip  = "Cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela. Nesta versão só a Início muda; as outras telas vêm nas próximas.",
+        hub_look_on   = "Visual novo (prévia) ligado: puxe a alça no canto de baixo para mudar o tamanho da Central. Para voltar: o mesmo interruptor na Início ou /farol central visual off.",
+        hub_look_off  = "Visual novo (prévia) desligado: a Central voltou ao visual de sempre.",
+        hub_look_usage = "uso: /farol central visual on || off",
+        hub_text      = "Letra %d%%",
+        hub_text_tip  = "Tamanho da letra da Central (70%% a 130%%). O tamanho da janela é na alça do canto de baixo.",
+        hub_size_tip_new = "Arraste para mudar o tamanho da Central (agora: %d x %d). Os cartões da Início se reorganizam. Duplo clique volta ao tamanho padrão.",
         hub_size_set  = "tamanho da Central: %d%%.",
         hub_size_usage = "uso: /farol central tamanho 70-130 (porcentagem; 100 = normal)",
         opt_hub       = "Estilo detalhado (Central do Farol)",
         opt_hub_ask   = "Clique de novo: volta às janelas simples",
         opt_sec_shortcuts = "Atalhos",
         news_gentab = "Aba Geral na Central com um assunto por cartão, perfil em dois botões que dizem o que muda e uma linha do que faz cada botão de Restaurar e apagar",
+        news_newlook = "Visual novo da Central em prévia (desligado): cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela — ligue no interruptor da Início",
         news_toolstab = "Aba Ferramentas na Central nos grupos da lateral, com ícone e o estado de agora de cada uma; as desligadas ficam apagadas e abrem a tela com o Ligar",
         news_warntab = "Aba Avisos mais amigável na Central: escolha rápida que diz o que faz, \"N de M ligados\", limites que se leem como frase e as pausas numa linha",
         news_settings = "Configurações mais amigáveis na Central: abas com ícone, \"Qual barra você está editando?\", pacotes que dizem o que ligam, \"N de M ligados\" em cada cartão e só apagar em vermelho",
@@ -304,14 +313,23 @@ local STRINGS = {
         hub_profs_empty = "No professions found.",
         hub_on        = "Farol hub on (detailed style): Farol windows open inside it. /farol hub off goes back to simple.",
         hub_off       = "simple style: each Farol window opens on its own, as before.",
-        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130",
+        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
+        hub_look      = "New look (preview)",
+        hub_look_tip  = "Rounded corners, new icons and a Home page that adapts to the window size. In this version only Home changes; the other screens come next.",
+        hub_look_on   = "New look (preview) on: drag the handle in the bottom corner to change the hub size. To go back: the same switch on Home or /farol central visual off.",
+        hub_look_off  = "New look (preview) off: the hub is back to the usual look.",
+        hub_look_usage = "usage: /farol central visual on || off",
+        hub_text      = "Text %d%%",
+        hub_text_tip  = "Text size of the hub (70%% to 130%%). The window size is on the handle in the bottom corner.",
+        hub_size_tip_new = "Drag to change the hub size (now: %d x %d). The Home cards rearrange. Double-click goes back to the default size.",
         hub_size_set  = "hub size: %d%%.",
         hub_size_usage = "usage: /farol hub size 70-130 (percent; 100 = normal)",
         opt_hub       = "Detailed style (Farol hub)",
         opt_hub_ask   = "Click again: back to simple windows",
         opt_sec_shortcuts = "Shortcuts",
         news_gentab = "General tab in the hub with one subject per card, profile as two buttons that say what changes and a line on what each Restore and delete button does",
+        news_newlook = "New hub look in preview (off): rounded corners, new icons and a Home page that adapts to the window size — turn it on with the switch on Home",
         news_toolstab = "Tools tab in the hub in the sidebar groups, with each tool's icon and current state; the ones turned off are dimmed and open the screen with Turn on",
         news_warntab = "Friendlier Warnings tab in the hub: a quick choice that says what it does, \"N of M on\", limits that read as a sentence and breaks on one line",
         news_settings = "Friendlier settings in the hub: tabs with icons, \"Which bar are you editing?\", packs that say what they turn on, \"N of M on\" on every card and only deleting in red",
@@ -398,6 +416,31 @@ function Hub.Enabled()
     return db and db.hub == true or false
 end
 
+-- Visual novo (3.53, prévia aprovada pelo dono): db.hubNew, desligado (regra 8). Só vale com a Central ligada.
+function Hub.New()
+    local db = DB()
+    return Hub.Enabled() and db ~= nil and db.hubNew == true
+end
+
+-- Tamanho de referência da área dos dados (o visual de sempre). No visual novo a janela muda de tamanho de verdade:
+-- a Início se reorganiza em colunas e as outras telas (ainda no visual de sempre) acompanham com zoom.
+local BASE_W = WIDTH - SIDE_W - 24
+Hub.CARD_MIN, Hub.GAP = 248, 10
+Hub.SIZE_MAX_W, Hub.SIZE_MAX_H = 1800, 1200
+function Hub.HomeCols(w)
+    if w >= 4 * Hub.CARD_MIN + 3 * Hub.GAP then return 4 elseif w >= 3 * Hub.CARD_MIN + 2 * Hub.GAP then return 3 end
+    return 2
+end
+-- Altura que a Início precisa no visual novo: "Esta sessão" + linhas de cartões + Personagens e profissões.
+function Hub.HomeNeed(cols)
+    local hero = cols >= 3 and 116 or 154
+    return hero + Hub.GAP + math.ceil(6 / cols) * (142 + Hub.GAP) + 100
+end
+function Hub.Zoom(cw, ch)
+    if type(cw) ~= "number" or type(ch) ~= "number" or cw ~= cw or ch ~= ch or cw <= 0 or ch <= 0 then return 1 end
+    return math.max(0.6, math.min(1.4, cw / BASE_W, ch / CONTENT_H))
+end
+
 ---------------------------------------------------------------------------
 -- Encaixe das janelas de sempre
 ---------------------------------------------------------------------------
@@ -409,9 +452,12 @@ local switching = false
 
 local function FitScale(frame)
     local w, h = frame:GetWidth() or 0, frame:GetHeight() or 0
-    local cw, ch = WIDTH - SIDE_W - 24, CONTENT_H
+    local cw, ch = BASE_W, CONTENT_H
     if w <= 0 or h <= 0 then return 1 end
-    return math.min(1, cw / w, ch / h)
+    local fit = math.min(1, cw / w, ch / h)
+    -- 3.53: no visual novo a área dos dados pode ser maior ou menor; a janela de sempre acompanha com zoom.
+    if Hub.New() and hub and hub.content then fit = fit * Hub.Zoom(hub.content:GetWidth(), hub.content:GetHeight()) end
+    return fit
 end
 
 -- Janelas com layout de cartões (3.29): ao entrar na Central, perdem a moldura de diálogo (a Central já tem a dela)
@@ -613,8 +659,8 @@ local function SetHome(card, entries, sub)
     local w = card.farolW or card:GetWidth()
     card.title:SetText(T(card.titleKey))
     card.sub:SetText(sub or "")
-    FitPair(card.title, card.sub, w)
-    local y, ri, bi = -32, 0, 0
+    FitPair(card.title, card.sub, w - (card.farolPad or 0))
+    local y, ri, bi = card.farolTop or -32, 0, 0
     for _, e in ipairs(entries) do
         if e.bar then
             if bi < HOME_BARS then
@@ -622,7 +668,9 @@ local function SetHome(card, entries, sub)
                 local r, g, b
                 if type(e.color) == "table" then r, g, b = e.color[1], e.color[2], e.color[3]
                 else r, g, b = Kit.ColorOf(e.color) end
-                Kit.SetBar(Kit.Bar(card, "home" .. bi), 12, y + 1, w - 24, e.bar, true, r, g, b)
+                local bar = Kit.Bar(card, "home" .. bi)
+                if card.farolNew then Fill(bar.back, 0.17, 0.145, 0.105, 1) else Fill(bar.back, 0.12, 0.12, 0.12, 1) end
+                Kit.SetBar(bar, 12, y + 1, w - 24, e.bar, true, r, g, b)
                 y = y - 10
             end
         elseif ri < HOME_ROWS then
@@ -725,6 +773,64 @@ local function BuildHome(page)
     }
     page.chars = Card(page, 0, y4, W, 84, "hub_card_chars", "chars", 3, 240)
 end
+
+-- 3.53: posições da Início. Visual de sempre = as medidas fixas de antes (3 colunas); visual novo = colunas pela
+-- largura da área dos dados (2, 3 ou 4), a última linha estica para não deixar buraco, e os 4 números da sessão
+-- quebram em 2 linhas quando a janela é estreita.
+local HOME_ICONS = { "goals", "runs", "quests", "tasks", "keep", "warnings" }
+local function Place(card, x, y, w, h)
+    card:ClearAllPoints(); card:SetPoint("TOPLEFT", x, y); card:SetSize(w, h); card.farolW = w
+end
+local function LayoutHome(page)
+    local Kit = Hub.Kit
+    local new = Hub.New()
+    local W = new and page:GetWidth() or BASE_W
+    if type(W) ~= "number" or W ~= W or W <= 0 then W = BASE_W end
+    local function Stats(per, top)
+        local sw = math.floor((W - 24) / per)
+        for i, stat in ipairs(page.stats) do
+            local col, row = (i - 1) % per, math.floor((i - 1) / per)
+            stat.label:ClearAllPoints(); stat.label:SetPoint("TOPLEFT", 12 + col * sw, top - row * 38)
+            stat.value:ClearAllPoints(); stat.value:SetPoint("TOPLEFT", 12 + col * sw, top - 14 - row * 38)
+            stat.value:SetWidth(sw - 8)
+        end
+    end
+    local function XP(y, h)
+        page.xpBack:ClearAllPoints(); page.xpBack:SetPoint("TOPLEFT", 12, y); page.xpBack:SetSize(W - 24, h)
+        page.xpFill:SetHeight(h); page.xpRest:SetHeight(h)
+        page.xpText:SetWidth(W - 24)
+        page.farolBarW = W - 24
+    end
+    if not new then
+        local colW = math.floor((W - 24) / 3)
+        Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
+        Fill(page.xpBack, 0.12, 0.12, 0.12, 1)
+        local x2, x3 = colW + 12, 2 * (colW + 12)
+        local spots = { { 0, -116 }, { x2, -116 }, { x3, -116 }, { 0, -260 }, { x2, -260 }, { x3, -260 } }
+        for i, card in ipairs(page.cards) do Place(card, spots[i][1], spots[i][2], colW, 136) end
+        Place(page.chars, 0, -404, W, 84)
+    else
+        local cols, gap = Hub.HomeCols(W), Hub.GAP
+        local per = cols >= 3 and 4 or 2
+        local heroH = per == 4 and 116 or 154
+        Place(page.hero, 0, 0, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
+        Fill(page.xpBack, 0.17, 0.145, 0.105, 1)
+        local n = #page.cards
+        local rows = math.ceil(n / cols)
+        local top = -(heroH + gap)
+        for i, card in ipairs(page.cards) do
+            local row, col = math.floor((i - 1) / cols), (i - 1) % cols
+            local inRow = row == rows - 1 and (n - (rows - 1) * cols) or cols
+            local w = math.floor((W - (inRow - 1) * gap) / inRow)
+            Place(card, col * (w + gap), top - row * (142 + gap), w, 142)
+        end
+        Place(page.chars, 0, top - rows * (142 + gap), W, 100)
+    end
+    Kit.Look(page.hero, new, "clock")
+    for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
+    Kit.Look(page.chars, new, "chars")
+end
+Hub.LayoutHome = LayoutHome
 
 local function LastWarning()
     local list = type(FarolCharDB) == "table" and FarolCharDB.warnHistory
@@ -902,7 +1008,7 @@ local function RefreshHome(page)
         stat.label:SetText(T(stats[i][1])); stat.value:SetText(stats[i][2])
     end
     local filled, rested, level = XPBar()
-    local W = WIDTH - SIDE_W - 48
+    local W = page.farolBarW or (WIDTH - SIDE_W - 48)
     if filled then
         page.xpFill:SetWidth(math.max(1, W * filled))
         page.xpRest:SetWidth(math.max(1, W * math.min(rested, 1 - filled)))
@@ -1120,6 +1226,98 @@ function Kit.Toggle(parent, name, onClick)
     t:SetScript("OnLeave", function() GameTooltip:Hide() end)
     PaintToggle(t)
     return t
+end
+
+-- Visual novo (3.53): peças arredondadas em 9 partes (Media/Round, RoundEdge, Shadow: brancas, pintadas por cor) que
+-- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
+Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
+    quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23 }
+function Kit.Icon(tex, key)
+    local i = Hub.ICON_CELLS[key]
+    if not (tex and i) then return false end
+    local col, row = (i - 1) % 8, math.floor((i - 1) / 8)
+    tex:SetTexture(MEDIA .. "Icons")
+    tex:SetTexCoord(col / 8, (col + 1) / 8, row / 4, (row + 1) / 4)
+    return true
+end
+
+local SLICES = { { 0, 0.25, 0, 0.25 }, { 0.25, 0.75, 0, 0.25 }, { 0.75, 1, 0, 0.25 },
+    { 0, 0.25, 0.25, 0.75 }, { 0.25, 0.75, 0.25, 0.75 }, { 0.75, 1, 0.25, 0.75 },
+    { 0, 0.25, 0.75, 1 }, { 0.25, 0.75, 0.75, 1 }, { 0.75, 1, 0.75, 1 } }
+-- c = tamanho do canto na tela; out = quanto passa para fora do quadro (a sombra); sub = subcamada.
+function Kit.Round(frame, layer, file, c, out, sub)
+    local g = { parts = {} }
+    for i, sl in ipairs(SLICES) do
+        local t = frame:CreateTexture(nil, layer, nil, sub or 0)
+        t:SetTexture(MEDIA .. file); t:SetTexCoord(sl[1], sl[2], sl[3], sl[4])
+        g.parts[i] = t
+    end
+    local p, o = g.parts, out or 0
+    p[1]:SetSize(c, c); p[1]:SetPoint("TOPLEFT", -o, o)
+    p[3]:SetSize(c, c); p[3]:SetPoint("TOPRIGHT", o, o)
+    p[7]:SetSize(c, c); p[7]:SetPoint("BOTTOMLEFT", -o, -o)
+    p[9]:SetSize(c, c); p[9]:SetPoint("BOTTOMRIGHT", o, -o)
+    p[2]:SetPoint("TOPLEFT", p[1], "TOPRIGHT"); p[2]:SetPoint("BOTTOMRIGHT", p[3], "BOTTOMLEFT")
+    p[8]:SetPoint("TOPLEFT", p[7], "TOPRIGHT"); p[8]:SetPoint("BOTTOMRIGHT", p[9], "BOTTOMLEFT")
+    p[4]:SetPoint("TOPLEFT", p[1], "BOTTOMLEFT"); p[4]:SetPoint("BOTTOMRIGHT", p[7], "TOPRIGHT")
+    p[6]:SetPoint("TOPLEFT", p[3], "BOTTOMLEFT"); p[6]:SetPoint("BOTTOMRIGHT", p[9], "TOPRIGHT")
+    p[5]:SetPoint("TOPLEFT", p[1], "BOTTOMRIGHT"); p[5]:SetPoint("BOTTOMRIGHT", p[9], "TOPLEFT")
+    function g:Color(r, gg, b, a) for _, t in ipairs(self.parts) do Tint(t, r, gg, b, a) end end
+    function g:Shown(on) for _, t in ipairs(self.parts) do if on then t:Show() else t:Hide() end end end
+    return g
+end
+
+Kit.NEW = { bg = { 0.078, 0.067, 0.047 }, card = { 0.115, 0.096, 0.07 }, edge = { 0.23, 0.19, 0.135 },
+    line = { 0.17, 0.145, 0.105 }, gold = { 0.91, 0.75, 0.42 }, side = { 0.059, 0.051, 0.035 }, pill = { 0.165, 0.13, 0.075 } }
+
+-- Cartão no visual novo (on) ou de volta ao de sempre (off): fundo e borda arredondados, sombra, faixa de título com
+-- ícone. Reversível: só mostra/esconde peças e muda posições; quem nunca ligou não recebe nada.
+function Kit.Look(card, on, icon)
+    if not card then return end
+    local N = Kit.NEW
+    if on and not card.farolLook then
+        local L = {}
+        L.shadow = Kit.Round(card, "BACKGROUND", "Shadow", 12, 6, -8); L.shadow:Color(0, 0, 0, 0.55)
+        L.fill = Kit.Round(card, "BACKGROUND", "Round", 8, 0, -6); L.fill:Color(N.card[1], N.card[2], N.card[3], 1)
+        L.edge = Kit.Round(card, "BORDER", "RoundEdge", 8, 0, -1); L.edge:Color(N.edge[1], N.edge[2], N.edge[3], 1)
+        L.icon = card:CreateTexture(nil, "OVERLAY"); L.icon:SetSize(14, 14); L.icon:SetPoint("TOPLEFT", 12, -8)
+        card.farolLook = L
+    end
+    local L = card.farolLook
+    if not L then return end
+    card.farolNew = on and true or false
+    L.shadow:Shown(on); L.fill:Shown(on); L.edge:Shown(on)
+    local w = card.farolW or card:GetWidth() or 0
+    if on then
+        if card.SetBackdropColor then card:SetBackdropColor(0, 0, 0, 0) end
+        if card.SetBackdropBorderColor then card:SetBackdropBorderColor(0, 0, 0, 0) end
+        local hasIcon = icon and Kit.Icon(L.icon, icon)
+        if hasIcon then Tint(L.icon, N.gold[1], N.gold[2], N.gold[3], 1); L.icon:Show() else L.icon:Hide() end
+        card.title:ClearAllPoints(); card.title:SetPoint("TOPLEFT", hasIcon and 32 or 12, -9)
+        card.title:SetTextColor(N.gold[1], N.gold[2], N.gold[3])
+        card.farolPad = hasIcon and 20 or 0
+        card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 1, -30); card.line:SetSize(math.max(1, w - 2), 1)
+        Fill(card.line, N.line[1], N.line[2], N.line[3], 1)
+        if card.sub then card.sub:ClearAllPoints(); card.sub:SetPoint("TOPRIGHT", -12, -10) end
+        card.farolTop = -37
+    else
+        if card.SetBackdropColor then card:SetBackdropColor(0.09, 0.075, 0.05, 0.95) end
+        if card.SetBackdropBorderColor then card:SetBackdropBorderColor(0.6, 0.47, 0.2, 1) end
+        L.icon:Hide()
+        card.title:ClearAllPoints(); card.title:SetPoint("TOPLEFT", 12, -10)
+        card.title:SetTextColor(1, 0.82, 0)
+        card.farolPad = 0
+        card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 10, -26); card.line:SetSize(math.max(1, w - 20), 1)
+        Fill(card.line, 0.6, 0.47, 0.2, 0.5)
+        if card.sub then card.sub:ClearAllPoints(); card.sub:SetPoint("TOPRIGHT", -12, -12) end
+        card.farolTop = nil
+    end
+    local top = card.farolTop or -32
+    for i, row in ipairs(card.rows or {}) do
+        row.left:ClearAllPoints(); row.left:SetPoint("TOPLEFT", 12, top - (i - 1) * 18)
+        row.right:ClearAllPoints(); row.right:SetPoint("TOPRIGHT", -12, top - (i - 1) * 18)
+    end
 end
 
 -- Pele de um botão do jogo (UIPanelButtonTemplate), reversível: kind = "normal" | "primary" | "danger" | nil (volta
@@ -1753,7 +1951,33 @@ function Hub.BuildHead(frame)
     end)
     h.label = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     h.label:SetPoint("RIGHT", h.switch, "LEFT", -6, 0); h.label:SetJustifyH("RIGHT")
+    -- 3.53: na Início, o interruptor do visual novo (prévia) e, com ele ligado, o tamanho da letra.
+    h.look = Kit.Toggle(h, "FarolHubHeadLook", function(value) Hub.SetLook(value) end)
+    h.lookLabel = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    h.lookLabel:SetPoint("RIGHT", h.look, "LEFT", -6, 0); h.lookLabel:SetJustifyH("RIGHT")
+    h.textSize = h:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local function SizeButton(name, text, delta)
+        local b = CreateFrame("Button", name, h, "UIPanelButtonTemplate")
+        b:SetSize(24, 22); b:SetText(text)
+        b:SetScript("OnClick", function() Hub.SetScale(Hub.Scale() + delta); pcall(Hub.UpdateHead, frame) end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(string.format(T("hub_text"), math.floor(Hub.Scale() * 100 + 0.5)))
+            GameTooltip:AddLine(T("hub_text_tip"), 1, 1, 1, true); GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        Kit.Skin(b, "normal")
+        return b
+    end
+    h.bigger = SizeButton("FarolHubTextBigger", "+", 0.1)
+    h.smaller = SizeButton("FarolHubTextSmaller", "-", -0.1)
     frame.head = h
+end
+
+local function TextWidth(fs, fallback)
+    local ok, w = pcall(fs.GetStringWidth, fs)
+    if ok and type(w) == "number" and w == w and w >= 0 and w < 2000 then return math.ceil(w * 1.15) + 4 end
+    return fallback
 end
 
 function Hub.UpdateHead(frame)
@@ -1762,7 +1986,12 @@ function Hub.UpdateHead(frame)
     if not h then return end
     local key = current
     local section = BY_KEY[key]
-    h.icon:SetTexture(section and section.icon or "Interface\\Icons\\INV_Misc_Spyglass_02")
+    if Hub.New() then
+        Kit.Icon(h.icon, key); h.icon:SetSize(18, 18); Tint(h.icon, Kit.NEW.gold[1], Kit.NEW.gold[2], Kit.NEW.gold[3], 1)
+    else
+        h.icon:SetTexture(section and section.icon or "Interface\\Icons\\INV_Misc_Spyglass_02")
+        if h.farolLook then h.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); h.icon:SetSize(22, 22); Tint(h.icon, 1, 1, 1, 1) end
+    end
     h.title:SetText(T("hub_" .. key))
     local ok, state = pcall(Hub.HEAD_STATE[key] or function() return "" end)
     local off = Hub.IsOff(key)
@@ -1783,6 +2012,37 @@ function Hub.UpdateHead(frame)
         right = right + 70 + 8 + 80
     else
         h.switch:Hide(); h.label:Hide()
+    end
+    if key == "home" then
+        -- Da direita para a esquerda: interruptor, rótulo, [+] "Letra N%" [-]. Em janela estreita o título e o estado
+        -- vêm primeiro: some o rótulo e depois o "Letra N%" (os dois continuam no tooltip).
+        local new = Hub.New()
+        h.look:ClearAllPoints(); h.look:SetPoint("RIGHT", -8, 0)
+        h.look.farolTip = T("hub_look") .. "\n" .. T("hub_look_tip"); h.look:SetOn(new); h.look:Show()
+        h.lookLabel:SetText(T("hub_look"))
+        local pct = string.format(T("hub_text"), math.floor(Hub.Scale() * 100 + 0.5))
+        h.textSize:SetText(pct)
+        local hw = h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)
+        local free = hw - 40 - 16 - math.max(TextWidth(h.title, 80), TextWidth(h.state, 160))
+        local lw, tw = TextWidth(h.lookLabel, 160) + 6, TextWidth(h.textSize, 70) + 6
+        local base, buttons = 8 + 70 + 14, new and (24 + 6 + 24 + 10) or 0
+        local showLabel = base + lw + buttons + (new and tw or 0) <= free
+        local showPct = new and (base + (showLabel and lw or 0) + buttons + tw <= free)
+        if showLabel then h.lookLabel:Show() else h.lookLabel:Hide() end
+        right = base + (showLabel and lw or 0)
+        if new then
+            h.bigger:ClearAllPoints(); h.bigger:SetPoint("RIGHT", -right, 0)
+            h.textSize:ClearAllPoints(); h.textSize:SetPoint("RIGHT", h.bigger, "LEFT", -6, 0)
+            h.smaller:ClearAllPoints()
+            if showPct then h.textSize:Show(); h.smaller:SetPoint("RIGHT", h.textSize, "LEFT", -6, 0)
+            else h.textSize:Hide(); h.smaller:SetPoint("RIGHT", h.bigger, "LEFT", -6, 0) end
+            h.bigger:Show(); h.smaller:Show()
+            right = right + buttons + (showPct and tw or 0)
+        else
+            h.bigger:Hide(); h.smaller:Hide(); h.textSize:Hide()
+        end
+    else
+        h.look:Hide(); h.lookLabel:Hide(); h.bigger:Hide(); h.smaller:Hide(); h.textSize:Hide()
     end
     local w = (h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)) - 40 - right - 16
     h.title:SetWidth(w); h.state:SetWidth(w)
@@ -1954,14 +2214,20 @@ local function CreateHub()
     frame.grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
     frame.grip:SetScript("OnMouseDown", function(self) Hub.StartResize(self) end)
     frame.grip:SetScript("OnMouseUp", function() Hub.StopResize() end)
-    frame.grip:SetScript("OnDoubleClick", function() Hub.SetScale(1) end)
+    frame.grip:SetScript("OnDoubleClick", function() if Hub.New() then Hub.SetSize(WIDTH, HEIGHT) else Hub.SetScale(1) end end)
     frame.grip:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(string.format(T("hub_size_tip"), math.floor(Hub.Scale() * 100 + 0.5)), 1, 1, 1, true)
+        if Hub.New() then
+            local w, h = Hub.Size()
+            GameTooltip:AddLine(string.format(T("hub_size_tip_new"), w, h), 1, 1, 1, true)
+        else
+            GameTooltip:AddLine(string.format(T("hub_size_tip"), math.floor(Hub.Scale() * 100 + 0.5)), 1, 1, 1, true)
+        end
         GameTooltip:Show()
     end)
     frame.grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
     frame.farolOwnScale = true
+    Hub.ApplyLook(frame)
     Hub.ApplySide(frame)
     if frame.SetScale then frame:SetScale(ns.ScreenFit and ns.ScreenFit(frame, Hub.Scale()) or Hub.Scale()) end
 
@@ -2060,7 +2326,7 @@ function Hub.ApplySide(frame)
     local okL, left = pcall(frame.GetLeft, frame)
     local okT, top = pcall(frame.GetTop, frame)
     left, top = okL and tonumber(left), okT and tonumber(top)
-    frame:SetWidth(WIDTH - SIDE_W + side)
+    frame:SetWidth((Hub.Size()))
     if left and top and left == left and top == top and math.abs(left) < 1e6 and math.abs(top) < 1e6 then
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
@@ -2107,6 +2373,141 @@ function Hub.ApplySide(frame)
     frame.content:ClearAllPoints()
     frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8 - HEAD_H)
     if frame.head then frame.head:ClearAllPoints(); frame.head:SetPoint("TOPLEFT", side + 12, -TOP_H - 8) end
+    Hub.ApplySize(frame)
+end
+
+-- Tamanho da Central (3.53). Visual de sempre: o de antes (a área dos dados não muda; recolher só estreita a janela).
+-- Visual novo: db.hubW x db.hubH (a alça muda o tamanho de verdade); recolher deixa a janela igual e a área dos dados
+-- maior. Nunca menor que o que a Início precisa (2 cartões lado a lado; a altura das colunas escolhidas).
+function Hub.MinWidth() return (Hub.Collapsed() and SIDE_C or SIDE_W) + 24 + 2 * Hub.CARD_MIN + Hub.GAP end
+function Hub.Size()
+    local side = Hub.Collapsed() and SIDE_C or SIDE_W
+    if not Hub.New() then return WIDTH - SIDE_W + side, HEIGHT end
+    local db = DB()
+    local w = Num(db and db.hubW, 1, 1e6) or WIDTH
+    local h = Num(db and db.hubH, 1, 1e6) or HEIGHT
+    w = math.max(Hub.MinWidth(), math.min(Hub.SIZE_MAX_W, math.floor(w)))
+    local need = Hub.HomeNeed(Hub.HomeCols(w - side - 24)) + TOP_H + FOOT_H + 16 + HEAD_H
+    h = math.max(need, math.min(Hub.SIZE_MAX_H, math.floor(h)))
+    return w, h
+end
+
+function Hub.ApplySize(frame)
+    frame = frame or hub
+    if not frame then return end
+    local new = Hub.New()
+    local side = Hub.Collapsed() and SIDE_C or SIDE_W
+    local w, h = Hub.Size()
+    frame:SetSize(w, h)
+    local cw, ch = w - side - 24, h - TOP_H - FOOT_H - 16 - HEAD_H
+    -- Moldura: no visual novo as faixas encostam na borda arredondada (3 px); no de sempre, dentro da moldura do jogo.
+    local i = new and 3 or 12
+    frame.topBack:ClearAllPoints(); frame.topBack:SetPoint("TOPLEFT", i, -i); frame.topBack:SetPoint("TOPRIGHT", -i, -i)
+    frame.topBack:SetHeight(TOP_H - i)
+    frame.footBack:ClearAllPoints(); frame.footBack:SetPoint("BOTTOMLEFT", i, i); frame.footBack:SetPoint("BOTTOMRIGHT", -i, i)
+    frame.footBack:SetHeight(FOOT_H - (new and 3 or 8))
+    frame.sideBack:ClearAllPoints(); frame.sideBack:SetPoint("TOPLEFT", i, -TOP_H)
+    frame.sideBack:SetSize(side - i, h - TOP_H - FOOT_H - (new and 0 or 8))
+    frame.content:SetSize(cw, ch)
+    if frame.head then frame.head:SetSize(cw, HEAD_H - 8) end
+    local zoom = new and Hub.Zoom(cw, ch) or 1
+    for key, page in pairs(frame.pages or {}) do
+        page:ClearAllPoints()
+        if key == "home" then
+            if page.SetScale then page:SetScale(1) end
+            page:SetPoint("TOPLEFT", 0, 0)
+            page:SetSize(new and cw or BASE_W, new and ch or CONTENT_H)
+            pcall(LayoutHome, page)
+            if page:IsShown() then pcall(RefreshHome, page) end -- as linhas medem a largura nova dos cartões
+        else
+            page:SetSize(BASE_W, CONTENT_H)
+            if page.SetScale then page:SetScale(zoom) end
+            if new then page:SetPoint("TOP", 0, 0) else page:SetPoint("TOPLEFT", 0, 0) end
+        end
+    end
+    if docked and docked.SetScale then docked:SetScale(FitScale(docked)) end
+    if frame.head then pcall(Hub.UpdateHead, frame) end
+end
+
+-- Moldura, lateral e cabeçalho no visual novo (ou de volta ao de sempre). As peças só são criadas na 1ª vez que o
+-- jogador liga; quem nunca ligou não recebe nada.
+function Hub.ApplyLook(frame)
+    frame = frame or hub
+    if not frame then return end
+    local new, N = Hub.New(), Kit.NEW
+    if new and not frame.farolLook then
+        local L = {}
+        L.shadow = Kit.Round(frame, "BACKGROUND", "Shadow", 20, 12, -8); L.shadow:Color(0, 0, 0, 0.7)
+        L.fill = Kit.Round(frame, "BACKGROUND", "Round", 12, 0, -6); L.fill:Color(N.bg[1], N.bg[2], N.bg[3], 1)
+        L.edge = Kit.Round(frame, "OVERLAY", "RoundEdge", 12, 0, 7); L.edge:Color(0.29, 0.24, 0.153, 1)
+        local h = frame.head
+        if h then
+            h.farolLook = { fill = Kit.Round(h, "BACKGROUND", "Round", 8, 0, -6), edge = Kit.Round(h, "BORDER", "RoundEdge", 8, 0, -1),
+                iconBack = Kit.Round(h, "ARTWORK", "Round", 6, 0, -2) }
+            h.farolLook.fill:Color(N.card[1], N.card[2], N.card[3], 1); h.farolLook.edge:Color(N.edge[1], N.edge[2], N.edge[3], 1)
+            h.farolLook.iconBack:Color(N.pill[1], N.pill[2], N.pill[3], 1)
+            h.iconHolder = CreateFrame("Frame", nil, h); h.iconHolder:SetSize(28, 28); h.iconHolder:SetPoint("LEFT", 6, 0)
+        end
+        frame.farolLook = L
+    end
+    local L = frame.farolLook
+    if not L then return end
+    L.shadow:Shown(new); L.fill:Shown(new); L.edge:Shown(new)
+    if frame.SetBackdropColor then frame:SetBackdropColor(1, 1, 1, new and 0 or 1) end
+    if frame.SetBackdropBorderColor then frame:SetBackdropBorderColor(1, 1, 1, new and 0 or 1) end
+    if new then frame.backing:Hide() else frame.backing:Show() end
+    if new then
+        Fill(frame.topBack, 0.106, 0.09, 0.066, 1); Fill(frame.sideBack, N.side[1], N.side[2], N.side[3], 1)
+        Fill(frame.footBack, 0.063, 0.051, 0.039, 1)
+    else
+        Fill(frame.topBack, 0.16, 0.12, 0.07, 0.95); Fill(frame.sideBack, 0.05, 0.045, 0.035, 0.95)
+        Fill(frame.footBack, 0.06, 0.05, 0.035, 0.95)
+    end
+    local h = frame.head
+    if h and h.farolLook then
+        h.farolLook.fill:Shown(new); h.farolLook.edge:Shown(new)
+        for _, part in ipairs(h.farolLook.iconBack.parts) do
+            part:ClearAllPoints()
+        end
+        -- o quadradinho do ícone acompanha o h.iconHolder (28 x 28, à esquerda)
+        local p = h.farolLook.iconBack.parts
+        p[1]:SetPoint("TOPLEFT", h.iconHolder, "TOPLEFT"); p[3]:SetPoint("TOPRIGHT", h.iconHolder, "TOPRIGHT")
+        p[7]:SetPoint("BOTTOMLEFT", h.iconHolder, "BOTTOMLEFT"); p[9]:SetPoint("BOTTOMRIGHT", h.iconHolder, "BOTTOMRIGHT")
+        p[2]:SetPoint("TOPLEFT", p[1], "TOPRIGHT"); p[2]:SetPoint("BOTTOMRIGHT", p[3], "BOTTOMLEFT")
+        p[8]:SetPoint("TOPLEFT", p[7], "TOPRIGHT"); p[8]:SetPoint("BOTTOMRIGHT", p[9], "BOTTOMLEFT")
+        p[4]:SetPoint("TOPLEFT", p[1], "BOTTOMLEFT"); p[4]:SetPoint("BOTTOMRIGHT", p[7], "TOPRIGHT")
+        p[6]:SetPoint("TOPLEFT", p[3], "BOTTOMLEFT"); p[6]:SetPoint("BOTTOMRIGHT", p[9], "TOPRIGHT")
+        p[5]:SetPoint("TOPLEFT", p[1], "BOTTOMRIGHT"); p[5]:SetPoint("BOTTOMRIGHT", p[9], "TOPLEFT")
+        h.farolLook.iconBack:Shown(new)
+        if new then h.bg:Hide() else h.bg:Show() end
+        for _, e in ipairs(h.edges) do if new then e:Hide() else e:Show() end end
+        h.icon:ClearAllPoints()
+        if new then h.icon:SetPoint("CENTER", h.iconHolder, "CENTER", 0, 0) else h.icon:SetPoint("LEFT", 10, 0) end
+    end
+end
+
+function Hub.SetLook(value)
+    local db = DB()
+    if not db then return end
+    db.hubNew = value and true or false
+    Print(T(db.hubNew and "hub_look_on" or "hub_look_off"))
+    if hub then
+        Hub.ApplyLook(hub)
+        Hub.ApplySide(hub)
+        if hub:IsShown() then ApplyScale(Hub.Scale()); Hub.Refresh() end
+    end
+end
+
+function Hub.SetSize(w, h)
+    local db = DB()
+    if not db or type(w) ~= "number" or type(h) ~= "number" or w ~= w or h ~= h then return false end
+    db.hubW = math.floor(math.max(Hub.MinWidth(), math.min(Hub.SIZE_MAX_W, w)))
+    db.hubH = math.floor(math.max(500, math.min(Hub.SIZE_MAX_H, h)))
+    if hub then
+        Hub.ApplySide(hub)
+        if hub:IsShown() then ApplyScale(Hub.Scale()) end
+    end
+    return true
 end
 
 -- Estado de cada botão da lateral (3.45): aberta (dourada), desligada (apagada + "off") ou normal. Roda no Refresh e
@@ -2123,8 +2524,22 @@ function Hub.UpdateNav(frame)
         b.text:SetFontObject(on and "GameFontNormal" or "GameFontHighlight")
         off = off and not on -- a seção aberta nunca fica apagada (ela já mostra o "Ligar")
         if off then b.text:SetTextColor(0.55, 0.52, 0.45) elseif on then b.text:SetTextColor(1, 0.82, 0) else b.text:SetTextColor(1, 1, 1) end
-        if b.icon.SetDesaturated then b.icon:SetDesaturated(off) end
-        b.icon:SetAlpha(off and 0.6 or 1)
+        if Hub.New() then
+            local N = Kit.NEW
+            Kit.Icon(b.icon, section.key); b.icon:SetSize(16, 16)
+            if b.icon.SetDesaturated then b.icon:SetDesaturated(false) end
+            if on then Tint(b.icon, N.gold[1], N.gold[2], N.gold[3], 1)
+            elseif off then Tint(b.icon, 0.35, 0.33, 0.27, 1) else Tint(b.icon, 0.72, 0.61, 0.37, 1) end
+            b.icon:SetAlpha(1)
+            Fill(b.mark, N.pill[1], N.pill[2], N.pill[3], 1); Fill(b.edge, N.gold[1], N.gold[2], N.gold[3], 1)
+        else
+            if frame.farolLook then -- volta ao de sempre (só para quem ligou o visual novo nesta sessão)
+                b.icon:SetTexture(section.icon); b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); b.icon:SetSize(20, 20)
+                Tint(b.icon, 1, 1, 1, 1); Fill(b.mark, 0.45, 0.3, 0.08, 0.6); Fill(b.edge, 1, 0.82, 0, 1)
+            end
+            if b.icon.SetDesaturated then b.icon:SetDesaturated(off) end
+            b.icon:SetAlpha(off and 0.6 or 1)
+        end
         b.farolOff = off
         b.tag:SetText(T("hub_tag_off"))
         if off and not col then b.tag:Show() else b.tag:Hide() end
@@ -2220,6 +2635,17 @@ function Hub.StartResize(grip)
     local ok, x, y = pcall(GetCursorPosition)
     local eff = hub.GetEffectiveScale and hub:GetEffectiveScale() or 1
     if not ok or type(x) ~= "number" or type(y) ~= "number" or type(eff) ~= "number" or eff <= 0 then return end
+    if Hub.New() then -- 3.53: muda o tamanho da janela (não a escala); os cartões da Início se reorganizam
+        local w, h = Hub.Size()
+        resizing = { x = x, y = y, w = w, h = h, eff = eff }
+        grip:SetScript("OnUpdate", function()
+            if not resizing then return end
+            local okc, cx, cy = pcall(GetCursorPosition)
+            if not okc or type(cx) ~= "number" or type(cy) ~= "number" then return end
+            Hub.SetSize(resizing.w + (cx - resizing.x) / resizing.eff, resizing.h + (resizing.y - cy) / resizing.eff)
+        end)
+        return
+    end
     resizing = { x = x, y = y, scale = Hub.Scale(), w = WIDTH * eff, h = HEIGHT * eff }
     grip:SetScript("OnUpdate", function()
         if not resizing then return end
@@ -2251,6 +2677,15 @@ function Hub.HandleCommand(rest)
         else
             Print(T("hub_size_usage"))
         end
+        return
+    end
+    if word == "visual" or word == "look" then
+        local opt = string.lower(string.match(rest or "", "^%s*%a+%s+(%a+)") or "")
+        local value
+        if opt == "" then value = not (DB() and DB().hubNew == true) else value = SWITCH[opt] end
+        if value == nil then Print(T("hub_look_usage")) return end
+        Hub.SetLook(value)
+        if value and not Hub.Enabled() then Hub.SetEnabled(true) elseif Hub.Enabled() and not (hub and hub:IsShown()) then Hub.Open("home") end
         return
     end
     if word == "passos" or word == "start" then

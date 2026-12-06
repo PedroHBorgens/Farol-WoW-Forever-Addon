@@ -75,7 +75,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
 | `/farol diagnostico` | Mostra no seu próprio chat como o jogo respondeu (personagem, reino, ouro, último logout, eventos); só leitura |
-| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central |
+| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = visual novo (prévia) |
 | `/farol guardar`    | Itens guardados para depois: motivo, quando ficam úteis, lembretes (`[item]: motivo`, `lista`, `tirar N`, `desfazer`) |
 | `/farol notas`      | Bloco de notas da conta: até 10 anotações com caixinha de concluída (`nova Título`, `lista`, `desfazer`) |
 | `/farol tarefa`     | Lista de tarefas diárias e semanais (zera sozinha; `/farol tarefa add Nome`) |
@@ -674,6 +674,12 @@ clique, 3.44).
   "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
   botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
   cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
+- **Visual novo (prévia, 3.53, vem desligado):** interruptor "Visual novo (prévia)" no cabeçalho da Início, ou
+  `/farol central visual on|off`. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de
+  título e barras mais finas. A alça ◢ passa a mudar o tamanho da janela de verdade: a Início se arruma em 2, 3 ou 4
+  colunas, e o tamanho da letra ganha os botões − / +. Recolher a lateral mantém o tamanho da janela e alarga os
+  cartões. Por enquanto só a Início foi redesenhada; as outras telas ficam no visual de sempre e crescem com a
+  janela. Desligar volta tudo ao que era.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

@@ -70,6 +70,7 @@ return {
     { "3.52 diagnostics show Farol's memory (or -- when the game does not tell) and the working modules", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }):login()
         idle(H)
+        H.env.GetAddOnMemoryUsage, H.env.UpdateAddOnMemoryUsage = nil, nil -- jogo que não informa
         H.msgs = {}; H:slash("diagnostico")
         T.has(all(H), "Memória do Farol: -- · módulos trabalhando agora: 0")
         local updated = 0
@@ -87,7 +88,20 @@ return {
         H.env.GetAddOnMemoryUsage = function() error("blocked") end
         H.msgs = {}; H:slash("diagnostico"); T.has(all(H), "Memória do Farol: --")
         local E = Mock.new({ locale = "enUS" }):login(); idle(E)
+        E.env.GetAddOnMemoryUsage, E.env.UpdateAddOnMemoryUsage = nil, nil
         E.msgs = {}; E:slash("diagnostic"); T.has(E.strip(table.concat(E.msgs, "\n")), "Farol memory: -- · modules working now: 0")
+    end },
+
+    { "3.53 WoW Forever as it really answers: GetAddOnMemoryUsage exists, C_AddOns.GetAddOnMemoryUsage does not", function(T, Mock)
+        local was = Mock.REAL
+        Mock.REAL = true
+        local ok, err = pcall(function()
+            local H = Mock.new({ locale = "ptBR" }):login(); idle(H)
+            T.eq(type(H.env.GetAddOnMemoryUsage), "function"); T.eq(H.env.C_AddOns and H.env.C_AddOns.GetAddOnMemoryUsage, nil)
+            H.msgs = {}; H:slash("diagnostico"); T.has(all(H), "Memória do Farol: 1.5 MB")
+        end)
+        Mock.REAL = was
+        if not ok then error(err, 0) end
     end },
 
     { "3.52 the helpers ignore bad input and only count awake frames once", function(T, Mock)

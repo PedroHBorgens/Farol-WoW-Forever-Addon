@@ -228,6 +228,12 @@ function Mock.new(opts)
     -- Mock.REAL (passada "forever-real" do run.lua): como o WoW Forever responde de verdade — reino vazio ("") e
     -- sobrenome no 2º valor de UnitName("player"). Testes que fixam H.realm/H.playerName continuam valendo.
     if Mock.REAL then H.realm, H.surname = "", "Montes" end
+    -- Memória do addon (confirmado no WoW Forever com /run, 3.52): GetAddOnMemoryUsage existe (função) e
+    -- C_AddOns.GetAddOnMemoryUsage não (nil). No modo REAL o simulador responde igual.
+    if Mock.REAL then
+        env.UpdateAddOnMemoryUsage = function() end
+        env.GetAddOnMemoryUsage = function(name) return name == "Farol" and 1536.25 or 0 end
+    end
     env.UnitName = function(unit) if unit == "player" then return H.playerName, H.surname end return nil end
     env.GetRealmName = function() return H.realm end
     env.GetNormalizedRealmName = function() return H.realm end

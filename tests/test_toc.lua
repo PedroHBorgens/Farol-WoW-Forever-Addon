@@ -53,8 +53,8 @@ return {
         T.ok(read("Farol/Media/Farol.tga"), "icon file missing")
     end },
 
-    { "3.46 switch art: our own uncompressed 32-bit TGA files with power-of-two sizes", function(T)
-        for _, name in ipairs({ "ToggleTrack", "ToggleKnob" }) do
+    { "3.46/3.53 own art (switch, rounded frames, line icons): uncompressed 32-bit TGA files with power-of-two sizes", function(T)
+        for _, name in ipairs({ "ToggleTrack", "ToggleKnob", "Round", "RoundEdge", "Shadow", "Icons" }) do
             local file = io.open("Farol/Media/" .. name .. ".tga", "rb")
             T.ok(file, name .. " missing")
             if file then

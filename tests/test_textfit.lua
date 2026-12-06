@@ -280,6 +280,20 @@ local function Scenario(T, Mock, locale)
         for _, key in ipairs({ "home", "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "collapsed hub " .. key) end
         H.ns.Search.Open("missoes"); check(H, "FarolHub", "collapsed hub search")
         H:click(H.env.FarolHubCollapse); H.ns.Hub.Select("settings")
+        -- 3.53: visual novo — a Início em várias larguras (2, 3 e 4 colunas), recolhida, e as outras telas com zoom
+        H.ns.Hub.SetLook(true); H.ns.Hub.Select("home")
+        for _, size in ipairs({ { 1000, 682 }, { 760, 600 }, { 900, 700 }, { 1100, 700 }, { 1300, 760 }, { 1800, 1200 } }) do
+            H.ns.Hub.SetSize(size[1], size[2]); check(H, "FarolHub", "new look home " .. size[1] .. "x" .. size[2])
+        end
+        H:click(H.env.FarolHubCollapse)
+        for _, size in ipairs({ { 760, 600 }, { 1000, 682 }, { 1300, 760 } }) do
+            H.ns.Hub.SetSize(size[1], size[2]); check(H, "FarolHub", "new look collapsed home " .. size[1])
+        end
+        H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1300, 900)
+        H.ns.Hub.Select("chars"); check(H, "FarolHub", "new look chars (zoomed)")
+        H.ns.Hub.Select("tasks"); check(H, "FarolTasks", "new look tasks (zoomed)")
+        H.ns.Hub.Select("settings"); check(H, "FarolOptions", "new look settings (zoomed)")
+        H.ns.Hub.Select("home"); H.ns.Hub.SetSize(1000, 682); H.ns.Hub.SetLook(false); H.ns.Hub.Select("settings")
         -- Central vazia (instalação nova) e um personagem visto hoje
         local E = Mock.new({ locale = locale }); E:login({ hub = true })
         local n, r = E.ns.CurrentCharacter()
@@ -290,6 +304,9 @@ local function Scenario(T, Mock, locale)
         E:slash("central"); check(E, "FarolHub", "empty start (first opening of a new install)")
         T.ok(E.env.FarolHubNavstart.mark:IsShown(), "new install opens on Getting started")
         E.ns.Hub.Select("home"); check(E, "FarolHub", "empty home")
+        E.ns.Hub.SetLook(true)
+        for _, w in ipairs({ 760, 1000, 1300 }) do E.ns.Hub.SetSize(w, 682); check(E, "FarolHub", "new look empty home " .. w) end
+        E.ns.Hub.SetSize(1000, 682); E.ns.Hub.SetLook(false)
         E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
         E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
         E:slash("linha desligar")
@@ -373,6 +390,9 @@ local function Screens(T, Mock, locale)
         H.ns.Hub.Select("settings"); fits(H, "FarolHub", "Central 130% (Configurações)")
         H:click(H.env.FarolHubCollapse); fits(H, "FarolHub", "Central 130% recolhida")
         T.ok(H.env.FarolHub:GetWidth() < 1000, "collapsed hub is narrower"); H:click(H.env.FarolHubCollapse)
+        -- 3.53: visual novo no tamanho máximo também cabe (a escala diminui, o tamanho salvo fica)
+        H.ns.Hub.SetLook(true); H.ns.Hub.SetSize(1800, 1200); fits(H, "FarolHub", "Central visual novo 1800x1200")
+        T.eq(H.env.FarolDB.hubW, 1800, "the saved size stays"); H.ns.Hub.SetSize(1000, 682); H.ns.Hub.SetLook(false)
         H.env.FarolHub:Hide(); H:slash("central tamanho 70"); H:slash("central"); fits(H, "FarolHub", "Central 70%")
         T.ok(H.env.FarolHub:GetScale() <= 0.7 + 1e-9, "the hub never gets bigger than asked")
         H.env.FarolHub:Hide()

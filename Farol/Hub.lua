@@ -567,6 +567,7 @@ local function Card(parent, x, y, w, h, titleKey, section, rows, leftW)
     end
     card.title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     card.title:SetPoint("TOPLEFT", 12, -10)
+    card.title:SetJustifyH("LEFT") -- com largura (FitPair) o jogo centraliza o texto se não disser o lado (3.53.1)
     card.titleKey = titleKey
     card.line = card:CreateTexture(nil, "ARTWORK")
     card.line:SetPoint("TOPLEFT", 10, -26)

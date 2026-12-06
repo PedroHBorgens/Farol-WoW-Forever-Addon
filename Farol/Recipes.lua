@@ -733,10 +733,12 @@ local function CreateWindow()
     return frame
 end
 
+-- A caixa de busca não entra aqui (3.53.1): no jogo, esconder uma caixa de texto tira o foco dela, e a cada letra
+-- digitada o jogador tinha de clicar de novo na caixa. Ela só some com o registro desligado.
 local function HideAll(frame)
     for _, row in ipairs(frame.rows) do row:Hide() end
     for _, b in ipairs(frame.filters) do b:Hide() end
-    frame.search:Hide(); frame.offText:Hide(); frame.toggle:Hide(); frame.clear:Hide(); frame.tip:Hide()
+    frame.offText:Hide(); frame.toggle:Hide(); frame.clear:Hide(); frame.tip:Hide()
     local K = Kit()
     if K then K.ShowPanels(frame, false) end
 end
@@ -766,6 +768,7 @@ RefreshWindow = function()
     HideAll(frame)
     local top = frame.farolInHub and -10 or -44
     if not Recipes.Enabled() or not K then
+        frame.search:Hide()
         frame.offText:ClearAllPoints(); frame.offText:SetPoint("TOPLEFT", 30, top - 40); frame.offText:SetWidth(700)
         frame.offText:SetText(T("rc_off_text")); frame.offText:Show()
         if K then

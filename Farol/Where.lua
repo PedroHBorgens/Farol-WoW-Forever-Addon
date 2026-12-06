@@ -747,9 +747,10 @@ local function CreateWindow()
     return frame
 end
 
+-- A caixa de busca não entra aqui (3.53.1): no jogo, esconder uma caixa de texto tira o foco dela, e a cada letra
+-- digitada o jogador tinha de clicar de novo na caixa.
 local function HideAll(frame)
     for _, row in ipairs(frame.rows) do row:Hide() end
-    frame.search:Hide()
     for _, b in ipairs(frame.filters) do b:Hide() end
     frame.clear:Hide(); frame.tip:Hide()
     local K = Kit()

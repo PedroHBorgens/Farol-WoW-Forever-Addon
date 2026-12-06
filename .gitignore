@@ -17,3 +17,5 @@ assets/video/*.html
 assets/video/*.mp4
 assets/video/*.srt
 assets/video/preview_*.png
+assets/media/Icons.png
+__pycache__/

@@ -75,7 +75,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
 | `/farol diag`       | Shows in your own chat how the game answered (character, realm, gold, last logout, events); read-only |
-| `/farol hub`        | Farol hub (detailed style): every window in one panel with a side bar; `off` = simple style; `start` = Getting started; `size 70-130` = hub size |
+| `/farol hub`        | Farol hub (detailed style): every window in one panel with a side bar; `off` = simple style; `start` = Getting started; `size 70-130` = hub size; `visual on/off` = new look (preview) |
 | `/farol keep`       | Items kept for later: reason, when they become useful, reminders (`[item]: reason`, `list`, `remove N`, `undo`) |
 | `/farol notes`      | Account notepad: up to 10 notes with a done checkbox (`new Title`, `list`, `undo`) |
 | `/farol task`       | Daily and weekly task list (resets on its own; `/farol task add Name`) |
@@ -659,6 +659,11 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   Bar and clock, Language, Profile, Minimap and accessibility, Restore and delete). Profile is two buttons —
   "Account | This character" — with a line saying what it means; Language says what "Auto" picked; each Restore
   button says what it does, and the footer explains the option under the mouse.
+- **New look (preview, 3.53, off by default):** switch "New look (preview)" in the Home header, or `/farol hub visual
+  on|off`. Rounded window and cards with a soft shadow, line icons, cards with a title band and thinner bars. The ◢
+  grip then changes the window size itself: Home rearranges in 2, 3 or 4 columns, and the text size has its own
+  − / + buttons. Collapsing the sidebar keeps the window size and widens the cards. Only Home is redrawn for now; the
+  other screens keep the usual look and grow with the window. Turning it off brings everything back.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

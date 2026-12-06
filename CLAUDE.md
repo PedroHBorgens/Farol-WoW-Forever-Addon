@@ -338,6 +338,8 @@ Farol/
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
   Media/Farol.tga   ícone original (64×64)
   Media/Toggle*.tga  arte do interruptor da Central (3.46: trilho 64×32 e bolinha 32×32, brancas, pintadas por cor)
+  Media/Round*.tga, Shadow.tga, Icons.tga  visual novo (3.53): cantos arredondados, sombra e atlas de ícones de linha
+                    (gerados por assets/media/)
 tests/              suíte de testes em Lua 5.1 com simulador da API do WoW
 assets/             ícones, texto do CurseForge, imagens de divulgação (assets/curseforge/ + gerador), vídeo (assets/video/)
 .github/            workflow de testes (ações fixadas por SHA) e Dependabot
@@ -582,6 +584,23 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   minimapa só arrastando). O `/farol diagnostico` mostra a memória (`UpdateAddOnMemoryUsage` + `GetAddOnMemoryUsage`/
   `C_AddOns.GetAddOnMemoryUsage`, em `pcall`, validada). Módulo novo com relógio: use `ns.Wake`/`ns.Sleep`
   (`tests/test_light.lua` confere que tudo dorme após o login).
+- **Visual novo em prévia (3.53, aprovado pelo dono):** `db.hubNew` (desligado, regra 8) + `db.hubW`/`hubH` (tamanho da
+  Central no visual novo; validados 500–2400 × 500–1600). Interruptor só no cabeçalho da Início (`FarolHubHeadLook`,
+  rótulo `hub_look`; com ele ligado, `FarolHubTextSmaller`/`FarolHubTextBigger` + "Letra N%" = `db.hubScale`; em janela
+  estreita somem o rótulo e depois o "Letra N%", que continuam no tooltip) e `/farol central visual on|off`.
+  `Hub.SetLook` → `Hub.ApplyLook` (moldura/sombra/cabeçalho, criados só na 1ª vez que liga) + `Hub.ApplySide` →
+  `Hub.ApplySize` (tamanho da janela, faixas, área dos dados, páginas; refaz a Início e o cabeçalho). Visual de sempre =
+  geometria de antes, igualzinha. Visual novo: a alça muda `hubW/hubH` (`Hub.SetSize`, limites `Hub.MinWidth()` = lateral
+  + 2 cartões de 248 + 10, máx. 1800 × 1200; a altura nunca fica menor que `Hub.HomeNeed(colunas)` + 144); a Início
+  (`LayoutHome`, `Hub.HomeCols`: 4 colunas com ≥ 1022 px de dados, 3 com ≥ 764, senão 2; a última linha estica; a sessão
+  em 2 linhas com 2 colunas); recolher mantém a janela e alarga os cartões; as outras páginas/janelas encaixadas ainda
+  no visual de sempre, com zoom `Hub.Zoom` (0,6–1,4). Kit: `Kit.Round(frame, camada, arquivo, canto, fora, sub)` (9
+  partes de `Media/Round|RoundEdge|Shadow.tga`, `:Color`/`:Shown`), `Kit.Icon(tex, chave)` (atlas `Media/Icons.tga`
+  8 × 4, `Hub.ICON_CELLS`), `Kit.Look(cartão, on, ícone)` (faixa de título; desligado devolve o cartão ao de antes),
+  cores `Kit.NEW`. Arte gerada por `node assets/media/make_icons.js && python3 assets/media/make_media.py` (ícones SVG
+  próprios → TGA sem compressão; `test_toc` confere). Próximas versões convertem as outras telas.
+- **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
+  `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 
@@ -680,6 +699,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Correio (janela / seção da Central) | 34 |
 | Receitas (janela / seção da Central, linha "Sabe fazer") | 35 |
 | Central: lateral recolhida (e topo/rodapé de todas as telas da Central: 20–36) | 36 |
+| Visual novo da Central (prévia: cartões arredondados, Início em 2/3/4 colunas) | 37 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

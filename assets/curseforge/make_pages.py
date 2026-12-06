@@ -1284,4 +1284,6 @@ col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:2
 navs = _navs
 page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",
      "Recolha o menu: mais espaço para o que importa (só os ícones)", HCSS + TCSS + RPCSS + RCCSS + COLCSS)
+import sys; sys.path.insert(0, OUT)
+import make_newlook; make_newlook.build(page, logo) # 37 (3.53): visual novo em prévia
 print("pages ok")

@@ -116,6 +116,8 @@ local DEFAULTS = {
     keepTooltip = false,    -- itens guardados: linha "guardado" no tooltip do item (3.26, desligado)
     hub = false,            -- estilo detalhado: Central do Farol (3.27, desligado = estilo simples de sempre)
     hubScale = 1,           -- tamanho da Central (3.31): 0.7 a 1.3, proporcional
+    hubNew = false,         -- visual novo da Central, em prévia (Hub.lua, 3.53): regra 8, só o jogador liga
+    hubW = 1000, hubH = 682, -- tamanho da Central no visual novo (3.53): a janela muda de tamanho de verdade
     fontSize = 11,          -- tamanho do texto da barra (8 a 24)
     iconSize = 14,          -- tamanho dos ícones da barra e dos botões ao lado (10 a 32)
 }
@@ -1170,6 +1172,9 @@ local function SanitizeDB(saved)
     -- Aparência: números fora da faixa (ou NaN) voltam ao padrão.
     if clean.scale ~= clean.scale or clean.scale < 0.5 or clean.scale > 2 then clean.scale = DEFAULTS.scale end
     if clean.hubScale ~= clean.hubScale or clean.hubScale < 0.7 or clean.hubScale > 1.3 then clean.hubScale = DEFAULTS.hubScale end
+    if clean.hubW ~= clean.hubW or clean.hubW < 500 or clean.hubW > 2400 then clean.hubW = DEFAULTS.hubW end
+    if clean.hubH ~= clean.hubH or clean.hubH < 500 or clean.hubH > 1600 then clean.hubH = DEFAULTS.hubH end
+    clean.hubW, clean.hubH = math.floor(clean.hubW), math.floor(clean.hubH)
     if clean.bgAlpha ~= clean.bgAlpha or clean.bgAlpha < 0 or clean.bgAlpha > 1 then clean.bgAlpha = DEFAULTS.bgAlpha end
     -- Largura da barra: 0 (uma linha), 1 (uma coluna) ou de 2 a 4000 pixels.
     if clean.barWidth ~= clean.barWidth or clean.barWidth < 0 or clean.barWidth > 4000 then
@@ -2842,7 +2847,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false

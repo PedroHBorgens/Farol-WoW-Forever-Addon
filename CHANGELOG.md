@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.53.0 — New look (preview)
+- Optional new look for the hub, **off by default**: switch it on in the Home header ("New look (preview)") or with
+  `/farol hub visual on` (`off` goes back). Rounded window and cards with a soft shadow (Farol's own art), one style of
+  line icons in the sidebar and headers, cards with a title band (icon, title and a short note on the right) and
+  thinner bars.
+- With the new look, the ◢ grip changes the **window size** (wider/taller) instead of zooming: Home rearranges itself
+  in 2, 3 or 4 columns (the last row stretches, the session numbers go to 2 rows when narrow) and never gets smaller
+  than what it needs. The text size is now its own control (− "Text 100%" +) next to the switch. Double-click on the
+  grip goes back to the default size.
+- Collapsing the sidebar keeps the window size and gives the cards the extra room.
+- Only Home is redrawn in this version; the other screens keep the usual look and zoom with the window. Turning the
+  switch off brings everything back as it was.
+- `/farol diag` memory line: matches what WoW Forever really answers (`GetAddOnMemoryUsage`).
+
 ## 3.52.0 — Lighter Farol
 - Each module's per-frame clock now runs only while it has work scheduled (mailbox, recipes, reputations, item
   locations, search, combat log, timeline, dungeon runs) and sleeps the rest of the time; with everything at the

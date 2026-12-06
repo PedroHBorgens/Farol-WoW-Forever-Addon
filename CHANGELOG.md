@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.49.0 — Friendlier Warnings tab
+- Warnings tab inside the hub (approved by the owner): a **Quick choice** card where "Recommended only" ("turns on the
+  5 usual warnings and turns off the others · sound and fights don't change") and "Turn all off" ("no warning at all ·
+  the history stays") say what they do before the click.
+- "N of M on" on every card (gold when all are on); ammo and reagent limits on their own line, as a sentence ("warn
+  below 400 · critical 200"); "also in fights" next to each break, with one note instead of two; "Snooze by default"
+  instead of the quoted "Remind in" label; "Quests ready (in town or at an inn)".
+- One hint only: "5 of 17 warnings on" with a small bar, and below it what the warning under the mouse does (the long
+  grey paragraph is gone in the hub). Warnings work the same; the regular menu and the simple style don't change.
+- CurseForge image 25 updated.
+
 ## 3.48.0 — Friendlier settings
 - Settings inside the hub (approved by the owner, after a design and UX-copy review): tabs with icons ("Bar items",
   Warnings, Tools, General) in the hub's bronze buttons, the open tab in gold — no more red tabs.

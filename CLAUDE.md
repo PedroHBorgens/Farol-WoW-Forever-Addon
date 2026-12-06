@@ -557,6 +557,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   embaixo `set.info` com `opt_info_hub`); `gear.word` "configurar" só quando cabe. Botões das abas Ferramentas/Geral/
   Avisos com pele "normal", idioma escolhido "primary", `set.forget` "danger" (sem o ícone no texto). O menu de sempre
   e o painel do jogo não mudam (os testes contam controles por posição).
+- **Aba Avisos amigável (3.49, aprovado pelo dono):** só no `DetailSet` (Warnings.lua, conjunto da Central): cartão
+  "Escolha rápida" (`warn_quick`; `set.hubText.rec`/`off` = `warn_rec_desc` com o nº de `DEFAULTS` ligados em
+  `TOGGLE_KEYS`, `warn_off_desc`; `topHint` some), `warn_card_on` em cada cartão (dourado quando todos), limites com
+  `warn_limit_hub`/`warn_crit_hub`, "também em lutas" na linha da pausa (`warn_anywhere_hub`, x 642) + `hubText.breaknote`,
+  `warn_remind_hub`, `warn_questReady_hub`, rodapé `hubText.count` ("N de 17": `TOGGLE_KEYS` + `questValue`) + `Kit.Bar`
+  "wcount" e `set.info` com `warn_hint_hub`. Textos novos só com `_hub` (o menu de sempre tem rótulos curtos).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

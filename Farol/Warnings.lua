@@ -165,6 +165,14 @@ local STRINGS = {
         warn_recommended = "Só os recomendados",
         warn_all_off   = "Desligar todos",
         warn_top_hint  = "Só avisa o que estiver marcado.",
+        warn_quick     = "Escolha rápida", warn_quick_sub = "dá para marcar cada um embaixo",
+        warn_rec_desc  = "liga os %d avisos de sempre e desliga os outros · som e lutas não mudam",
+        warn_off_desc  = "nenhum aviso · o histórico fica",
+        warn_card_on   = "%d de %d ligados", warn_count_hub = "%d de %d avisos ligados",
+        warn_hint_hub  = "Passe o mouse num aviso para ver o que ele faz e quando aparece.",
+        warn_limit_hub = "avisar com menos de", warn_crit_hub = "· crítico",
+        warn_anywhere_hub = "também em lutas", warn_break_note = "sem \"também em lutas\", espera a luta ou a masmorra acabar",
+        warn_remind_hub = "Adiar por padrão:", warn_questReady_hub = "Missões prontas (cidade ou estalagem)",
         warn_set_recommended = "avisos: só os recomendados ligados (durabilidade, bolsas, talentos, graus e profissões).",
         warn_set_all_off = "avisos: todos desligados (ligue de novo na aba Avisos ou com \"Só os recomendados\").",
         warn_desc_durab = "avisa quando a peça mais gasta do equipamento fica abaixo da porcentagem escolhida.",
@@ -331,6 +339,14 @@ local STRINGS = {
         warn_recommended = "Recommended only",
         warn_all_off   = "Turn all off",
         warn_top_hint  = "Only ticked warnings are active.",
+        warn_quick     = "Quick choice", warn_quick_sub = "you can still tick each one below",
+        warn_rec_desc  = "turns on the %d usual warnings and turns off the others · sound and fights don't change",
+        warn_off_desc  = "no warning at all · the history stays",
+        warn_card_on   = "%d of %d on", warn_count_hub = "%d of %d warnings on",
+        warn_hint_hub  = "Hover a warning to see what it does and when it shows.",
+        warn_limit_hub = "warn below", warn_crit_hub = "· critical",
+        warn_anywhere_hub = "also in fights", warn_break_note = "without \"also in fights\", it waits until the fight or dungeon ends",
+        warn_remind_hub = "Snooze by default:", warn_questReady_hub = "Quests ready (in town or at an inn)",
         warn_set_recommended = "warnings: only the recommended ones are on (durability, bags, talents, ranks and professions).",
         warn_set_all_off = "warnings: all off (turn them on again in the Warnings tab or with \"Recommended only\").",
         warn_desc_durab = "warns when your most worn piece of gear drops below the chosen percentage.",
@@ -1836,7 +1852,7 @@ function Warnings.ShowInfo(set, key)
         local name = key == "anywhere" and T("warn_opt_anywhere") or T("warn_name_" .. key)
         set.info:SetText("|cffffd100" .. name .. ":|r " .. T("warn_desc_" .. key))
     else
-        set.info:SetText(ns.C.dim .. T("warn_hint") .. " " .. T("warn_hint_break") .. "|r")
+        set.info:SetText(ns.C.dim .. (set.detail and T("warn_hint_hub") or (T("warn_hint") .. " " .. T("warn_hint_break"))) .. "|r")
     end
 end
 
@@ -1895,33 +1911,82 @@ local function DetailSet(set)
         return panel
     end
     local function Put(region, x, y) region:ClearAllPoints(); region:SetPoint("TOPLEFT", x, y) end
-    local function Count(keys)
+    local function Text(key, x, y, w)
+        set.hubText = set.hubText or {}
+        local fs = set.hubText[key]
+        if not fs then
+            fs = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+            fs:SetJustifyH("LEFT"); fs:SetJustifyV("TOP")
+            set.hubText[key] = fs
+        end
+        fs:SetWidth(w); Put(fs, x, y); fs:Show()
+        return fs
+    end
+    -- 3.49 (aprovado pelo dono): "N de M ligados" (dourado quando todos)
+    local function Count(panel, keys)
         local settings, on = Settings(), 0
         for _, key in ipairs(keys) do if settings[key] then on = on + 1 end end
-        return string.format(T("warn_card_count"), on, #keys)
+        local text = string.format(T("warn_card_on"), on, #keys)
+        panel.sub:SetText(on == #keys and ("|cffffd100" .. text .. "|r") or text)
     end
-    Card("wtop", 8, -2, 754, 34)
-    Put(set.recommended, 18, -8)
-    local gear = Card("wgear", 8, -42, 372, 184, T("warn_sec_gear"), set.gearHeader)
-    gear.sub:SetText(Count({ "durab", "bags", "ammo", "reag" }))
-    Put(set.durab, 18, -68); Put(set.bags, 18, -93)
-    Put(set.ammo, 18, -118); Put(set.ammoYellowLabel, 48, -146)
-    Put(set.reag, 18, -168); Put(set.reagYellowLabel, 48, -196)
-    local char = Card("wchar", 8, -234, 372, 152, T("warn_sec_char"), set.charHeader)
-    char.sub:SetText(Count({ "talents", "ranks", "prof", "restFull", "goals" }))
-    Put(set.talents, 18, -260); Put(set.ranks, 18, -285); Put(set.prof, 18, -310)
-    Put(set.restFull, 18, -335); Put(set.goals, 18, -360)
-    local quests = Card("wquest", 390, -42, 372, 184, T("warn_sec_quests"), set.questHeader)
-    quests.sub:SetText(Count({ "questFull", "questReady", "hearthReady", "tasks", "questValue", "questLevel" }))
-    Put(set.questFull, 400, -68); Put(set.questReady, 400, -93); Put(set.hearthReady, 400, -118)
-    Put(set.tasks, 400, -143); Put(set.questValue, 400, -168); Put(set.questLevel, 400, -193)
-    local breaks = Card("wbreak", 390, -234, 372, 152, T("warn_sec_breaks"), set.breaksHeader)
-    breaks.sub:SetText(Count(BREAK_KEYS))
-    Put(set.pause, 400, -260); Put(set.pauseAnywhere, 422, -284)
-    Put(set.water, 400, -314); Put(set.waterAnywhere, 422, -338)
-    Card("whow", 8, -394, 754, 40, "", set.howHeader)
-    Put(set.sound, 18, -402); Put(set.remindLabel, 200, -410); Put(set.test, 486, -404)
-    Put(set.info, 16, -442); set.info:SetWidth(740)
+    -- Escolha rápida: cada botão diz o que faz antes do clique
+    local quick = Card("wtop", 8, -2, 754, 64, T("warn_quick"))
+    quick.title:SetFontObject("GameFontNormal"); quick.sub:SetText(T("warn_quick_sub"))
+    set.topHint:Hide()
+    local usual = 0
+    for _, key in ipairs(TOGGLE_KEYS) do if DEFAULTS[key] then usual = usual + 1 end end
+    set.recommended:SetWidth(170); Put(set.recommended, 20, -30)
+    Text("rec", 198, -30, 180):SetText(string.format(T("warn_rec_desc"), usual))
+    set.allOff:ClearAllPoints(); set.allOff:SetWidth(150); set.allOff:SetPoint("TOPLEFT", 400, -30)
+    Text("off", 558, -33, 196):SetText(T("warn_off_desc"))
+    -- Equipamento e bolsas: os limites de munição e reagentes numa linha própria, que se lê como frase
+    local gear = Card("wgear", 8, -72, 372, 174, T("warn_sec_gear"), set.gearHeader)
+    Count(gear, { "durab", "bags", "ammo", "reag" })
+    Put(set.durab, 18, -98); Put(set.bags, 18, -122)
+    Put(set.ammo, 18, -146); Put(set.ammoYellowLabel, 46, -175)
+    Put(set.reag, 18, -194); Put(set.reagYellowLabel, 46, -223)
+    for _, kind in ipairs({ "ammo", "reag" }) do
+        set[kind .. "YellowLabel"]:SetText(T("warn_limit_hub")); set[kind .. "RedLabel"]:SetText(T("warn_crit_hub"))
+        set[kind .. "RedLabel"]:ClearAllPoints(); set[kind .. "RedLabel"]:SetPoint("LEFT", set[kind .. "YellowBox"], "RIGHT", 8, 0)
+    end
+    local quests = Card("wquest", 390, -72, 372, 174, T("warn_sec_quests"), set.questHeader)
+    Count(quests, { "questFull", "questReady", "hearthReady", "tasks", "questValue", "questLevel" })
+    Put(set.questFull, 400, -98); Put(set.questReady, 400, -122); Put(set.hearthReady, 400, -146)
+    Put(set.tasks, 400, -170); Put(set.questValue, 400, -194); Put(set.questLevel, 400, -218)
+    set.questReady.label:SetText(T("warn_questReady_hub"))
+    local char = Card("wchar", 8, -252, 372, 150, T("warn_sec_char"), set.charHeader)
+    Count(char, { "talents", "ranks", "prof", "restFull", "goals" })
+    Put(set.talents, 18, -278); Put(set.ranks, 18, -302); Put(set.prof, 18, -326)
+    Put(set.restFull, 18, -350); Put(set.goals, 18, -374)
+    -- Pausas: "também em lutas" na mesma linha de cada uma e uma nota só
+    local breaks = Card("wbreak", 390, -252, 372, 150, T("warn_sec_breaks"), set.breaksHeader)
+    Count(breaks, BREAK_KEYS)
+    Put(set.pause, 400, -278); Put(set.water, 400, -306)
+    Put(set.pauseAnywhere, 642, -278); Put(set.waterAnywhere, 642, -306)
+    for _, key in ipairs(BREAK_KEYS) do
+        local any = set[key .. "Anywhere"]
+        any.label:SetText(T("warn_anywhere_hub")); any.label:SetFontObject("GameFontHighlightSmall")
+    end
+    Text("breaknote", 404, -340, 348):SetText(T("warn_break_note"))
+    -- Como avisar: som, "Adiar por padrão", Testar e Histórico à direita
+    Card("whow", 8, -408, 754, 36, "", set.howHeader)
+    Put(set.sound, 18, -414)
+    set.remindLabel:SetText(T("warn_remind_hub")); Put(set.remindLabel, 200, -421)
+    set.test:SetWidth(120); Put(set.test, 506, -415)
+    set.history:SetWidth(120)
+    -- Rodapé: "N de M avisos ligados" + barrinha; embaixo, a dica (ou o aviso sob o mouse)
+    Card("wfoot", 8, -450, 754, 56)
+    local settings, on, all = Settings(), 0, 0
+    for _, key in ipairs(TOGGLE_KEYS) do all = all + 1; if settings[key] then on = on + 1 end end
+    all = all + 1; if settings.questValue then on = on + 1 end
+    local count = Text("count", 20, -461, 200)
+    count:SetFontObject("GameFontHighlight"); count:SetTextColor(1, 1, 1)
+    count:SetText(string.format(T("warn_count_hub"), on, all))
+    local cw = tonumber(count:GetStringWidth()) or 200
+    if cw ~= cw or cw > 200 then cw = 200 end
+    Kit.SetBar(Kit.Bar(page, "wcount"), 30 + cw, -466, 120, all > 0 and on / all or 0, true)
+    Put(set.info, 20, -484); set.info:SetWidth(730)
+    Warnings.ShowInfo(set, set.infoKey)
     for _, button in ipairs({ set.recommended, set.allOff, set.test, set.history }) do Kit.Skin(button, "normal") end -- 3.48
 end
 Warnings.DetailSet = DetailSet

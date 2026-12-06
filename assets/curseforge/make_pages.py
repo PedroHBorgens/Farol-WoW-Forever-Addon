@@ -822,13 +822,35 @@ set_bar = ('<div class="hmain" style="display:block">' + tabs8("Bar items")
   + card8("Time and social", 0, 8, [ck8(0, "Clock", True), ck8(0, "Resets"), ck8(0, "Tasks", True), ck8(0, "Notes", True), ck8(0, "Session time"), ck8(0, "Dungeon run", True), ck8(0, "Friends online"), ck8(0, "Guild online")])
   + '</div><div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">13</b> of 31 items on the bar</span><span class="bar2"><i style="width:42%"></i></span>'
   '<span class="dim" style="font-size:11px">hover an item to see what it shows</span><span style="margin-left:auto" class="k6n">Appearance…</span><span class="k6n">Order…</span></div></div>')
+W9CSS = """
+.nb{display:inline-block;border:1px solid #8a6a2e;border-radius:3px;background:#0c0a07;color:#fff;font-size:11.5px;padding:0 5px;margin:0 3px;min-width:22px;text-align:center}
+.sub{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#a89a78;margin:-1px 0 4px 22px}
+.inl{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;color:#a89a78}.inl .box{width:12px;height:12px;font-size:9px}
+.k6n.dd::after{content:" ▾"}
+"""
+def n(v): return f'<span class="nb">{v}</span>'
+def row(on, t, extra=""):
+    return f'<div class="ck3{"" if on else " off"}"><span class="box">{"✓" if on else ""}</span><span>{t}</span>{extra}</div>'
+def inl(on, t="also in fights"): return f'<span class="inl"><span class="box">{"✓" if on else ""}</span>{t}</span>'
 set_warn = ('<div class="hmain" style="display:block">' + tabs8("Warnings")
-    + '<div class="hpan" style="display:flex;gap:6px;align-items:center"><span class="k6n">Recommended only</span><span class="k6n">Turn all off</span><span class="dim" style="font-size:11px">only warns about what is ticked</span></div><div class="g2">'
-    + sgrp("Gear and bags", "3 of 4", [sck(1, "Durability below", extra='<span class="nb">20</span>%'), sck(1, "Bags with", extra='<span class="nb">2</span>free slots'), sck(0, "Ammo running low"), sck(0, "Reagents running low")])
-    + sgrp("Quests and travel", "0 of 6", [sck(0, "Quest log from", extra='<span class="nb">19</span>quests'), sck(0, "Quests ready"), sck(0, "Hearthstone ready"), sck(0, "Daily tasks left")])
-    + sgrp("Character", "3 of 5", [sck(1, "Unspent talent points"), sck(1, "Old spell ranks"), sck(1, "Profession at its limit"), sck(0, "Other character rested")])
-    + sgrp("Breaks", "0 of 2", [sck(0, "Break every", extra='<span class="nb">120</span>min'), sck(0, "Water every", extra='<span class="nb">45</span>min')])
-    + '</div><div class="hpan" style="margin-top:6px;display:flex;gap:8px;align-items:center">' + sck(1, "Play a sound") + '<span class="btn">30 min</span><span class="k6n">Test warning</span><span class="k6n">History...</span></div></div>')
+  + '<div class="hpan" style="margin:0 0 6px"><h4>Quick choice<small>you can still tick each one below</small></h4><div class="pk" style="grid-template-columns:1fr 1fr">'
+  '<div><b>Recommended only</b><span>turns on the 5 usual warnings and turns off the others · sound and fights don\'t change</span></div>'
+  '<div><b>Turn all off</b><span>no warning at all · the history stays</span></div></div></div>'
+  '<div class="g2">'
+  + card8("Gear and bags", 3, 4, [row(1, "Durability below" + n(20) + "%"), row(1, "Bags with" + n(3) + "free slots or fewer"),
+      row(0, "Ammo running low"), '<div class="sub">warn below' + n(400) + '· critical' + n(200) + '</div>',
+      row(1, "Reagents running low"), '<div class="sub">warn below' + n(10) + '· critical' + n(5) + '</div>'])
+  + card8("Quests and travel", 2, 6, [row(0, "Quest log from" + n(19) + "quests"), row(0, "Quests ready (in town or at an inn)"), row(1, "Hearthstone ready"),
+      row(1, "Daily tasks left (1 h before the reset)"), row(0, "XP and gold of ready quests"), row(0, "Ready quests that level you up")])
+  + card8("Character", 3, 5, [row(1, "Unspent talent points"), row(1, "Old spell ranks on your bars"), row(1, "Profession at its training limit"),
+      row(0, "Another character fully rested"), row(0, "Goal reached (gold, level or farm)")])
+  + card8("Breaks", 0, 2, [row(0, "Break every" + n(120) + "min", inl(0)), row(0, "Water every" + n(45) + "min", inl(0)),
+      '<div class="dim" style="font-size:11px;margin-top:6px">without “also in fights”, it waits until the fight or dungeon ends</div>'])
+  + '</div><div class="hpan" style="margin:6px 0 0;display:flex;align-items:center;gap:10px">' + row(1, "Play a sound")
+  + '<span style="font-size:12.5px;margin-left:10px">Snooze by default</span><span class="k6n dd">15 min</span>'
+  '<span style="margin-left:auto" class="k6n">Test warning</span><span class="k6n">History…</span></div>'
+  '<div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">8</b> of 17 warnings on</span><span class="bar2"><i style="width:47%"></i></span>'
+  '<span class="dim" style="font-size:11px">hover a warning to see what it does and when it shows</span></div></div>')
 set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + '<div class="g2">'
     + sgrp("Language", "", ['<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>'])
     + sgrp("Profiles", "advanced", ['<div style="display:flex;gap:5px;align-items:center">Profile: <span class="btn">Account ▾</span><span class="btn">Copy from...</span></div>'])
@@ -839,7 +861,7 @@ set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + '<di
     + '</div></div>')
 page("farol-25-hub-settings", '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:64px">'
      f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>{hub_small("Settings", set_gen)}</div>',
-     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS)
+     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS)
 # 26. Warning and alarm popups in the hub look (3.33)
 POPCSS = """.pop{position:relative;width:440px;border:2px solid #7a5f2a;border-radius:8px;background:linear-gradient(#1c170f,#100d09);box-shadow:0 0 0 2px #000,0 10px 30px #000a;font:13px/1.35 'DejaVu Sans';color:#e8e2d0}
 .ptop{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:6px 6px 0 0}

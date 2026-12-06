@@ -675,7 +675,7 @@ return {
         H:click(d.tabs.general)
         T.eq(d.langs[H.env.FarolDB.lang].farolSkin, "primary"); T.eq(d.forget.farolSkin, "danger")
         T.eq(d.reset.farolSkin, "normal"); T.eq(H:text(d.forget), "Esquecer personagens")
-        T.eq(d.tools[1].farolSkin, "normal"); T.eq(d.warnings.recommended.farolSkin, "normal")
+        T.ok(not d.tools[1]:IsShown()); T.eq(d.warnings.recommended.farolSkin, "normal")
         -- o menu de sempre (fora da Central) não muda
         T.eq(simple.tabs.bar.farolSkin, nil); T.eq(simple.appearance.farolSkin, nil); T.eq(simple.forget.farolSkin, nil)
         T.eq(H:text(simple.tabs.bar), "Barra")
@@ -717,5 +717,46 @@ return {
         E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.warnings)
         local ew = E.env.FarolOptions.detailControls.warnings
         T.eq(E:text(ew.remindLabel), "Snooze by default:"); T.eq(E:text(ew.hubText.count), "5 of 17 warnings on")
+    end },
+    { "3.50 friendlier tools tab: sidebar groups, icon, live state, off sections dimmed, rows open the section", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
+        H:slash("central"); H.ns.Hub.Select("settings")
+        local W = H.env.FarolOptions
+        local d = W.detailControls
+        H:click(d.tabs.tools)
+        local p, rows = d.pages.tools.farolPanels, d.toolRows
+        T.eq(H:text(p.tgrp1.title), "Personagens"); T.eq(H:text(p.tgrp1.sub), "páginas e registros")
+        T.eq(H:text(p.tgrp4.title), "Dia a dia")
+        -- uma linha por seção da lateral (fora Início, Primeiros passos e Configurações)
+        local n = 0
+        for _ in pairs(rows) do n = n + 1 end
+        T.eq(n, 17); T.eq(rows.home, nil); T.eq(rows.settings, nil)
+        T.eq(H:text(rows.warnings.name), "Histórico de avisos"); T.eq(H:text(rows.chars.name), "Personagens")
+        T.ok(rows.tasks.icon._texture ~= nil or rows.tasks.icon.GetTexture ~= nil)
+        -- estado de agora (o mesmo do cabeçalho) e funções desligadas apagadas
+        T.has(H:text(rows.tasks.state), "diárias"); T.ok(not rows.tasks.farolOff)
+        T.ok(rows.timeline.farolOff); T.eq(H:text(rows.timeline.state), "desligado · clique para ligar")
+        T.ok(rows.mail.farolOff and rows.reps.farolOff and rows.combat.farolOff)
+        -- os botões de sempre ficam escondidos na Central; o "Resumo agora" está em Geral > Atalhos
+        for _, button in ipairs(d.tools) do T.ok(not button:IsShown()) end
+        T.has(H:text(d.toolNote), "Geral > Atalhos"); T.eq(H:text(d.toolHint), "Clique numa ferramenta para abrir a seção.")
+        -- passar o mouse explica a ferramenta no rodapé
+        rows.notes._scripts.OnEnter(rows.notes); T.has(H:text(d.toolInfo), "Anotações:")
+        rows.notes._scripts.OnLeave(rows.notes); T.has(H:text(d.toolInfo), "Passe o mouse numa ferramenta")
+        -- clicar abre a seção (desligada abre a tela com o "Ligar")
+        rows.timeline._scripts.OnClick(rows.timeline); T.eq(H.ns.Hub.Current(), "timeline")
+        H.ns.Hub.Select("settings"); H:click(d.tabs.tools)
+        rows.tasks._scripts.OnClick(rows.tasks); T.eq(H.ns.Hub.Current(), "tasks")
+        -- ligar o registro tira o "apagado"
+        H.ns.Timeline.SetEnabled(true); H.ns.Hub.Select("settings"); H:click(d.tabs.tools)
+        T.ok(not rows.timeline.farolOff); T.has(H:text(rows.timeline.state), "dia")
+        -- o menu de sempre (fora da Central) não muda
+        for _, button in ipairs(W.controls.tools) do T.ok(button.desc ~= nil) end
+        T.eq(W.controls.toolRows, nil)
+        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
+        E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.tools)
+        local ed = E.env.FarolOptions.detailControls
+        T.eq(E:text(ed.toolRows.warnings.name), "Warnings history"); T.eq(E:text(ed.toolRows.mail.state), "off · click to turn on")
+        T.eq(E:text(ed.pages.tools.farolPanels.tgrp2.sub), "goals and what you did")
     end },
 }

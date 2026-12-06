@@ -666,6 +666,10 @@ clique, 3.44).
   de 400 · crítico 200"), cada pausa tem "também em lutas" na mesma linha, "Adiar por padrão" substitui o rótulo
   antigo e uma dica só no rodapé ("5 de 17 avisos ligados") substitui o parágrafo longo — passe o mouse num aviso para
   ver o que ele faz.
+- **Aba Ferramentas mais amigável (3.50):** na Central, as ferramentas vêm nos mesmos grupos da lateral (Personagens,
+  Progresso, Itens, Dia a dia), cada uma com o ícone e o que tem agora ("diárias 2 de 3 · semanais 0 de 2",
+  "4 guardados · prontos: 1"). Funções desligadas ficam apagadas com "desligado · clique para ligar" e abrem a tela com
+  o botão Ligar. "Resumo agora" fica em Geral › Atalhos.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.50.0 — Friendlier Tools tab
+- Tools tab inside the hub (approved by the owner): the tools come in the sidebar groups (Characters, Progress, Items,
+  Day to day), each row with the section icon, its name and what it has right now (the same text as the section
+  header, e.g. "daily 2 of 3 · weekly 0 of 2"). The whole row opens the section.
+- Characters and Professions are listed too; features turned off are dimmed with "off · click to turn on" and open
+  the screen with the Turn on button; hovering a tool explains it in the footer.
+- "Summary now" is no longer in this tab (it is in General › Shortcuts). The regular menu and the game panel don't
+  change.
+- CurseForge image 25 updated (now with the Tools tab).
+
 ## 3.49.0 — Friendlier Warnings tab
 - Warnings tab inside the hub (approved by the owner): a **Quick choice** card where "Recommended only" ("turns on the
   5 usual warnings and turns off the others · sound and fights don't change") and "Turn all off" ("no warning at all ·

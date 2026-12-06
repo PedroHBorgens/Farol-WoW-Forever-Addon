@@ -651,6 +651,10 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
   each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the
   bottom ("5 of 17 warnings on") replaces the long paragraph — hover a warning to see what it does.
+- **Friendlier Tools tab (3.50):** in the hub, the tools come in the same groups as the sidebar (Characters,
+  Progress, Items, Day to day), each with its icon and what it has right now ("daily 2 of 3 · weekly 0 of 2",
+  "4 kept · ready: 1"). Features turned off are dimmed with "off · click to turn on" and open the screen with the
+  Turn on button. "Summary now" lives in General › Shortcuts.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

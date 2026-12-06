@@ -563,6 +563,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `warn_limit_hub`/`warn_crit_hub`, "também em lutas" na linha da pausa (`warn_anywhere_hub`, x 642) + `hubText.breaknote`,
   `warn_remind_hub`, `warn_questReady_hub`, rodapé `hubText.count` ("N de 17": `TOGGLE_KEYS` + `questValue`) + `Kit.Bar`
   "wcount" e `set.info` com `warn_hint_hub`. Textos novos só com `_hub` (o menu de sempre tem rótulos curtos).
+- **Aba Ferramentas amigável (3.50, aprovado pelo dono):** só no conjunto da Central: `Profiles.DetailTools` esconde os
+  `set.tools` e monta `set.toolRows[seção]` (botão de linha inteira: ícone de `Hub.SECTIONS`, `hub_<seção>` — Avisos =
+  `tool_hub_warnings` —, estado de `Hub.HEAD_STATE` em `pcall`) nos grupos de `Hub.NAV_GROUPS` (cartões `tgrp1..4`,
+  subtítulos `tools_sub_*`); `Hub.IsOff` = apagada (`farolOff`, `tools_off_hub`); clique = `Hub.Select`; mouse = descrição
+  (`Profiles.ToolDesc`: `tool_<x>_desc` ou `tool_hub_<seção>_desc`) em `set.toolInfo`. Seção nova na lateral aparece aqui
+  sozinha (precisa de `tool_*_desc` ou `tool_hub_*_desc`).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

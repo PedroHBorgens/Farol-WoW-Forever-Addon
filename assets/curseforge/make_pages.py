@@ -859,9 +859,28 @@ set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + '<di
     + sgrp("Minimap and accessibility", "", [sck(1, "Minimap button"), sck(0, "Lock the minimap button"), sck(0, "Colorblind colors")])
     + sgrp("⚠ Restore and delete", "asks for a 2nd click", ['<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="k6n">Default position</span><span class="k6n">Reset session</span><span class="k6d">⚠ Forget characters</span></div>'], "red")
     + '</div></div>')
+# 3.50: aba Ferramentas em grupos (os da lateral), ícone, estado de agora; desligadas apagadas
+T50CSS = """
+.tl{display:flex;align-items:center;gap:8px;border:1px solid #6e5b2e;border-radius:4px;background:linear-gradient(#2a2214,#1a150c);padding:2px 8px;margin:5px 0;height:30px}
+.tl i{font-style:normal;font-family:'Noto Color Emoji';font-size:16px;width:20px;text-align:center}.tl b{display:block;color:#ffd75a;font-size:12.5px;line-height:1.2}
+.tl span{display:block;font-size:10.5px;color:#a89a78;line-height:1.2}
+.tl.off i{filter:grayscale(1);opacity:.55}.tl.off b{color:#9a9282}.tl.off span{color:#7d7464}
+"""
+def tl50(e, name, st, off=False):
+    if off: return f'<div class="tl off"><i>{e}</i><div><b>{name}</b><span>off · click to turn on</span></div></div>'
+    return f'<div class="tl"><i>{e}</i><div><b>{name}</b><span>{st}</span></div></div>'
+def grp50(title, sub, rows): return f'<div class="hpan" style="margin:0"><h4>{title}<small>{sub}</small></h4>' + "".join(rows) + '</div>'
+set_tools = ('<div class="hmain" style="display:block">' + tabs8("Tools") + '<div class="g2">'
+  + grp50("Characters", "pages and records", [tl50("👥","Characters","4 on this realm"), tl50("⚒️","Professions","3 professions"), tl50("📖","Recipes","64 recipes · 5 characters"), tl50("🎖️","Reputations","",True), tl50("📈","Timeline","",True)])
+  + grp50("Progress", "goals and what you did", [tl50("🎯","Goals","gold, level and item goals"), tl50("📜","Quests","146 recorded"), tl50("🗝️","Dungeons","10 runs saved"), tl50("⚔️","Combat","",True)])
+  + grp50("Items", "where things are", [tl50("🔍","Where is the item","3 characters noted"), tl50("📦","Kept items","4 kept · ready: 1"), tl50("👜","Loot","38 in the history"), tl50("✉️","Mail","",True)])
+  + grp50("Day to day", "today and reminders", [tl50("📋","Tasks","daily 2 of 3 · weekly 0 of 2"), tl50("📒","Notes","pending 2 of 3"), tl50("⏰","Alarms","next 07:30 (in 9h 12m)"), tl50("🔔","Warnings history","7 in the history")])
+  + '</div><div class="foot2"><span style="font-size:12.5px">Click a tool to open its section</span>'
+  '<span class="dim" style="font-size:11px;margin-left:auto">"Summary now" is in General &gt; Shortcuts</span></div></div>')
 page("farol-25-hub-settings", '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:64px">'
-     f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>{hub_small("Settings", set_gen)}</div>',
-     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS)
+     f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>'
+     f'<div style="display:flex;gap:20px">{hub_small("Settings", set_tools)}{hub_small("Settings", set_gen)}</div></div>',
+     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS + T50CSS)
 # 26. Warning and alarm popups in the hub look (3.33)
 POPCSS = """.pop{position:relative;width:440px;border:2px solid #7a5f2a;border-radius:8px;background:linear-gradient(#1c170f,#100d09);box-shadow:0 0 0 2px #000,0 10px 30px #000a;font:13px/1.35 'DejaVu Sans';color:#e8e2d0}
 .ptop{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:6px 6px 0 0}

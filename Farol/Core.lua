@@ -460,6 +460,14 @@ local STRINGS = {
         opt_shown_hub = "Mostrar esta barra", opt_locked_hub = "Travar no lugar",
         opt_card_on  = "%d de %d ligados", opt_count_hub = "%d de %d itens na barra",
         opt_info_hub = "Passe o mouse num item para ver o que ele mostra.", opt_gear_word = "configurar",
+        tools_sub_chars = "páginas e registros", tools_sub_progress = "metas e o que você fez",
+        tools_sub_items = "onde as coisas estão", tools_sub_day = "hoje e lembretes",
+        tools_hint_hub = "Clique numa ferramenta para abrir a seção.",
+        tools_summary_hub = "\"Resumo agora\" fica em Geral > Atalhos",
+        tools_info_hub = "Passe o mouse numa ferramenta para ver o que ela faz.",
+        tools_off_hub = "desligado · clique para ligar", tool_hub_warnings = "Histórico de avisos",
+        tool_hub_chars_desc = "ouro, nível e descanso de cada personagem",
+        tool_hub_profs_desc = "nível de cada profissão e o que falta treinar",
         pk_short_basic = "FPS, ouro, durabilidade", pk_short_leveling = "XP por hora e missões",
         pk_short_farm = "ouro por hora, lixo e farm", pk_short_dungeon = "corrida, resets, munição",
         opt_hint_count_short = "%d de %d itens na barra · passe o mouse num item para ver o que ele mostra",
@@ -831,6 +839,14 @@ local STRINGS = {
         opt_shown_hub = "Show this bar", opt_locked_hub = "Lock in place",
         opt_card_on  = "%d of %d on", opt_count_hub = "%d of %d items on the bar",
         opt_info_hub = "Hover an item to see what it shows.", opt_gear_word = "set up",
+        tools_sub_chars = "pages and records", tools_sub_progress = "goals and what you did",
+        tools_sub_items = "where things are", tools_sub_day = "today and reminders",
+        tools_hint_hub = "Click a tool to open its section.",
+        tools_summary_hub = "\"Summary now\" is in General > Shortcuts",
+        tools_info_hub = "Hover a tool to see what it does.",
+        tools_off_hub = "off · click to turn on", tool_hub_warnings = "Warnings history",
+        tool_hub_chars_desc = "gold, level and rest of each character",
+        tool_hub_profs_desc = "level of each profession and what's left to train",
         pk_short_basic = "FPS, gold, durability", pk_short_leveling = "XP per hour, quests",
         pk_short_farm = "gold per hour, junk, farm", pk_short_dungeon = "run, resets, ammo",
         opt_hint_count_short = "%d of %d items on the bar · hover an item to see what it shows",
@@ -2770,7 +2786,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4504,15 +4520,12 @@ function Profiles.DetailLayout(set)
     set.order:SetWidth(120); Put(set.order, 636, -457); skin(set.order, "normal")
     Put(set.info, 20, -484); set.info:SetWidth(730)
     Profiles.ShowInfo(set, set.infoKey)
-    -- Ferramentas: um cartão por janela (2 colunas)
+    -- Ferramentas (3.50, aprovado pelo dono): os grupos da lateral da Central, cada ferramenta com o ícone, o nome e o
+    -- estado de agora (o mesmo do cabeçalho da seção); funções desligadas ficam apagadas e abrem a tela com o "Ligar".
+    -- Os botões de sempre (set.tools) ficam escondidos; "Resumo agora" está no cartão Atalhos da aba Geral.
     page = set.pages.tools
-    for i, button in ipairs(set.tools) do
-        local x, y = 8 + ((i - 1) % 2) * 381, -2 - math.floor((i - 1) / 2) * 52
-        Card(page, "tool" .. i, x, y, 373, 46)
-        button:SetWidth(164); Put(button, x + 10, y - 12)
-        button.desc:SetWidth(180); button.desc:SetJustifyH("LEFT")
-        skin(button, "normal")
-    end
+    for _, button in ipairs(set.tools) do button:Hide(); button.desc:Hide() end
+    Profiles.DetailTools(set, page, Card, Put)
     -- Geral: 2 colunas de cartões; "Restaurar e apagar" num cartão avermelhado à parte
     page = set.pages.general
     for _, header in ipairs({ set.langHeader, set.chatHeader, set.barHeader, set.accessHeader, set.profileHeader, set.restoreHeader }) do
@@ -4559,6 +4572,94 @@ function Profiles.DetailLayout(set)
         set.warnings.detail = true
         ns.Warnings.DetailSet(set.warnings)
     end
+end
+
+-- Aba Ferramentas da Central (3.50): uma linha clicável por seção, nos grupos de Hub.NAV_GROUPS.
+Profiles.TOOL_DESC = { alarms = "alarms", tasks = "tasks", notes = "notes", goals = "goals", runs = "runs",
+    quests = "qdone", loot = "loot", warnings = "history", keep = "keep", combat = "combat", timeline = "timeline",
+    where = "where", reps = "rep", mail = "mail", recipes = "recipes" }
+Profiles.TOOL_SUB = { hub_grp_chars = "tools_sub_chars", hub_grp_progress = "tools_sub_progress",
+    hub_grp_items = "tools_sub_items", hub_grp_day = "tools_sub_day" }
+
+function Profiles.ToolDesc(key)
+    local tool = Profiles.TOOL_DESC[key]
+    return T(tool and ("tool_" .. tool .. "_desc") or ("tool_hub_" .. key .. "_desc"))
+end
+
+function Profiles.ToolRow(set, page, key)
+    set.toolRows = set.toolRows or {}
+    local row = set.toolRows[key]
+    if row then return row end
+    row = CreateFrame("Button", nil, page)
+    row:SetSize(352, 34)
+    row.bg = row:CreateTexture(nil, "BACKGROUND"); row.bg:SetAllPoints(); Profiles.Fill(row.bg, 0.15, 0.12, 0.07, 0.95)
+    row.edges = {}
+    for i = 1, 4 do row.edges[i] = row:CreateTexture(nil, "BORDER"); Profiles.Fill(row.edges[i], 0.43, 0.36, 0.18, 1) end
+    row.edges[1]:SetPoint("TOPLEFT"); row.edges[1]:SetPoint("TOPRIGHT"); row.edges[1]:SetHeight(1)
+    row.edges[2]:SetPoint("BOTTOMLEFT"); row.edges[2]:SetPoint("BOTTOMRIGHT"); row.edges[2]:SetHeight(1)
+    row.edges[3]:SetPoint("TOPLEFT"); row.edges[3]:SetPoint("BOTTOMLEFT"); row.edges[3]:SetWidth(1)
+    row.edges[4]:SetPoint("TOPRIGHT"); row.edges[4]:SetPoint("BOTTOMRIGHT"); row.edges[4]:SetWidth(1)
+    row.glow = row:CreateTexture(nil, "HIGHLIGHT"); row.glow:SetAllPoints(); Profiles.Fill(row.glow, 1, 0.82, 0.2, 0.12)
+    row.icon = row:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(22, 22); row.icon:SetPoint("LEFT", 7, 0)
+    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    row.name:SetPoint("TOPLEFT", 37, -3); row.name:SetJustifyH("LEFT")
+    row.state = ns.Dim(row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    row.state:SetPoint("TOPLEFT", 37, -19); row.state:SetWidth(306); row.state:SetJustifyH("LEFT")
+    row.key = key
+    row:SetScript("OnClick", function() if ns.Hub and ns.Hub.Select then pcall(ns.Hub.Select, key) end end)
+    row:SetScript("OnEnter", function()
+        if set.toolInfo then set.toolInfo:SetText(row.name:GetText() .. ": " .. Profiles.ToolDesc(key)) end
+    end)
+    row:SetScript("OnLeave", function()
+        if set.toolInfo then set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r") end
+    end)
+    set.toolRows[key] = row
+    return row
+end
+
+function Profiles.DetailTools(set, page, Card, Put)
+    local Hub = ns.Hub
+    if not (Hub and Hub.NAV_GROUPS and Hub.SECTIONS) then return end
+    local icons = {}
+    for _, section in ipairs(Hub.SECTIONS) do icons[section.key] = section.icon end
+    local slot = 0
+    for _, group in ipairs(Hub.NAV_GROUPS) do
+        if group[1] then
+            slot = slot + 1
+            local x = slot % 2 == 1 and 8 or 390
+            local y = slot <= 2 and -2 or -232
+            Card(page, "tgrp" .. slot, x, y, 372, slot <= 2 and 224 or 186, T(group[1]), T(Profiles.TOOL_SUB[group[1]] or ""))
+            for i, key in ipairs(group[2]) do
+                local row = Profiles.ToolRow(set, page, key)
+                Put(row, x + 10, y - 30 - (i - 1) * 38)
+                row.icon:SetTexture(icons[key])
+                local off = Hub.IsOff and Hub.IsOff(key) or false
+                row.farolOff = off
+                if row.icon.SetDesaturated then pcall(row.icon.SetDesaturated, row.icon, off) end
+                row.icon:SetAlpha(off and 0.55 or 1)
+                row.name:SetText(key == "warnings" and T("tool_hub_warnings") or T("hub_" .. key))
+                if off then row.name:SetTextColor(0.62, 0.6, 0.56) else row.name:SetTextColor(1, 0.82, 0) end
+                local state = T("tools_off_hub")
+                if not off then
+                    local ok, text = pcall(Hub.HEAD_STATE and Hub.HEAD_STATE[key] or function() return "" end)
+                    state = ok and type(text) == "string" and text or ""
+                end
+                row.state:SetText(state)
+                row:Show()
+            end
+        end
+    end
+    if not set.toolHint then
+        set.toolHint = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        set.toolNote = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+        set.toolInfo = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        set.toolHint:SetJustifyH("LEFT"); set.toolNote:SetJustifyH("RIGHT"); set.toolInfo:SetJustifyH("LEFT")
+    end
+    Card(page, "tfoot", 8, -452, 754, 56)
+    set.toolHint:SetText(T("tools_hint_hub")); Put(set.toolHint, 20, -462); set.toolHint:SetWidth(360)
+    set.toolNote:SetText(T("tools_summary_hub")); set.toolNote:SetWidth(360)
+    set.toolNote:ClearAllPoints(); set.toolNote:SetPoint("TOPRIGHT", page, "TOPLEFT", 750, -464)
+    set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r"); Put(set.toolInfo, 20, -484); set.toolInfo:SetWidth(730)
 end
 
 -- Estilo detalhado (3.44): dentro da Central, desmarcar pede um 2º clique em até 5 s, porque a Central fecha e cada

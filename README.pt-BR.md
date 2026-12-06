@@ -888,6 +888,11 @@ manteve o valor certo), hora do servidor e resets, missões concluídas e quanta
 nesta sessão (entrega de missão, janela de recompensa, missão aceita, ouro mudou). Só lê: nada é enviado nem pedido ao
 servidor, e as contagens ficam só na memória. Um print dele ajuda muito ao relatar um problema.
 
+**Leve no jogo (3.52):** cada parte do Farol só "acorda" quando tem o que fazer (uma caixa de correio para ler,
+bolsas que mudaram, uma masmorra em andamento, uma busca sendo digitada) e dorme o resto do tempo; com o registro de
+combate desligado, o Farol nem escuta os eventos da luta. O `/farol diagnostico` mostra quanta memória o Farol usa e
+quantas partes estão trabalhando agora.
+
 ## Segurança
 
 Segurança da informação é a primeira regra deste projeto:

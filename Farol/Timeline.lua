@@ -316,6 +316,7 @@ function Timeline.SetEnabled(value)
     base = nil
     Print(db.timeline and T("tl_on") or T("tl_off"))
     if db.timeline then pcall(Timeline.Sample) end
+    if Timeline.SyncTick then pcall(Timeline.SyncTick) end
     if ns.RefreshOptions then pcall(ns.RefreshOptions) end
     Timeline.Refresh()
 end
@@ -807,19 +808,24 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_LOG
     pcall(events.RegisterEvent, events, event)
 end
 local since = 0
+-- 3.52 (Farol mais leve): a anotação a cada 10 s só roda com a linha do tempo ligada.
+local function Tick(_, elapsed)
+    since = since + (tonumber(elapsed) or 0)
+    if since < STEP then return end
+    since = 0
+    if not ns.GetDB() or not Timeline.Enabled() then ns.Sleep(events) return end
+    pcall(Timeline.Sample)
+    if window and window:IsShown() then pcall(RefreshWindow) end
+end
+function Timeline.SyncTick()
+    if Timeline.Enabled() then ns.Wake(events, Tick) else ns.Sleep(events) end
+end
 events:SetScript("OnEvent", function(_, event, arg1)
     if not ns.GetDB() then return end
     if event == "PLAYER_LEVEL_UP" then
         pcall(Timeline.OnLevel, arg1)
     else
         pcall(Timeline.Sample)
+        if event == "PLAYER_ENTERING_WORLD" then pcall(Timeline.SyncTick) end
     end
-end)
-events:SetScript("OnUpdate", function(_, elapsed)
-    since = since + (tonumber(elapsed) or 0)
-    if since < STEP then return end
-    since = 0
-    if not ns.GetDB() then return end
-    pcall(Timeline.Sample)
-    if window and window:IsShown() then pcall(RefreshWindow) end
 end)

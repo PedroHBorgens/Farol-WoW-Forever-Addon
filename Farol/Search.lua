@@ -501,14 +501,16 @@ local function Go(text)
     ns.Hub.Select("search")
 end
 
-ticker:SetScript("OnUpdate", function(_, dt)
-    if not pending then return end
+-- 3.52: o relógio só acorda enquanto há uma busca digitada esperando.
+local function Tick(_, dt)
+    if not pending then ns.Sleep(ticker) return end
     wait = wait - (tonumber(dt) or 0)
     if wait > 0 then return end
     local text = pending
     pending = nil
+    ns.Sleep(ticker)
     pcall(Go, text)
-end)
+end
 
 function Search.BuildBox(hub)
     local box = CreateFrame("EditBox", "FarolHubSearch", hub, "InputBoxTemplate")
@@ -519,6 +521,7 @@ function Search.BuildBox(hub)
     box:SetScript("OnTextChanged", function(self, userInput)
         if not userInput then return end
         pending, wait = self:GetText() or "", DELAY
+        ns.Wake(ticker, Tick)
     end)
     box:SetScript("OnEnterPressed", function(self)
         pending = nil

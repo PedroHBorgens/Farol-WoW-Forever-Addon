@@ -529,6 +529,7 @@ function Combat.SetEnabled(value)
     db.combatLog = value == true
     Print(db.combatLog and T("cbt_on") or T("cbt_off"))
     if db.combatLog then Combat.Baseline() end
+    if Combat.SyncEvents then pcall(Combat.SyncEvents) end
     if RefreshWindow then pcall(RefreshWindow) end
 end
 
@@ -1043,22 +1044,34 @@ end
 ---------------------------------------------------------------------------
 
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_DEAD",
-    "DUEL_FINISHED" }) do
-    pcall(events.RegisterEvent, events, event)
-end
-if events.RegisterUnitEvent then
-    pcall(events.RegisterUnitEvent, events, "UNIT_COMBAT", "player", "target")
-else
-    pcall(events.RegisterEvent, events, "UNIT_COMBAT")
+pcall(events.RegisterEvent, events, "PLAYER_ENTERING_WORLD")
+-- 3.52 (Farol mais leve): os eventos da luta (o UNIT_COMBAT chega muitas vezes por segundo) só ficam registrados
+-- com o registro ligado; desligado, o Farol não recebe nada da luta.
+local FIGHT_EVENTS = { "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_DEAD", "DUEL_FINISHED" }
+local listening = false
+function Combat.SyncEvents()
+    local on = Combat.Enabled() and true or false
+    if on == listening then return end
+    listening = on
+    for _, event in ipairs(FIGHT_EVENTS) do
+        pcall(on and events.RegisterEvent or events.UnregisterEvent, events, event)
+    end
+    if on and events.RegisterUnitEvent then
+        pcall(events.RegisterUnitEvent, events, "UNIT_COMBAT", "player", "target")
+    else
+        pcall(on and events.RegisterEvent or events.UnregisterEvent, events, "UNIT_COMBAT")
+    end
+    if not on then counts, pending = nil, nil; ns.Sleep(events) end
 end
 
 local since, tries = 0, 0
+local Tick -- só acorda com uma luta para ler
 events:SetScript("OnEvent", function(_, event, ...)
     if not ns.GetDB() or not FarolCharDB then return end
     if event == "UNIT_COMBAT" then
         pcall(Combat.OnUnitCombat, ...)
     elseif event == "PLAYER_ENTERING_WORLD" then
+        pcall(Combat.SyncEvents)
         pcall(Combat.Baseline)
     elseif not Combat.Enabled() then
         counts, pending = nil, nil
@@ -1067,6 +1080,7 @@ events:SetScript("OnEvent", function(_, event, ...)
     elseif event == "PLAYER_REGEN_ENABLED" then
         pending = { counts = counts, duel = duelSeen, dead = dead }
         counts, tries = nil, 0
+        ns.Wake(events, Tick)
     elseif event == "PLAYER_DEAD" then
         dead = true
         if pending then pending.dead = true end
@@ -1075,14 +1089,15 @@ events:SetScript("OnEvent", function(_, event, ...)
         if pending then pending.duel = true end
     end
 end)
-events:SetScript("OnUpdate", function(_, elapsed)
-    since = since + elapsed
+Tick = function(_, elapsed)
+    since = since + (tonumber(elapsed) or 0)
     if since < 1 then return end
     since = 0
-    if not pending or not ns.GetDB() or not FarolCharDB then return end
+    if not pending or not ns.GetDB() or not FarolCharDB then pending = nil; ns.Sleep(events) return end
     local okc, fighting = pcall(InCombatLockdown)
     if not okc or fighting then return end -- espera sair da luta de verdade
     local ok, added = pcall(Combat.Collect)
     tries = tries + 1
     if (ok and added) or tries >= 5 then pending = nil end
-end)
+    if not pending then ns.Sleep(events) end
+end

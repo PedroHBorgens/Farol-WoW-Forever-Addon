@@ -973,6 +973,7 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE", "PLAYER_EQUIPMEN
     pcall(events.RegisterEvent, events, event)
 end
 local clock = 0
+local Tick -- 3.52: só acorda com uma leitura das bolsas ou do banco marcada
 events:SetScript("OnEvent", function(_, event)
     if not DB() then return end
     if event == "BANKFRAME_OPENED" then
@@ -986,12 +987,13 @@ events:SetScript("OnEvent", function(_, event)
         if event == "PLAYER_ENTERING_WORLD" and TipOn() and ns.Keep then pcall(ns.Keep.HookTooltip) end
         if not dirty then dirty, dirtyAt = true, clock end
         if bankOpen and event ~= "PLAYER_ENTERING_WORLD" and event ~= "PLAYER_EQUIPMENT_CHANGED" then bankDirty = true end
+        ns.Wake(events, Tick)
     end
 end)
-events:SetScript("OnUpdate", function(_, elapsed)
+Tick = function(_, elapsed)
     clock = clock + (tonumber(elapsed) or 0)
-    if not (dirty or bankDirty) then return end
-    if not Where.Enabled() then dirty, bankDirty = false, false; return end
+    if not (dirty or bankDirty) then ns.Sleep(events) return end
+    if not Where.Enabled() then dirty, bankDirty = false, false; ns.Sleep(events) return end
     local changed = false
     if bankDirty and bankOpen and clock - dirtyAt >= BANK_DELAY then
         bankDirty = false
@@ -1002,4 +1004,5 @@ events:SetScript("OnUpdate", function(_, elapsed)
         changed = (pcall(Where.ScanBags)) or changed
     end
     if changed and window and window:IsShown() then pcall(RefreshWindow) end
-end)
+    if not (dirty or bankDirty) then ns.Sleep(events) end
+end

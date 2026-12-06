@@ -603,6 +603,16 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAY
     pcall(events.RegisterEvent, events, event)
 end
 local since = 0
+-- 3.52 (Farol mais leve): a atualização a cada segundo só roda durante uma corrida (masmorra ou raide). Entrar numa
+-- instância sempre passa por uma tela de carregamento (PLAYER_ENTERING_WORLD), que começa a corrida e acorda o relógio.
+local function Tick(_, elapsed)
+    since = since + (tonumber(elapsed) or 0)
+    if since < 1 then return end
+    since = 0
+    if not ns.GetDB() or not FarolCharDB then ns.Sleep(events) return end
+    pcall(Runs.Update)
+    if not Data().cur then ns.Sleep(events) end
+end
 events:SetScript("OnEvent", function(_, event)
     if not ns.GetDB() or not FarolCharDB then return end
     if event == "PLAYER_DEAD" then
@@ -611,11 +621,5 @@ events:SetScript("OnEvent", function(_, event)
         return
     end
     pcall(Runs.Update)
-end)
-events:SetScript("OnUpdate", function(_, elapsed)
-    since = since + elapsed
-    if since < 1 then return end
-    since = 0
-    if not ns.GetDB() or not FarolCharDB then return end
-    pcall(Runs.Update)
+    if Data().cur then ns.Wake(events, Tick) else ns.Sleep(events) end
 end)

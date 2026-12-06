@@ -943,6 +943,7 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "MAIL_SHOW", "MAIL_INBOX_UPDAT
     pcall(events.RegisterEvent, events, event)
 end
 local clock, dirty, dirtyAt, warnAt, warned = 0, false, 0, nil, false
+local Tick -- 3.52: só acorda com uma leitura ou o aviso marcados
 local function ReadNow()
     dirty = false
     if (pcall(Mail.Scan)) then
@@ -954,16 +955,16 @@ events:SetScript("OnEvent", function(_, event)
     if event == "MAIL_SHOW" then
         mailOpen = true -- a caixa ainda está vazia aqui: a leitura espera o MAIL_INBOX_UPDATE
     elseif event == "MAIL_INBOX_UPDATE" then
-        if mailOpen and Mail.Enabled() and not dirty then dirty, dirtyAt = true, clock end
+        if mailOpen and Mail.Enabled() and not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
     elseif event == "MAIL_CLOSED" then
         if dirty and Mail.Enabled() then ReadNow() end
         mailOpen, dirty = false, false
         if window and window:IsShown() then pcall(RefreshWindow) end
     elseif event == "PLAYER_ENTERING_WORLD" then
-        if not warned and not warnAt then warnAt = clock + WARN_DELAY end
+        if not warned and not warnAt then warnAt = clock + WARN_DELAY; ns.Wake(events, Tick) end
     end
 end)
-events:SetScript("OnUpdate", function(_, elapsed)
+Tick = function(_, elapsed)
     clock = clock + (tonumber(elapsed) or 0)
     if warnAt and clock >= warnAt then
         warnAt, warned = nil, true -- uma vez por sessão
@@ -977,4 +978,5 @@ events:SetScript("OnUpdate", function(_, elapsed)
     if dirty and clock - dirtyAt >= READ_DELAY then
         if Mail.Enabled() and mailOpen then ReadNow() else dirty = false end
     end
-end)
+    if not warnAt and not dirty then ns.Sleep(events) end
+end

@@ -976,22 +976,25 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "UPDATE_FACTION", "PLAYER_LOGO
     pcall(events.RegisterEvent, events, event)
 end
 local clock, dirty, dirtyAt, lastRead = 0, false, 0, -100
+local Tick -- 3.52: só acorda com uma leitura marcada
+-- O intervalo entre leituras usa o tempo do jogo (o relógio do módulo para enquanto ele dorme).
+local function GameTime() local ok, t = pcall(GetTime); return ok and tonumber(t) or 0 end
 local function ReadNow()
-    lastRead = clock
+    lastRead = GameTime()
     dirty = false
     if (pcall(Rep.Sample)) and window and window:IsShown() then pcall(RefreshWindow) end
 end
 events:SetScript("OnEvent", function(_, event)
     if not DB() or not Rep.Enabled() then return end
     if event == "UPDATE_FACTION" then
-        if not dirty then dirty, dirtyAt = true, clock end
+        if not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
     else
         ReadNow()
     end
 end)
-events:SetScript("OnUpdate", function(_, elapsed)
+Tick = function(_, elapsed)
     clock = clock + (tonumber(elapsed) or 0)
-    if not dirty then return end
-    if not Rep.Enabled() then dirty = false return end
-    if clock - dirtyAt >= READ_DELAY and clock - lastRead >= READ_GAP then ReadNow() end
-end)
+    if dirty and not Rep.Enabled() then dirty = false end
+    if dirty and clock - dirtyAt >= READ_DELAY and GameTime() - lastRead >= READ_GAP then ReadNow() end
+    if not dirty then ns.Sleep(events) end
+end

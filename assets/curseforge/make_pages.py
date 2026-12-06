@@ -851,14 +851,25 @@ set_warn = ('<div class="hmain" style="display:block">' + tabs8("Warnings")
   '<span style="margin-left:auto" class="k6n">Test warning</span><span class="k6n">History…</span></div>'
   '<div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">8</b> of 17 warnings on</span><span class="bar2"><i style="width:47%"></i></span>'
   '<span class="dim" style="font-size:11px">hover a warning to see what it does and when it shows</span></div></div>')
-set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + '<div class="g2">'
-    + sgrp("Language", "", ['<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>'])
-    + sgrp("Profiles", "advanced", ['<div style="display:flex;gap:5px;align-items:center">Profile: <span class="btn">Account ▾</span><span class="btn">Copy from...</span></div>'])
-    + sgrp("Chat and messages", "", ['<div class="ck2">Messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span></div>', sck(1, "Session summary on login"), sck(0, "Where XP and gold come from")])
-    + sgrp("Bar and clock", "", [sck(0, "Server time"), sck(1, "Detailed style (Farol hub)"), sck(0, "Gold of all characters")])
-    + sgrp("Minimap and accessibility", "", [sck(1, "Minimap button"), sck(0, "Lock the minimap button"), sck(0, "Colorblind colors")])
-    + sgrp("⚠ Restore and delete", "asks for a 2nd click", ['<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="k6n">Default position</span><span class="k6n">Reset session</span><span class="k6d">⚠ Forget characters</span></div>'], "red")
-    + '</div></div>')
+# 3.51: aba Geral em cartões por assunto, perfil explicado, o que o Auto escolhe, linha de cada botão de perigo
+G51CSS = """.gl{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12.5px}.gl .d{font-size:11px;color:#a89a78}
+.gl .k6n,.gl .k6d{min-width:128px;text-align:center}.st51{font-size:11px;color:#a89a78;margin:5px 0 2px}"""
+def ck51(on, t): return f'<div class="ck3{"" if on else " off"}"><span class="box">{"✓" if on else ""}</span><span>{t}</span></div>'
+def card51(t, sub, body, cls=""): return f'<div class="hpan {cls}" style="margin:0 0 6px"><h4>{t}<small>{sub}</small></h4>{body}</div>'
+def gl51(btn, d, kind="k6n"): return f'<div class="gl"><span class="{kind}">{btn}</span><span class="d">{d}</span></div>'
+_g51l = (card51("Farol hub", "this look", ck51(1, "Detailed style (Farol hub)") + ck51(1, "Hub search"))
+  + card51("Chat messages", "", '<div class="gl">Farol messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span></div>' + ck51(1, "Session summary at login") + ck51(0, "Where XP and gold come from")
+      + gl51("Summary now", "gold, XP and loot of this session, in the chat"))
+  + card51("Minimap and accessibility", "", ck51(1, "Show minimap button") + ck51(0, "Lock the minimap button") + ck51(0, "Colorblind colors (blue · yellow · orange)")))
+_g51r = (card51("Language", "Auto = game language (English)", '<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>')
+  + card51("Profile", "which bars this character uses", '<div style="display:flex;gap:8px;align-items:center"><span class="k6n pri">Account</span><span class="k6n">This character</span></div>'
+      '<div style="display:flex;align-items:center;gap:8px"><div class="st51" style="flex:1">the bars are the same on all your characters</div><span class="k6n">Copy from... ▾</span></div>')
+  + card51("Bar and clock", "", ck51(0, "Server time") + ck51(0, "Gold of all characters on the bar") + gl51("Appearance...", "scale, background, text size, format"))
+  + card51("⚠ Restore and delete", "asks for a 2nd click", gl51("Reset position", "puts the bar back in the middle of the screen") + gl51("Reset session", "starts gold and XP per hour again")
+      + gl51("⚠ Forget characters", "the others · one by one: hub &gt; Characters", "k6d"), "red"))
+set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + f'<div class="g2"><div>{_g51l}</div><div>{_g51r}</div></div>'
+  '<div class="foot2" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-size:12.5px">Hover an option to see what it does.</span>'
+  '<span class="dim" style="font-size:11px">The options in this tab apply to all bars.</span></div></div>')
 # 3.50: aba Ferramentas em grupos (os da lateral), ícone, estado de agora; desligadas apagadas
 T50CSS = """
 .tl{display:flex;align-items:center;gap:8px;border:1px solid #6e5b2e;border-radius:4px;background:linear-gradient(#2a2214,#1a150c);padding:2px 8px;margin:5px 0;height:30px}
@@ -876,11 +887,11 @@ set_tools = ('<div class="hmain" style="display:block">' + tabs8("Tools") + '<di
   + grp50("Items", "where things are", [tl50("🔍","Where is the item","3 characters noted"), tl50("📦","Kept items","4 kept · ready: 1"), tl50("👜","Loot","38 in the history"), tl50("✉️","Mail","",True)])
   + grp50("Day to day", "today and reminders", [tl50("📋","Tasks","daily 2 of 3 · weekly 0 of 2"), tl50("📒","Notes","pending 2 of 3"), tl50("⏰","Alarms","next 07:30 (in 9h 12m)"), tl50("🔔","Warnings history","7 in the history")])
   + '</div><div class="foot2"><span style="font-size:12.5px">Click a tool to open its section</span>'
-  '<span class="dim" style="font-size:11px;margin-left:auto">"Summary now" is in General &gt; Shortcuts</span></div></div>')
+  '<span class="dim" style="font-size:11px;margin-left:auto">"Summary now" is in General &gt; Chat messages</span></div></div>')
 page("farol-25-hub-settings", '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:64px">'
      f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>'
      f'<div style="display:flex;gap:20px">{hub_small("Settings", set_tools)}{hub_small("Settings", set_gen)}</div></div>',
-     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS + T50CSS)
+     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS + T50CSS + G51CSS)
 # 26. Warning and alarm popups in the hub look (3.33)
 POPCSS = """.pop{position:relative;width:440px;border:2px solid #7a5f2a;border-radius:8px;background:linear-gradient(#1c170f,#100d09);box-shadow:0 0 0 2px #000,0 10px 30px #000a;font:13px/1.35 'DejaVu Sans';color:#e8e2d0}
 .ptop{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:6px 6px 0 0}

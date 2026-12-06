@@ -569,6 +569,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   subtítulos `tools_sub_*`); `Hub.IsOff` = apagada (`farolOff`, `tools_off_hub`); clique = `Hub.Select`; mouse = descrição
   (`Profiles.ToolDesc`: `tool_<x>_desc` ou `tool_hub_<seção>_desc`) em `set.toolInfo`. Seção nova na lateral aparece aqui
   sozinha (precisa de `tool_*_desc` ou `tool_hub_*_desc`).
+- **Aba Geral amigável (3.51, aprovado pelo dono):** só no conjunto da Central: `Profiles.DetailGeneral` (cartões `ghub`,
+  `chat` com o `set.summaryNow` — o cartão Atalhos saiu —, `access`, `lang` com `gen_lang_auto` pelo `CurrentLang`,
+  `profiles` com `set.pflAccount`/`pflChar` (`Profiles.SetMode`; ativo "primary") + `set.pflStatus`, o menu `set.profile`
+  escondido, `barclock`, `restore` com `set.genDesc[reset|sessionReset|forget]`, `forgetHint` escondido; rodapé `gfoot`
+  com `set.genHint`/`genInfo`). Mouse: `HookScript` nos controles de `Profiles.GEN_DESC` → `gen_desc_<chave>`. "Esquecer
+  personagens" apaga os **outros** personagens do reino (o atual fica).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

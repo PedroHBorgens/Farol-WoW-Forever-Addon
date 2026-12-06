@@ -737,9 +737,9 @@ return {
         T.has(H:text(rows.tasks.state), "diárias"); T.ok(not rows.tasks.farolOff)
         T.ok(rows.timeline.farolOff); T.eq(H:text(rows.timeline.state), "desligado · clique para ligar")
         T.ok(rows.mail.farolOff and rows.reps.farolOff and rows.combat.farolOff)
-        -- os botões de sempre ficam escondidos na Central; o "Resumo agora" está em Geral > Atalhos
+        -- os botões de sempre ficam escondidos na Central; o "Resumo agora" está em Geral > Mensagens no chat
         for _, button in ipairs(d.tools) do T.ok(not button:IsShown()) end
-        T.has(H:text(d.toolNote), "Geral > Atalhos"); T.eq(H:text(d.toolHint), "Clique numa ferramenta para abrir a seção.")
+        T.has(H:text(d.toolNote), "Geral > Mensagens no chat"); T.eq(H:text(d.toolHint), "Clique numa ferramenta para abrir a seção.")
         -- passar o mouse explica a ferramenta no rodapé
         rows.notes._scripts.OnEnter(rows.notes); T.has(H:text(d.toolInfo), "Anotações:")
         rows.notes._scripts.OnLeave(rows.notes); T.has(H:text(d.toolInfo), "Passe o mouse numa ferramenta")
@@ -758,5 +758,45 @@ return {
         local ed = E.env.FarolOptions.detailControls
         T.eq(E:text(ed.toolRows.warnings.name), "Warnings history"); T.eq(E:text(ed.toolRows.mail.state), "off · click to turn on")
         T.eq(E:text(ed.pages.tools.farolPanels.tgrp2.sub), "goals and what you did")
+    end },
+    { "3.51 friendlier general tab: one subject per card, profile explained, what Auto picked, restore lines, one hint", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
+        H:slash("central"); H.ns.Hub.Select("settings")
+        local W = H.env.FarolOptions
+        local d = W.detailControls
+        H:click(d.tabs.general)
+        local p = d.pages.general.farolPanels
+        T.eq(H:text(p.ghub.title), "Central do Farol"); T.eq(H:text(p.chat.title), "Mensagens no chat")
+        T.eq(H:text(p.lang.sub), "Auto = idioma do jogo (Português)")
+        T.eq(p.shortcuts, nil, "the Shortcuts card is gone: Summary now lives in Chat messages")
+        T.eq(H:text(d.summaryNow), "Resumo agora"); T.eq(H:text(d.summaryHint), "ouro, XP e saques desta sessão, no chat")
+        -- perfil: dois botões e uma linha que diz o que muda
+        T.ok(not d.profile:IsShown()); T.ok(not d.profileLabel:IsShown())
+        T.eq(H:text(d.pflAccount), "Conta"); T.eq(H:text(d.pflChar), "Este personagem")
+        T.eq(d.pflAccount.farolSkin, "primary"); T.eq(d.pflChar.farolSkin, "normal")
+        T.eq(H:text(d.pflStatus), "as barras são iguais em todos os seus personagens")
+        H:click(d.pflChar)
+        T.eq(H.env.FarolCharDB.profile, "char"); T.eq(d.pflChar.farolSkin, "primary")
+        T.eq(H:text(d.pflStatus), "só este personagem usa estas barras")
+        H:click(d.pflAccount); T.eq(H.env.FarolCharDB.profile, "account")
+        -- restaurar e apagar: uma linha do que cada botão faz
+        T.eq(H:text(d.genDesc.reset), "volta a barra para o meio da tela")
+        T.eq(H:text(d.genDesc.sessionReset), "recomeça o ouro e o XP por hora")
+        T.has(H:text(d.genDesc.forget), "Central > Personagens"); T.ok(not d.forgetHint:IsShown())
+        T.eq(d.forget.farolSkin, "danger")
+        -- rodapé: dica e o que faz a opção sob o mouse
+        T.eq(H:text(d.genHint), "Passe o mouse numa opção para ver o que ela faz.")
+        d.colorblind._scripts.OnEnter(d.colorblind); T.has(H:text(d.genInfo), "azul e laranja")
+        d.colorblind._scripts.OnLeave(d.colorblind); T.has(H:text(d.genInfo), "valem para todas as barras")
+        d.forget._scripts.OnEnter(d.forget); T.has(H:text(d.genInfo), "outros personagens")
+        -- idioma fixo continua mostrando o que o Auto escolheria; o menu de sempre não muda
+        T.eq(d.langs.auto.farolSkin, "primary")
+        local simple = W.controls
+        T.eq(simple.pflAccount, nil); T.eq(simple.genHint, nil); T.ok(simple.profile ~= nil)
+        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
+        E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.general)
+        local ed = E.env.FarolOptions.detailControls
+        T.eq(E:text(ed.pages.general.farolPanels.lang.sub), "Auto = game language (English)")
+        T.eq(E:text(ed.pflStatus), "the bars are the same on all your characters"); T.eq(E:text(ed.pflChar), "This character")
     end },
 }

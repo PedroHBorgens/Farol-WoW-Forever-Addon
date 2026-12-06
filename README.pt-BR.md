@@ -669,7 +669,11 @@ clique, 3.44).
 - **Aba Ferramentas mais amigável (3.50):** na Central, as ferramentas vêm nos mesmos grupos da lateral (Personagens,
   Progresso, Itens, Dia a dia), cada uma com o ícone e o que tem agora ("diárias 2 de 3 · semanais 0 de 2",
   "4 guardados · prontos: 1"). Funções desligadas ficam apagadas com "desligado · clique para ligar" e abrem a tela com
-  o botão Ligar. "Resumo agora" fica em Geral › Atalhos.
+  o botão Ligar. "Resumo agora" fica em Geral › Mensagens no chat.
+- **Aba Geral mais amigável (3.51):** na Central, um assunto por cartão (Central do Farol, Mensagens no chat com o
+  "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
+  botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
+  cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

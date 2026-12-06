@@ -460,10 +460,38 @@ local STRINGS = {
         opt_shown_hub = "Mostrar esta barra", opt_locked_hub = "Travar no lugar",
         opt_card_on  = "%d de %d ligados", opt_count_hub = "%d de %d itens na barra",
         opt_info_hub = "Passe o mouse num item para ver o que ele mostra.", opt_gear_word = "configurar",
+        gen_card_hub = "Central do Farol", gen_card_hub_sub = "este visual",
+        gen_card_chat = "Mensagens no chat", gen_lang_auto = "Auto = idioma do jogo (%s)",
+        gen_card_profile = "Perfil", gen_card_profile_sub = "quais barras este personagem usa",
+        gen_pfl_account = "as barras são iguais em todos os seus personagens",
+        gen_pfl_char = "só este personagem usa estas barras",
+        gen_app_hub = "escala, fundo, tamanho do texto, formato", gen_restore_sub = "pede um 2º clique",
+        gen_line_reset = "volta a barra para o meio da tela", gen_line_sessionReset = "recomeça o ouro e o XP por hora",
+        gen_line_forget = "os outros · um por vez: Central > Personagens",
+        gen_hint_hub = "Passe o mouse numa opção para ver o que ela faz.",
+        gen_info_hub = "As opções desta aba valem para todas as barras.",
+        gen_desc_hub = "Estilo detalhado: as janelas do Farol abrem aqui dentro, em cartões. Desligado, cada uma abre sozinha.",
+        gen_desc_hubSearch = "Busca na Central: a caixa no topo procura seções, opções, itens, missões e comandos.",
+        gen_desc_summary = "Resumo ao entrar: ouro, XP, reputação e saques da última sessão, no chat.",
+        gen_desc_sources = "Separa o XP e o ouro em missões, monstros, saques e comerciante nos tooltips e no resumo.",
+        gen_desc_chat = "Em qual aba do chat o Farol escreve. O Farol nunca cria nem muda abas.",
+        gen_desc_summaryNow = "Mostra agora, no chat, o ouro, o XP, a reputação e os saques desta sessão.",
+        gen_desc_minimap = "Botão do Farol na borda do minimapa.",
+        gen_desc_minimapLock = "Trava o botão do minimapa para ele não sair do lugar.",
+        gen_desc_colorblind = "Troca verde e vermelho por azul e laranja em todo o Farol.",
+        gen_desc_serverTime = "O relógio da barra mostra a hora do servidor em vez da do seu computador.",
+        gen_desc_goldTotal = "O ouro da barra soma todos os seus personagens.",
+        gen_desc_appearanceAll = "Escala, fundo, tamanho do texto e dos ícones, formato da barra e botões rápidos.",
+        gen_desc_pflAccount = "Conta: as mesmas barras em todos os personagens.",
+        gen_desc_pflChar = "Este personagem: barras só dele (começam iguais às da conta).",
+        gen_desc_copy = "Copia as barras de outro perfil para o que está em uso (dá para desfazer).",
+        gen_desc_reset = "Volta a barra para o meio da tela.",
+        gen_desc_sessionReset = "Recomeça a contagem de ouro e XP por hora desta sessão.",
+        gen_desc_forget = "Apaga o que foi guardado dos seus outros personagens deste reino: ouro, nível e registros (pede um 2º clique).",
         tools_sub_chars = "páginas e registros", tools_sub_progress = "metas e o que você fez",
         tools_sub_items = "onde as coisas estão", tools_sub_day = "hoje e lembretes",
         tools_hint_hub = "Clique numa ferramenta para abrir a seção.",
-        tools_summary_hub = "\"Resumo agora\" fica em Geral > Atalhos",
+        tools_summary_hub = "\"Resumo agora\" fica em Geral > Mensagens no chat",
         tools_info_hub = "Passe o mouse numa ferramenta para ver o que ela faz.",
         tools_off_hub = "desligado · clique para ligar", tool_hub_warnings = "Histórico de avisos",
         tool_hub_chars_desc = "ouro, nível e descanso de cada personagem",
@@ -839,10 +867,38 @@ local STRINGS = {
         opt_shown_hub = "Show this bar", opt_locked_hub = "Lock in place",
         opt_card_on  = "%d of %d on", opt_count_hub = "%d of %d items on the bar",
         opt_info_hub = "Hover an item to see what it shows.", opt_gear_word = "set up",
+        gen_card_hub = "Farol hub", gen_card_hub_sub = "this look",
+        gen_card_chat = "Chat messages", gen_lang_auto = "Auto = game language (%s)",
+        gen_card_profile = "Profile", gen_card_profile_sub = "which bars this character uses",
+        gen_pfl_account = "the bars are the same on all your characters",
+        gen_pfl_char = "only this character uses these bars",
+        gen_app_hub = "scale, background, text size, format", gen_restore_sub = "asks for a 2nd click",
+        gen_line_reset = "puts the bar back in the middle of the screen", gen_line_sessionReset = "starts gold and XP per hour again",
+        gen_line_forget = "the others · one by one: hub > Characters",
+        gen_hint_hub = "Hover an option to see what it does.",
+        gen_info_hub = "The options in this tab apply to all bars.",
+        gen_desc_hub = "Detailed style: Farol windows open in here, in cards. Off, each one opens on its own.",
+        gen_desc_hubSearch = "Hub search: the box at the top finds sections, options, items, quests and commands.",
+        gen_desc_summary = "Summary on login: gold, XP, reputation and loot of the last session, in the chat.",
+        gen_desc_sources = "Splits XP and gold into quests, monsters, loot and vendor in the tooltips and the summary.",
+        gen_desc_chat = "Which chat tab Farol writes to. Farol never creates or changes tabs.",
+        gen_desc_summaryNow = "Shows now, in the chat, this session's gold, XP, reputation and loot.",
+        gen_desc_minimap = "Farol button on the edge of the minimap.",
+        gen_desc_minimapLock = "Locks the minimap button so it stays in place.",
+        gen_desc_colorblind = "Swaps green and red for blue and orange all over Farol.",
+        gen_desc_serverTime = "The bar clock shows the server time instead of your computer's.",
+        gen_desc_goldTotal = "The gold on the bar adds up all your characters.",
+        gen_desc_appearanceAll = "Scale, background, text and icon size, bar format and quick buttons.",
+        gen_desc_pflAccount = "Account: the same bars on all characters.",
+        gen_desc_pflChar = "This character: bars of its own (they start as the account's).",
+        gen_desc_copy = "Copies the bars of another profile into the one in use (can be undone).",
+        gen_desc_reset = "Puts the bar back in the middle of the screen.",
+        gen_desc_sessionReset = "Starts this session's gold and XP per hour count again.",
+        gen_desc_forget = "Deletes what was saved of your other characters on this realm: gold, level and records (asks for a 2nd click).",
         tools_sub_chars = "pages and records", tools_sub_progress = "goals and what you did",
         tools_sub_items = "where things are", tools_sub_day = "today and reminders",
         tools_hint_hub = "Click a tool to open its section.",
-        tools_summary_hub = "\"Summary now\" is in General > Shortcuts",
+        tools_summary_hub = "\"Summary now\" is in General > Chat messages",
         tools_info_hub = "Hover a tool to see what it does.",
         tools_off_hub = "off · click to turn on", tool_hub_warnings = "Warnings history",
         tool_hub_chars_desc = "gold, level and rest of each character",
@@ -2786,7 +2842,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4531,47 +4587,102 @@ function Profiles.DetailLayout(set)
     for _, header in ipairs({ set.langHeader, set.chatHeader, set.barHeader, set.accessHeader, set.profileHeader, set.restoreHeader }) do
         HideSection(header)
     end
-    Card(page, "lang", 8, -2, 372, 60, T("opt_lang"))
-    local x = 20
-    for _, lang in ipairs({ "auto", "pt", "en" }) do
-        Put(set.langs[lang], x, -28); x = x + 106
-        skin(set.langs[lang], lang == db.lang and "primary" or "normal")
-    end
-    Card(page, "chat", 8, -70, 372, 140, T("opt_sec_chat"))
-    Put(set.chatLabel, 20, -96); Put(set.chat, 20, -114)
-    Put(set.summary, 18, -142); Put(set.sources, 18, -166)
-    set.sources.label:SetWidth(320); set.sources.label:SetJustifyH("LEFT")
-    Card(page, "access", 8, -218, 372, 120, T("opt_sec_access"))
-    Put(set.minimap, 18, -244); Put(set.minimapLock, 18, -268); Put(set.colorblind, 18, -292)
-    set.colorblind.label:SetWidth(320); set.colorblind.label:SetJustifyH("LEFT")
-    Card(page, "profiles", 390, -2, 372, 86, T("opt_profiles_header"))
-    Put(set.profileLabel, 402, -30); Put(set.profile, 470, -26); Put(set.copy, 402, -54)
-    Card(page, "barclock", 390, -96, 372, 164, T("opt_sec_bar"))
-    Put(set.serverTime, 400, -122); Put(set.hub, 400, -146); Put(set.hubSearch, 400, -170); Put(set.goldTotal, 400, -194)
-    Put(set.appearanceAll, 402, -226); set.appearanceHint:SetWidth(196)
-    -- Atalhos (3.44): o "Resumo agora" saiu do rodapé da Central.
-    if not set.summaryNow then
-        set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
-        set.summaryHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-        set.summaryHint:SetJustifyH("LEFT")
-    end
-    Card(page, "shortcuts", 8, -346, 372, 60, T("opt_sec_shortcuts"))
-    set.summaryNow:SetText(T("hub_summary")); Put(set.summaryNow, 20, -372)
-    set.summaryHint:SetText(T("opt_summary_now_hint")); set.summaryHint:SetWidth(192); Put(set.summaryHint, 180, -374)
-    local restore = Card(page, "restore", 390, -268, 372, 112, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r")
-    Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
-    for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
-    Put(set.reset, 402, -294); Put(set.sessionReset, 578, -294); Put(set.forget, 402, -322)
-    Put(set.forgetHint, 402, -350); set.forgetHint:SetWidth(348); set.forgetHint:SetJustifyH("LEFT")
-    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset }) do skin(button, "normal") end
-    -- "Esquecer" é a única ação de perigo: vermelho com o ⚠ da pele (o texto vai sem o ícone e sem cor própria)
-    if not set.forget.confirmAt then set.forget:SetText(T("opt_forget")) end
-    skin(set.forget, "danger")
+    Profiles.DetailGeneral(set, page, Card, Put, skin)
     -- Avisos (Warnings.lua)
     if set.warnings and ns.Warnings and ns.Warnings.DetailSet then
         set.warnings.detail = true
         ns.Warnings.DetailSet(set.warnings)
     end
+end
+
+-- Aba Geral da Central (3.51, aprovado pelo dono): um assunto por cartão, perfil em dois botões que dizem o que
+-- muda, o que o "Auto" escolheu, uma linha do que cada botão de "Restaurar e apagar" faz e a dica do rodapé.
+-- As opções são as mesmas (mesmas funções); o menu de sempre e o painel do jogo não mudam.
+Profiles.GEN_DESC = { "hub", "hubSearch", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
+    "colorblind", "serverTime", "goldTotal", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
+    "forget" }
+
+function Profiles.DetailGeneral(set, page, Card, Put, skin)
+    -- Esquerda: Central do Farol, Mensagens no chat (com o "Resumo agora"), Minimapa e acessibilidade
+    Card(page, "ghub", 8, -2, 372, 78, T("gen_card_hub"), T("gen_card_hub_sub"))
+    Put(set.hub, 18, -28); Put(set.hubSearch, 18, -52)
+    if not set.summaryNow then
+        set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
+        set.summaryHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+        set.summaryHint:SetJustifyH("LEFT")
+    end
+    Card(page, "chat", 8, -88, 372, 172, T("gen_card_chat"))
+    Put(set.chatLabel, 20, -114); Put(set.chat, 20, -132)
+    Put(set.summary, 18, -160); Put(set.sources, 18, -184)
+    set.sources.label:SetWidth(320); set.sources.label:SetJustifyH("LEFT")
+    set.summaryNow:SetText(T("hub_summary")); set.summaryNow:SetWidth(140); Put(set.summaryNow, 20, -218)
+    set.summaryHint:SetText(T("opt_summary_now_hint")); set.summaryHint:SetWidth(196); Put(set.summaryHint, 170, -220)
+    Card(page, "access", 8, -268, 372, 102, T("opt_sec_access"))
+    Put(set.minimap, 18, -294); Put(set.minimapLock, 18, -318); Put(set.colorblind, 18, -342)
+    set.colorblind.label:SetWidth(320); set.colorblind.label:SetJustifyH("LEFT")
+    -- Direita: Idioma (o que o Auto escolheu), Perfil, Barra e relógio, Restaurar e apagar
+    local lang = CurrentLang() == "pt" and "Português" or "English"
+    Card(page, "lang", 390, -2, 372, 60, T("opt_lang"), string.format(T("gen_lang_auto"), lang))
+    local x = 402
+    for _, code in ipairs({ "auto", "pt", "en" }) do
+        Put(set.langs[code], x, -28); x = x + 106
+        skin(set.langs[code], code == db.lang and "primary" or "normal")
+    end
+    set.profileLabel:Hide(); set.profile:Hide()
+    if not set.pflAccount then
+        set.pflAccount = CreateButton(page, 100, function() Profiles.SetMode("account"); RefreshOptions() end)
+        set.pflChar = CreateButton(page, 130, function() Profiles.SetMode("char"); RefreshOptions() end)
+        set.pflStatus = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+        set.pflStatus:SetJustifyH("LEFT")
+    end
+    Card(page, "profiles", 390, -70, 372, 94, T("gen_card_profile"), T("gen_card_profile_sub"))
+    local char = Profiles.mode == "char"
+    set.pflAccount:SetText(T("pfl_account")); Put(set.pflAccount, 402, -96); skin(set.pflAccount, char and "normal" or "primary")
+    set.pflChar:SetText(T("pfl_char_short")); Put(set.pflChar, 506, -96); skin(set.pflChar, char and "primary" or "normal")
+    set.pflStatus:SetText(T(char and "gen_pfl_char" or "gen_pfl_account")); set.pflStatus:SetWidth(204)
+    Put(set.pflStatus, 404, -126)
+    Put(set.copy, 618, -122)
+    Card(page, "barclock", 390, -172, 372, 108, T("opt_sec_bar"))
+    Put(set.serverTime, 400, -198); Put(set.goldTotal, 400, -222)
+    set.appearanceAll:SetWidth(140); Put(set.appearanceAll, 402, -252)
+    set.appearanceHint:SetText(T("gen_app_hub")); set.appearanceHint:SetWidth(196)
+    local restore = Card(page, "restore", 390, -288, 372, 128, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r",
+        T("gen_restore_sub"))
+    Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
+    for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
+    if not set.genDesc then
+        set.genDesc = {}
+        for i, key in ipairs({ "reset", "sessionReset", "forget" }) do
+            local fs = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+            fs:SetJustifyH("LEFT"); set.genDesc[key] = fs
+        end
+    end
+    for i, key in ipairs({ "reset", "sessionReset", "forget" }) do
+        local y = -314 - (i - 1) * 32
+        set[key]:SetWidth(172); Put(set[key], 402, y)
+        set.genDesc[key]:SetText(T("gen_line_" .. key)); set.genDesc[key]:SetWidth(168); Put(set.genDesc[key], 582, y - 2)
+    end
+    set.forgetHint:Hide()
+    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset }) do skin(button, "normal") end
+    -- "Esquecer" é a única ação de perigo: vermelho com o ⚠ da pele (o texto vai sem o ícone e sem cor própria)
+    if not set.forget.confirmAt then set.forget:SetText(T("opt_forget")) end
+    skin(set.forget, "danger")
+    -- Rodapé: a dica e, embaixo, o que faz a opção sob o mouse
+    if not set.genHint then
+        set.genHint = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        set.genInfo = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        set.genHint:SetJustifyH("LEFT"); set.genInfo:SetJustifyH("LEFT")
+        for _, key in ipairs(Profiles.GEN_DESC) do
+            local control = set[key]
+            if control and control.HookScript then
+                control:HookScript("OnEnter", function() set.genInfo:SetText(T("gen_desc_" .. key)) end)
+                control:HookScript("OnLeave", function() set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r") end)
+            end
+        end
+    end
+    Card(page, "gfoot", 8, -452, 754, 56)
+    set.genHint:SetText(T("gen_hint_hub")); Put(set.genHint, 20, -462); set.genHint:SetWidth(730)
+    set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r"); Put(set.genInfo, 20, -484); set.genInfo:SetWidth(730)
 end
 
 -- Aba Ferramentas da Central (3.50): uma linha clicável por seção, nos grupos de Hub.NAV_GROUPS.

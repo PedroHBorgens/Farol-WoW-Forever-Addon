@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.51.0 — Friendlier General tab
+- General tab inside the hub (approved by the owner): one subject per card — Farol hub (detailed style, hub search),
+  Chat messages (chat tab, summary at login, where XP and gold come from and "Summary now"; the Shortcuts card is
+  gone), Minimap and accessibility, Language, Profile, Bar and clock, Restore and delete.
+- Profile is two buttons, "Account | This character", with a line saying what it means ("the bars are the same on all
+  your characters"); Language says what "Auto" picked ("Auto = game language (English)").
+- Each Restore and delete button has one line on what it does; "Forget characters" stays red with a 2nd click and
+  points to hub > Characters to forget one by one. The footer explains the option under the mouse.
+- Same options as before; the regular menu and the game panel don't change. CurseForge image 25 updated.
+
 ## 3.50.0 — Friendlier Tools tab
 - Tools tab inside the hub (approved by the owner): the tools come in the sidebar groups (Characters, Progress, Items,
   Day to day), each row with the section icon, its name and what it has right now (the same text as the section

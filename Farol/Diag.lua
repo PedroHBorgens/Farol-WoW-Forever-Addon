@@ -40,10 +40,12 @@ local STRINGS = {
         dg_turnin_none = "%sAtenção:|r houve janela de recompensa, mas o jogo não avisou a entrega nem mostrou a mensagem de missão concluída.",
         dg_saved       = "Personagens salvos neste reino: %d · dados salvos: validados ao carregar",
         dg_hint        = "Dica: tire um print desta lista se for relatar um problema.",
+        dg_memory      = "Memória do Farol: %s · módulos trabalhando agora: %d (os outros dormem até ter o que fazer)",
         help_diag      = "  /farol diagnostico   - mostra no chat como o jogo respondeu (só leitura; ajuda a relatar problemas)",
         news_diag      = "novo comando /farol diagnostico: mostra no seu chat como o jogo respondeu (só leitura, nada é enviado)",
     },
     en = {
+        dg_memory      = "Farol memory: %s · modules working now: %d (the others sleep until there is work)",
         dg_title       = "%sDiagnostics|r %s(read-only: nothing is sent or requested from the server)|r",
         dg_char        = "Character: %s · game realm: %s → saved as %s",
         dg_char_none   = "Character: the game has not reported the name yet (try again in a few seconds)",
@@ -128,6 +130,24 @@ local function Line(fn)
     if ok and type(text) == "string" then ns.Print(text) else ns.Print("--") end
 end
 
+-- Memória do Farol (3.52): só lê, quando o jogador pede o diagnóstico. Sem a leitura do jogo, mostra "--".
+function Diag.Memory()
+    if type(UpdateAddOnMemoryUsage) == "function" then pcall(UpdateAddOnMemoryUsage) end
+    local reader = GetAddOnMemoryUsage or (C_AddOns and C_AddOns.GetAddOnMemoryUsage)
+    if type(reader) ~= "function" then return nil end
+    local ok, kb = pcall(reader, "Farol")
+    kb = ok and tonumber(kb) or nil
+    if not kb or kb ~= kb or kb < 0 or kb == math.huge then return nil end
+    return kb
+end
+
+function Diag.MemoryLine()
+    local kb = Diag.Memory()
+    local text = "--"
+    if kb then text = kb >= 1024 and string.format("%.1f MB", kb / 1024) or string.format("%d KB", math.floor(kb + 0.5)) end
+    return string.format(T("dg_memory"), text, ns.Ticking and ns.Ticking() or 0)
+end
+
 function Diag.Report()
     local C = ns.C
     ns.Print(string.format(T("dg_title"), C.warn, C.dim))
@@ -178,6 +198,7 @@ function Diag.Report()
     end
     if ns.Sources then Line(ns.Sources.DiagLine) end
     if ns.Combat then Line(ns.Combat.DiagLine) end
+    Line(Diag.MemoryLine)
     Line(function()
         local list = ns.RealmCharacters()
         return string.format(T("dg_saved"), list and #list or 0)

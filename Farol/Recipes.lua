@@ -938,6 +938,7 @@ for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "TRADE_SKILL_SHOW", "TRADE_SKI
     pcall(events.RegisterEvent, events, event)
 end
 local clock, dirty, dirtyAt = 0, false, 0
+local Tick -- 3.52: só acorda com uma leitura marcada
 local function ReadNow()
     dirty = false
     local ok, saved = pcall(Recipes.Scan)
@@ -950,7 +951,7 @@ events:SetScript("OnEvent", function(_, event)
     if not DB() then return end
     if event == "TRADE_SKILL_SHOW" then
         tradeOpen = true
-        if Recipes.Enabled() then dirty, dirtyAt = true, clock end
+        if Recipes.Enabled() then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
     elseif event == "TRADE_SKILL_CLOSE" then
         if dirty and Recipes.Enabled() then ReadNow() end
         tradeOpen, dirty = false, false
@@ -959,11 +960,13 @@ events:SetScript("OnEvent", function(_, event)
     elseif tradeOpen and Recipes.Enabled() then
         -- a lista mudou (carregou, aprendeu uma receita, trocou de profissão): lê um pouco depois do último aviso
         dirty, dirtyAt = true, clock
+        ns.Wake(events, Tick)
     end
 end)
-events:SetScript("OnUpdate", function(_, elapsed)
+Tick = function(_, elapsed)
     clock = clock + (tonumber(elapsed) or 0)
     if dirty and clock - dirtyAt >= READ_DELAY then
         if Recipes.Enabled() and tradeOpen then ReadNow() else dirty = false end
     end
-end)
+    if not dirty then ns.Sleep(events) end
+end

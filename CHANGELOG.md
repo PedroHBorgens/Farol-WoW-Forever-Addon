@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.52.0 — Lighter Farol
+- Each module's per-frame clock now runs only while it has work scheduled (mailbox, recipes, reputations, item
+  locations, search, combat log, timeline, dungeon runs) and sleeps the rest of the time; with everything at the
+  defaults, only the bar, alarms and warnings tick.
+- Fight events (`UNIT_COMBAT` and the regen events of the combat log) are only registered while the combat log is on.
+- `/farol diagnostico` shows Farol's memory use (read only when you ask; "--" when the game doesn't tell) and how many
+  modules are working right now.
+- Nothing changes on screen and no option changes.
+
 ## 3.51.0 — Friendlier General tab
 - General tab inside the hub (approved by the owner): one subject per card — Farol hub (detailed style, hub search),
   Chat messages (chat tab, summary at login, where XP and gold come from and "Summary now"; the Shortcuts card is

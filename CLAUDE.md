@@ -575,6 +575,13 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   escondido, `barclock`, `restore` com `set.genDesc[reset|sessionReset|forget]`, `forgetHint` escondido; rodapé `gfoot`
   com `set.genHint`/`genInfo`). Mouse: `HookScript` nos controles de `Profiles.GEN_DESC` → `gen_desc_<chave>`. "Esquecer
   personagens" apaga os **outros** personagens do reino (o atual fica).
+- **Farol mais leve (3.52):** OnUpdate de módulo só com trabalho marcado: `ns.Wake(quadro, fn)` liga, `ns.Sleep(quadro)`
+  desliga, `ns.Ticking()` conta (diagnóstico). Mail/Recipes/Reputation/Where/Search acordam no evento que marca a
+  leitura e dormem depois; `Combat.SyncEvents()` registra os eventos da luta só com `combatLog`; `Timeline.SyncTick()`
+  só com a linha do tempo ligada; Runs só durante uma corrida. Sempre ligados: barra, alarmes, avisos (Hub só aberto,
+  minimapa só arrastando). O `/farol diagnostico` mostra a memória (`UpdateAddOnMemoryUsage` + `GetAddOnMemoryUsage`/
+  `C_AddOns.GetAddOnMemoryUsage`, em `pcall`, validada). Módulo novo com relógio: use `ns.Wake`/`ns.Sleep`
+  (`tests/test_light.lua` confere que tudo dorme após o login).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

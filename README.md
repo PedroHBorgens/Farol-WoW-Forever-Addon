@@ -867,6 +867,11 @@ the game reported it, current gold, whether the game reported 0 gold at your las
 value), server time and resets, completed quests, and how many times some game events happened this session (quest
 turn-in, reward window, quest accepted, gold changed). It only reads: nothing is sent or requested from the server,
 and the counts live only in memory. A screenshot of it helps a lot when you report a problem.
+**Light on the game (3.52):** each part of Farol only "wakes up" while it has something to do (a mailbox to read,
+bags that changed, a dungeon run, a search being typed) and sleeps the rest of the time; with the combat log off,
+Farol doesn't even listen to fight events. `/farol diag` shows how much memory Farol uses and how many parts are
+working right now.
+
 ## Security
 
 Information security is this project's first rule:

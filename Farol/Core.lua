@@ -4867,6 +4867,30 @@ end
 
 ns.RefreshOptions = function() RefreshOptions() end -- outras janelas mudam opções que também estão no menu
 
+-- Farol mais leve (3.52): o "relógio" (OnUpdate) de um módulo só fica ligado enquanto ele tem trabalho marcado (uma
+-- leitura daqui a pouco, uma luta para ler...). Sem nada pendente o quadro dorme e o jogo não chama nada dele a cada
+-- quadro. ns.Wake(quadro, função) liga; ns.Sleep(quadro) desliga; ns.Ticking() conta os acordados (diagnóstico).
+Profiles.ticking = {}
+function ns.Wake(frame, fn)
+    if type(frame) ~= "table" or type(fn) ~= "function" then return end
+    if frame.farolTick ~= fn then
+        frame.farolTick = fn
+        frame:SetScript("OnUpdate", fn)
+    end
+    Profiles.ticking[frame] = true
+end
+function ns.Sleep(frame)
+    if type(frame) ~= "table" or not frame.farolTick then return end
+    frame.farolTick = nil
+    frame:SetScript("OnUpdate", nil)
+    Profiles.ticking[frame] = nil
+end
+function ns.Ticking()
+    local n = 0
+    for _ in pairs(Profiles.ticking) do n = n + 1 end
+    return n
+end
+
 -- Abre o menu numa aba ("bar", "warnings", "tools", "general"); se já estiver aberto nela, fecha.
 function ns.OpenOptions(tab)
     if not db then return end

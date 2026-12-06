@@ -51,6 +51,9 @@ return {
             T.ok(card.farolNew, "card " .. i .. " in the new look"); T.ok(card.farolLook.icon:IsShown(), "icon in the title band " .. i)
         end
         T.ok(home.hero.farolNew and home.chars.farolNew)
+        -- 3.53.1: o título fica à esquerda (com largura, o jogo centraliza quando o lado não é dito)
+        for _, card in ipairs(home.cards) do T.eq(card.title._justify, "LEFT", "card title on the left") end
+        T.eq(home.hero.title._justify, "LEFT"); T.eq(home.chars.title._justify, "LEFT")
         T.ok(H.env.FarolHubTextBigger:IsShown() and H.env.FarolHubTextSmaller:IsShown(), "text size next to the switch")
         T.has(H.env.FarolHubHead.textSize._text, "Letra 100%")
         H:click(H.env.FarolHubTextBigger); T.eq(H.env.FarolDB.hubScale, 1.1); T.has(H.env.FarolHubHead.textSize._text, "Letra 110%")

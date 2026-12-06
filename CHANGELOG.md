@@ -2,6 +2,12 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.53.1 — Fixes
+- Where is the item and Recipes: typing in the search box no longer loses the focus after each letter (you had to
+  click the box again for every letter). A new test types in every text box of every window, in the simple style and
+  inside the hub.
+- New look: card titles stay on the left, next to the icon (they were centered in the game).
+
 ## 3.53.0 — New look (preview)
 - Optional new look for the hub, **off by default**: switch it on in the Home header ("New look (preview)") or with
   `/farol hub visual on` (`off` goes back). Rounded window and cards with a soft shadow (Farol's own art), one style of

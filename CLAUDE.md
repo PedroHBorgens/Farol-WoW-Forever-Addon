@@ -110,6 +110,12 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
 - No chat do WoW, `|` inicia códigos (`|c` cor, `|H` link, `|T` textura). **Barra literal = `||`.** Um teste confere
   todos os textos.
 - `GetChecked()` devolve `1/nil` em clientes antigos: sempre converter com `and true or false`.
+- **Esconder uma caixa de texto tira o foco dela (3.53.1):** no jogo, `Hide()` num `EditBox` (ou no quadro em que ele
+  está) tira o foco. Janela que se redesenha a cada letra **nunca** esconde e mostra a caixa de busca (o "Onde está o
+  item" e o Receitas faziam isso: uma letra por vez). O simulador faz igual e o `tests/test_focus.lua` digita em todas
+  as caixas de todas as janelas (simples e na Central). Janela nova com caixa de texto entra na lista `WINDOWS` dele.
+- **Texto com largura e sem lado definido sai centralizado no jogo (3.53.1):** FontString com `SetWidth` (ex.: pelo
+  `FitPair`) precisa de `SetJustifyH("LEFT")`/`"RIGHT"`; o simulador não centraliza, então confira o `_justify`.
 - **Nunca valide vários retornos com `ipairs({ a, b, c })`**: o `ipairs` para no primeiro `nil` e deixa passar um valor
   ausente (já causou erro no arrasto do botão do minimapa). Use índice fixo (`for i = 1, n`) ou trate `nil` antes.
 - Metas de farm: contagem com `C_Item.GetItemCount(id, true)`/`GetItemCount(id, true)` (o `true` inclui o banco quando

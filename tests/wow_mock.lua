@@ -40,6 +40,7 @@ end
 local function HideKids(self)
     for kid in pairs(self._kids or {}) do
         if kid._parent == self and kid._shown then
+            kid._focused = false -- como o jogo: caixa de texto que deixa de aparecer perde o foco
             if kid._scripts.OnHide then kid._scripts.OnHide(kid) end
             HideKids(kid)
         end
@@ -48,6 +49,7 @@ end
 function Frame:Hide()
     if not self._shown then return end
     self._shown = false
+    self._focused = false -- como o jogo: esconder uma caixa de texto tira o foco dela (3.53.1)
     HideKids(self) -- os filhos primeiro: a ordem que expõe o bug (o jogo não garante a ordem)
     if self._scripts.OnHide then self._scripts.OnHide(self) end
 end

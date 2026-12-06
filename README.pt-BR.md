@@ -655,6 +655,12 @@ clique, 3.44).
   correio, reputações, linha do tempo, combate, missões concluídas) o interruptor **Registro** e o botão vermelho de
   apagar ficam sempre à direita dela; nas outras, só o estado. A caixinha "Registro" das Missões concluídas virou esse
   interruptor dentro da Central.
+- **Configurações mais amigáveis (3.48):** dentro da Central, as Configurações têm abas com ícone ("Itens da barra",
+  Avisos, Ferramentas, Geral) nos botões bronze da Central (a aberta em dourado), "Qual barra você está editando?" (barra
+  desligada aparece apagada; passe o mouse para ver por quê), o cartão **Começo rápido**, em que cada pacote diz o que
+  liga, "3 de 3 ligados" em cada cartão, uma dica só no rodapé com "13 de 31 itens na barra" e "⚙ configurar" escrito
+  ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e o estilo simples
+  continuam como estavam.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

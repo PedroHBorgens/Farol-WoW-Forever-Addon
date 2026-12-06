@@ -324,7 +324,7 @@ return {
         T.ok(d and d.detail, "a set of controls made for the hub")
         T.ok(d.pages.bar:IsShown() and not simple.pages.bar:IsShown() and not simple.tabs.bar:IsShown(), "only the cards show")
         local p = d.pages.bar.farolPanels
-        T.eq(H:text(p.barcard.title), "Barra"); T.eq(H:text(p.packcard.title), "Pacotes")
+        T.eq(H:text(p.barcard.title), "Qual barra você está editando?"); T.eq(H:text(p.packcard.title), "Começo rápido")
         T.eq(H:text(p.grp1.title), "Desempenho"); T.has(H:text(p.grp1.sub), " de 3")
         T.has(H:text(d.hint), "itens na barra")
         H:click(d.items.mem) -- marca um item no cartão: o menu de sempre acompanha
@@ -634,5 +634,56 @@ return {
         local E = Mock.new({ locale = "enUS" }):login({ items = { fps = true }, hub = true, startPending = false })
         E:slash("hub"); E.ns.Hub.Select("combat"); E:update(1)
         T.has(E:text(E.env.FarolHubHead.state), "off"); T.eq(E:text(E.env.FarolHubHead.label), "Recording")
+    end },
+    { "3.48 friendlier settings: tabs with icons, which bar, quick start, N of M on, one hint, hub buttons", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" })
+        H:login({ hub = true, startPending = false, items = { fps = true, ms = true, mem = true, gold = true } })
+        H:slash("central"); H.ns.Hub.Select("settings")
+        local W = H.env.FarolOptions
+        local d, simple = W.detailControls, W.controls
+        -- abas: ícone + nome; a aberta em dourado (primary), as outras bronze; nada de vermelho
+        T.has(H:text(d.tabs.bar), "Itens da barra"); T.ok(H:text(d.tabs.bar) ~= "Itens da barra", "an icon before the name")
+        T.eq(d.tabs.bar.farolSkin, "primary"); T.eq(d.tabs.warnings.farolSkin, "normal")
+        H:click(d.tabs.warnings)
+        T.eq(d.tabs.warnings.farolSkin, "primary"); T.eq(d.tabs.bar.farolSkin, "normal")
+        H:click(d.tabs.bar)
+        -- qual barra: a ativa em dourado; a desligada com o texto apagado e a explicação ao passar o mouse
+        T.eq(d.bars[1].farolSkin, "primary"); T.eq(d.bars[2].farolSkin, "normal")
+        T.has(d.bars[2]._text, "|c"); T.eq(H:text(d.bars[1]), "Barra 1")
+        d.bars[2]._scripts.OnEnter(d.bars[2]); T.has(H:text(d.info), "desligada")
+        d.bars[2]._scripts.OnLeave(d.bars[2])
+        T.eq(H:text(d.shown.label), "Mostrar esta barra"); T.eq(H:text(d.locked.label), "Travar no lugar")
+        -- começo rápido: cada pacote diz o que liga
+        T.eq(H:text(d.packDesc[1]), "FPS, ouro, durabilidade"); T.eq(d.packs[1].farolSkin, "normal")
+        -- "N de M ligados" (dourado quando todos); uma dica só, no rodapé
+        local p = d.pages.bar.farolPanels
+        local function Measure(fs) fs.GetStringWidth = function(self) return #H:text(self) * 7.2 end end
+        for g = 1, 6 do Measure(p["grp" .. g].title); Measure(p["grp" .. g].sub) end
+        H.ns.RefreshOptions()
+        T.has(H:text(p.grp1.sub), "3 de 3 ligados")
+        T.eq(H:text(p.grp3.sub), "0 de 5", "too long next to 'Equipamento e bolsas': just the numbers"); T.has(p.grp1.sub._text, "ffd100")
+        T.has(H:text(p.grp4.sub), "1 de 3"); T.ok(not p.grp4.sub._text:find("ffd100", 1, true))
+        T.eq(H:text(d.hint), "4 de 31 itens na barra")
+        T.has(H:text(d.info), "Passe o mouse num item"); T.ok(not H:text(d.info):find("engrenagem", 1, true), "the gear hint is gone")
+        T.eq(d.appearance.farolSkin, "normal"); T.eq(d.order.farolSkin, "normal")
+        T.eq(H:text(d.gears.hearth.word), "configurar")
+        -- pacote aplicado: a mensagem no rodapé e o Desfazer ao lado
+        H:click(d.packs[2])
+        T.ok(d.packUndo:IsShown()); T.eq(d.packUndo.farolSkin, "normal"); T.has(H:text(d.hint), "Upando")
+        H:click(d.packUndo)
+        -- Geral: idioma escolhido em dourado; "Esquecer" é o único vermelho (perigo)
+        H:click(d.tabs.general)
+        T.eq(d.langs[H.env.FarolDB.lang].farolSkin, "primary"); T.eq(d.forget.farolSkin, "danger")
+        T.eq(d.reset.farolSkin, "normal"); T.eq(H:text(d.forget), "Esquecer personagens")
+        T.eq(d.tools[1].farolSkin, "normal"); T.eq(d.warnings.recommended.farolSkin, "normal")
+        -- o menu de sempre (fora da Central) não muda
+        T.eq(simple.tabs.bar.farolSkin, nil); T.eq(simple.appearance.farolSkin, nil); T.eq(simple.forget.farolSkin, nil)
+        T.eq(H:text(simple.tabs.bar), "Barra")
+        T.has(H:text(simple.bars[2]), "(desl.)"); T.eq(H:text(simple.shown.label), "Mostrar")
+        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
+        E:slash("hub"); E.ns.Hub.Select("settings")
+        local e = E.env.FarolOptions.detailControls
+        T.has(E:text(e.tabs.bar), "Bar items"); T.eq(E:text(e.pages.bar.farolPanels.packcard.title), "Quick start")
+        T.eq(E:text(e.packDesc[4]), "run, resets, ammo")
     end },
 }

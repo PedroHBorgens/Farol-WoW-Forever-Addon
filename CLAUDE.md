@@ -548,6 +548,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Hub.HEAD_CLEAR`, o botão "danger" que chama o `OnClick` do `frame.clear` da janela (mesmo 2º clique; o texto é
   espelhado). Dentro da Central as janelas escondem o `toggle`/`clear` delas; desligada, o "Ligar" (primary) fica no
   corpo. `HEIGHT` 682 (`HEAD_H` 42); `CONTENT_H` = área dos dados, igual à de antes. Seção nova: entra em `HEAD_STATE`.
+- **Configurações amigáveis (3.48, aprovado pelo dono):** só no conjunto da Central (`set.detail`, `Profiles.DetailLayout`):
+  abas com ícone (`Profiles.TAB_ICONS`, `tab_bar_hub`) e `tab.farolTabSkin` → `Profiles.MarkTab` usa `Kit.Skin` (aberta
+  "primary", outras "normal"; `tabLine` some); barras 1/2/3 com pele (ativa "primary"; desligada = texto apagado, a
+  palavra não cabe no botão: o `OnEnter` mostra `bar_off_info`); "Começo rápido" com `set.packDesc[i]` (`pk_short_*`);
+  `opt_card_on` "N de M ligados" (sem "ligados" se não couber ao lado do título, medido com `GetStringWidth` antes da
+  cor; dourado quando todos); rodapé de 2 linhas (`opt_count_hub` + `Kit.Bar` "count", `packUndo`, Aparência/Ordem;
+  embaixo `set.info` com `opt_info_hub`); `gear.word` "configurar" só quando cabe. Botões das abas Ferramentas/Geral/
+  Avisos com pele "normal", idioma escolhido "primary", `set.forget` "danger" (sem o ícone no texto). O menu de sempre
+  e o painel do jogo não mudam (os testes contam controles por posição).
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
 - **Sliders:** usamos botões [-]/[+] (o template de slider mudou entre versões).
 

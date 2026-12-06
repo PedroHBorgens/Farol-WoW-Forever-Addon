@@ -1922,6 +1922,7 @@ local function DetailSet(set)
     Card("whow", 8, -394, 754, 40, "", set.howHeader)
     Put(set.sound, 18, -402); Put(set.remindLabel, 200, -410); Put(set.test, 486, -404)
     Put(set.info, 16, -442); set.info:SetWidth(740)
+    for _, button in ipairs({ set.recommended, set.allOff, set.test, set.history }) do Kit.Skin(button, "normal") end -- 3.48
 end
 Warnings.DetailSet = DetailSet
 

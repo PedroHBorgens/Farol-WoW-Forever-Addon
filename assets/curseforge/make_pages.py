@@ -783,35 +783,63 @@ def sck(on, text, gear=False, extra=""):
     return f'<div class="ck2"><span class="box">{"✓" if on else ""}</span><span>{text}{extra}</span>{"<span class=gear>⚙️</span>" if gear else ""}</div>'
 def sseg(active): return '<div class="seg">' + "".join(f'<span class="{"on" if t == active else ""}">{t}</span>' for t in ["Bar", "Warnings", "Tools", "General"]) + '</div>'
 def sgrp(title, sub, items, cls=""): return f'<div class="hpan {cls}" style="margin:0"><h4>{title}<small>{sub}</small></h4>' + "".join(items) + '</div>'
-set_bar = ('<div class="hmain" style="display:block">' + sseg("Bar") + '<div class="g2" style="margin-bottom:6px">'
-    + sgrp("Bar", "picking one changes nothing", ['<div style="display:flex;gap:5px"><span class="btn" style="color:#fff">Bar 1</span><span class="btn">Bar 2 (off)</span><span class="btn">Bar 3 (off)</span></div>', '<div style="display:flex;gap:14px">' + sck(1, "Show") + sck(1, "Lock") + '</div>'])
-    + sgrp("Packs", "only turn on what you click", ['<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="btn">Basic</span><span class="btn">Leveling</span><span class="btn">Gold and farm</span><span class="btn">Dungeons</span></div>'])
-    + '</div><div class="g3">'
-    + sgrp("Performance", "3 of 3", [sck(1, "FPS"), sck(1, "Latency"), sck(1, "Memory")])
-    + sgrp("Place", "4 of 4", [sck(1, "Coordinates"), sck(1, "Zone"), sck(1, "Speed"), sck(1, "Hearthstone", True)])
-    + sgrp("Gear and bags", "2 of 5", [sck(1, "Durability"), sck(0, "Bags"), sck(1, "Junk in bags"), sck(0, "Ammo and reagents", True), sck(0, "Kept items", True)])
-    + sgrp("Gold", "1 of 3", [sck(1, "Gold"), sck(0, "Session gold"), sck(0, "Gold per hour")])
-    + sgrp("Progress", "3 of 8", [sck(1, "Experience (XP)"), sck(1, "XP per hour"), sck(0, "Reputation"), sck(0, "Professions"), sck(0, "Goals", True), sck(1, "Quest log", True)])
-    + sgrp("Time and social", "0 of 8", [sck(0, "Clock", True), sck(0, "Resets"), sck(0, "Tasks", True), sck(0, "Notes", True), sck(0, "Session time")])
-    + '</div></div>')
-set_warn = ('<div class="hmain" style="display:block">' + sseg("Warnings")
-    + '<div class="hpan" style="display:flex;gap:6px;align-items:center"><span class="btn">Recommended only</span><span class="btn">Turn all off</span><span class="dim" style="font-size:11px">only warns about what is ticked</span></div><div class="g2">'
+# 3.48: friendlier settings (tabs with icons, which bar, quick start, "N of M on", one hint, hub buttons)
+S8CSS = """
+.tabs2{display:flex;gap:4px;margin-bottom:8px}.tabs2 span{flex:1;text-align:center;border:1px solid #6e5b2e;border-radius:5px;padding:5px 0;font:bold 12.5px 'DejaVu Sans';color:#d8cfb4;background:linear-gradient(#2a2214,#1a150c)}
+.tabs2 span.on{color:#ffd75a;border-color:#ffd75a;background:linear-gradient(#5a3e12,#2e220c);box-shadow:inset 0 -3px 0 #ffd75a}
+.tabs2 span i{font-style:normal;font-family:'Noto Color Emoji';margin-right:5px}
+.seg2{display:inline-flex;border:1px solid #6e5b2e;border-radius:5px;overflow:hidden}.seg2 span{padding:4px 12px;font-size:12px;color:#c9bf9f;border-right:1px solid #6e5b2e;background:#16120b}
+.seg2 span:last-child{border-right:0}.seg2 span.on{background:linear-gradient(#6a4a14,#3a2a0e);color:#fff;font-weight:bold}.seg2 small{color:#8a8270;font-size:10.5px}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pk div{border:1px solid #6e5b2e;border-radius:5px;background:linear-gradient(#2a2214,#1a150c);padding:5px 7px}
+.pk b{display:block;color:#ffd75a;font-size:12px}.pk span{font-size:10.5px;color:#a89a78;line-height:1.25;display:block}
+.pill{margin-left:auto;font-size:10.5px;border:1px solid #6e5b2e;border-radius:9px;padding:0 7px;color:#d8cfb4}.pill.full{color:#ffd75a;border-color:#c9a24a}
+.ck3{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:3px 0;color:#e8e2d0}.ck3 .box{width:14px;height:14px;font-size:10px}.ck3.off span:nth-child(2){color:#9a9282}
+.ck3 .gr{margin-left:auto;font-size:11px;color:#c9a24a;border:1px solid #6e5b2e;border-radius:3px;padding:0 4px}
+.h4r{display:flex;align-items:center}.foot2{display:flex;align-items:center;gap:10px;border-top:1px solid #5a452066;margin-top:6px;padding-top:6px}
+.bar2{width:120px;height:6px;border-radius:3px;background:#2a2214;overflow:hidden}.bar2 i{display:block;height:100%;background:#c9a24a}
+"""
+def ck8(on, t, gear=False):
+    return f'<div class="ck3{"" if on else " off"}"><span class="box">{"✓" if on else ""}</span><span>{t}</span>{"<span class=gr>⚙ set up</span>" if gear else ""}</div>'
+def card8(title, n, tot, items, short=False):
+    pill = f'<span class="pill{" full" if n == tot else ""}">{n} of {tot}{"" if short else " on"}</span>'
+    return f'<div class="hpan" style="margin:0"><h4 class="h4r">{title}{pill}</h4>' + "".join(items) + '</div>'
+def tabs8(active):
+    return '<div class="tabs2">' + "".join(f'<span class="{"on" if k == active else ""}"><i>{i}</i>{k}</span>' for i, k in [("🔭", "Bar items"), ("🔔", "Warnings"), ("🔧", "Tools"), ("⚙️", "General")]) + '</div>'
+set_bar = ('<div class="hmain" style="display:block">' + tabs8("Bar items")
+  + '<div class="g2" style="grid-template-columns:330px 1fr;margin-bottom:6px">'
+  '<div class="hpan" style="margin:0"><h4>Which bar are you editing?<small>only selects</small></h4>'
+  '<div class="seg2"><span class="on">Bar 1</span><span style="color:#7d7464">Bar 2</span><span style="color:#7d7464">Bar 3</span></div>'
+  '<div style="display:flex;gap:18px;margin-top:6px">' + ck8(1, "Show this bar") + ck8(1, "Lock in place") + '</div></div>'
+  '<div class="hpan" style="margin:0"><h4>Quick start<small>only turns on · can undo</small></h4><div class="pk">'
+  '<div><b>Basic</b><span>FPS, gold, durability</span></div><div><b>Leveling</b><span>XP per hour, quests</span></div>'
+  '<div><b>Gold and farm</b><span>gold per hour, junk, farm</span></div><div><b>Dungeons</b><span>run, resets, ammo</span></div></div></div></div>'
+  '<div class="g3">'
+  + card8("Performance", 3, 3, [ck8(1, "FPS"), ck8(1, "Latency"), ck8(1, "Memory")])
+  + card8("Place", 4, 4, [ck8(1, "Coordinates"), ck8(1, "Zone"), ck8(1, "Speed"), ck8(1, "Hearthstone", True)])
+  + card8("Gear and bags", 2, 5, [ck8(1, "Durability"), ck8(0, "Bags"), ck8(1, "Junk in bags"), ck8(0, "Ammo and reagents", True), ck8(0, "Kept items", True)])
+  + card8("Gold", 1, 3, [ck8(1, "Gold"), ck8(0, "Session gold"), ck8(0, "Gold per hour")])
+  + card8("Progress", 3, 8, [ck8(1, "Experience (XP)"), ck8(1, "XP per hour"), ck8(0, "Reputation"), ck8(0, "Professions"), ck8(0, "Gold and level goals", True), ck8(0, "Farm goals", True), ck8(1, "Quest log", True), ck8(0, "Completed quests", True)])
+  + card8("Time and social", 0, 8, [ck8(0, "Clock", True), ck8(0, "Resets"), ck8(0, "Tasks", True), ck8(0, "Notes", True), ck8(0, "Session time"), ck8(0, "Dungeon run", True), ck8(0, "Friends online"), ck8(0, "Guild online")])
+  + '</div><div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">13</b> of 31 items on the bar</span><span class="bar2"><i style="width:42%"></i></span>'
+  '<span class="dim" style="font-size:11px">hover an item to see what it shows</span><span style="margin-left:auto" class="k6n">Appearance…</span><span class="k6n">Order…</span></div></div>')
+set_warn = ('<div class="hmain" style="display:block">' + tabs8("Warnings")
+    + '<div class="hpan" style="display:flex;gap:6px;align-items:center"><span class="k6n">Recommended only</span><span class="k6n">Turn all off</span><span class="dim" style="font-size:11px">only warns about what is ticked</span></div><div class="g2">'
     + sgrp("Gear and bags", "3 of 4", [sck(1, "Durability below", extra='<span class="nb">20</span>%'), sck(1, "Bags with", extra='<span class="nb">2</span>free slots'), sck(0, "Ammo running low"), sck(0, "Reagents running low")])
     + sgrp("Quests and travel", "0 of 6", [sck(0, "Quest log from", extra='<span class="nb">19</span>quests'), sck(0, "Quests ready"), sck(0, "Hearthstone ready"), sck(0, "Daily tasks left")])
     + sgrp("Character", "3 of 5", [sck(1, "Unspent talent points"), sck(1, "Old spell ranks"), sck(1, "Profession at its limit"), sck(0, "Other character rested")])
     + sgrp("Breaks", "0 of 2", [sck(0, "Break every", extra='<span class="nb">120</span>min'), sck(0, "Water every", extra='<span class="nb">45</span>min')])
-    + '</div><div class="hpan" style="margin-top:6px;display:flex;gap:8px;align-items:center">' + sck(1, "Play a sound") + '<span class="btn">30 min</span><span class="btn">Test warning</span><span class="btn">History...</span></div></div>')
-set_gen = ('<div class="hmain" style="display:block">' + sseg("General") + '<div class="g2">'
-    + sgrp("Language", "", ['<div style="display:flex;gap:5px"><span class="btn" style="color:#fff">Auto</span><span class="btn">Português</span><span class="btn">English</span></div>'])
+    + '</div><div class="hpan" style="margin-top:6px;display:flex;gap:8px;align-items:center">' + sck(1, "Play a sound") + '<span class="btn">30 min</span><span class="k6n">Test warning</span><span class="k6n">History...</span></div></div>')
+set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + '<div class="g2">'
+    + sgrp("Language", "", ['<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>'])
     + sgrp("Profiles", "advanced", ['<div style="display:flex;gap:5px;align-items:center">Profile: <span class="btn">Account ▾</span><span class="btn">Copy from...</span></div>'])
     + sgrp("Chat and messages", "", ['<div class="ck2">Messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span></div>', sck(1, "Session summary on login"), sck(0, "Where XP and gold come from")])
     + sgrp("Bar and clock", "", [sck(0, "Server time"), sck(1, "Detailed style (Farol hub)"), sck(0, "Gold of all characters")])
     + sgrp("Minimap and accessibility", "", [sck(1, "Minimap button"), sck(0, "Lock the minimap button"), sck(0, "Colorblind colors")])
-    + sgrp("⚠ Restore and delete", "asks for a 2nd click", ['<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="btn">Default position</span><span class="btn">Reset session</span><span class="btn">Forget characters</span></div>'], "red")
+    + sgrp("⚠ Restore and delete", "asks for a 2nd click", ['<div style="display:flex;gap:5px;flex-wrap:wrap"><span class="k6n">Default position</span><span class="k6n">Reset session</span><span class="k6d">⚠ Forget characters</span></div>'], "red")
     + '</div></div>')
 page("farol-25-hub-settings", '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:64px">'
      f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>{hub_small("Settings", set_gen)}</div>',
-     "Settings in cards, inside the hub", "Configurações em cartões, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS)
+     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS)
 # 26. Warning and alarm popups in the hub look (3.33)
 POPCSS = """.pop{position:relative;width:440px;border:2px solid #7a5f2a;border-radius:8px;background:linear-gradient(#1c170f,#100d09);box-shadow:0 0 0 2px #000,0 10px 30px #000a;font:13px/1.35 'DejaVu Sans';color:#e8e2d0}
 .ptop{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:6px 6px 0 0}

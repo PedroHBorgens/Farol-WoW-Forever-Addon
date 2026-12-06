@@ -642,6 +642,11 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   ("64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2"...). In sections that record (recipes, mail,
   reputations, timeline, combat, completed quests) the **Recording** switch and the red clear button are always on its
   right; the other sections show just the state. Completed quests' "Record" checkbox became that switch inside the hub.
+- **Friendlier settings (3.48):** inside the hub, Settings has tabs with icons ("Bar items", Warnings, Tools, General)
+  in the hub's bronze buttons (the open one in gold), "Which bar are you editing?" (a bar that is off shows dimmed;
+  hover it to see why), a **Quick start** card where each pack says what it turns on, "3 of 3 on" on every card, a
+  single hint at the bottom with "13 of 31 items on the bar", and "⚙ set up" written next to items that have settings.
+  Only "Forget characters" stays red. The checkboxes and the simple style stay as they were.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

@@ -2,6 +2,18 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.48.0 — Friendlier settings
+- Settings inside the hub (approved by the owner, after a design and UX-copy review): tabs with icons ("Bar items",
+  Warnings, Tools, General) in the hub's bronze buttons, the open tab in gold — no more red tabs.
+- Bar tab: "Which bar are you editing?" (only selects; a bar that is off shows dimmed, and hovering explains it),
+  "Show this bar" / "Lock in place", a **Quick start** card where each pack says what it turns on (Undo moves to the
+  footer), "3 of 3 on" on every card (gold when all are on; just "2 of 5" when it doesn't fit next to the title), one
+  hint only ("13 of 31 items on the bar" with a small bar, and below it what the item under the mouse shows), and
+  "⚙ set up" written next to items with settings when it fits.
+- Every button in Settings uses the hub's buttons; the chosen language is gold and only "Forget characters" is red
+  (danger). The checkboxes stay checkboxes; the regular menu, the game's AddOns panel and the simple style don't change.
+- CurseForge image 25 updated.
+
 ## 3.47.0 — Section header
 - Every hub section starts with the same header (approved by the owner): icon, name and one line of state — e.g.
   "64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2", "next: 07:30 (in 9h 12m)", or "off · nothing is

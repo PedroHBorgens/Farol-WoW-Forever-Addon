@@ -454,8 +454,14 @@ local STRINGS = {
         pfl_usage    = "uso: /farol perfil || /farol perfil conta || /farol perfil personagem || /farol perfil copiar Nome (ou conta) || /farol perfil desfazer",
         help_profile = "  /farol perfil        - perfil da conta ou só deste personagem; copiar de outro (\"copiar Nome\")",
         opt_bar      = "Editando:",
-        opt_card_bar = "Barra",       opt_card_bar_sub = "escolher não muda nada",
-        pk_card      = "Pacotes",     pk_card_sub = "só ligam o que você clicar",
+        opt_card_bar = "Qual barra você está editando?", opt_card_bar_sub = "só seleciona",
+        pk_card      = "Começo rápido", pk_card_sub = "só liga · dá para desfazer",
+        tab_bar_hub  = "Itens da barra", bar_off_info = "A barra %d está desligada: escolha-a e marque “Mostrar esta barra”.",
+        opt_shown_hub = "Mostrar esta barra", opt_locked_hub = "Travar no lugar",
+        opt_card_on  = "%d de %d ligados", opt_count_hub = "%d de %d itens na barra",
+        opt_info_hub = "Passe o mouse num item para ver o que ele mostra.", opt_gear_word = "configurar",
+        pk_short_basic = "FPS, ouro, durabilidade", pk_short_leveling = "XP por hora e missões",
+        pk_short_farm = "ouro por hora, lixo e farm", pk_short_dungeon = "corrida, resets, munição",
         opt_hint_count_short = "%d de %d itens na barra · passe o mouse num item para ver o que ele mostra",
         warn_card_count = "%d de %d",
         bar_n        = "Barra %d",
@@ -819,8 +825,14 @@ local STRINGS = {
         pfl_usage    = "usage: /farol profile || /farol profile account || /farol profile character || /farol profile copy Name (or account) || /farol profile undo",
         help_profile = "  /farol profile       - account profile or this character only; copy from another (\"copy Name\")",
         opt_bar      = "Editing:",
-        opt_card_bar = "Bar",         opt_card_bar_sub = "picking one changes nothing",
-        pk_card      = "Packs",       pk_card_sub = "only turn on what you click",
+        opt_card_bar = "Which bar are you editing?", opt_card_bar_sub = "only selects",
+        pk_card      = "Quick start", pk_card_sub = "only turns on · can undo",
+        tab_bar_hub  = "Bar items",   bar_off_info = "Bar %d is off: pick it and tick “Show this bar”.",
+        opt_shown_hub = "Show this bar", opt_locked_hub = "Lock in place",
+        opt_card_on  = "%d of %d on", opt_count_hub = "%d of %d items on the bar",
+        opt_info_hub = "Hover an item to see what it shows.", opt_gear_word = "set up",
+        pk_short_basic = "FPS, gold, durability", pk_short_leveling = "XP per hour, quests",
+        pk_short_farm = "gold per hour, junk, farm", pk_short_dungeon = "run, resets, ammo",
         opt_hint_count_short = "%d of %d items on the bar · hover an item to see what it shows",
         warn_card_count = "%d of %d",
         bar_n        = "Bar %d",
@@ -2758,7 +2770,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3915,6 +3927,8 @@ end
 -- Menu em abas: Barra (o que é desta barra), Avisos, Ferramentas (as janelas) e Geral (o que vale para todos).
 -- Os itens aparecem em grupos; a ordem dos grupos é a mesma de ITEM_ORDER (um teste confere).
 Profiles.TABS = { "bar", "warnings", "tools", "general" }
+Profiles.TAB_ICONS = { bar = "Interface\\Icons\\INV_Misc_Spyglass_03", warnings = "Interface\\Icons\\INV_Misc_Bell_01",
+    tools = "Interface\\Icons\\INV_Misc_Wrench_01", general = "Interface\\Icons\\INV_Misc_Gear_01" } -- abas na Central (3.48)
 Profiles.GROUPS = {
     { "grp_perf", { "fps", "ms", "mem" } },
     { "grp_place", { "coords", "zone", "speed", "hearth" } },
@@ -3967,6 +3981,8 @@ function Profiles.MarkTab(button, active)
     end
     if active then button:LockHighlight(); button.farolMark:Show() else button:UnlockHighlight(); button.farolMark:Hide() end
     if button.SetNormalFontObject then button:SetNormalFontObject(active and "GameFontHighlight" or "GameFontNormal") end
+    -- 3.48: na Central as abas usam os botões dela (bronze; a aberta em dourado), nunca o vermelho do jogo
+    if button.farolTabSkin and ns.Hub and ns.Hub.Kit then ns.Hub.Kit.Skin(button, active and "primary" or "normal") end
 end
 
 function Profiles.SelectTab(set, tab)
@@ -4068,7 +4084,7 @@ function Profiles.ShowInfo(set, key, text)
     set.infoKey = key
     if text then set.info:SetText(text)
     elseif key then set.info:SetText("|cffffd100" .. T("name_" .. key) .. ":|r " .. T("desc_" .. key))
-    else set.info:SetText(ns.C.dim .. T("opt_info_default") .. "|r") end
+    else set.info:SetText(ns.C.dim .. T(set.detail and "opt_info_hub" or "opt_info_default") .. "|r") end
 end
 
 -- Cria todos os controles dentro de "parent", começando na altura "top".
@@ -4099,7 +4115,10 @@ local function BuildControls(parent, top)
         local button = CreateButton(page, 118, function() Profiles.Select(n) end) -- cabe "Barra 2 (desl.)" (3.31.2: +10)
         button:SetPoint("TOPLEFT", 88 + (n - 1) * 122, 0)
         -- Escolher a barra não muda nada (diferente dos pacotes): a faixa de explicação diz isso.
-        button:SetScript("OnEnter", function() Profiles.ShowInfo(set, nil, T("bar_pick_info")) end)
+        button:SetScript("OnEnter", function()
+            local off = set.detail and not Profiles.Data(n).shown -- o texto cita "Mostrar esta barra" (só na Central)
+            Profiles.ShowInfo(set, nil, T("bar_pick_info") .. (off and (" " .. string.format(T("bar_off_info"), n)) or ""))
+        end)
         button:SetScript("OnLeave", function() Profiles.ShowInfo(set, nil) end)
         set.bars[n] = button
     end
@@ -4400,37 +4419,91 @@ function Profiles.DetailLayout(set)
     for _, key in ipairs(Profiles.TABS) do set.pages[key]:SetSize(770, 510) end
     -- Barra
     local page = set.pages.bar
-    -- 3.34.1: cartões de cima com 84 de altura (a 2ª linha de pacotes e as caixinhas ficavam em cima da borda).
-    Card(page, "barcard", 8, -2, 438, 84, T("opt_card_bar"), T("opt_card_bar_sub"))
-    set.barLabel:Hide()
-    for n, button in ipairs(set.bars) do Put(button, 20 + (n - 1) * 124, -30) end
-    Put(set.shown, 18, -54)
-    Card(page, "packcard", 454, -2, 308, 84, T("pk_card"), T("pk_card_sub"))
-    set.packBox:Hide(); set.packLabel:Hide()
-    for i, button in ipairs(set.packs) do
-        button:SetWidth(92)
-        Put(button, 466 + ((i - 1) % 3) * 96, -30 - math.floor((i - 1) / 3) * 26)
+    -- 3.48 (aprovado pelo dono): abas com ícone nos botões da Central, "Qual barra você está editando?", "Começo
+    -- rápido" com o que cada pacote liga, "N de M ligados" em cada cartão, uma dica só e botões no tom da Central.
+    -- Tudo só neste conjunto (set.detail): o menu de sempre e o painel do jogo ficam como estão.
+    local skin = Kit.Skin
+    for i, key in ipairs(Profiles.TABS) do
+        local tab = set.tabs[key]
+        tab.farolTabSkin = true
+        tab:SetWidth(184); tab:ClearAllPoints(); tab:SetPoint("TOPLEFT", 8 + (i - 1) * 190, -6)
+        tab:SetText("|T" .. Profiles.TAB_ICONS[key] .. ":14:14:0:0|t " .. T(key == "bar" and "tab_bar_hub" or "tab_" .. key))
+        Profiles.MarkTab(tab, key == set.tab)
     end
-    set.packUndo:SetWidth(92); Put(set.packUndo, 466 + (#set.packs % 3) * 96, -30 - math.floor(#set.packs / 3) * 26)
+    set.tabLine:Hide()
+    Card(page, "barcard", 8, -2, 344, 84, T("opt_card_bar"), T("opt_card_bar_sub")).title:SetFontObject("GameFontNormal")
+    set.barLabel:Hide()
+    for n, button in ipairs(set.bars) do
+        local shown = Profiles.Data(n).shown
+        button:SetWidth(106); Put(button, 18 + (n - 1) * 108, -28)
+        -- desligada = texto apagado (a palavra não cabe no botão); passar o mouse explica (bar_off_info)
+        button:SetText(shown and string.format(T("bar_n"), n) or (ns.C.dim .. string.format(T("bar_n"), n) .. "|r"))
+        skin(button, n == rawget(db, "activeBar") and "primary" or "normal")
+    end
+    Put(set.shown, 18, -54)
+    set.locked:ClearAllPoints(); set.locked:SetPoint("LEFT", set.shown.label, "RIGHT", 10, 0)
+    set.shown.label:SetText(T("opt_shown_hub")); set.locked.label:SetText(T("opt_locked_hub"))
+    Card(page, "packcard", 360, -2, 402, 84, T("pk_card"), T("pk_card_sub")).title:SetFontObject("GameFontNormal")
+    set.packBox:Hide(); set.packLabel:Hide()
+    set.packDesc = set.packDesc or {}
+    for i, button in ipairs(set.packs) do
+        local x = 372 + (i - 1) * 96
+        button:SetWidth(90); Put(button, x, -28); skin(button, "normal")
+        local desc = set.packDesc[i]
+        if not desc then
+            desc = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+            desc:SetJustifyH("LEFT"); desc:SetJustifyV("TOP")
+            set.packDesc[i] = desc
+        end
+        desc:SetWidth(90); Put(desc, x + 1, -53)
+        desc:SetText(T("pk_short_" .. button.key))
+    end
     for g, group in ipairs(Profiles.GROUPS) do
         local col, row = (g - 1) % 3, math.floor((g - 1) / 3)
         local x, y, h = 8 + col * 254, row == 0 and -94 or -240, row == 0 and 140 or 206
         local on = 0
         for _, key in ipairs(group[2]) do if db.items[key] then on = on + 1 end end
-        local card = Card(page, "grp" .. g, x, y, 246, h, T(group[1]), string.format(T("warn_card_count"), on, #group[2]))
-        card.title:SetFontObject("GameFontNormal") -- título menor: "Equipamento e bolsas" + "1 de 5" cabem em 246
+        local count = string.format(T("opt_card_on"), on, #group[2])
+        local card = Card(page, "grp" .. g, x, y, 246, h, T(group[1]), count)
+        card.title:SetFontObject("GameFontNormal")
+        -- "2 de 5 ligados"; se não couber ao lado do título ("Equipamento e bolsas"), só "2 de 5" (medido sem a cor)
+        local tw, sw = tonumber(card.title:GetStringWidth()) or 0, tonumber(card.sub:GetStringWidth()) or 0
+        if not (tw + sw <= 214) then count = string.format(T("warn_card_count"), on, #group[2]) end
+        card.sub:SetText(on == #group[2] and ("|cffffd100" .. count .. "|r") or count) -- dourado quando todos
         set.groups[g]:Hide()
-        for i, key in ipairs(group[2]) do Put(set.items[key], x + 8, y - 26 - (i - 1) * 22) end
+        for i, key in ipairs(group[2]) do
+            Put(set.items[key], x + 8, y - 26 - (i - 1) * 22)
+            local gear = set.gears and set.gears[key]
+            if gear then -- "⚙ configurar" escrito, quando cabe no cartão (senão só a engrenagem, com o tooltip)
+                if not gear.word then
+                    gear.word = page:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+                    gear.word:SetPoint("LEFT", gear, "RIGHT", 2, 0)
+                end
+                gear.word:SetText(T("opt_gear_word"))
+                local lw = tonumber(set.items[key].label:GetStringWidth()) or 999
+                local ww = tonumber(gear.word:GetStringWidth()) or 999
+                local fits = lw == lw and ww == ww and lw + ww <= 176
+                if fits then gear.word:Show() else gear.word:Hide() end
+                if gear.SetHitRectInsets then gear:SetHitRectInsets(-4, fits and -(ww + 6) or -4, -4, -4) end
+            end
+        end
     end
-    Card(page, "foot", 8, -452, 754, 36)
-    if not (Profiles.packBackup and Profiles.packBackup.name) then
-        local on, total = ItemCounts()
-        set.hint:SetText(string.format(T("opt_hint_count_short"), on, total))
-    end
-    Put(set.hint, 20, -464); set.hint:SetWidth(452); set.hint:SetJustifyH("LEFT")
-    set.appearance:SetWidth(130); Put(set.appearance, 484, -459)
-    set.order:SetWidth(130); Put(set.order, 622, -459)
-    Put(set.info, 12, -494); set.info:SetWidth(746)
+    -- Rodapé: "N de M itens na barra" + barrinha, Desfazer (depois de um pacote), Aparência e Ordem; embaixo, a dica
+    -- (ou o que o item sob o mouse mostra).
+    Card(page, "foot", 8, -452, 754, 56)
+    local on, total = ItemCounts()
+    local packMsg = Profiles.packBackup and Profiles.packBackup.name
+    if not packMsg then set.hint:SetText(string.format(T("opt_count_hub"), on, total)) end
+    Put(set.hint, 20, -462); set.hint:SetWidth(packMsg and 380 or 200); set.hint:SetJustifyH("LEFT")
+    local countBar = Kit.Bar(page, "count")
+    local hw = tonumber(set.hint:GetStringWidth()) or 200
+    if hw ~= hw or hw > 200 then hw = 200 end
+    Kit.SetBar(countBar, 30 + hw, -467, 120, total > 0 and on / total or 0, not packMsg)
+    set.packUndo:SetWidth(92); Put(set.packUndo, 412, -457); skin(set.packUndo, "normal")
+    set.appearance:SetWidth(120); Put(set.appearance, 510, -457); skin(set.appearance, "normal")
+    set.order:SetWidth(120); Put(set.order, 636, -457); skin(set.order, "normal")
+    Put(set.info, 20, -484); set.info:SetWidth(730)
+    Profiles.ShowInfo(set, set.infoKey)
     -- Ferramentas: um cartão por janela (2 colunas)
     page = set.pages.tools
     for i, button in ipairs(set.tools) do
@@ -4438,6 +4511,7 @@ function Profiles.DetailLayout(set)
         Card(page, "tool" .. i, x, y, 373, 46)
         button:SetWidth(164); Put(button, x + 10, y - 12)
         button.desc:SetWidth(180); button.desc:SetJustifyH("LEFT")
+        skin(button, "normal")
     end
     -- Geral: 2 colunas de cartões; "Restaurar e apagar" num cartão avermelhado à parte
     page = set.pages.general
@@ -4446,7 +4520,10 @@ function Profiles.DetailLayout(set)
     end
     Card(page, "lang", 8, -2, 372, 60, T("opt_lang"))
     local x = 20
-    for _, lang in ipairs({ "auto", "pt", "en" }) do Put(set.langs[lang], x, -28); x = x + 106 end
+    for _, lang in ipairs({ "auto", "pt", "en" }) do
+        Put(set.langs[lang], x, -28); x = x + 106
+        skin(set.langs[lang], lang == db.lang and "primary" or "normal")
+    end
     Card(page, "chat", 8, -70, 372, 140, T("opt_sec_chat"))
     Put(set.chatLabel, 20, -96); Put(set.chat, 20, -114)
     Put(set.summary, 18, -142); Put(set.sources, 18, -166)
@@ -4473,6 +4550,10 @@ function Profiles.DetailLayout(set)
     for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
     Put(set.reset, 402, -294); Put(set.sessionReset, 578, -294); Put(set.forget, 402, -322)
     Put(set.forgetHint, 402, -350); set.forgetHint:SetWidth(348); set.forgetHint:SetJustifyH("LEFT")
+    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset }) do skin(button, "normal") end
+    -- "Esquecer" é a única ação de perigo: vermelho com o ⚠ da pele (o texto vai sem o ícone e sem cor própria)
+    if not set.forget.confirmAt then set.forget:SetText(T("opt_forget")) end
+    skin(set.forget, "danger")
     -- Avisos (Warnings.lua)
     if set.warnings and ns.Warnings and ns.Warnings.DetailSet then
         set.warnings.detail = true

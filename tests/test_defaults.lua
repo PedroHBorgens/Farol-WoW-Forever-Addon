@@ -9,7 +9,7 @@ local ON_GENERAL = { shown = true, summary = true, runSummary = true, border = t
                      warnButton = true, lootButton = true,
                      hubSearch = true } -- Busca na Central (3.40): ligada por padrão para todos, aprovado pelo dono
 -- Ligado só em INSTALAÇÃO NOVA (quem já usa continua desligado), aprovado pelo dono: Central do Farol (3.28).
-local ON_NEW_INSTALL = { hub = true }
+local ON_NEW_INSTALL = { hub = true, hubNew = true } -- hubNew: aprovado pelo dono na 3.54
 -- Padrões "ligado se não estiver salvo" (x ~= false) permitidos: arquivo → quantos.
 local DEFAULT_TRUE_PATTERNS = { ["Alarm.lua"] = 1, ["Loot.lua"] = 1, ["MinimapButton.lua"] = 1 }
 local FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua",
@@ -90,7 +90,7 @@ return {
         local hint = H:text(H.env.FarolOptions.controls.hint)
         T.has(hint, "tudo é opcional")
         -- Quem atualiza vê as novidades com "desligado" e onde ligar.
-        local saved = { newsSeen = #H.ns.NEWS - 35, items = { fps = true } }
+        local saved = { newsSeen = #H.ns.NEWS - 36, items = { fps = true } }
         H = Mock.new():login(saved)
         local text = H.strip(table.concat(H.msgs, "\n"))
         T.has(text, "metas de farm"); T.has(text, "desligado (ligue em Menu > Barra)")

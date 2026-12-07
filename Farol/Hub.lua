@@ -173,6 +173,7 @@ local STRINGS = {
         opt_sec_shortcuts = "Atalhos",
         news_gentab = "Aba Geral na Central com um assunto por cartão, perfil em dois botões que dizem o que muda e uma linha do que faz cada botão de Restaurar e apagar",
         news_newlook = "Visual novo da Central em prévia (desligado): cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela — ligue no interruptor da Início",
+        news_newlook_all = "Visual novo em todas as telas da Central: quadros arredondados, botões próprios, interruptores e caixas de texto novas (desligado para quem já usa — ligue no interruptor da Início)",
         news_toolstab = "Aba Ferramentas na Central nos grupos da lateral, com ícone e o estado de agora de cada uma; as desligadas ficam apagadas e abrem a tela com o Ligar",
         news_warntab = "Aba Avisos mais amigável na Central: escolha rápida que diz o que faz, \"N de M ligados\", limites que se leem como frase e as pausas numa linha",
         news_settings = "Configurações mais amigáveis na Central: abas com ícone, \"Qual barra você está editando?\", pacotes que dizem o que ligam, \"N de M ligados\" em cada cartão e só apagar em vermelho",
@@ -330,6 +331,7 @@ local STRINGS = {
         opt_sec_shortcuts = "Shortcuts",
         news_gentab = "General tab in the hub with one subject per card, profile as two buttons that say what changes and a line on what each Restore and delete button does",
         news_newlook = "New hub look in preview (off): rounded corners, new icons and a Home page that adapts to the window size — turn it on with the switch on Home",
+        news_newlook_all = "New look on every hub screen: rounded panels, Farol's own buttons, switches and new text boxes (off if you already use Farol — turn it on with the switch on Home)",
         news_toolstab = "Tools tab in the hub in the sidebar groups, with each tool's icon and current state; the ones turned off are dimmed and open the screen with Turn on",
         news_warntab = "Friendlier Warnings tab in the hub: a quick choice that says what it does, \"N of M on\", limits that read as a sentence and breaks on one line",
         news_settings = "Friendlier settings in the hub: tabs with icons, \"Which bar are you editing?\", packs that say what they turn on, \"N of M on\" on every card and only deleting in red",
@@ -416,7 +418,8 @@ function Hub.Enabled()
     return db and db.hub == true or false
 end
 
--- Visual novo (3.53, prévia aprovada pelo dono): db.hubNew, desligado (regra 8). Só vale com a Central ligada.
+-- Visual novo (3.53; 3.54 em todas as telas): db.hubNew, ligado só em instalação nova (aprovado pelo dono; quem
+-- atualiza recebe desligado, regra 8). Só vale com a Central ligada.
 function Hub.New()
     local db = DB()
     return Hub.Enabled() and db ~= nil and db.hubNew == true
@@ -474,6 +477,7 @@ local function Release(frame, hide)
     frame.farolDocked = false
     local saved = frame.farolUndock or {}
     if frame.farolClose then frame.farolClose:Show() end
+    if Hub.Kit then pcall(Hub.Kit.SkinTree, frame, false) end -- 3.54: devolve botões/caixinhas/caixas do jogo
     if frame.farolDetail then
         Skin(frame, false)
         if saved.w and saved.h then frame:SetSize(saved.w, saved.h) end
@@ -504,6 +508,7 @@ local function Dock(frame)
         Skin(frame, true)
         pcall(frame.farolDetail, true)
     end
+    if Hub.New() and Hub.Kit then pcall(Hub.Kit.SkinTree, frame, true) end -- 3.54: a janela inteira no visual novo
     if frame.SetScale then frame:SetScale(FitScale(frame)) end
     frame:ClearAllPoints()
     frame:SetPoint("TOP", hub.content, "TOP", 0, -2)
@@ -1064,6 +1069,9 @@ end
 
 local Kit = {}
 Hub.Kit = Kit
+-- 3.54: peças já criadas, para trocar o visual de todas de uma vez (tabelas fracas: nada fica preso na memória).
+Kit.cards = setmetatable({}, { __mode = "k" })
+Kit.skinned = setmetatable({}, { __mode = "k" })
 
 function Kit.Card(parent, x, y, w, h)
     local card = CreateFrame("Frame", nil, parent, ns.backdropTemplate)
@@ -1083,6 +1091,8 @@ function Kit.Card(parent, x, y, w, h)
     card.sub = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     card.sub:SetPoint("TOPRIGHT", -12, -12)
     card.sub:SetJustifyH("RIGHT")
+    Kit.cards[card] = true -- 3.54: o visual novo vale para os cartões de todas as páginas
+    if Hub.New() then Kit.Look(card, true) end
     return card
 end
 
@@ -1111,13 +1121,31 @@ function Kit.Panel(frame, key, x, y, w, h)
     p.right:ClearAllPoints(); p.right:SetPoint("TOPLEFT", x + w - 1, y); p.right:SetSize(1, h)
     p.title:ClearAllPoints(); p.title:SetPoint("TOPLEFT", x + 12, y - 9)
     p.sub:ClearAllPoints(); p.sub:SetPoint("TOPRIGHT", frame, "TOPLEFT", x + w - 12, y - 12)
+    -- 3.54: no visual novo, fundo e borda arredondados (texturas no próprio quadro, atrás dos textos e botões)
+    p.new = Hub.New() and frame.farolDocked == true
+    if p.new and not p.round then
+        local N = Kit.NEW
+        p.round = { fill = Kit.RoundAt(frame, "BACKGROUND", "Round", 8, 1), edge = Kit.RoundAt(frame, "BORDER", "RoundEdge", 8, 1) }
+        p.round.fill:Color(N.card[1], N.card[2], N.card[3], 1); p.round.edge:Color(N.edge[1], N.edge[2], N.edge[3], 1)
+        p.flat = { [p.bg] = true, [p.top] = true, [p.bottom] = true, [p.left] = true, [p.right] = true }
+    end
+    if p.round then p.round.fill:Place(x, y, w, h); p.round.edge:Place(x, y, w, h) end
+    local N = Kit.NEW
+    if p.new then p.title:SetTextColor(N.gold[1], N.gold[2], N.gold[3]) else p.title:SetTextColor(1, 0.82, 0) end
+    Kit.PanelShown(p, p.shown == nil or p.shown == true)
     return p
 end
 
-function Kit.ShowPanels(frame, on)
-    for _, p in pairs(frame.farolPanels or {}) do
-        for _, part in ipairs(p.parts) do if on then part:Show() else part:Hide() end end
+function Kit.PanelShown(p, on)
+    p.shown = on and true or false
+    for _, part in ipairs(p.parts) do
+        if on and not (p.new and p.flat and p.flat[part]) then part:Show() else part:Hide() end
     end
+    if p.round then p.round.fill:Shown(on and p.new); p.round.edge:Shown(on and p.new) end
+end
+
+function Kit.ShowPanels(frame, on)
+    for _, p in pairs(frame.farolPanels or {}) do Kit.PanelShown(p, on) end
 end
 
 -- Barrinha de progresso feita de texturas (fundo + parte cheia), presa a um painel.
@@ -1134,6 +1162,7 @@ end
 
 function Kit.SetBar(b, x, y, w, pct, on, r, g, bl)
     if r then Fill(b.fill, r, g, bl, 1) end
+    if Hub.New() then Fill(b.back, Kit.NEW.line[1], Kit.NEW.line[2], Kit.NEW.line[3], 1) else Fill(b.back, 0.12, 0.12, 0.12, 1) end
     b.back:ClearAllPoints(); b.back:SetPoint("TOPLEFT", x, y); b.back:SetSize(w, 6)
     b.fill:ClearAllPoints(); b.fill:SetPoint("TOPLEFT", x, y); b.fill:SetSize(math.max(1, w * math.max(0, math.min(1, pct or 0))), 6)
     if on then b.back:Show(); b.fill:Show() else b.back:Hide(); b.fill:Hide() end
@@ -1254,16 +1283,44 @@ function Kit.Round(frame, layer, file, c, out, sub)
         t:SetTexture(MEDIA .. file); t:SetTexCoord(sl[1], sl[2], sl[3], sl[4])
         g.parts[i] = t
     end
-    local p, o = g.parts, out or 0
-    p[1]:SetSize(c, c); p[1]:SetPoint("TOPLEFT", -o, o)
-    p[3]:SetSize(c, c); p[3]:SetPoint("TOPRIGHT", o, o)
-    p[7]:SetSize(c, c); p[7]:SetPoint("BOTTOMLEFT", -o, -o)
-    p[9]:SetSize(c, c); p[9]:SetPoint("BOTTOMRIGHT", o, -o)
+    local p = g.parts
+    -- out: número (igual nos 4 lados) ou { esquerda, cima, direita, baixo }
+    local ol, ot, orr, ob
+    if type(out) == "table" then ol, ot, orr, ob = out[1], out[2], out[3], out[4] else ol = out or 0; ot, orr, ob = ol, ol, ol end
+    p[1]:SetSize(c, c); p[1]:SetPoint("TOPLEFT", -ol, ot)
+    p[3]:SetSize(c, c); p[3]:SetPoint("TOPRIGHT", orr, ot)
+    p[7]:SetSize(c, c); p[7]:SetPoint("BOTTOMLEFT", -ol, -ob)
+    p[9]:SetSize(c, c); p[9]:SetPoint("BOTTOMRIGHT", orr, -ob)
     p[2]:SetPoint("TOPLEFT", p[1], "TOPRIGHT"); p[2]:SetPoint("BOTTOMRIGHT", p[3], "BOTTOMLEFT")
     p[8]:SetPoint("TOPLEFT", p[7], "TOPRIGHT"); p[8]:SetPoint("BOTTOMRIGHT", p[9], "BOTTOMLEFT")
     p[4]:SetPoint("TOPLEFT", p[1], "BOTTOMLEFT"); p[4]:SetPoint("BOTTOMRIGHT", p[7], "TOPRIGHT")
     p[6]:SetPoint("TOPLEFT", p[3], "BOTTOMLEFT"); p[6]:SetPoint("BOTTOMRIGHT", p[9], "TOPRIGHT")
     p[5]:SetPoint("TOPLEFT", p[1], "BOTTOMRIGHT"); p[5]:SetPoint("BOTTOMRIGHT", p[9], "TOPLEFT")
+    function g:Color(r, gg, b, a) for _, t in ipairs(self.parts) do Tint(t, r, gg, b, a) end end
+    function g:Shown(on) for _, t in ipairs(self.parts) do if on then t:Show() else t:Hide() end end end
+    return g
+end
+
+-- Mesmas 9 partes, mas num retângulo (x, y, w, h) dentro do quadro: os painéis das janelas encaixadas (3.54).
+function Kit.RoundAt(frame, layer, file, c, sub)
+    local g = { parts = {}, c = c }
+    for i, sl in ipairs(SLICES) do
+        local t = frame:CreateTexture(nil, layer, nil, sub or 0)
+        t:SetTexture(MEDIA .. file); t:SetTexCoord(sl[1], sl[2], sl[3], sl[4])
+        g.parts[i] = t
+    end
+    function g:Place(x, y, w, h)
+        w, h = math.max(2, w or 2), math.max(2, h or 2)
+        local k = math.max(1, math.min(self.c, math.floor(w / 2), math.floor(h / 2)))
+        local mw, mh = math.max(1, w - 2 * k), math.max(1, h - 2 * k)
+        local spots = { { x, y, k, k }, { x + k, y, mw, k }, { x + w - k, y, k, k },
+            { x, y - k, k, mh }, { x + k, y - k, mw, mh }, { x + w - k, y - k, k, mh },
+            { x, y - h + k, k, k }, { x + k, y - h + k, mw, k }, { x + w - k, y - h + k, k, k } }
+        for i, t in ipairs(self.parts) do
+            local sp = spots[i]
+            t:ClearAllPoints(); t:SetPoint("TOPLEFT", frame, "TOPLEFT", sp[1], sp[2]); t:SetSize(sp[3], sp[4])
+        end
+    end
     function g:Color(r, gg, b, a) for _, t in ipairs(self.parts) do Tint(t, r, gg, b, a) end end
     function g:Shown(on) for _, t in ipairs(self.parts) do if on then t:Show() else t:Hide() end end end
     return g
@@ -1298,8 +1355,10 @@ function Kit.Look(card, on, icon)
         card.title:ClearAllPoints(); card.title:SetPoint("TOPLEFT", hasIcon and 32 or 12, -9)
         card.title:SetTextColor(N.gold[1], N.gold[2], N.gold[3])
         card.farolPad = hasIcon and 20 or 0
-        card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 1, -30); card.line:SetSize(math.max(1, w - 2), 1)
-        Fill(card.line, N.line[1], N.line[2], N.line[3], 1)
+        if card.line then
+            card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 1, -30); card.line:SetSize(math.max(1, w - 2), 1)
+            Fill(card.line, N.line[1], N.line[2], N.line[3], 1)
+        end
         if card.sub then card.sub:ClearAllPoints(); card.sub:SetPoint("TOPRIGHT", -12, -10) end
         card.farolTop = -37
     else
@@ -1309,8 +1368,10 @@ function Kit.Look(card, on, icon)
         card.title:ClearAllPoints(); card.title:SetPoint("TOPLEFT", 12, -10)
         card.title:SetTextColor(1, 0.82, 0)
         card.farolPad = 0
-        card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 10, -26); card.line:SetSize(math.max(1, w - 20), 1)
-        Fill(card.line, 0.6, 0.47, 0.2, 0.5)
+        if card.line then
+            card.line:ClearAllPoints(); card.line:SetPoint("TOPLEFT", 10, -26); card.line:SetSize(math.max(1, w - 20), 1)
+            Fill(card.line, 0.6, 0.47, 0.2, 0.5)
+        end
         if card.sub then card.sub:ClearAllPoints(); card.sub:SetPoint("TOPRIGHT", -12, -12) end
         card.farolTop = nil
     end
@@ -1327,6 +1388,11 @@ local SKIN = {
     normal  = { bg = { 0.18, 0.14, 0.07 }, edge = { 0.54, 0.42, 0.18 }, text = { 1, 0.84, 0.35 } },
     primary = { bg = { 0.34, 0.24, 0.07 }, edge = { 1, 0.84, 0.35 },    text = { 1, 0.84, 0.35 } },
     danger  = { bg = { 0.5, 0.12, 0.08 },  edge = { 1, 0.54, 0.42 },    text = { 1, 0.88, 0.82 } },
+}
+local NEW_SKIN = {
+    normal  = { bg = { 0.17, 0.135, 0.08 }, edge = { 0.36, 0.29, 0.17 }, text = { 0.91, 0.75, 0.42 } },
+    primary = { bg = { 0.85, 0.66, 0.3 },   edge = { 0.95, 0.8, 0.47 },  text = { 0.1, 0.07, 0.03 } },
+    danger  = { bg = { 0.5, 0.13, 0.08 },   edge = { 0.77, 0.31, 0.24 }, text = { 1, 0.89, 0.85 } },
 }
 local function GameParts(b)
     local parts = {}
@@ -1366,6 +1432,14 @@ function Kit.Skin(b, kind)
     local p = b.farolSkinParts
     local all = { p.bg, p.hl, p.alert, p.edges[1], p.edges[2], p.edges[3], p.edges[4] }
     local fs = b.GetFontString and b:GetFontString()
+    Kit.skinned[b] = true
+    -- 3.54: no visual novo, cantos arredondados (arte própria) e o principal cheio de dourado com texto escuro
+    local new = style and Hub.New()
+    if new and not p.round then
+        p.round = Kit.Round(b, "BACKGROUND", "Round", 6, 0, 1)
+        p.redge = Kit.Round(b, "BORDER", "RoundEdge", 6, 0, 1)
+    end
+    if p.round then p.round:Shown(new); p.redge:Shown(new) end
     if not style then
         for _, part in ipairs(all) do part:Hide() end
         for _, part in ipairs(GameParts(b)) do if part.SetAlpha then part:SetAlpha(1) end end
@@ -1378,6 +1452,11 @@ function Kit.Skin(b, kind)
     for _, part in ipairs(all) do part:Show() end
     Fill(p.bg, style.bg[1], style.bg[2], style.bg[3], 0.95)
     for _, e in ipairs(p.edges) do Fill(e, style.edge[1], style.edge[2], style.edge[3], 1) end
+    if new then
+        style = NEW_SKIN[kind]
+        p.bg:Hide(); for _, e in ipairs(p.edges) do e:Hide() end
+        p.round:Color(style.bg[1], style.bg[2], style.bg[3], 1); p.redge:Color(style.edge[1], style.edge[2], style.edge[3], 1)
+    end
     if kind == "danger" then p.alert:Show() else p.alert:Hide() end
     -- o ⚠ fica à esquerda: o texto anda 8 px para a direita para não encostar nele
     if fs and (kind == "danger" or b.farolSkin == "danger") then
@@ -1385,6 +1464,123 @@ function Kit.Skin(b, kind)
     end
     if fs and fs.SetTextColor then fs:SetTextColor(style.text[1], style.text[2], style.text[3]) end
     b.farolSkin = kind
+end
+
+-- 3.54: caixinha de marcar vira interruptor (só a aparência: o clique, o GetChecked e o OnClick continuam os do
+-- jogo). Reversível: on = false devolve as texturas do jogo.
+local function CheckTextures(cb)
+    local list = {}
+    for _, get in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetHighlightTexture", "GetCheckedTexture",
+        "GetDisabledCheckedTexture", "GetDisabledTexture" }) do
+        if type(cb[get]) == "function" then
+            local ok, tex = pcall(cb[get], cb)
+            if ok and type(tex) == "table" then list[#list + 1] = tex end
+        end
+    end
+    return list
+end
+
+local function PaintCheck(cb)
+    local t = cb.farolTog
+    if not (t and cb.farolTogOn) then return end
+    local on = cb.GetChecked and cb:GetChecked() and true or false
+    if on then
+        Tint(t.edge, 1, 0.84, 0.35); Tint(t.fill, 0.85, 0.66, 0.3); Tint(t.knob, 1, 0.96, 0.86)
+    else
+        Tint(t.edge, 0.43, 0.36, 0.18); Tint(t.fill, 0.11, 0.09, 0.06); Tint(t.knob, 0.49, 0.45, 0.39)
+    end
+    t.knob:ClearAllPoints()
+    t.knob:SetPoint(on and "RIGHT" or "LEFT", t.edge, on and "RIGHT" or "LEFT", on and -2 or 2, 0)
+    t.farolShowsOn = on
+    -- desativada (opção que depende de outra): apagada, como a caixinha do jogo
+    local ok, enabled = pcall(cb.IsEnabled, cb)
+    local a = (ok and enabled == false) and 0.4 or 1
+    for _, part in ipairs({ t.edge, t.fill, t.knob }) do if part.SetAlpha then part:SetAlpha(a) end end
+end
+Kit.PaintCheck = PaintCheck
+
+function Kit.CheckLook(cb, on)
+    if not cb then return end
+    if on and not cb.farolTog then
+        local t = {}
+        t.edge = cb:CreateTexture(nil, "ARTWORK"); t.edge:SetTexture(MEDIA .. "ToggleTrack"); t.edge:SetSize(28, 14)
+        t.edge:SetPoint("CENTER", 0, 0)
+        t.fill = cb:CreateTexture(nil, "ARTWORK", nil, 1); t.fill:SetTexture(MEDIA .. "ToggleTrack"); t.fill:SetSize(26, 12)
+        t.fill:SetPoint("CENTER", t.edge, "CENTER", 0, 0)
+        t.knob = cb:CreateTexture(nil, "OVERLAY"); t.knob:SetTexture(MEDIA .. "ToggleKnob"); t.knob:SetSize(10, 10)
+        cb.farolTog = t
+        -- quem marca pelo código (atualizar a janela) também repinta; o clique do jogador, pelo OnClick
+        local set = cb.SetChecked
+        if type(set) == "function" then
+            cb.SetChecked = function(self, value) set(self, value); PaintCheck(self) end
+        end
+        if cb.HookScript then cb:HookScript("OnClick", PaintCheck) end
+    end
+    local t = cb.farolTog
+    if not t then return end
+    cb.farolTogOn = on and true or false
+    for _, part in ipairs({ t.edge, t.fill, t.knob }) do if on then part:Show() else part:Hide() end end
+    for _, tex in ipairs(CheckTextures(cb)) do if tex.SetAlpha then tex:SetAlpha(on and 0 or 1) end end
+    PaintCheck(cb)
+end
+
+-- Caixa de texto do jogo (InputBoxTemplate) com fundo escuro arredondado; a borda fica dourada com o foco.
+local function PaintBox(box)
+    local L = box.farolBox
+    if not (L and box.farolBoxOn) then return end
+    local focus = box.HasFocus and box:HasFocus()
+    if focus then L.edge:Color(0.79, 0.6, 0.24, 1) else L.edge:Color(Kit.NEW.edge[1], Kit.NEW.edge[2], Kit.NEW.edge[3], 1) end
+end
+
+function Kit.BoxLook(box, on)
+    if not box then return end
+    if on and not box.farolBox then
+        -- o texto do modelo começa na borda da caixa; o fundo sobra 6 px para a esquerda, como as texturas do jogo
+        local L = { fill = Kit.Round(box, "BACKGROUND", "Round", 6, { 6, 1, 1, 1 }, -6),
+            edge = Kit.Round(box, "BORDER", "RoundEdge", 6, { 6, 1, 1, 1 }, -1) }
+        L.fill:Color(0.043, 0.035, 0.027, 1)
+        box.farolBox = L
+        if box.HookScript then
+            box:HookScript("OnEditFocusGained", PaintBox)
+            box:HookScript("OnEditFocusLost", PaintBox)
+        end
+    end
+    local L = box.farolBox
+    if not L then return end
+    box.farolBoxOn = on and true or false
+    L.fill:Shown(on); L.edge:Shown(on)
+    for _, key in ipairs({ "Left", "Middle", "Right" }) do
+        local tex = box[key]
+        if type(tex) == "table" and tex.SetAlpha then tex:SetAlpha(on and 0 or 1) end
+    end
+    PaintBox(box)
+end
+
+-- Passa pelos quadros de uma tela (janela encaixada ou página) e veste botões, caixinhas e caixas de texto do jogo.
+-- on = false tira só o que esta função vestiu (os botões que o próprio módulo veste continuam com ele).
+local function IsGameButton(b) return type(b.Left) == "table" and type(b.Middle) == "table" and type(b.Right) == "table" end
+function Kit.SkinTree(root, on, depth)
+    if not (root and root.GetChildren) then return end
+    depth = depth or 0
+    if depth > 6 then return end
+    local kids = { pcall(root.GetChildren, root) }
+    if kids[1] ~= true then return end -- erro do jogo ao ler: deixa como está
+    for i = 2, #kids do
+        local kid = kids[i]
+        if type(kid) == "table" then
+            local ok, kind = pcall(kid.GetObjectType, kid)
+            kind = ok and kind or nil
+            if kind == "CheckButton" then
+                if on or kid.farolTog then Kit.CheckLook(kid, on) end
+            elseif kind == "EditBox" then
+                if IsGameButton(kid) and (on or kid.farolBox) then Kit.BoxLook(kid, on) end
+            elseif kind == "Button" and IsGameButton(kid) then
+                if on and not kid.farolSkin then Kit.Skin(kid, "normal"); kid.farolAutoSkin = true
+                elseif not on and kid.farolAutoSkin then kid.farolAutoSkin = nil; Kit.Skin(kid, nil) end
+            end
+            Kit.SkinTree(kid, on, depth + 1)
+        end
+    end
 end
 
 -- Texto solto de um painel (some junto com os painéis fora da Central). justify: "LEFT" (padrão) ou "RIGHT".
@@ -1446,6 +1642,7 @@ end
 
 function Kit.SetTrack(t, start, level, limit, marks, names)
     local cap = marks[#marks]
+    if Hub.New() then Fill(t.back, Kit.NEW.line[1], Kit.NEW.line[2], Kit.NEW.line[3], 1) else Fill(t.back, 0.1, 0.1, 0.1, 1) end
     local function X(v) return t.x + math.max(0, math.min(1, v / cap)) * t.w end
     t.base:SetWidth(math.max(1, X(start) - t.x))
     local gain = X(level) - X(start)
@@ -2239,6 +2436,11 @@ local function CreateHub()
         if elapsed < 1 then return end
         elapsed = 0
         if current == "home" then pcall(RefreshHome, frame.pages.home) end
+        -- 3.54: linhas e botões criados depois (a lista cresceu) também ganham o visual novo
+        if Hub.New() then
+            if docked then pcall(Kit.SkinTree, docked, true) end
+            if frame.pages[current] then pcall(Kit.SkinTree, frame.pages[current], true) end
+        end
         pcall(Hub.UpdateNav, frame)
         pcall(Hub.UpdateHead, frame)
     end)
@@ -2450,6 +2652,14 @@ function Hub.ApplyLook(frame)
             h.iconHolder = CreateFrame("Frame", nil, h); h.iconHolder:SetSize(28, 28); h.iconHolder:SetPoint("LEFT", 6, 0)
         end
         frame.farolLook = L
+    end
+    -- 3.54: as peças de todas as telas (cartões das páginas, botões, painéis da janela encaixada) mudam juntas
+    for card in pairs(Kit.cards) do pcall(Kit.Look, card, new) end
+    for b in pairs(Kit.skinned) do if b.farolSkin then pcall(Kit.Skin, b, b.farolSkin) end end
+    for _, page in pairs(frame.pages or {}) do pcall(Kit.SkinTree, page, new) end
+    if docked then
+        pcall(Kit.SkinTree, docked, new)
+        if docked.farolDetail then pcall(docked.farolDetail, true) end -- refaz os painéis no visual escolhido
     end
     local L = frame.farolLook
     if not L then return end

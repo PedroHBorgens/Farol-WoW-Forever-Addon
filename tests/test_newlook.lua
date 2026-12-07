@@ -136,4 +136,93 @@ return {
         H:slash("central visual"); T.eq(H.env.FarolDB.hubNew, true, "alone: switches")
         H:slash("central visual talvez"); T.has(H:lastMsg(), "usage: /farol central visual on | off"); T.eq(H.env.FarolDB.hubNew, true)
     end },
+
+    { "3.54 new install starts in the new look (owner-approved); whoever updates keeps the usual one", function(T, Mock)
+        local fresh = Mock.new():login()
+        T.eq(fresh.env.FarolDB.hub, true); T.eq(fresh.env.FarolDB.hubNew, true, "new install: new look on")
+        local used = Mock.new():login({ items = { fps = true } })
+        T.eq(used.env.FarolDB.hubNew, false, "updating never turns it on")
+        local chose = Mock.new():login({ hubNew = false })
+        T.eq(chose.env.FarolDB.hubNew, false, "a saved choice stays")
+    end },
+
+    { "3.54 docked windows in the new look: rounded panels, game buttons, check boxes as switches, text boxes", function(T, Mock)
+        local H = Login(Mock, { hubNew = true }, { locale = "ptBR" })
+        H:slash("tarefa add Pescaria"); H:slash("tarefa")
+        local W = H.env.FarolTasks
+        T.eq(W.farolDocked, true)
+        local daily = W.farolPanels.daily
+        T.ok(daily.new and daily.round, "panel in the new look")
+        T.ok(daily.round.fill.parts[5]:IsShown(), "rounded fill shown"); T.eq(daily.round.fill.parts[1]._texture, MEDIA .. "Round")
+        T.ok(not daily.bg:IsShown(), "flat background hidden"); T.ok(daily.title:IsShown(), "title shown")
+        T.eq(daily.title._color[1], H.ns.Hub.Kit.NEW.gold[1], "gold title")
+        -- botões do jogo: pele arredondada; a principal com texto escuro
+        local found
+        for _, f in ipairs(H.frames) do
+            if f._parent == W and f._kind == "Button" and f.Left and f._name then found = f break end
+        end
+        T.ok(found, "a game button in the window"); T.eq(found.farolSkin, "normal"); T.ok(found.farolAutoSkin)
+        T.ok(found.farolSkinParts.round.parts[5]:IsShown(), "rounded button"); T.eq(found.Left._alpha, 0, "game art hidden")
+        -- caixinha → interruptor, acompanha o SetChecked e o clique
+        local warn = H.env.FarolTaskWarn
+        T.ok(warn.farolTog and warn.farolTog.edge:IsShown(), "switch drawn"); T.eq(warn.farolTog.edge._texture, MEDIA .. "ToggleTrack")
+        warn:SetChecked(true); T.eq(warn.farolTog.farolShowsOn, true, "follows SetChecked")
+        warn:SetChecked(false); T.eq(warn.farolTog.farolShowsOn, false)
+        H:click(warn); T.eq(warn.farolTog.farolShowsOn, warn:GetChecked() and true or false, "follows the click")
+        warn:Disable(); warn:SetChecked(true); T.eq(warn.farolTog.knob._alpha, 0.4, "disabled: dimmed")
+        warn:Enable(); warn:SetChecked(false); T.eq(warn.farolTog.knob._alpha, 1)
+        -- caixa de texto: fundo arredondado, borda dourada com o foco
+        local box = H.env.FarolTaskName or W.input or W.box
+        if not box then for _, f in ipairs(H.frames) do if f._parent == W and f._kind == "EditBox" then box = f break end end end
+        T.ok(box and box.farolBox and box.farolBox.fill.parts[5]:IsShown(), "text box in the new look")
+        T.eq(box.Middle._alpha, 0)
+        box:SetFocus(); box._scripts.OnEditFocusGained(box); T.ok(box:HasFocus(), "focus kept")
+        -- fora da Central tudo volta
+        W:Hide()
+        T.eq(found.farolAutoSkin, nil); T.eq(found.Left._alpha, 1, "game button back"); T.ok(not found.farolSkinParts.round.parts[5]:IsShown())
+        T.ok(not warn.farolTog.edge:IsShown(), "usual check box back"); T.eq(box.Middle._alpha, 1, "usual text box back")
+    end },
+
+    { "3.54 switching the look while a window is docked changes everything at once and back", function(T, Mock)
+        local H = Login(Mock, { hubNew = false }, { locale = "enUS" })
+        H:slash("onde"); local W = H.env.FarolWhere
+        T.eq(W.farolDocked, true)
+        local list = W.farolPanels.list
+        T.ok(not list.new, "usual look"); T.ok(list.bg:IsShown()); T.ok(not H.env.FarolWhereTip.farolTog)
+        H.ns.Hub.SetLook(true)
+        T.ok(list.new and list.round.fill.parts[5]:IsShown() and not list.bg:IsShown(), "panel converted")
+        T.ok(H.env.FarolWhereTip.farolTog.edge:IsShown(), "check box converted")
+        T.ok(H.env.FarolWhereSearch.farolBox.fill.parts[1]:IsShown(), "search box converted")
+        T.eq(H.env.FarolWhereFilter1.farolSkin, "normal")
+        H.ns.Hub.SetLook(false)
+        T.ok(not list.new and list.bg:IsShown() and not list.round.fill.parts[5]:IsShown(), "panel back")
+        T.ok(not H.env.FarolWhereTip.farolTog.edge:IsShown()); T.eq(H.env.FarolWhereFilter1.farolSkin, nil)
+        T.ok(not H.env.FarolWhereSearch.farolBox.fill.parts[1]:IsShown())
+    end },
+
+    { "3.54 hub pages (professions, characters) get the new cards; the warning/alarm popups keep their frame", function(T, Mock)
+        local H = Login(Mock, { hubNew = true })
+        H:slash("central"); H.ns.Hub.Select("profs")
+        local page = H.env.FarolHub.pages.profs
+        T.ok(page.cards[1].farolNew, "profession cards in the new look")
+        H.ns.Hub.Select("chars"); T.ok(H.env.FarolHub.pages.chars.table.farolNew, "characters table card")
+        H.ns.Hub.SetLook(false); T.ok(not page.cards[1].farolNew, "back to the usual cards")
+        H.ns.Hub.SetLook(true); T.ok(page.cards[1].farolNew)
+        -- janelinha de aviso: usa o Kit.Panel mas não é encaixada → moldura de sempre
+        local popup = H.env.CreateFrame("Frame", "FarolTestPopup", H.env.UIParent)
+        H.ns.Hub.Kit.Popup(popup, true, 300, 100)
+        T.ok(not popup.farolPanels.pbg.new, "popup panel unchanged"); T.ok(popup.farolPanels.pbg.bg:IsShown())
+    end },
+
+    { "3.54 a game error while dressing a window never breaks it", function(T, Mock)
+        local H = Login(Mock, { hubNew = true })
+        local W = H.env.CreateFrame("Frame", "FarolBrokenTest", H.env.UIParent)
+        local b = H.env.CreateFrame("Button", nil, W, "UIPanelButtonTemplate")
+        local cb = H.env.CreateFrame("CheckButton", nil, W, "UICheckButtonTemplate")
+        cb.GetObjectType = function() error("blocked") end
+        b.GetChildren = function() error("blocked") end
+        T.ok(pcall(H.ns.Hub.Kit.SkinTree, W, true), "no error")
+        T.ok(not cb.farolTog, "unreadable object skipped"); T.eq(b.farolSkin, "normal", "the rest is dressed")
+    end },
 }
+

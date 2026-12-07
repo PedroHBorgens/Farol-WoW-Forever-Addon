@@ -380,7 +380,7 @@ local function Screens(T, Mock, locale)
                 bad[#bad + 1] = string.format("%s em %dx%d: %.0f x %.0f não cabe", title, sw, sh, w, h)
             end
         end
-        local H = Mock.new({ locale = locale }); H.env.UIParent:SetSize(sw, sh); H:login({ hub = false })
+        local H = Mock.new({ locale = locale }); H.env.UIParent:SetSize(sw, sh); H:login({ hub = false, hubNew = false })
         for _, w in ipairs(WINDOWS) do
             H:slash(w[1]); fits(H, w[2], w[2])
             if H.env[w[2]] and H.env[w[2]]:IsShown() then H.env[w[2]]:Hide() end

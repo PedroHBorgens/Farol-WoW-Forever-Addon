@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.54.0 — New look on every hub screen
+- The new look now covers **every screen of the hub**, not only Home: the panels of every section (Characters,
+  Professions, Tasks, Notes, Kept items, Where is the item, Loot, Goals, Quests, Dungeons, Alarms, Warnings, Settings
+  and the others) get rounded corners and the new colors; game buttons inside the hub get Farol's own rounded buttons
+  (main action in gold, delete in red); check boxes are drawn as switches (same click, same option); text boxes are
+  dark and rounded, with a gold border while you type. Profession and character cards use the new cards too.
+- **New installs start with the new look** (approved by the owner). If you already use Farol nothing changes: the
+  switch on the Home header turns it on, and turning it off brings everything back as it was.
+- Leaving the hub (simple style) the windows keep the usual game look. The warning and alarm popups keep their frame.
+
 ## 3.53.1 — Fixes
 - Where is the item and Recipes: typing in the search box no longer loses the focus after each letter (you had to
   click the box again for every letter). A new test types in every text box of every window, in the simple style and

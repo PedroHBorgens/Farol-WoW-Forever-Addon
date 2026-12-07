@@ -453,7 +453,25 @@ local docked         -- janela encaixada agora
 local current = "home"
 local switching = false
 
+-- 3.56: no visual novo a janela encaixada não cresce com zoom: ganha o espaço da área dos dados (letra no tamanho de
+-- "Letra N%") e se reorganiza. Só diminui (escala < 1) quando a área é menor que o tamanho de sempre da janela.
+-- Devolve largura, altura e escala; fora do visual novo, nil (a janela fica como sempre).
+function Hub.DetailArea(frame)
+    if not (frame and Hub.New() and hub and hub.content) then return nil end
+    local size = frame.farolDetailSize
+    local dw = size and Num(size[1], 1, 1e5) or (frame.farolUndock and Num(frame.farolUndock.w, 1, 1e5)) or BASE_W
+    local dh = size and Num(size[2], 1, 1e5) or (frame.farolUndock and Num(frame.farolUndock.h, 1, 1e5)) or CONTENT_H
+    local cw, ch = Num(hub.content:GetWidth(), 1, 1e5), Num(hub.content:GetHeight(), 1, 1e5)
+    if not (cw and ch) then return nil end
+    ch = ch - 2
+    local s = math.min(1, cw / dw, ch / dh)
+    if s <= 0 then return nil end
+    if frame.farolFixedSize then return math.floor(dw), math.floor(dh), s end -- fica no tamanho de sempre (só diminui)
+    return math.max(math.floor(dw), math.floor(cw / s)), math.max(math.floor(dh), math.floor(ch / s)), s
+end
+
 local function FitScale(frame)
+    if frame.farolDetail and frame.farolArea then return frame.farolArea[3] end
     local w, h = frame:GetWidth() or 0, frame:GetHeight() or 0
     local cw, ch = BASE_W, CONTENT_H
     if w <= 0 or h <= 0 then return 1 end
@@ -476,6 +494,7 @@ local function Release(frame, hide)
     if not frame or not frame.farolDocked then return end
     frame.farolDocked = false
     local saved = frame.farolUndock or {}
+    frame.farolArea = nil
     if frame.farolClose then frame.farolClose:Show() end
     if Hub.Kit then pcall(Hub.Kit.SkinTree, frame, false) end -- 3.54: devolve botões/caixinhas/caixas do jogo
     if frame.farolDetail then
@@ -505,6 +524,9 @@ local function Dock(frame)
     if frame.farolDetail then
         frame.farolUndock.w, frame.farolUndock.h = frame:GetWidth(), frame:GetHeight()
         if frame.farolDetailSize then frame:SetSize(frame.farolDetailSize[1], frame.farolDetailSize[2]) end
+        local w, h, sc = Hub.DetailArea(frame)
+        frame.farolArea = w and { w, h, sc } or nil
+        if w then frame:SetSize(w, h) end
         Skin(frame, true)
         pcall(frame.farolDetail, true)
     end
@@ -1594,6 +1616,16 @@ function Kit.SkinTree(root, on, depth)
 end
 
 -- Texto solto de um painel (some junto com os painéis fora da Central). justify: "LEFT" (padrão) ou "RIGHT".
+-- 3.56: tamanho da janela encaixada para o layout em cartões: o espaço que a Central deu no visual novo
+-- (frame.farolArea), senão o tamanho de sempre (dw x dh).
+function Kit.Area(frame, dw, dh)
+    local a = frame and frame.farolArea
+    if a and type(a[1]) == "number" and type(a[2]) == "number" and a[1] == a[1] and a[2] == a[2] then
+        return math.max(dw, a[1]), math.max(dh, a[2])
+    end
+    return dw, dh
+end
+
 function Kit.Text(frame, key, template, x, y, w, justify)
     frame.farolPanels = frame.farolPanels or {}
     local p = frame.farolPanels["text:" .. key]
@@ -1904,6 +1936,46 @@ local function Duration(seconds)
     return ns.FormatDuration and ns.FormatDuration(seconds) or tostring(seconds)
 end
 
+-- 3.56: no visual novo a página ganha a largura da área dos dados: a coluna do nome fica com a sobra e, com espaço,
+-- Instâncias salvas e XP descansado ficam lado a lado.
+local function LayoutChars(page, W)
+    W = math.max(WIDTH - SIDE_W - 24, math.floor(W))
+    page.W = W
+    local ext = W - (WIDTH - SIDE_W - 24)
+    page.cols = {}
+    for i, x in ipairs(COLS) do page.cols[i] = x + (i > 1 and ext or 0) end
+    page.banner:SetWidth(W); page.banner.title:SetWidth(W - 150); page.bannerText:SetWidth(W - 150)
+    page.table:SetWidth(W)
+    for i, h in ipairs(page.heads) do h:ClearAllPoints(); h:SetPoint("TOPLEFT", page.cols[i], -36) end
+    for _, row in ipairs(page.rows) do
+        for i, c in ipairs(row.cells) do c:SetWidth((page.cols[i + 1] or (W - 40)) - page.cols[i] - 8) end
+    end
+    local ask = page.askBox
+    ask:SetWidth(W - 24); ask.title:SetWidth(W - 24 - 256); ask.what:SetWidth(W - 44); ask.note:SetWidth(W - 44)
+    page.side = W >= 1040
+    local cw = page.side and math.floor((W - 10) / 2) or W
+    page.locks:SetWidth(cw); page.rest:SetWidth(cw)
+    for _, line in ipairs(page.lockLines) do line.right:SetWidth(cw - 160) end
+    for _, line in ipairs(page.restLines) do line.right:SetWidth(cw - 160) end
+    page.empty:SetWidth(W - 30)
+    if Hub.New() then for _, c in ipairs({ page.banner, page.table, page.locks, page.rest }) do pcall(Kit.Look, c, true) end end
+end
+
+-- Profissões no visual novo (3.56): com a janela larga, os cartões ficam em 2 colunas.
+local function LayoutProfs(page, W)
+    W = math.max(WIDTH - SIDE_W - 24, math.floor(W))
+    local cols = W >= 1040 and 2 or 1
+    local cw = math.floor((W - (cols - 1) * 10) / cols)
+    for i, card in ipairs(page.cards) do
+        local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+        card:ClearAllPoints(); card:SetPoint("TOPLEFT", col * (cw + 10), -line * 100)
+        card:SetWidth(cw)
+        card.track.w = cw - 110; card.track.back:SetWidth(cw - 110)
+        card.session.right:SetWidth(cw - 160)
+        if Hub.New() then pcall(Kit.Look, card, true) end
+    end
+end
+
 local function RefreshChars(page)
     local list, total
     if ns.CharDetails then
@@ -1953,8 +2025,9 @@ local function RefreshChars(page)
         if c then
             local cells = row.cells
             row.back:ClearAllPoints(); row.back:SetPoint("TOPLEFT", 6, ry + 3); row.back:SetSize(W - 12, 22)
-            for i, x in ipairs(COLS) do cells[i]:ClearAllPoints(); cells[i]:SetPoint("TOPLEFT", x, ry) end
-            row.restBack:ClearAllPoints(); row.restBack:SetPoint("TOPLEFT", COLS[4], ry - 14)
+            local cols = page.cols or COLS
+            for i, x in ipairs(cols) do cells[i]:ClearAllPoints(); cells[i]:SetPoint("TOPLEFT", x, ry) end
+            row.restBack:ClearAllPoints(); row.restBack:SetPoint("TOPLEFT", cols[4], ry - 14)
             cells[1]:SetText(c.current and (ns.C.warn .. c.name .. T("hub_chars_you") .. "|r") or c.name)
             cells[2]:SetText(tostring(c.level or "--"))
             cells[3]:SetText(ns.FormatMoney and ns.FormatMoney(c.gold or 0) or tostring(c.gold or 0))
@@ -2000,7 +2073,9 @@ local function RefreshChars(page)
     page.table:SetHeight(tableH)
     y = y - tableH - 10
     page.locks:ClearAllPoints(); page.locks:SetPoint("TOPLEFT", 0, y)
-    page.rest:ClearAllPoints(); page.rest:SetPoint("TOPLEFT", 0, y - 96)
+    page.rest:ClearAllPoints()
+    if page.side then page.rest:SetPoint("TOPLEFT", page.locks, "TOPRIGHT", 10, 0) -- 3.56: lado a lado na janela larga
+    else page.rest:SetPoint("TOPLEFT", 0, y - 96) end
     -- Instâncias salvas (as que ainda não resetaram).
     page.locks.title:SetText(T("hub_locks_title"))
     local locks = {}
@@ -2632,14 +2707,39 @@ function Hub.ApplySize(frame)
             page:SetSize(new and cw or BASE_W, new and ch or CONTENT_H)
             pcall(LayoutHome, page)
             if page:IsShown() then pcall(RefreshHome, page) end -- as linhas medem a largura nova dos cartões
+        elseif new and (key == "chars" or key == "profs") then
+            -- 3.56: sem zoom para cima: a página ganha o espaço e se reorganiza (só diminui se a área for menor)
+            local sc = math.min(1, cw / BASE_W, ch / CONTENT_H)
+            if page.SetScale then page:SetScale(sc) end
+            page:SetPoint("TOPLEFT", 0, 0)
+            page:SetSize(math.floor(cw / sc), math.floor(ch / sc))
+            pcall(key == "chars" and LayoutChars or LayoutProfs, page, math.floor(cw / sc))
+            if page:IsShown() then pcall(key == "chars" and RefreshChars or RefreshProfs, page) end
         else
             page:SetSize(BASE_W, CONTENT_H)
-            if page.SetScale then page:SetScale(zoom) end
+            -- 3.56: as outras páginas (Primeiros passos, Busca) ficam no tamanho de sempre, no centro: só diminuem
+            if page.SetScale then page:SetScale(new and math.min(1, zoom) or zoom) end
             if new then page:SetPoint("TOP", 0, 0) else page:SetPoint("TOPLEFT", 0, 0) end
+            if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W) end
         end
     end
-    if docked and docked.SetScale then docked:SetScale(FitScale(docked)) end
+    if docked then Hub.Reflow(docked) end
     if frame.head then pcall(Hub.UpdateHead, frame) end
+end
+
+-- 3.56: a janela encaixada se reorganiza no espaço novo (tamanho da Central, recolher a lateral, trocar o visual).
+function Hub.Reflow(frame)
+    if not (frame and frame.farolDocked) then return end
+    if frame.farolDetail then
+        local w, h, sc = Hub.DetailArea(frame)
+        local was = frame.farolArea
+        frame.farolArea = w and { w, h, sc } or nil
+        if w then frame:SetSize(w, h)
+        elseif was and frame.farolDetailSize then frame:SetSize(frame.farolDetailSize[1], frame.farolDetailSize[2])
+        elseif was and frame.farolUndock and frame.farolUndock.w then frame:SetSize(frame.farolUndock.w, frame.farolUndock.h) end
+        if w or was then pcall(frame.farolDetail, true) end
+    end
+    if frame.SetScale then frame:SetScale(FitScale(frame)) end
 end
 
 -- Moldura, lateral e cabeçalho no visual novo (ou de volta ao de sempre). As peças só são criadas na 1ª vez que o

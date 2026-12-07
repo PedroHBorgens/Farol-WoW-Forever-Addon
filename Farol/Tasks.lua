@@ -473,13 +473,15 @@ end
 DetailLayout = function(frame, list, now, daily, weekly)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
-    local new = Kit.Panel(frame, "new", 8, -6, 754, 70)
+    local W, H = Kit.Area(frame, DETAIL_W, DETAIL_H) -- 3.56: o espaço que a Central deu (padrão 770 x 500)
+    local cw = math.floor((W - 26) / 2) -- largura de cada coluna (372 no tamanho de sempre)
+    local new = Kit.Panel(frame, "new", 8, -6, W - 16, 70)
     new.title:SetText(T("task_new")); new.sub:SetText(T("task_new_sub"))
     frame.hint:Hide(); frame.resets:Hide()
     frame.name:ClearAllPoints(); frame.name:SetPoint("TOPLEFT", 26, -40); frame.name:SetWidth(470)
-    local cols = { { key = "daily", x = 8, weekly = false, reset = daily }, { key = "weekly", x = 390, weekly = true, reset = weekly } }
+    local cols = { { key = "daily", x = 8, weekly = false, reset = daily }, { key = "weekly", x = cw + 18, weekly = true, reset = weekly } }
     for _, col in ipairs(cols) do
-        local panel = Kit.Panel(frame, col.key, col.x, -84, 372, 318)
+        local panel = Kit.Panel(frame, col.key, col.x, -84, cw, H - 182)
         local total, done = 0, 0
         for _, task in ipairs(list) do
             if (task.w and true or false) == col.weekly then
@@ -489,7 +491,7 @@ DetailLayout = function(frame, list, now, daily, weekly)
         end
         panel.title:SetText(T(col.weekly and "task_col_weekly" or "task_col_daily"))
         panel.sub:SetText(string.format(T("task_col_sub"), done, total, Countdown(col.reset)))
-        Kit.SetBar(Kit.Bar(frame, col.key), col.x + 12, -112, 348, total > 0 and done / total or 0, true)
+        Kit.SetBar(Kit.Bar(frame, col.key), col.x + 12, -112, cw - 24, total > 0 and done / total or 0, true)
         col.n = 0
     end
     for i, row in ipairs(frame.rows) do
@@ -499,17 +501,17 @@ DetailLayout = function(frame, list, now, daily, weekly)
             col.n = col.n + 1
             local x, y = col.x + 12, -124 - (col.n - 1) * 26
             row.check:ClearAllPoints(); row.check:SetPoint("TOPLEFT", x, y)
-            row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + 318, y - 2)
-            row.text:SetWidth(270)
+            row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + cw - 54, y - 2)
+            row.text:SetWidth(cw - 102)
             row.kind:Hide()
         end
     end
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -126)
-    frame.empty:SetWidth(346); frame.empty:SetJustifyH("LEFT") -- fica dentro da coluna Diárias (3.31.2)
-    Kit.Panel(frame, "warn", 8, -410, 754, 38)
-    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -417)
-    frame.undoText:ClearAllPoints(); frame.undoText:SetPoint("TOPLEFT", 24, -464)
-    frame.undo:ClearAllPoints(); frame.undo:SetPoint("TOPRIGHT", -18, -460)
+    frame.empty:SetWidth(cw - 26); frame.empty:SetJustifyH("LEFT") -- fica dentro da coluna Diárias (3.31.2)
+    Kit.Panel(frame, "warn", 8, -(H - 90), W - 16, 38)
+    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -(H - 83))
+    frame.undoText:ClearAllPoints(); frame.undoText:SetPoint("TOPLEFT", 24, -(H - 36))
+    frame.undo:ClearAllPoints(); frame.undo:SetPoint("TOPRIGHT", -18, -(H - 40))
 end
 
 RefreshWindow = function()

@@ -1125,16 +1125,21 @@ end
 DetailLayout = function(frame, list)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
-    local form = Kit.Panel(frame, "form", 14, -12, 632, 92)
+    -- 3.56: no visual novo a janela ganha o espaço da Central e os cartões passam para 3 ou mais colunas
+    local W = Kit.Area(frame, 660, 520)
+    local cols = math.max(2, math.floor((W - 24) / 318))
+    local cw = math.floor((W - 28 - (cols - 1) * 4) / cols) -- 314 no tamanho de sempre
+    local lines = math.ceil(ROWS / cols)
+    local form = Kit.Panel(frame, "form", 14, -12, W - 28, 92)
     form.title:SetText(T("keep_form_title")); form.sub:SetText(T("keep_form_sub"))
     for _, h in ipairs({ frame.headItem, frame.headHave, frame.headWhy }) do h:Hide() end
     frame.note:Hide()
     frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPRIGHT", -18, -106)
     for i, row in ipairs(frame.rows) do
-        local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
-        local x, y = 14 + col * 318, -122 - line * 46
-        local card = Kit.Panel(frame, "card" .. i, x, y, 314, 42)
-        row.pick:ClearAllPoints(); row.pick:SetPoint("TOPLEFT", x + 2, y - 2); row.pick:SetSize(278, 38)
+        local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+        local x, y = 14 + col * (cw + 4), -122 - line * 46
+        local card = Kit.Panel(frame, "card" .. i, x, y, cw, 42)
+        row.pick:ClearAllPoints(); row.pick:SetPoint("TOPLEFT", x + 2, y - 2); row.pick:SetSize(cw - 36, 38)
         if not row.icon then
             row.icon = row.pick:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(30, 30); row.icon:SetPoint("LEFT", 4, 0)
         end
@@ -1143,10 +1148,10 @@ DetailLayout = function(frame, list)
             if fs.SetWordWrap then fs:SetWordWrap(false) end
             if fs.SetMaxLines then fs:SetMaxLines(1) end
         end
-        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 42, -4); row.name:SetWidth(150)
-        row.have:ClearAllPoints(); row.have:SetPoint("TOPLEFT", 42, -21); row.have:SetWidth(232)
+        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 42, -4); row.name:SetWidth(cw - 164)
+        row.have:ClearAllPoints(); row.have:SetPoint("TOPLEFT", 42, -21); row.have:SetWidth(cw - 82)
         row.why:ClearAllPoints(); row.why:SetPoint("TOPRIGHT", -2, -5); row.why:SetWidth(84); row.why:SetJustifyH("RIGHT")
-        row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + 286, y - 10)
+        row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + cw - 28, y - 10)
         local entry = list[offset + i]
         for _, part in ipairs(card.parts) do if entry then part:Show() else part:Hide() end end
         card.title:SetText(""); card.sub:SetText("")
@@ -1163,9 +1168,10 @@ DetailLayout = function(frame, list)
             row.icon:Hide()
         end
     end
-    local opt = Kit.Panel(frame, "options", 14, -358, 632, 104)
+    local oy = -128 - lines * 46 -- -358 no tamanho de sempre
+    local opt = Kit.Panel(frame, "options", 14, oy, W - 28, 104)
     opt.title:SetText(T("keep_opts_title")); opt.sub:SetText(T("keep_opts_sub"))
-    for i, check in ipairs(frame.checks) do check:ClearAllPoints(); check:SetPoint("TOPLEFT", 22, -384 - (i - 1) * 24) end
+    for i, check in ipairs(frame.checks) do check:ClearAllPoints(); check:SetPoint("TOPLEFT", 22, oy - 26 - (i - 1) * 24) end
 end
 
 RefreshWindow = function()

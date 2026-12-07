@@ -456,13 +456,15 @@ DetailLayout = function(frame)
     local data = Data()
     frame.hint:Hide()
     local gold, level = Goals.GoldStatus(), Goals.LevelStatus()
+    local W, H = Kit.Area(frame, DETAIL_W, DETAIL_H) -- 3.56: o espaço que a Central deu (padrão 770 x 500)
+    local cw = math.floor((W - 26) / 2)
     local cards = {
         { key = "gold", x = 8, row = frame.gold, status = gold },
-        { key = "level", x = 390, row = frame.level, status = level },
+        { key = "level", x = cw + 18, row = frame.level, status = level },
     }
     for _, card in ipairs(cards) do
         local x, st, row = card.x, card.status, card.row
-        local panel = Kit.Panel(frame, card.key, x, -6, 372, 128)
+        local panel = Kit.Panel(frame, card.key, x, -6, cw, 128)
         panel.title:SetText(T(card.key == "gold" and "goal_card_gold" or "goal_card_level"))
         local labels, values, line, pct, color = {}, {}, "", 0, nil
         if card.key == "gold" then
@@ -505,16 +507,16 @@ DetailLayout = function(frame)
         end
         for i = 1, 3 do Kit.Stat(frame, card.key .. i, x + 12 + (i - 1) * 120, -32, 116, labels[i], values[i] or "--") end
         local c = color or { 0.25, 0.75, 0.25 }
-        Kit.SetBar(Kit.Bar(frame, card.key), x + 12, -72, 348, st and pct / 100 or 0, st and true or false, c[1], c[2], c[3])
+        Kit.SetBar(Kit.Bar(frame, card.key), x + 12, -72, cw - 24, st and pct / 100 or 0, st and true or false, c[1], c[2], c[3])
         row.label:Hide()
         row.status:ClearAllPoints(); row.status:SetPoint("TOPLEFT", x + 12, -82)
         row.status:SetText(ns.C.dim .. line .. "|r")
         row.box:ClearAllPoints(); row.box:SetPoint("TOPLEFT", x + 18, -98)
         row.set:ClearAllPoints(); row.set:SetPoint("TOPLEFT", x + 116, -97)
     end
-    if ns.Farm then ns.Farm.DetailRows(frame, -142) end
-    Kit.Panel(frame, "warn", 8, -450, 754, 40)
-    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -457)
+    if ns.Farm then ns.Farm.DetailRows(frame, -142, W) end
+    Kit.Panel(frame, "warn", 8, -(H - 50), W - 16, 40)
+    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -(H - 43))
 end
 
 local function StatusText(status, have, target)

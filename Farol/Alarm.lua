@@ -729,22 +729,24 @@ DetailLayout = function(frame, alarms)
     snooze.title:SetText(T("al_snooze_title")); snooze.sub:SetText("")
     frame.snoozeBox:ClearAllPoints(); frame.snoozeBox:SetPoint("TOPLEFT", 24, -280)
     -- Alarmes em cartões
-    local list = Kit.Panel(frame, "list", 316, -6, 446, 454)
+    local W, H = Kit.Area(frame, DETAIL_W, DETAIL_H) -- 3.56: a lista ganha a largura que a Central deu (padrão 770 x 470)
+    local extra = W - DETAIL_W
+    local list = Kit.Panel(frame, "list", 316, -6, 446 + extra, H - 16)
     list.title:SetText(T("al_list")); list.sub:SetText(string.format(T("al_list_sub"), #alarms))
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 330, -40)
     for i, row in ipairs(frame.rows) do
         local alarm = alarms[i]
         local y = -36 - (i - 1) * 41
-        local card = Kit.Panel(frame, "arow" .. i, 326, y, 426, 38)
+        local card = Kit.Panel(frame, "arow" .. i, 326, y, 426 + extra, 38)
         card.title:SetText(""); card.sub:SetText("")
         for _, part in ipairs(card.parts) do if alarm then part:Show() else part:Hide() end end
         local timeText = Kit.Text(frame, "atime" .. i, "GameFontNormalLarge", 362, y - 11, 70)
-        local kind = ns.Dim(Kit.Text(frame, "akind" .. i, "GameFontHighlightSmall", 446, y - 22, 150))
-        local when = Kit.Text(frame, "awhen" .. i, "GameFontHighlightSmall", 596, y - 13, 116, "RIGHT")
+        local kind = ns.Dim(Kit.Text(frame, "akind" .. i, "GameFontHighlightSmall", 446, y - 22, 150 + extra))
+        local when = Kit.Text(frame, "awhen" .. i, "GameFontHighlightSmall", 596 + extra, y - 13, 116, "RIGHT")
         row.check:ClearAllPoints(); row.check:SetPoint("TOPLEFT", 332, y - 7)
-        row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", 446, y - 6); row.text:SetWidth(150)
+        row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", 446, y - 6); row.text:SetWidth(150 + extra)
         if row.text.SetWordWrap then row.text:SetWordWrap(false) end -- nome comprido: "..." numa linha (não cobre o Local/Servidor)
-        row.delete:ClearAllPoints(); row.delete:SetPoint("TOPLEFT", 718, y - 8)
+        row.delete:ClearAllPoints(); row.delete:SetPoint("TOPLEFT", 718 + extra, y - 8)
         if alarm then
             timeText:SetText((alarm.enabled and "" or ns.C.dim) .. string.format("%02d:%02d", alarm.h, alarm.m) .. (alarm.enabled and "" or "|r"))
             row.text:SetText(alarm.label ~= "" and alarm.label or T("al_unnamed"))

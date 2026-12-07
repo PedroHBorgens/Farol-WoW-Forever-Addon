@@ -652,10 +652,16 @@ RefreshWindow = function(typing)
     ns.UpdatePlaceholder(window.titleBox); ns.UpdatePlaceholder(window.textBox)
     -- Central do Farol (estilo detalhado, 3.29): dois cartões, a lista à esquerda e a anotação aberta à direita.
     local Kit = window.farolDocked and ns.Hub and ns.Hub.Kit
+    -- 3.56: no visual novo a janela ganha o espaço da Central e a caixa do texto cresce junto (padrão 820 x 400)
+    local dw, dh = 0, 0
+    if Kit then local w, h = Kit.Area(window, 820, 400); dw, dh = w - 820, h - 400 end
+    window.titleBox:SetSize(490 + dw, 22)
+    window.textBack:SetSize(496 + dw, 232 + dh)
+    window.textBox:SetSize(476 + dw, 216 + dh)
     if Kit then
-        local left = Kit.Panel(window, "list", 10, -10, 280, 380) -- 3.34.1: os botões de baixo ficam inteiros dentro, longe da borda
+        local left = Kit.Panel(window, "list", 10, -10, 280, 380 + dh) -- 3.34.1: os botões de baixo ficam inteiros dentro, longe da borda
         left.title:SetText(T("note_title")); left.sub:SetText(total > 0 and string.format(T("note_pending_sub"), pending, total) or "")
-        local right = Kit.Panel(window, "editor", 292, -10, 516, 380)
+        local right = Kit.Panel(window, "editor", 292, -10, 516 + dw, 380 + dh)
         local open = selected and list[selected]
         right.title:SetText("")
         right.sub:SetText(open and open.m and ns.FormatWhen and string.format(T("note_edited"), ns.FormatWhen(open.m)) or "")

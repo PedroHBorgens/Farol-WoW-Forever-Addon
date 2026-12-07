@@ -4837,6 +4837,7 @@ local function CreateOptionsWindow()
     -- Central do Farol (3.32): dentro dela o menu aparece em cartões (um 3º conjunto de controles, feito na 1ª
     -- vez); fora dela, o de sempre. Os dois mostram as mesmas opções (RefreshOptions atualiza todos).
     window.farolDetailSize = { 770, 560 }
+    window.farolFixedSize = true -- 3.56: no visual novo fica no tamanho de sempre (sem zoom para cima), no centro
     window.farolDetail = function(on)
         local simple, detail = window.controls, window.detailControls
         if on and not detail then

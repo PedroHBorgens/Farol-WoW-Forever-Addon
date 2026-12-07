@@ -624,6 +624,9 @@ end
 ---------------------------------------------------------------------------
 
 local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
+-- 3.56: na Central (visual novo) a janela ganha o espaço que sobra: "ext" px a mais de largura e "fit" linhas na lista.
+local MAX_ROWS = 40
+local ext, fit = 0, ROWS
 local FILTERS = { { "all", 84 }, { "me", 150 } }
 local FILTER_KEY = { all = "rc_f_all", me = "rc_f_me" }
 local BOOK = "Interface\\Icons\\INV_Misc_Book_11"
@@ -635,7 +638,7 @@ end
 
 local function CreateRow(frame, i)
     local row = CreateFrame("Button", "FarolRecipesRow" .. i, frame)
-    row:SetSize(LIST_W - 22, ROW_H - 2)
+    row:SetSize((LIST_W + ext) - 22, ROW_H - 2)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(20, 20); row.icon:SetPoint("LEFT", 4, 0)
@@ -706,7 +709,7 @@ local function CreateWindow()
         frame.filters[i] = b
     end
     frame.rows = {}
-    for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
+    for i = 1, MAX_ROWS do frame.rows[i] = CreateRow(frame, i) end
     frame.offText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.offText:SetJustifyH("LEFT"); frame.offText:SetJustifyV("TOP")
     frame.toggle = CreateFrame("Button", "FarolRecipesToggle", frame, "UIPanelButtonTemplate")
@@ -753,7 +756,7 @@ local function ShowRow(row, e)
 end
 
 function Recipes.Scroll(step)
-    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - ROWS)))
+    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - fit)))
     pcall(RefreshWindow)
 end
 
@@ -781,11 +784,20 @@ RefreshWindow = function()
         return
     end
     K.ShowPanels(frame, true)
+    local W, H = 770, 530
+    if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    ext = W - 770
+    fit = frame.farolInHub and math.max(ROWS, math.min(MAX_ROWS, math.floor((H - 126) / ROW_H))) or ROWS
+    for _, row in ipairs(frame.rows) do
+        row:SetWidth(LIST_W + ext - 22)
+        row.name:SetWidth(240 + ext)
+        row.who:ClearAllPoints(); row.who:SetPoint("LEFT", row, "LEFT", 276 + ext, 0)
+    end
     local off = frame.farolPanels and frame.farolPanels.off
     if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Lista de receitas
     local all = Recipes.List("all", "")
-    local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
+    local list = K.Panel(frame, "list", 10, top, (LIST_W + ext), frame.farolInHub and (H - 30) or 500)
     list.title:SetText(T("rc_title"))
     list.sub:SetText(#all > 0 and string.format(ns.TN("rc_head", #all), #all) or T("rc_sub"))
     frame.search:ClearAllPoints(); frame.search:SetPoint("TOPLEFT", 30, top - 36); frame.search:Show()
@@ -799,33 +811,33 @@ RefreshWindow = function()
     end
     local shown = Recipes.List(filter, query)
     lastLines = #shown
-    offset = math.max(0, math.min(offset, math.max(0, #shown - ROWS)))
+    offset = math.max(0, math.min(offset, math.max(0, #shown - fit)))
     for i, row in ipairs(frame.rows) do
-        local e = shown[offset + i]
+        local e = i <= fit and shown[offset + i]
         row:ClearAllPoints(); row:SetPoint("TOPLEFT", 24, top - 66 - (i - 1) * ROW_H)
         if e then ShowRow(row, e) end
     end
-    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - ROWS * ROW_H - 8, LIST_W - 28))
+    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - fit * ROW_H - 8, (LIST_W + ext) - 28))
     local clean = Clean(query, 60)
     if #all == 0 then
         foot:SetText(T("rc_none"))
     elseif #shown == 0 then
-        Fit(foot, string.format(T("rc_none_filter"), clean), LIST_W - 28, true)
+        Fit(foot, string.format(T("rc_none_filter"), clean), (LIST_W + ext) - 28, true)
     elseif clean ~= "" then
-        Fit(foot, string.format(ns.TN("rc_count", #shown), #shown, clean), LIST_W - 28, true)
+        Fit(foot, string.format(ns.TN("rc_count", #shown), #shown, clean), (LIST_W + ext) - 28, true)
     else
         foot:SetText(T("rc_hover"))
     end
     -- Personagens: profissões e perícia
     local chars = RealmChars()
-    local side = K.Panel(frame, "chars", SIDE_X, top, SIDE_W, 280)
+    local side = K.Panel(frame, "chars", (SIDE_X + ext), top, SIDE_W, 280)
     side.title:SetText(T("rc_chars_title")); side.sub:SetText(T("rc_chars_sub"))
     local inner = SIDE_W - 24
     for i = 1, SEEN_ROWS do
         local c = chars[i]
         local y = top - 34 - (i - 1) * 36
-        local name = K.Text(frame, "char" .. i, "GameFontHighlight", SIDE_X + 12, y, inner)
-        local profs = ns.Dim(K.Text(frame, "char" .. i .. "p", "GameFontHighlightSmall", SIDE_X + 12, y - 16, inner))
+        local name = K.Text(frame, "char" .. i, "GameFontHighlight", (SIDE_X + ext) + 12, y, inner)
+        local profs = ns.Dim(K.Text(frame, "char" .. i .. "p", "GameFontHighlightSmall", (SIDE_X + ext) + 12, y - 16, inner))
         if c then
             local label = c.me and string.format(T("rc_you"), c.name) or c.name
             Fit(name, label, inner)
@@ -836,25 +848,25 @@ RefreshWindow = function()
             name:SetText(""); profs:SetText("")
         end
     end
-    local more = ns.Dim(K.Text(frame, "charsMore", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36, inner))
+    local more = ns.Dim(K.Text(frame, "charsMore", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 34 - SEEN_ROWS * 36, inner))
     more:SetText(#chars > SEEN_ROWS and string.format(ns.TN("rc_more", #chars - SEEN_ROWS), #chars - SEEN_ROWS) or "")
-    local note = ns.Dim(K.Text(frame, "charsNote", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
+    local note = ns.Dim(K.Text(frame, "charsNote", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
     if note.SetWordWrap then note:SetWordWrap(true) end
     note:SetText(T("rc_note"))
     -- Opções
-    local opts = K.Panel(frame, "opts", SIDE_X, top - 288, SIDE_W, 212)
+    local opts = K.Panel(frame, "opts", (SIDE_X + ext), top - 288, SIDE_W, 212)
     opts.title:SetText(T("rc_opts_title")); opts.sub:SetText("")
-    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", SIDE_X + 10, top - 322)
+    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", (SIDE_X + ext) + 10, top - 322)
     frame.tip.label:SetText(T("rc_tip_opt")); frame.tip:SetChecked(TipOn()); frame.tip:Show()
-    local hint = ns.Dim(K.Text(frame, "tipHint", "GameFontHighlightSmall", SIDE_X + 40, top - 348, SIDE_W - 52))
+    local hint = ns.Dim(K.Text(frame, "tipHint", "GameFontHighlightSmall", (SIDE_X + ext) + 40, top - 348, SIDE_W - 52))
     if hint.SetWordWrap then hint:SetWordWrap(true) end
     hint:SetText(T("rc_tip_hint"))
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 424); frame.clear:Show()
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 424); frame.clear:Show()
     -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
     if frame.farolInHub then
         frame.clear:Hide(); frame.toggle:Hide()
     else
-        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 450); frame.toggle:Show()
     end
 end
 

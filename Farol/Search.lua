@@ -18,6 +18,7 @@ ns.Search = Search
 local MIN_LEN = 2       -- letras mínimas para buscar
 local MAX_LEN = 60      -- bytes da busca (o resto é cortado)
 local SHOW = 5          -- linhas por cartão (o resto vira "e mais N")
+local MAX_SHOW = 10     -- 3.57: na Central moderna alta, até 10 linhas por cartão
 local DELAY = 0.25      -- espera depois da última letra digitada
 local W, COL_W, GAP = 770, 381, 8
 local CARD_H, CARD_GAP, TOP = 162, 6, -30
@@ -433,7 +434,11 @@ local CARDS = {
 Search.CARDS = CARDS
 
 -- Roda a busca: { query, short, link, total, cards = { { key, list (até SHOW), total } } } (só os cartões com algo).
-function Search.Run(text)
+-- show (3.57): quantas linhas por cartão (1..MAX_SHOW; sem número = SHOW, como no chat).
+function Search.Run(text, show)
+    show = tonumber(show)
+    if not show or show ~= show then show = SHOW end
+    show = math.max(1, math.min(MAX_SHOW, math.floor(show)))
     local query = CleanQuery(text)
     local result = { query = query, total = 0, cards = {} }
     local linkId, linkName
@@ -451,7 +456,7 @@ function Search.Run(text)
                 return a.order < b.order
             end)
             local shown = {}
-            for i = 1, math.min(SHOW, #list) do shown[i] = list[i] end
+            for i = 1, math.min(show, #list) do shown[i] = list[i] end
             result.cards[#result.cards + 1] = { key = card.key, list = shown, total = #list }
             result.total = result.total + #list
         end
@@ -635,7 +640,7 @@ function Search.Build(p)
     for c = 1, #CARDS do
         local card = ns.Hub.Kit.Card(p, 0, TOP, COL_W, CARD_H)
         card.rows = {}
-        for i = 1, SHOW do card.rows[i] = CreateRow(card, c, i) end
+        for i = 1, MAX_SHOW do card.rows[i] = CreateRow(card, c, i) end
         card.more = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
         card.more:SetPoint("TOPLEFT", 32, ROW_TOP - SHOW * ROW_H - 2)
         card:Hide()
@@ -647,6 +652,40 @@ function Search.Build(p)
     p.empty.text:SetWidth(W - 24)
     p.empty.text:SetJustifyH("LEFT")
     p.empty:Hide()
+    Search.Layout(p, W, 538)
+end
+
+-- 3.57: na Central moderna a página ganha a área inteira: 3 colunas quando cabem cartões de 381 px e, com a área
+-- alta (grow), até MAX_SHOW linhas por cartão. Sem número válido = o tamanho de sempre (770 px, 2 colunas, 5 linhas).
+function Search.Layout(p, w, h, grow)
+    p = p or page
+    if not p then return end
+    w, h = tonumber(w), tonumber(h)
+    if not w or w ~= w or w < W or w > 1e5 then w = W end
+    if not h or h ~= h or h < 0 or h > 1e5 then h = 538 end
+    p.W, p.H = math.floor(w), math.floor(h)
+    p.grow = grow and true or false -- só a Central moderna mostra mais linhas
+    p.cols = p.W >= 3 * COL_W + 2 * GAP and 3 or 2
+    p.colW = math.floor((p.W - (p.cols - 1) * GAP) / p.cols)
+    p.count:ClearAllPoints(); p.count:SetPoint("TOPRIGHT", p, "TOPLEFT", p.W - 8, -6)
+    p.empty:SetWidth(p.W); p.empty.text:SetWidth(p.W - 24)
+    for _, card in ipairs(p.cards) do
+        card:SetWidth(p.colW)
+        for _, row in ipairs(card.rows) do row:SetWidth(p.colW - 16) end
+    end
+    if ns.Hub and ns.Hub.New and ns.Hub.New() then
+        for _, card in ipairs(p.cards) do pcall(ns.Hub.Kit.Look, card, true) end
+        pcall(ns.Hub.Kit.Look, p.empty, true)
+    end
+end
+
+-- Quantas linhas por cartão cabem com n cartões (3.57): na altura de sempre, SHOW.
+local function RowsFor(p, n)
+    if not p.grow then return SHOW end
+    local lines = math.max(1, math.ceil(n / (p.cols or 2)))
+    local per = math.floor(((p.H or 538) + TOP) / lines) - CARD_GAP
+    local extra = math.floor((per - CARD_H) / ROW_H)
+    return math.max(SHOW, math.min(MAX_SHOW, SHOW + extra))
 end
 
 local function FillRow(row, e)
@@ -675,7 +714,8 @@ local function FillRow(row, e)
         row.sub:SetWidth(w)
         right = w + 12
     end
-    local nameW = ROW_W - 24 - right - 4
+    local nameW = (row:GetWidth() or ROW_W) - 24 - right - 4
+    if type(nameW) ~= "number" or nameW ~= nameW then nameW = ROW_W - 24 - right - 4 end
     row.name:SetWidth(nameW)
     Fit(row.name, e.text or "", nameW)
     row.full = e.text
@@ -685,12 +725,15 @@ end
 function Search.Refresh(p)
     p = p or page
     if not p then return end
+    local cols, colW, PW = p.cols or 2, p.colW or COL_W, p.W or W
     local result = Search.Run(current)
+    local show = RowsFor(p, #result.cards)
+    if show > SHOW and #result.cards > 0 then result = Search.Run(current, show) end
     p.result = result
     for _, card in ipairs(p.cards) do card:Hide() end
     p.empty:Hide()
-    p.title:SetWidth(W - 200)
-    Fit(p.title, string.format(T("sr_title"), result.query), W - 200)
+    p.title:SetWidth(PW - 200)
+    Fit(p.title, string.format(T("sr_title"), result.query), PW - 200)
     if result.short then
         p.count:SetText("")
         p.empty.title:SetText(T("hub_search")); p.empty.sub:SetText("")
@@ -703,7 +746,7 @@ function Search.Refresh(p)
         p.empty.title:SetText(T("hub_search"))
         p.empty.sub:SetText("")
         p.empty.text:SetText(T("sr_none_hint"))
-        Fit(p.title, string.format(T("sr_none"), result.query), W - 200)
+        Fit(p.title, string.format(T("sr_none"), result.query), PW - 200)
         p.empty:Show()
         return
     end
@@ -711,9 +754,12 @@ function Search.Refresh(p)
         local index
         for c, def in ipairs(CARDS) do if def.key == data.key then index = c end end
         local card = p.cards[index]
-        local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
+        local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+        local cardH = CARD_H + (show - SHOW) * ROW_H
         card:ClearAllPoints()
-        card:SetPoint("TOPLEFT", col * (COL_W + GAP), TOP - line * (CARD_H + CARD_GAP))
+        card:SetPoint("TOPLEFT", col * (colW + GAP), TOP - line * (cardH + CARD_GAP))
+        card:SetHeight(cardH)
+        card.more:ClearAllPoints(); card.more:SetPoint("TOPLEFT", 32, ROW_TOP - show * ROW_H - 2)
         card.title:SetText(T("sr_c_" .. data.key))
         card.sub:SetText(tostring(data.total))
         for r, row in ipairs(card.rows) do

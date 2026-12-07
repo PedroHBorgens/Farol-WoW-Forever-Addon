@@ -1409,8 +1409,10 @@ function Kit.Look(card, on, icon)
     end
     local top = card.farolTop or -32
     for i, row in ipairs(card.rows or {}) do
-        row.left:ClearAllPoints(); row.left:SetPoint("TOPLEFT", 12, top - (i - 1) * 18)
-        row.right:ClearAllPoints(); row.right:SetPoint("TOPRIGHT", -12, top - (i - 1) * 18)
+        if row.left and row.right then -- 3.57: cartões com linhas próprias (Busca) não têm rótulo + valor
+            row.left:ClearAllPoints(); row.left:SetPoint("TOPLEFT", 12, top - (i - 1) * 18)
+            row.right:ClearAllPoints(); row.right:SetPoint("TOPRIGHT", -12, top - (i - 1) * 18)
+        end
     end
 end
 
@@ -2715,12 +2717,25 @@ function Hub.ApplySize(frame)
             page:SetSize(math.floor(cw / sc), math.floor(ch / sc))
             pcall(key == "chars" and LayoutChars or LayoutProfs, page, math.floor(cw / sc))
             if page:IsShown() then pcall(key == "chars" and RefreshChars or RefreshProfs, page) end
+        elseif new and (key == "start" or key == "search") then
+            -- 3.57: Primeiros passos e Busca também ganham a área inteira (cartões lado a lado, mais linhas)
+            local sc = math.min(1, cw / BASE_W, ch / CONTENT_H)
+            if page.SetScale then page:SetScale(sc) end
+            page:SetPoint("TOPLEFT", 0, 0)
+            local pw, ph = math.floor(cw / sc), math.floor(ch / sc)
+            page:SetSize(pw, ph)
+            if key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, pw)
+            elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, pw, ph, true) end
+            if page:IsShown() then
+                if key == "start" then pcall(ns.Start.Refresh, page) else pcall(ns.Search.Refresh, page) end
+            end
         else
             page:SetSize(BASE_W, CONTENT_H)
-            -- 3.56: as outras páginas (Primeiros passos, Busca) ficam no tamanho de sempre, no centro: só diminuem
-            if page.SetScale then page:SetScale(new and math.min(1, zoom) or zoom) end
-            if new then page:SetPoint("TOP", 0, 0) else page:SetPoint("TOPLEFT", 0, 0) end
-            if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W) end
+            if page.SetScale then page:SetScale(zoom) end
+            page:SetPoint("TOPLEFT", 0, 0)
+            if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W)
+            elseif key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, BASE_W)
+            elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, BASE_W, CONTENT_H) end
         end
     end
     if docked then Hub.Reflow(docked) end

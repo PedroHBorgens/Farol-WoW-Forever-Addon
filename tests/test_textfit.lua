@@ -296,9 +296,18 @@ local function Scenario(T, Mock, locale)
             local tag = " " .. size[1] .. "x" .. size[2]
             for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look " .. sec[1] .. tag) end
             for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look " .. key .. tag) end
+            -- 3.57: Busca em 3 colunas e mais linhas; Configurações em todas as abas
+            for _, q in ipairs({ "nome", "comprido", "missoes", "ouro" }) do H.ns.Search.Open(q); check(H, "FarolHub", "new look search " .. q .. tag) end
+            H.ns.Hub.Select("settings")
+            for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
+                H:click(H.env.FarolOptions.detailControls.tabs[tab]); check(H, "FarolOptions", "new look settings " .. tab .. tag)
+            end
+            H:click(H.env.FarolOptions.detailControls.tabs.bar)
         end
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1800, 1200)
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look collapsed " .. sec[1] .. " 1800") end
+        for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look collapsed " .. key .. " 1800") end
+        H.ns.Search.Open("missoes"); check(H, "FarolHub", "new look collapsed search 1800")
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1300, 900)
         H.ns.Hub.Select("home"); H.ns.Hub.SetSize(1000, 682); H.ns.Hub.SetLook(false); H.ns.Hub.Select("settings")
         -- Central vazia (instalação nova) e um personagem visto hoje

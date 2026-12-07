@@ -665,14 +665,17 @@ hub, going back to separate windows asks for a second click (3.44).
   Bar and clock, Language, Profile, Minimap and accessibility, Restore and delete). Profile is two buttons —
   "Account | This character" — with a line saying what it means; Language says what "Auto" picked; each Restore
   button says what it does, and the footer explains the option under the mouse.
-- **Modern hub (3.53–3.56; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
+- **Modern hub (3.53–3.57; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
   only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
   soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded
   panels, Farol's own buttons (main action in gold, delete in red), check boxes drawn as switches and dark rounded text
   boxes with a gold border while you type. The ◢ grip changes the window size itself: Home rearranges in 2, 3 or 4
   columns and, since 3.56, the other screens use the space without zooming: lists (Loot, Where is the item, Quests,
   Dungeons, Combat, Mail, Recipes, Warnings) show more rows, cards (Professions, Characters, Tasks, Goals, Kept items)
-  widen or go into more columns and the note box widens — the text keeps the size you chose with the − / + buttons. Collapsing the
+  widen or go into more columns and the note box widens — the text keeps the size you chose with the − / + buttons.
+  Since 3.57 Settings, Getting started and Search use the space too: the cards of each Settings tab go into up to 4
+  columns (or more item groups side by side), Getting started shows its 4 cards side by side, Search goes into 3
+  columns and shows up to 10 results per card, and Tasks puts the reminder in a 3rd column. Collapsing the
   sidebar keeps the window size and widens the cards. Turning it off goes back to the classic hub.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 

@@ -289,10 +289,17 @@ local function Scenario(T, Mock, locale)
         for _, size in ipairs({ { 760, 600 }, { 1000, 682 }, { 1300, 760 } }) do
             H.ns.Hub.SetSize(size[1], size[2]); check(H, "FarolHub", "new look collapsed home " .. size[1])
         end
+        H:click(H.env.FarolHubCollapse)
+        -- 3.56: sem zoom: cada tela se reorganiza no espaço da Central (mais linhas, cartões mais largos/em colunas)
+        for _, size in ipairs({ { 1000, 682 }, { 1300, 900 }, { 1800, 1200 } }) do -- (menor que 1000: a tela só diminui; o verificador não mede escala)
+            H.ns.Hub.SetSize(size[1], size[2])
+            local tag = " " .. size[1] .. "x" .. size[2]
+            for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look " .. sec[1] .. tag) end
+            for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look " .. key .. tag) end
+        end
+        H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1800, 1200)
+        for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look collapsed " .. sec[1] .. " 1800") end
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1300, 900)
-        H.ns.Hub.Select("chars"); check(H, "FarolHub", "new look chars (zoomed)")
-        H.ns.Hub.Select("tasks"); check(H, "FarolTasks", "new look tasks (zoomed)")
-        H.ns.Hub.Select("settings"); check(H, "FarolOptions", "new look settings (zoomed)")
         H.ns.Hub.Select("home"); H.ns.Hub.SetSize(1000, 682); H.ns.Hub.SetLook(false); H.ns.Hub.Select("settings")
         -- Central vazia (instalação nova) e um personagem visto hoje
         local E = Mock.new({ locale = locale }); E:login({ hub = true })

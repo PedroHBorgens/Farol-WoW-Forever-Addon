@@ -459,7 +459,13 @@ ns.CreateDropdown = CreateDropdown -- também usado pelos avisos (tempo do "Lemb
 
 local scrollOffset = 0
 local SimpleLayout, DetailLayout -- layout de sempre e o da Central (3.31), definidos depois da janela
-local DETAIL_W, DETAIL_H, DETAIL_ROWS = 770, 480, 12
+local DETAIL_W, DETAIL_H = 770, 480
+-- Tamanho da janela encaixada (3.56): o espaço que a Central deu no visual novo, senão o de sempre.
+local function DetailSize(frame)
+    local a = frame.farolArea
+    if a and type(a[1]) == "number" and type(a[2]) == "number" then return a[1], a[2] end
+    return DETAIL_W, DETAIL_H
+end
 
 local function CountItems()
     local items = {}
@@ -706,10 +712,13 @@ end
 DetailLayout = function(frame, shown, fit)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
-    local filters = Kit.Panel(frame, "filters", 8, -6, 440, 70)
+    -- 3.56: tudo pela largura/altura da janela (no visual novo ela ganha o espaço da Central; padrão 770 x 480)
+    local W, H = DetailSize(frame)
+    local sx = W - 314
+    local filters = Kit.Panel(frame, "filters", 8, -6, W - 330, 70)
     filters.title:SetText(T("loot_filters")); filters.sub:SetText(T("loot_filters_sub"))
     frame.showLabel:ClearAllPoints(); frame.showLabel:SetPoint("TOPLEFT", 20, -44)
-    local sum = Kit.Panel(frame, "sum", 456, -6, 306, 70)
+    local sum = Kit.Panel(frame, "sum", sx, -6, 306, 70)
     sum.title:SetText(T("loot_sum")); sum.sub:SetText(T("loot_sum_sub"))
     local good = 0
     for _, entry in ipairs(shown) do if type(entry.q) == "number" and entry.q >= 2 then good = good + 1 end end
@@ -718,10 +727,10 @@ DetailLayout = function(frame, shown, fit)
         local ok, text = pcall(date, "%H:%M", shown[1].t)
         if ok and type(text) == "string" then last = text end
     end
-    Kit.Stat(frame, "sum1", 468, -30, 60, T("loot_stat_items"), tostring(#shown))
-    Kit.Stat(frame, "sum2", 532, -30, 150, T("loot_stat_good"), ns.C.good .. good .. "|r")
-    Kit.Stat(frame, "sum3", 690, -30, 66, T("loot_stat_last"), last)
-    local list = Kit.Panel(frame, "list", 8, -84, 754, 380)
+    Kit.Stat(frame, "sum1", sx + 12, -30, 60, T("loot_stat_items"), tostring(#shown))
+    Kit.Stat(frame, "sum2", sx + 76, -30, 150, T("loot_stat_good"), ns.C.good .. good .. "|r")
+    Kit.Stat(frame, "sum3", sx + 234, -30, 66, T("loot_stat_last"), last)
+    local list = Kit.Panel(frame, "list", 8, -84, W - 16, H - 100)
     list.title:SetText(T("loot_title")); list.sub:SetText(T("loot_hint"))
     frame.hint:Hide(); frame.grip:Hide()
     for i, row in ipairs(frame.rows) do
@@ -729,14 +738,14 @@ DetailLayout = function(frame, shown, fit)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", 26, y)
         row:SetPoint("RIGHT", frame, "RIGHT", -28, 0)
-        local card = Kit.Panel(frame, "lrow" .. i, 18, y + 2, 734, 24)
+        local card = Kit.Panel(frame, "lrow" .. i, 18, y + 2, W - 36, 24)
         card.title:SetText(""); card.sub:SetText("")
         local on = i <= fit and row:IsShown()
         for _, part in ipairs(card.parts) do if on then part:Show() else part:Hide() end end
     end
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 24, -116)
-    frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPLEFT", 22, -436)
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -20, -430)
+    frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPLEFT", 22, -(H - 44))
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -20, -(H - 50))
 end
 
 RefreshWindow = function()
@@ -762,7 +771,10 @@ RefreshWindow = function()
     -- Quantas linhas cabem na altura atual (o resto é acessado rolando).
     local available = (window:GetHeight() or settings.h) + LIST_TOP - FOOTER_H
     local fit = math.max(1, math.floor(available / ROW_HEIGHT))
-    if window.farolDocked then fit = DETAIL_ROWS end -- Central: a lista tem altura fixa
+    if window.farolDocked then -- Central: as linhas que cabem na altura da janela (12 no tamanho de sempre; 3.56)
+        local _, h = DetailSize(window)
+        fit = math.max(1, math.min(#window.rows, math.floor((h - 168) / 26)))
+    end
     local maxOffset = math.max(0, #shown - fit)
     if scrollOffset > maxOffset then scrollOffset = maxOffset end
     if scrollOffset < 0 then scrollOffset = 0 end

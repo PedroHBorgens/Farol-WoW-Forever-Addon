@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.56.0 — Bigger hub, more on screen (new look)
+- In the new look, the hub screens no longer zoom when you make the window bigger with the ◢ grip: the text keeps the
+  size chosen with "Text N%" and the extra space shows more. Lists (Loot, Where is the item, Completed quests,
+  Dungeons, Combat, Mail, Recipes, Reputations, Warnings) show more rows; cards (Professions in 2 columns, Characters
+  with instances and rest side by side, Tasks, Goals, Kept items in more columns, Timeline, Alarms) widen; the note
+  box widens too.
+- Settings, Getting started and Search keep their usual size, centered.
+- The usual look and the simple style don't change. No new option; nothing is turned on.
+
 ## 3.55.0 — New look, no longer a preview
 - The hub's new look is no longer called a preview: the switch on Home now reads "New look" / "Visual novo", and its
   messages and tooltip were updated (the tooltip now says it covers every hub screen, not only Home).

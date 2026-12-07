@@ -2110,7 +2110,8 @@ HistoryDetail = function(frame, history)
     local ok, now = pcall(time)
     if not ok or type(now) ~= "number" then now = nil end
     local today, yesterday = now and DayKey(now), now and DayKey(now - 86400)
-    local sum = Kit.Panel(frame, "sum", 8, -6, 754, 70)
+    local W, H = Kit.Area(frame, 770, 486) -- 3.56: o espaço que a Central deu (padrão 770 x 486)
+    local sum = Kit.Panel(frame, "sum", 8, -6, W - 16, 70)
     sum.title:SetText(T("hist_sum")); sum.sub:SetText(T("hist_sum_sub"))
     local todayCount = 0
     for _, entry in ipairs(history) do if today and DayKey(entry.t) == today then todayCount = todayCount + 1 end end
@@ -2124,7 +2125,7 @@ HistoryDetail = function(frame, history)
     Kit.Stat(frame, "sum2", 140, -30, 80, T("hist_stat_today"), tostring(todayCount))
     Kit.Stat(frame, "sum3", 230, -30, 200, T("hist_stat_last"), last)
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -20, -36)
-    local list = Kit.Panel(frame, "list", 8, -84, 754, 394)
+    local list = Kit.Panel(frame, "list", 8, -84, W - 16, H - 92)
     list.title:SetText(T("hist_title")); list.sub:SetText(T("hist_list_sub"))
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -114)
     local y, lastDay = -112, nil
@@ -2148,7 +2149,7 @@ HistoryDetail = function(frame, history)
             at:ClearAllPoints(); at:SetPoint("TOPLEFT", 30, y)
             local okt, hm = pcall(date, "%H:%M", entry.t)
             at:SetText(okt and hm or "--")
-            row:ClearAllPoints(); row:SetPoint("TOPLEFT", 84, y); row:SetWidth(664)
+            row:ClearAllPoints(); row:SetPoint("TOPLEFT", 84, y); row:SetWidth(W - 106)
             row:SetText(entry.text)
             y = y - 20
         end

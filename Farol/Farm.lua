@@ -622,11 +622,16 @@ end
 
 -- Central do Farol (3.30): metas de farm em cartões (2 colunas × 5), com ícone, barra, ganho da sessão e estimativa.
 -- Painel em (8, top) com 754 de largura; devolve quantas metas há.
-function Farm.DetailRows(frame, top)
+function Farm.DetailRows(frame, top, W)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit or not frame or not frame.farmRows then return 0 end
     local list = Farm.Statuses()
-    local panel = Kit.Panel(frame, "farm", 8, top, 754, 300)
+    -- 3.56: a largura da janela (770 de sempre; maior no visual novo) decide 2, 3 ou mais colunas de cartões
+    W = (type(W) == "number" and W == W and W >= 770) and math.min(W, 4000) or 770
+    local cols = math.max(2, math.floor((W - 24) / 370))
+    local fw = math.floor((W - 40 - (cols - 1) * 10) / cols) -- 360 no tamanho de sempre
+    local lines = math.ceil(#frame.farmRows / cols)
+    local panel = Kit.Panel(frame, "farm", 8, top, W - 16, math.max(70, 35 + lines * 53))
     panel.title:SetText((string.gsub(T("farm_header"), "[:：]%s*$", "")))
     local undo = Farm.lastRemoved
     panel.sub:SetText(undo and string.format(T("farm_undo_line"), Short(undo.entry.n))
@@ -635,9 +640,9 @@ function Farm.DetailRows(frame, top)
     frame.farmUndo:ClearAllPoints(); frame.farmUndo:SetPoint("TOPLEFT", 190, top - 6)
     for i, row in ipairs(frame.farmRows) do
         local status = list[i]
-        local col, line = (i - 1) % 2, math.floor((i - 1) / 2)
-        local x, y = 20 + col * 370, top - 32 - line * 53
-        local card = Kit.Panel(frame, "fcard" .. i, x, y, 360, 49)
+        local col, line = (i - 1) % cols, math.floor((i - 1) / cols)
+        local x, y = 20 + col * (fw + 10), top - 32 - line * 53
+        local card = Kit.Panel(frame, "fcard" .. i, x, y, fw, 49)
         card.title:SetText(""); card.sub:SetText("")
         local parts = { "fname" .. i, "fsess" .. i, "feta" .. i }
         if status then
@@ -649,15 +654,15 @@ function Farm.DetailRows(frame, top)
             row.icon:ClearAllPoints(); row.icon:SetPoint("TOPLEFT", x + 8, y - 10)
             row.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(status.entry.id) or nil)
             row.icon:Show()
-            row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", x + 44, y - 8); row.text:SetWidth(180)
+            row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", x + 44, y - 8); row.text:SetWidth(fw - 180)
             row.text:SetText(Short(status.name) .. " " .. Progress(status))
-            row.box:ClearAllPoints(); row.box:SetPoint("TOPLEFT", x + 236, y - 4); row.box:SetWidth(54)
+            row.box:ClearAllPoints(); row.box:SetPoint("TOPLEFT", x + fw - 124, y - 4); row.box:SetWidth(54)
             row.set:Hide()
-            row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + 326, y - 4)
+            row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + fw - 34, y - 4)
             local bar = Kit.Bar(frame, "farm" .. i)
             local r, g, b = 1, 0.82, 0.2
             if status.done then r, g, b = 0.25, 0.75, 0.25 end
-            Kit.SetBar(bar, x + 44, y - 26, 300, (status.pct or 0) / 100, true, r, g, b)
+            Kit.SetBar(bar, x + 44, y - 26, fw - 60, (status.pct or 0) / 100, true, r, g, b)
             local sess, eta = "", ""
             if status.done then
                 sess = ns.C.good .. T("goal_done") .. "|r"
@@ -668,7 +673,7 @@ function Farm.DetailRows(frame, top)
                 sess = T("tt_farm_norate")
             end
             ns.Dim(Kit.Text(frame, parts[2], "GameFontHighlightSmall", x + 44, y - 35, 200)):SetText(sess)
-            ns.Dim(Kit.Text(frame, parts[3], "GameFontHighlightSmall", x + 244, y - 35, 100, "RIGHT")):SetText(eta)
+            ns.Dim(Kit.Text(frame, parts[3], "GameFontHighlightSmall", x + fw - 116, y - 35, 100, "RIGHT")):SetText(eta)
         else
             for _, part in ipairs(card.parts) do part:Hide() end
             if row.icon then row.icon:Hide() end

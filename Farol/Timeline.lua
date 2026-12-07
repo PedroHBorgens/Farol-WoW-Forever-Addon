@@ -404,8 +404,8 @@ local function Big(n) return ns.FormatBig and ns.FormatBig(n or 0) or tostring(n
 
 local window, RefreshWindow
 local range = 30
-local CX, CW = 24, 712                     -- gráfico: x e largura
-local POS_H, NEG_H = 96, 30                -- altura acima e abaixo da linha do zero
+local CX, CW = 24, 712                     -- gráfico: x e largura (3.56: mais largo na Central do visual novo)
+local POS_H, NEG_H = 96, 30                -- altura acima e abaixo da linha do zero (POS_H cresce com a altura)
 
 local function Kit() return ns.Hub and ns.Hub.Kit end
 local function Fill(tex, r, g, b, a)
@@ -698,13 +698,20 @@ RefreshWindow = function()
         return
     end
     frame.offText:Hide()
+    -- 3.56: o espaço que a Central deu (padrão 770 x 530): o gráfico ganha a largura e a altura que sobram
+    local W, H = 770, 530
+    if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    local ext, eh = W - 770, math.min(300, H - 530)
+    local e1, e2 = math.floor(ext / 2), ext - math.floor(ext / 2)
+    local step = 182 + math.floor(ext / 4)
+    CW, POS_H = 712 + ext, 96 + eh
     local P = Timeline.Period(range)
     local split = ns.Sources and ns.Sources.Enabled and ns.Sources.Enabled() or false
     K.ShowPanels(frame, true)
     local off = frame.farolPanels and frame.farolPanels.off
     if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Painel de cima: período, números e o gráfico
-    local main = K.Panel(frame, "main", 10, top, 750, 318)
+    local main = K.Panel(frame, "main", 10, top, 750 + ext, 318 + eh)
     main.title:SetText(T("tl_title")); main.sub:SetText(T("tl_sub"))
     for i, b in ipairs(frame.ranges) do
         b:SetText(string.format(T("tl_days"), b.days))
@@ -714,22 +721,22 @@ RefreshWindow = function()
     local sy = top - 64
     local gold = AccountGold()
     K.Stat(frame, "s1", CX, sy, 170, T("tl_gold"), gold and Money(gold) or "--")
-    K.Stat(frame, "s2", CX + 182, sy, 170, string.format(T("tl_period"), P.n), P.played > 0 and Delta(P.total) or "--")
-    K.Stat(frame, "s3", CX + 364, sy, 170, T("tl_best"), P.best and Delta(Net(P.best.e)) or "--")
-    K.Stat(frame, "s4", CX + 546, sy, 166, T("tl_worst"), P.worst and Delta(Net(P.worst.e)) or "--")
+    K.Stat(frame, "s2", CX + 1 * step, sy, 170, string.format(T("tl_period"), P.n), P.played > 0 and Delta(P.total) or "--")
+    K.Stat(frame, "s3", CX + 2 * step, sy, 170, T("tl_best"), P.best and Delta(Net(P.best.e)) or "--")
+    K.Stat(frame, "s4", CX + 3 * step, sy, 166, T("tl_worst"), P.worst and Delta(Net(P.worst.e)) or "--")
     local avg = P.played > 0 and math.floor(P.total / P.played) or nil
     ns.Dim(K.Text(frame, "s1.s", "GameFontHighlightSmall", CX, sy - 34, 170)):SetText(T("tl_gold_sub"))
-    ns.Dim(K.Text(frame, "s2.s", "GameFontHighlightSmall", CX + 182, sy - 34, 170)):SetText(avg and string.format(T("tl_avg"), Delta(avg)) or "")
-    ns.Dim(K.Text(frame, "s3.s", "GameFontHighlightSmall", CX + 364, sy - 34, 170)):SetText(P.best and DateText(P.best.t) or "")
-    ns.Dim(K.Text(frame, "s4.s", "GameFontHighlightSmall", CX + 546, sy - 34, 166)):SetText(P.worst and DateText(P.worst.t) or "")
+    ns.Dim(K.Text(frame, "s2.s", "GameFontHighlightSmall", CX + 1 * step, sy - 34, 170)):SetText(avg and string.format(T("tl_avg"), Delta(avg)) or "")
+    ns.Dim(K.Text(frame, "s3.s", "GameFontHighlightSmall", CX + 2 * step, sy - 34, 170)):SetText(P.best and DateText(P.best.t) or "")
+    ns.Dim(K.Text(frame, "s4.s", "GameFontHighlightSmall", CX + 3 * step, sy - 34, 166)):SetText(P.worst and DateText(P.worst.t) or "")
     DrawChart(frame, P, top - 108, split)
     -- De onde veio
-    local by = top - 326
-    local src = K.Panel(frame, "src", 10, by, 440, 160)
+    local by = top - 326 - eh
+    local src = K.Panel(frame, "src", 10, by, 440 + e1, 160)
     src.title:SetText(string.format(T("tl_src_title"), P.n)); src.sub:SetText(split and T("tl_src_sub") or "")
     local C = Colors()
     local gross = math.max(1, math.max(0, P.qg) + math.max(0, P.lg) + math.max(0, P.sg) + math.max(0, P.og))
-    local hint = K.Text(frame, "src.hint", "GameFontHighlightSmall", CX, by - 110, 416)
+    local hint = K.Text(frame, "src.hint", "GameFontHighlightSmall", CX, by - 110, 416 + e1)
     if hint.SetWordWrap then hint:SetWordWrap(true) end
     ns.Dim(hint)
     if split then
@@ -738,24 +745,24 @@ RefreshWindow = function()
         for i, r in ipairs(rows) do
             local y = by - 34 - (i - 1) * 28
             local pct = math.floor(math.max(0, r[2]) / gross * 100 + 0.5)
-            Row(frame, "src" .. i, CX, y, 416, 150, T(r[1]), Delta(r[2]) .. " · " .. pct .. "%")
+            Row(frame, "src" .. i, CX, y, 416 + e1, 150, T(r[1]), Delta(r[2]) .. " · " .. pct .. "%")
             local bar = K.Bar(frame, "src" .. i)
-            K.SetBar(bar, CX, y - 16, 416, math.max(0, r[2]) / gross, r[3] ~= nil, r[3] and r[3][1], r[3] and r[3][2], r[3] and r[3][3])
+            K.SetBar(bar, CX, y - 16, 416 + e1, math.max(0, r[2]) / gross, r[3] ~= nil, r[3] and r[3][1], r[3] and r[3][2], r[3] and r[3][3])
         end
     else
-        Row(frame, "src1", CX, by - 34, 416, 150, T("tl_balance"), P.played > 0 and Delta(P.total) or "--")
-        for i = 2, 4 do Row(frame, "src" .. i, CX, by - 34 - (i - 1) * 28, 416, 150, "", "") end
+        Row(frame, "src1", CX, by - 34, 416 + e1, 150, T("tl_balance"), P.played > 0 and Delta(P.total) or "--")
+        for i = 2, 4 do Row(frame, "src" .. i, CX, by - 34 - (i - 1) * 28, 416 + e1, 150, "", "") end
         hint:ClearAllPoints(); hint:SetPoint("TOPLEFT", CX, by - 62); hint:SetText(T("tl_src_off"))
     end
     -- Níveis e XP
-    local lv = K.Panel(frame, "lv", 458, by, 302, 160)
+    local lv = K.Panel(frame, "lv", 458 + e1, by, 302 + e2, 160)
     lv.title:SetText(T("tl_lv_title")); lv.sub:SetText("")
     local rows = {
         { "tl_levels", tostring(P.u) }, { "tl_xp", Big(P.x) },
         { "tl_played", string.format(T("tl_of"), P.played, P.n) }, { "tl_runs", tostring(P.r) },
         { "tl_qn", tostring(P.q) }, { "tl_time", P.p > 0 and ns.FormatDuration and ns.FormatDuration(P.p) or "--" },
     }
-    for i, r in ipairs(rows) do Row(frame, "lv" .. i, 472, by - 34 - (i - 1) * 20, 274, 96, T(r[1]), r[2]) end
+    for i, r in ipairs(rows) do Row(frame, "lv" .. i, 472 + e1, by - 34 - (i - 1) * 20, 274 + e2, 96, T(r[1]), r[2]) end
     -- Rodapé: apagar e desligar
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", CX, by - 166); frame.clear:Show()
     -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)

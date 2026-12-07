@@ -492,8 +492,10 @@ DetailLayout = function(frame)
     local data = Data()
     local list, cur, now = data.list, data.cur, Now()
     frame.hint:Hide()
+    local W, H = Kit.Area(frame, DETAIL_W, DETAIL_H) -- 3.56: o espaço que a Central deu (padrão 770 x 500)
+    local ax = W - 354
     -- Corrida atual
-    local live = Kit.Panel(frame, "now", 8, -6, 400, 86)
+    local live = Kit.Panel(frame, "now", 8, -6, W - 370, 86)
     local labels = { T("run_col_time"), T("run_col_xp"), T("run_col_gold"), T("run_col_loot") }
     local values = {}
     if cur and now then
@@ -509,16 +511,16 @@ DetailLayout = function(frame)
     end
     for i = 1, 4 do Kit.Stat(frame, "now" .. i, 20 + (i - 1) * 96, -32, 92, labels[i], values[i] or "--") end
     -- Médias das últimas corridas
-    local avg = Kit.Panel(frame, "avg", 416, -6, 346, 86)
+    local avg = Kit.Panel(frame, "avg", ax, -6, 346, 86)
     avg.title:SetText(string.format(ns.TN("run_avg", #list), #list))
     avg.sub:SetText(T("run_avg_sub"))
     local s, x, g = 0, 0, 0
     for _, run in ipairs(list) do s, x, g = s + run.s, x + run.x, g + run.g end
     local n = #list
     local avgs = n > 0 and { Duration(s / n), "+" .. Short(x / n), Gold(g / n) } or {}
-    for i = 1, 3 do Kit.Stat(frame, "avg" .. i, 428 + (i - 1) * 110, -32, 106, labels[i], avgs[i] or "--") end
+    for i = 1, 3 do Kit.Stat(frame, "avg" .. i, ax + 12 + (i - 1) * 110, -32, 106, labels[i], avgs[i] or "--") end
     -- Histórico
-    local hist = Kit.Panel(frame, "hist", 8, -100, 754, 346)
+    local hist = Kit.Panel(frame, "hist", 8, -100, W - 16, H - 154)
     hist.title:SetText(T("run_hist"))
     hist.sub:SetText(string.format(T("run_hist_sub"), n, MAX_RUNS))
     for i, col in ipairs(COLS) do
@@ -526,7 +528,7 @@ DetailLayout = function(frame)
     end
     for r, row in ipairs(frame.rows) do
         local y = -150 - (r - 1) * 28
-        local card = Kit.Panel(frame, "row" .. r, 16, y + 6, 738, 24)
+        local card = Kit.Panel(frame, "row" .. r, 16, y + 6, W - 32, 24)
         card.title:SetText(""); card.sub:SetText("")
         for _, part in ipairs(card.parts) do if list[n - r + 1] then part:Show() else part:Hide() end end
         for i, col in ipairs(COLS) do
@@ -534,9 +536,9 @@ DetailLayout = function(frame)
         end
     end
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -152)
-    Kit.Panel(frame, "bottom", 8, -454, 754, 40)
-    frame.summary:ClearAllPoints(); frame.summary:SetPoint("TOPLEFT", 18, -461)
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -18, -462)
+    Kit.Panel(frame, "bottom", 8, -(H - 46), W - 16, 40)
+    frame.summary:ClearAllPoints(); frame.summary:SetPoint("TOPLEFT", 18, -(H - 39))
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -18, -(H - 38))
 end
 
 RefreshWindow = function()

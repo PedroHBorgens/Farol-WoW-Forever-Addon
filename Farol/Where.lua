@@ -612,6 +612,10 @@ local COLS = { { 54, 100, "LEFT" }, { 158, 44, "RIGHT" }, { 206, 44, "RIGHT" }, 
                { 368, 104, "RIGHT" } } -- 3.42: coluna do correio; VISTO na fonte pequena para caber
 
 local function Kit() return ns.Hub and ns.Hub.Kit end
+-- 3.56: na Central (visual novo) a janela ganha o espaço que sobra: "ext" px a mais de largura (vão para o nome e a
+-- coluna do personagem) e "fit" linhas na lista (16 no tamanho de sempre).
+local MAX_ROWS = 40
+local ext, fit = 0, ROWS
 
 local function When(t, me)
     if me then return T("wh_now") end
@@ -721,7 +725,7 @@ local function CreateWindow()
         frame.filters[i] = b
     end
     frame.rows = {}
-    for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
+    for i = 1, MAX_ROWS do frame.rows[i] = CreateRow(frame, i) end
     -- Desligado / opções
     frame.clear = CreateFrame("Button", "FarolWhereClear", frame, "UIPanelButtonTemplate")
     frame.clear:SetSize(170, 22)
@@ -780,7 +784,7 @@ local function ShowRow(row, line)
     if line.kind == "item" then
         local r = line.r
         row.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(r.id) or nil); row.icon:Show()
-        row.name:SetWidth(280); row.name:SetFontObject("GameFontHighlight")
+        row.name:SetWidth(280 + ext); row.name:SetFontObject("GameFontHighlight")
         row.name:SetText(r.n)
         local cr, cg, cb = QualityColor(r.q)
         if cr then row.name:SetTextColor(cr, cg, cb) else row.name:SetTextColor(1, 1, 1) end
@@ -798,10 +802,10 @@ local function ShowRow(row, line)
         row.info:SetText(info); row.info:Show()
         row.total:SetText(Num(r.total)); row.total:Show()
     elseif line.kind == "craft" then
-        row.name:SetWidth(LIST_W - 80); row.name:SetFontObject("GameFontHighlightSmall"); row.name:SetTextColor(1, 0.84, 0.35)
+        row.name:SetWidth(LIST_W + ext - 80); row.name:SetFontObject("GameFontHighlightSmall"); row.name:SetTextColor(1, 0.84, 0.35)
         local text = string.format(T("rc_craft"), table.concat(line.makers, ", "))
-        local fit = ns.Search and ns.Search.Fit
-        if fit then pcall(fit, row.name, text, LIST_W - 80, true) else row.name:SetText(text) end
+        local cut = ns.Search and ns.Search.Fit
+        if cut then pcall(cut, row.name, text, LIST_W + ext - 80, true) else row.name:SetText(text) end
         row.name:Show()
     elseif line.kind == "head" then
         local keys = { "wh_col_char", "wh_col_b", "wh_col_k", "wh_col_e", "wh_col_m", "wh_col_seen" }
@@ -820,8 +824,8 @@ local function ShowRow(row, line)
         end
         -- nome com sobrenome pode não caber na coluna: corta com "..." e o tooltip da linha mostra inteiro
         row.fullName = who.name
-        local fit = ns.Search and ns.Search.Fit
-        if fit then pcall(fit, row.cols[1], who.name, COLS[1][2]) end
+        local cut = ns.Search and ns.Search.Fit
+        if cut then pcall(cut, row.cols[1], who.name, COLS[1][2] + ext) end
         if who.me and ns.C then row.cols[1]:SetText(ns.C.warn .. (row.cols[1]:GetText() or values[1]) .. "|r") end
     end
     row:Show()
@@ -829,7 +833,7 @@ end
 
 local lastLines = 0
 function Where.Scroll(step)
-    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - ROWS)))
+    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - fit)))
     pcall(RefreshWindow)
 end
 
@@ -844,8 +848,24 @@ RefreshWindow = function()
     local top = frame.farolInHub and -10 or -44
     if not K then return end
     K.ShowPanels(frame, true)
+    local W, H = 770, 530
+    if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    ext = W - 770
+    fit = math.max(ROWS, math.min(MAX_ROWS, math.floor((H + top + 10 - 126) / ROW_H)))
+    if not frame.farolInHub then fit = ROWS end
+    local lw, sx = LIST_W + ext, SIDE_X + ext
+    for _, row in ipairs(frame.rows) do
+        row:SetWidth(lw - 22)
+        row.info:ClearAllPoints(); row.info:SetPoint("LEFT", row, "LEFT", 314 + ext, 0)
+        row.total:ClearAllPoints(); row.total:SetPoint("LEFT", row, "LEFT", 396 + ext, 0)
+        for c, col in ipairs(COLS) do
+            local fs = row.cols[c]
+            fs:ClearAllPoints(); fs:SetPoint("LEFT", row, "LEFT", col[1] - 24 + (c > 1 and ext or 0), 0)
+            fs:SetWidth(col[2] + (c == 1 and ext or 0))
+        end
+    end
     -- Lista
-    local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
+    local list = K.Panel(frame, "list", 10, top, lw, frame.farolInHub and (H - 30) or 500)
     list.title:SetText(T("wh_title")); list.sub:SetText(T("wh_sub"))
     frame.search:ClearAllPoints(); frame.search:SetPoint("TOPLEFT", 30, top - 36); frame.search:Show()
     ns.UpdatePlaceholder(frame.search)
@@ -857,13 +877,13 @@ RefreshWindow = function()
     local results = Where.Search(query, filter)
     local lines = Lines(results)
     lastLines = #lines
-    offset = math.max(0, math.min(offset, math.max(0, #lines - ROWS)))
+    offset = math.max(0, math.min(offset, math.max(0, #lines - fit)))
     for i, row in ipairs(frame.rows) do
-        local line = lines[offset + i]
+        local line = i <= fit and lines[offset + i]
         row:ClearAllPoints(); row:SetPoint("TOPLEFT", 24, top - 66 - (i - 1) * ROW_H)
         if line then ShowRow(row, line) end
     end
-    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - ROWS * ROW_H - 8, LIST_W - 28))
+    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - fit * ROW_H - 8, lw - 28))
     local clean = Clean(query)
     if #results == 0 then
         foot:SetText(clean ~= "" and string.format(T("wh_none"), clean) or T("wh_empty"))
@@ -873,16 +893,16 @@ RefreshWindow = function()
         foot:SetText(count .. " · " .. T("wh_click"))
     end
     -- Anotado: quando as bolsas e o banco de cada personagem foram vistos
-    local seen = K.Panel(frame, "seen", SIDE_X, top, SIDE_W, 280)
+    local seen = K.Panel(frame, "seen", sx, top, SIDE_W, 280)
     seen.title:SetText(T("wh_seen_title")); seen.sub:SetText(T("wh_seen_sub"))
     local chars = RealmChars()
     local inner = SIDE_W - 24
     for i = 1, SEEN_ROWS do
         local c = chars[i]
         local y = top - 34 - (i - 1) * 36
-        local name = K.Text(frame, "seen" .. i, "GameFontHighlight", SIDE_X + 12, y, inner)
-        local b = ns.Dim(K.Text(frame, "seen" .. i .. "b", "GameFontHighlightSmall", SIDE_X + 12, y - 16, math.floor(inner / 2) - 2))
-        local k = ns.Dim(K.Text(frame, "seen" .. i .. "k", "GameFontHighlightSmall", SIDE_X + 12 + math.floor(inner / 2) + 2, y - 16,
+        local name = K.Text(frame, "seen" .. i, "GameFontHighlight", sx + 12, y, inner)
+        local b = ns.Dim(K.Text(frame, "seen" .. i .. "b", "GameFontHighlightSmall", sx + 12, y - 16, math.floor(inner / 2) - 2))
+        local k = ns.Dim(K.Text(frame, "seen" .. i .. "k", "GameFontHighlightSmall", sx + 12 + math.floor(inner / 2) + 2, y - 16,
             math.floor(inner / 2) - 2, "RIGHT"))
         if c then
             name:SetText(c.me and ((ns.C and ns.C.warn or "") .. string.format(T("wh_you"), c.name) .. "|r") or c.name)
@@ -894,18 +914,18 @@ RefreshWindow = function()
             name:SetText(""); b:SetText(""); k:SetText("")
         end
     end
-    local more = ns.Dim(K.Text(frame, "seenMore", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36, inner))
+    local more = ns.Dim(K.Text(frame, "seenMore", "GameFontHighlightSmall", sx + 12, top - 34 - SEEN_ROWS * 36, inner))
     more:SetText(#chars > SEEN_ROWS and string.format(ns.TN("wh_more", #chars - SEEN_ROWS), #chars - SEEN_ROWS) or "")
-    local note = ns.Dim(K.Text(frame, "seenNote", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
+    local note = ns.Dim(K.Text(frame, "seenNote", "GameFontHighlightSmall", sx + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
     if note.SetWordWrap then note:SetWordWrap(true) end
     note:SetText(T("wh_bank_note"))
     -- Opções
-    local opts = K.Panel(frame, "opts", SIDE_X, top - 288, SIDE_W, 212)
+    local opts = K.Panel(frame, "opts", sx, top - 288, SIDE_W, 212)
     opts.title:SetText(T("wh_opts_title")); opts.sub:SetText("")
-    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", SIDE_X + 10, top - 322)
+    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", sx + 10, top - 322)
     frame.tip.label:SetText(T("wh_tip_opt"))
     frame.tip:SetChecked(TipOn()); frame.tip:Show()
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.clear:Show()
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", sx + 14, top - 450); frame.clear:Show()
 end
 
 function Where.ToggleWindow()

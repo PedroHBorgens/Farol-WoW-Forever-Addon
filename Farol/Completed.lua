@@ -25,6 +25,14 @@ local MAX_ID = 10000000
 local MAX_REALMS, MAX_NAMES = 20, 60
 local MAX_TIME = 4102444800  -- 2100
 local ROWS, ROW_H = 12, 20
+local MAX_ROWS = 40 -- 3.56: na Central (visual novo) a lista mostra as linhas que couberem na altura
+-- Quantas linhas a lista mostra agora: 12 fora da Central; na Central, pela altura que ela deu (padrão 480).
+local function Fit(frame)
+    local Kit = frame and frame.farolDocked and ns.Hub and ns.Hub.Kit
+    if not Kit then return ROWS end
+    local _, h = Kit.Area(frame, 770, 480)
+    return math.max(ROWS, math.min(MAX_ROWS, math.floor((h - 236) / ROW_H)))
+end
 local MENU_MAX = 20          -- personagens no menu suspenso
 
 local Completed = {}
@@ -729,7 +737,7 @@ local function CreateWindow()
     frame.totalText:SetPoint("TOPRIGHT", -30, -82)
 
     frame.rows = {}
-    for i = 1, ROWS do
+    for i = 1, MAX_ROWS do
         local y = -104 - (i - 1) * ROW_H
         local row = {}
         row.level = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -857,7 +865,7 @@ SimpleLayout = function(frame)
         row.level:ClearAllPoints(); row.level:SetPoint("TOPLEFT", 26, y)
         row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 64, y); row.name:SetWidth(240)
         row.id:ClearAllPoints(); row.id:SetPoint("TOPLEFT", 310, y)
-        row.zone:ClearAllPoints(); row.zone:SetPoint("TOPLEFT", 380, y)
+        row.zone:ClearAllPoints(); row.zone:SetPoint("TOPLEFT", 380, y); row.zone:SetWidth(132)
         row.when:ClearAllPoints(); row.when:SetPoint("TOPRIGHT", -30, y)
         row.click:ClearAllPoints(); row.click:SetPoint("TOPLEFT", 22, y + 3); row.click:SetWidth(596)
     end
@@ -890,39 +898,42 @@ end
 DetailLayout = function(frame, info, total)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
-    local top = Kit.Panel(frame, "top", 8, -6, 470, 76)
+    local W, H = Kit.Area(frame, 770, 480) -- 3.56: o espaço que a Central deu (padrão 770 x 480)
+    local extra, fit = W - 770, Fit(frame)
+    local top = Kit.Panel(frame, "top", 8, -6, 470 + extra, 76)
     top.title:SetText(T("qd_title")); top.sub:SetText("")
     frame.charLabel:ClearAllPoints(); frame.charLabel:SetPoint("TOPLEFT", 20, -46)
     frame.search:ClearAllPoints(); frame.search:SetPoint("TOPLEFT", 324, -42); frame.search:SetWidth(144)
-    local sum = Kit.Panel(frame, "sum", 486, -6, 276, 76)
+    local sum = Kit.Panel(frame, "sum", 486 + extra, -6, 276, 76)
     sum.title:SetText(T("qd_sum")); sum.sub:SetText(T("qd_sum_sub"))
     local values = { tostring(info and #info.list or 0), tostring(TodayCount(info)), total and tostring(total) or "--" }
     local labels = { T("qd_stat_rec"), T("qd_stat_today"), T("qd_stat_total") }
-    for i = 1, 3 do Kit.Stat(frame, "sum" .. i, 498 + (i - 1) * 86, -32, 84, labels[i], values[i]) end
+    for i = 1, 3 do Kit.Stat(frame, "sum" .. i, 498 + extra + (i - 1) * 86, -32, 84, labels[i], values[i]) end
     frame.recorded:Hide(); frame.totalText:Hide()
-    local list = Kit.Panel(frame, "list", 8, -90, 754, 316)
+    local list = Kit.Panel(frame, "list", 8, -90, W - 16, H - 164)
     list.title:SetText(T("qd_list_title")); list.sub:SetText(T("qd_list_sub"))
-    local heads = { { "qd_col_level", 20, 38 }, { "qd_col_quest", 60, 290 }, { "qd_col_id", 360, 64 }, { "qd_col_zone", 430, 180 }, { "qd_col_when", 620, 130 } }
+    local e1, e2 = math.floor(extra / 2), extra - math.floor(extra / 2) -- a sobra vai metade para o nome, metade para a zona
+    local heads = { { "qd_col_level", 20, 38 }, { "qd_col_quest", 60, 290 + e1 }, { "qd_col_id", 360 + e1, 64 }, { "qd_col_zone", 430 + e1, 180 + e2 }, { "qd_col_when", 620 + extra, 130 } }
     for _, h in ipairs(heads) do Kit.Text(frame, h[1], "GameFontNormalSmall", h[2], -118, h[3]):SetText(T(h[1])) end
     for i, row in ipairs(frame.rows) do
         local y = -136 - (i - 1) * ROW_H
         row.level:ClearAllPoints(); row.level:SetPoint("TOPLEFT", 20, y)
-        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 60, y); row.name:SetWidth(290)
-        row.id:ClearAllPoints(); row.id:SetPoint("TOPLEFT", 360, y)
-        row.zone:ClearAllPoints(); row.zone:SetPoint("TOPLEFT", 430, y)
+        row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", 60, y); row.name:SetWidth(290 + e1)
+        row.id:ClearAllPoints(); row.id:SetPoint("TOPLEFT", 360 + e1, y)
+        row.zone:ClearAllPoints(); row.zone:SetPoint("TOPLEFT", 430 + e1, y); row.zone:SetWidth(132 + e2)
         row.when:ClearAllPoints(); row.when:SetPoint("TOPRIGHT", -20, y)
-        row.click:ClearAllPoints(); row.click:SetPoint("TOPLEFT", 14, y + 3); row.click:SetWidth(742)
+        row.click:ClearAllPoints(); row.click:SetPoint("TOPLEFT", 14, y + 3); row.click:SetWidth(W - 28)
     end
-    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 20, -142); frame.empty:SetWidth(720)
-    local foot = -136 - ROWS * ROW_H - 6
+    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 20, -142); frame.empty:SetWidth(W - 50)
+    local foot = -136 - fit * ROW_H - 6
     frame.known:ClearAllPoints(); frame.known:SetPoint("TOPLEFT", 20, foot - 4)
     frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPRIGHT", -20, foot - 4)
     frame.linkLabel:ClearAllPoints(); frame.linkLabel:SetPoint("TOPLEFT", 200, foot - 4)
     frame.link:ClearAllPoints(); frame.link:SetPoint("TOPLEFT", 320, foot)
     -- 3.47: o "Registro" é o interruptor do cabeçalho da seção (Hub.UpdateHead); aqui fica só a outra opção
-    Kit.Panel(frame, "opts", 8, -414, 754, 40)
+    Kit.Panel(frame, "opts", 8, -(H - 66), W - 16, 40)
     frame.record:Hide(); frame.record.label:Hide()
-    frame.old:ClearAllPoints(); frame.old:SetPoint("TOPLEFT", 18, -422)
+    frame.old:ClearAllPoints(); frame.old:SetPoint("TOPLEFT", 18, -(H - 58))
     frame.note:Hide() -- na Central, o lugar da nota é o do link (rodapé da lista)
 end
 
@@ -943,10 +954,11 @@ RefreshWindow = function()
     window.totalText:SetText(string.format(T("qd_total"), shownTotal and tostring(shownTotal) or "--") .. " " .. ns.C.dim .. T("qd_total_note") .. "|r")
 
     local list = Filtered(info)
-    local maxOffset = math.max(0, #list - ROWS)
+    local fit = Fit(window)
+    local maxOffset = math.max(0, #list - fit)
     if offset > maxOffset then offset = maxOffset end
     for i, row in ipairs(window.rows) do
-        local entry = list[offset + i]
+        local entry = i <= fit and list[offset + i]
         if entry then
             row.level:SetText(entry.l and (ns.C.warn .. "[" .. entry.l .. "]|r") or "")
             if entry.old then
@@ -973,7 +985,7 @@ RefreshWindow = function()
     else
         window.empty:Hide(); window.turnOn:Hide()
     end
-    window.scrollInfo:SetText(#list > 0 and string.format(T("qd_scroll"), offset + 1, math.min(offset + ROWS, #list), #list) or "")
+    window.scrollInfo:SetText(#list > 0 and string.format(T("qd_scroll"), offset + 1, math.min(offset + fit, #list), #list) or "")
     window.record:SetChecked(Recording())
     window.record.label:SetText(T("qd_record"))
     window.note:SetText(T("qd_note"))

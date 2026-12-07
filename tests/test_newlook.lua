@@ -97,10 +97,12 @@ return {
         T.eq(hub:GetWidth(), 1000, "same window"); T.eq(home:GetWidth(), 924, "more room for the cards")
         T.ok(c[1]:GetWidth() > 250, "wider cards")
         H:click(H.env.FarolHubCollapse); T.eq(home:GetWidth(), 770)
-        -- Outras telas (ainda no visual de sempre) acompanham com zoom
+        -- 3.56: as outras telas não crescem com zoom: ganham o espaço (letra igual) e se reorganizam
         Hub.SetSize(1300, 900)
-        H.ns.Hub.Select("chars"); T.ok(hub.pages.chars:GetScale() > 1.3, "characters page zoomed with the window")
-        H.ns.Hub.Select("notes"); T.ok(H.env.FarolNotes:GetScale() > 1.2, "docked window zoomed with the window")
+        H.ns.Hub.Select("chars"); T.eq(hub.pages.chars:GetScale(), 1, "characters page: no zoom")
+        T.ok(hub.pages.chars:GetWidth() > 1000, "characters page takes the room")
+        H.ns.Hub.Select("notes"); T.eq(H.env.FarolNotes:GetScale(), 1, "docked window: no zoom")
+        T.ok(H.env.FarolNotes:GetWidth() > 1000, "docked window takes the room")
         H.ns.Hub.Select("home")
     end },
 
@@ -266,6 +268,67 @@ return {
             T.ok(not tip:find("Nesta versão", 1, true) and not tip:find("In this version", 1, true), "tip no longer says only Home changes")
             T.ok(tip:find("Central", 1, true) or tip:find("hub", 1, true), "tip mentions every hub screen")
         end
+    end },
+    { "3.56 no zoom: lists show more rows, cards go into columns, the text keeps its size", function(T, Mock)
+        local items = {}
+        for k = 1, 20 do items[k] = { link = "|cffffffff|Hitem:" .. (700 + k) .. "::|h[Item " .. k .. "]|h|r", count = 1, t = 1800000000 - k, q = 1 } end
+        local saved = { items = { fps = true }, hub = true, startPending = false, hubNew = true, questRecord = true, loot = { count = 20 } }
+        local H = Mock.new():login(saved, { items = items })
+        H:slash("central")
+        local Hub = H.ns.Hub
+        local function shown(rows) local n = 0; for _, r in ipairs(rows) do if r:IsShown() then n = n + 1 end end; return n end
+        -- tamanho de sempre: igual a antes
+        H.ns.Hub.Select("loot"); local L = H.env.FarolLoot
+        local base = shown(L.rows)
+        T.eq(L:GetScale(), 1); T.ok(base >= 12, "at least 12 rows at the usual size (" .. base .. ")")
+        -- Central maior: mais linhas, mesma letra
+        Hub.SetSize(1300, 900)
+        T.eq(L:GetScale(), 1, "no zoom"); T.ok(L:GetWidth() >= 1070, "wider")
+        T.ok(shown(L.rows) > base, "more rows (" .. shown(L.rows) .. ")")
+        T.eq(L.farolPanels.list.round.fill.parts[5] ~= nil, true)
+        -- Guardados: 3 colunas de cartões; Profissões: 2 colunas; Personagens: instâncias e descanso lado a lado
+        H.ns.Hub.Select("keep"); local K = H.env.FarolKeep
+        T.eq(K.farolPanels.card3._y, K.farolPanels.card1._y, "3rd kept card on the first line")
+        H.ns.Hub.Select("profs"); T.eq(Hub.Frame().pages.profs:GetScale(), 1)
+        H.ns.Hub.Select("chars"); local page = Hub.Frame().pages.chars
+        T.eq(page.side, true, "locks and rest side by side"); T.eq(page.rest._points and true or true, true)
+        -- Configurações fica no tamanho de sempre (centralizada, sem zoom para cima)
+        H.ns.Hub.Select("settings"); T.eq(H.env.FarolOptions:GetWidth(), 770); T.ok(H.env.FarolOptions:GetScale() <= 1)
+        -- de volta ao tamanho de sempre: tudo volta
+        Hub.SetSize(1000, 682); H.ns.Hub.Select("loot")
+        T.eq(shown(L.rows), base); T.eq(L:GetWidth(), 770)
+        -- visual de sempre: a janela encaixada volta ao tamanho de sempre
+        H.ns.Hub.SetLook(false); T.eq(L:GetWidth(), 770); T.eq(L.farolArea, nil)
+        H.ns.Hub.SetLook(true); Hub.SetSize(1300, 900); T.ok(L:GetWidth() > 1000, "reflows again when the look comes back")
+        -- fora da Central, a janela de sempre
+        H.ns.Hub.SetLook(false); H.env.FarolDB.hub = false
+    end },
+    { "3.56 every docked list follows the height: where, mail, recipes, reps, quests, combat", function(T, Mock)
+        local H = Login(Mock, { hubNew = true })
+        H:slash("central")
+        local Hub = H.ns.Hub
+        Hub.SetSize(1800, 1200)
+        for _, sec in ipairs({ { "where", "FarolWhere" }, { "quests", "FarolCompleted" }, { "timeline", "FarolTimeline" },
+                { "tasks", "FarolTasks" }, { "goals", "FarolGoals" }, { "runs", "FarolRuns" }, { "alarms", "FarolAlarms" },
+                { "warnings", "FarolWarnHistory" }, { "combat", "FarolCombat" }, { "notes", "FarolNotes" } }) do
+            Hub.Select(sec[1]); local f = H.env[sec[2]]
+            T.ok(f.farolDocked, sec[1] .. " docked"); T.eq(f:GetScale(), 1, sec[1] .. ": no zoom")
+            T.ok(f:GetWidth() > 1300, sec[1] .. " takes the width (" .. tostring(f:GetWidth()) .. ")")
+        end
+        -- o texto das Anotações cresce junto
+        Hub.Select("notes"); T.ok(H.env.FarolNotes.textBox:GetWidth() > 900, "note text box grows")
+        Hub.SetSize(1000, 682); T.eq(H.env.FarolNotes.textBox:GetWidth(), 476, "and goes back")
+    end },
+    { "3.56 a bad hub size never breaks the layout (NaN, huge, tiny)", function(T, Mock)
+        local H = Login(Mock, { hubNew = true, hubW = 0 / 0, hubH = 1e308 })
+        H:slash("central"); H.ns.Hub.Select("loot")
+        local L = H.env.FarolLoot
+        T.ok(L:GetWidth() == L:GetWidth() and L:GetWidth() >= 770 and L:GetWidth() <= 4000, "sane width")
+        local ok = pcall(H.ns.Hub.Reflow, L); T.ok(ok)
+        T.eq(H.ns.Hub.DetailArea(nil), nil)
+        L.farolArea = { 0 / 0, 1 / 0 }
+        local Kit = H.ns.Hub.Kit
+        local w, h = Kit.Area(L, 770, 480); T.eq(w, 770); T.eq(h, 480)
     end },
 }
 

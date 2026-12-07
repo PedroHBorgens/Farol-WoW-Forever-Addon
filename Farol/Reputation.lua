@@ -570,6 +570,12 @@ end
 ---------------------------------------------------------------------------
 
 local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
+-- 3.56: na Central (visual novo) a janela ganha o espaço que sobra: "ext" px a mais de largura e "fit" linhas na lista.
+local MAX_ROWS = 40
+local ext, fit = 0, ROWS
+local BASE_COLS = {
+    name = { 4, 132 }, lv = { 140, 74 }, bar = { 218, 52 }, prog = { 274, 70 }, today = { 348, 40 }, next = { 392, 52 },
+}
 local FILTERS = { "all", "today", "week" }
 local FILTER_KEY = { all = "rp_f_all", today = "rp_f_today", week = "rp_f_week" }
 -- Colunas das linhas (x dentro da linha, largura, fonte, alinhamento)
@@ -584,7 +590,7 @@ end
 
 local function CreateRow(frame, i)
     local row = CreateFrame("Button", "FarolRepRow" .. i, frame)
-    row:SetSize(LIST_W - 22, ROW_H - 2)
+    row:SetSize((LIST_W + ext) - 22, ROW_H - 2)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     local function Fs(template, col, justify)
         local fs = row:CreateFontString(nil, "OVERLAY", template)
@@ -657,7 +663,7 @@ local function HeadRow(row)
 end
 
 function Rep.Scroll(step)
-    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - ROWS)))
+    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - fit)))
     pcall(RefreshWindow)
 end
 
@@ -693,7 +699,7 @@ local function CreateWindow()
     frame.head = CreateRow(frame, 0)
     frame.head:EnableMouse(false)
     frame.rows = {}
-    for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
+    for i = 1, MAX_ROWS do frame.rows[i] = CreateRow(frame, i) end
     -- Gráfico dos 14 dias: uma barra por dia
     frame.chart = {}
     for i = 1, CHART_DAYS do
@@ -755,8 +761,8 @@ local function HideAll(frame)
 end
 
 local function Pair(frame, K, key, label, value, y)
-    local l = K.Text(frame, key .. "L", "GameFontHighlight", SIDE_X + 12, y, 124)
-    local v = K.Text(frame, key .. "V", "GameFontHighlight", SIDE_X + 136, y, SIDE_W - 148, "RIGHT")
+    local l = K.Text(frame, key .. "L", "GameFontHighlight", (SIDE_X + ext) + 12, y, 124)
+    local v = K.Text(frame, key .. "V", "GameFontHighlight", (SIDE_X + ext) + 136, y, SIDE_W - 148, "RIGHT")
     ns.Dim(l); l:SetText(label); v:SetText(value)
 end
 
@@ -783,11 +789,31 @@ RefreshWindow = function()
         return
     end
     K.ShowPanels(frame, true)
+    local W, H = 770, 530
+    if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    ext = W - 770
+    fit = frame.farolInHub and math.max(ROWS, math.min(MAX_ROWS, math.floor((H - 172) / ROW_H))) or ROWS
+    local e1, e2 = math.floor(ext / 2), ext - math.floor(ext / 2) -- metade para o nome, metade para a barra
+    for key, col in pairs(BASE_COLS) do
+        local x = col[1] + ((key == "lv" or key == "bar") and e1 or (key == "name" and 0 or ext))
+        local w = col[2] + (key == "name" and e1 or (key == "bar" and e2 or 0))
+        COLS[key] = { x, w }
+    end
+    local all = { frame.head }
+    for _, row in ipairs(frame.rows) do all[#all + 1] = row end
+    for _, row in ipairs(all) do
+        row:SetWidth(LIST_W + ext - 22)
+        for key, fs in pairs({ name = row.name, lv = row.lv, prog = row.prog, today = row.today, next = row.next }) do
+            fs:ClearAllPoints(); fs:SetPoint("LEFT", row, "LEFT", COLS[key][1], 0); fs:SetWidth(COLS[key][2])
+        end
+        row.back:ClearAllPoints(); row.back:SetPoint("LEFT", row, "LEFT", COLS.bar[1], 0); row.back:SetSize(COLS.bar[2], 6)
+        row.fill:ClearAllPoints(); row.fill:SetPoint("LEFT", row, "LEFT", COLS.bar[1], 0)
+    end
     local off = frame.farolPanels and frame.farolPanels.off
     if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Lista
     local count, today, week = Rep.Totals()
-    local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
+    local list = K.Panel(frame, "list", 10, top, (LIST_W + ext), frame.farolInHub and (H - 30) or 500)
     list.title:SetText(T("rp_title"))
     list.sub:SetText(string.format(ns.TN("rp_head", count), count, Signed(today), Signed(week)))
     for i, b in ipairs(frame.filters) do
@@ -808,27 +834,27 @@ RefreshWindow = function()
         end
     end
     lastLines = #rows
-    offset = math.max(0, math.min(offset, math.max(0, #rows - ROWS)))
+    offset = math.max(0, math.min(offset, math.max(0, #rows - fit)))
     frame.head:ClearAllPoints(); frame.head:SetPoint("TOPLEFT", 24, top - 66); HeadRow(frame.head)
     for i, row in ipairs(frame.rows) do
-        local r = rows[offset + i]
+        local r = i <= fit and rows[offset + i]
         row:ClearAllPoints(); row:SetPoint("TOPLEFT", 24, top - 66 - i * ROW_H)
         if r then ShowRow(row, r) end
     end
-    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - (ROWS + 1) * ROW_H - 6, LIST_W - 28))
+    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - (fit + 1) * ROW_H - 6, (LIST_W + ext) - 28))
     if count == 0 then foot:SetText(T("rp_none"))
     elseif #rows == 0 then foot:SetText(T("rp_none_filter"))
     else foot:SetText(T("rp_click")) end
-    local note = ns.Dim(K.Text(frame, "closed", "GameFontHighlightSmall", 24, top - 66 - (ROWS + 1) * ROW_H - 22, LIST_W - 28))
+    local note = ns.Dim(K.Text(frame, "closed", "GameFontHighlightSmall", 24, top - 66 - (fit + 1) * ROW_H - 22, (LIST_W + ext) - 28))
     if note.SetWordWrap then note:SetWordWrap(true) end
     note:SetText(collapsed > 0 and string.format(ns.TN("rp_collapsed", collapsed), collapsed) or "")
     -- Detalhes da facção escolhida
     local e
     for _, x in ipairs(live) do if x.id == selected then e = x end end
-    local sel = K.Panel(frame, "sel", SIDE_X, top, SIDE_W, 196)
+    local sel = K.Panel(frame, "sel", (SIDE_X + ext), top, SIDE_W, 196)
     sel.title:SetText(T("rp_sel_title")); sel.sub:SetText("")
-    local name = K.Text(frame, "selName", "GameFontHighlight", SIDE_X + 12, top - 36, SIDE_W - 24)
-    local lv = K.Text(frame, "selLv", "GameFontHighlightSmall", SIDE_X + 12, top - 54, SIDE_W - 24)
+    local name = K.Text(frame, "selName", "GameFontHighlight", (SIDE_X + ext) + 12, top - 36, SIDE_W - 24)
+    local lv = K.Text(frame, "selLv", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 54, SIDE_W - 24)
     local s = e and Rep.Stats(e)
     if e then
         Fit(name, e.name, SIDE_W - 24)
@@ -841,14 +867,14 @@ RefreshWindow = function()
         name:SetText(T("rp_sel_none")); lv:SetText("")
         for i, key in ipairs({ "selMiss", "selToday", "selWeek", "selAvg" }) do Pair(frame, K, key, "", "", top - 54 - i * 18) end
     end
-    local avgNote = ns.Dim(K.Text(frame, "selNote", "GameFontHighlightSmall", SIDE_X + 12, top - 144, SIDE_W - 24))
+    local avgNote = ns.Dim(K.Text(frame, "selNote", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 144, SIDE_W - 24))
     avgNote:SetText(e and T("rp_avg_note") or "")
-    local eta = K.Text(frame, "selEta", "GameFontHighlight", SIDE_X + 12, top - 160, SIDE_W - 24)
+    local eta = K.Text(frame, "selEta", "GameFontHighlight", (SIDE_X + ext) + 12, top - 160, SIDE_W - 24)
     if eta.SetWordWrap then eta:SetWordWrap(true) end
     eta:SetText(e and EtaLong(e, s) or "")
     if e and s.eta and ns.C then eta:SetText(ns.C.good .. EtaLong(e, s) .. "|r") end
     -- Últimos 14 dias
-    local chart = K.Panel(frame, "chart", SIDE_X, top - 204, SIDE_W, 140)
+    local chart = K.Panel(frame, "chart", (SIDE_X + ext), top - 204, SIDE_W, 140)
     chart.title:SetText(T("rp_chart_title"))
     local values, labels = {}, {}
     local cols = Window(CHART_DAYS)
@@ -870,7 +896,7 @@ RefreshWindow = function()
     for i, b in ipairs(frame.chart) do
         local v = values[i] or 0
         local h = peak > 0 and math.max(1, math.floor(80 * math.max(0, v) / peak)) or 1
-        b:ClearAllPoints(); b:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", SIDE_X + 18 + (i - 1) * step, base)
+        b:ClearAllPoints(); b:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", (SIDE_X + ext) + 18 + (i - 1) * step, base)
         b:SetSize(barW, 80)
         b.fill:SetSize(barW, h)
         if v > 0 then SetFill(b.fill, gr, gg, gb) else SetFill(b.fill, 0.3, 0.3, 0.3) end
@@ -879,23 +905,23 @@ RefreshWindow = function()
         b.label = string.format(T("rp_chart_tip"), when, Signed(v))
         b:Show()
     end
-    local old = ns.Dim(K.Text(frame, "chartOld", "GameFontHighlightSmall", SIDE_X + 12, base - 6, 120))
+    local old = ns.Dim(K.Text(frame, "chartOld", "GameFontHighlightSmall", (SIDE_X + ext) + 12, base - 6, 120))
     old:SetText(T("rp_chart_old"))
-    local now = ns.Dim(K.Text(frame, "chartNow", "GameFontHighlightSmall", SIDE_X + SIDE_W - 132, base - 6, 120, "RIGHT"))
+    local now = ns.Dim(K.Text(frame, "chartNow", "GameFontHighlightSmall", (SIDE_X + ext) + SIDE_W - 132, base - 6, 120, "RIGHT"))
     now:SetText(T("rp_chart_now"))
     -- Opções
-    local opts = K.Panel(frame, "opts", SIDE_X, top - 352, SIDE_W, 148)
+    local opts = K.Panel(frame, "opts", (SIDE_X + ext), top - 352, SIDE_W, 148)
     opts.title:SetText(T("rp_opts_title")); opts.sub:SetText("")
-    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", SIDE_X + 10, top - 380)
+    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", (SIDE_X + ext) + 10, top - 380)
     frame.warn.label:SetText(T("rp_warn_opt")); frame.warn:SetChecked(Opt("repWarn")); frame.warn:Show()
-    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", SIDE_X + 10, top - 406)
+    frame.tip:ClearAllPoints(); frame.tip:SetPoint("TOPLEFT", (SIDE_X + ext) + 10, top - 406)
     frame.tip.label:SetText(T("rp_tip_opt")); frame.tip:SetChecked(Opt("repTip")); frame.tip:Show()
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 440); frame.clear:Show()
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 440); frame.clear:Show()
     -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
     if frame.farolInHub then
         frame.clear:Hide(); frame.toggle:Hide()
     else
-        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 466); frame.toggle:Show()
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 466); frame.toggle:Show()
     end
 end
 

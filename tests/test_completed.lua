@@ -77,7 +77,8 @@ return {
     { "window: character menu, search, scroll, counts, empty states and the record checkbox", function(T, Mock)
         local list = {}
         for i = 1, 30 do list[i] = { i = 2000 + i, n = (i % 2 == 0 and "Lobos " or "Ervas ") .. i, l = 20, z = "Vale", t = 1700000000 + i } end
-        local saved = { questRecord = true, completed = { Azralon = {
+        -- visual de sempre: 12 linhas (o visual novo mostra as que couberem; teste no fim do arquivo)
+        local saved = { questRecord = true, hubNew = false, completed = { Azralon = {
             Garrosh = { t = 412, tt = 1700000000, list = { { n = "Minha missão", t = 1700000000 } } },
             Mira = { t = 468, tt = 1700000100, list = list } } } }
         local H = Mock.new({ locale = "ptBR" }); H.completedIDs = ids(412)

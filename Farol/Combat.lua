@@ -20,6 +20,8 @@ local MAX_FIGHTS, MAX_SPELLS, MAX_HITS, MAX_PEOPLE = 50, 10, 10, 10
 local NAME_MAX = 48
 local DMG, HEAL, TAKEN, ENEMY = 0, 2, 7, 10 -- Enum.DamageMeterType (lido no jogo: DamageDone=0, HealingDone=2...)
 local LIST_ROWS = 8 -- lutas visíveis na lista (a roda do mouse rola)
+local MAX_LIST = 20 -- 3.56: na Central (visual novo) a lista mostra as lutas que couberem na altura
+local listRows = LIST_ROWS
 
 local STRINGS = {
     pt = {
@@ -757,7 +759,7 @@ local function CreateWindow()
     close:SetPoint("TOPRIGHT", -6, -6)
     -- Lista de lutas: botões de 54 px (título, quando · duração, resultado + números)
     frame.fights = {}
-    for i = 1, LIST_ROWS do
+    for i = 1, MAX_LIST do
         local b = CreateFrame("Button", "FarolCombatFight" .. i, frame)
         b:SetSize(226, 50)
         b.bg = b:CreateTexture(nil, "BACKGROUND")
@@ -779,7 +781,7 @@ local function CreateWindow()
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function(_, delta)
         local total = #Data().list
-        offset = math.max(0, math.min(math.max(0, total - LIST_ROWS), offset - (delta > 0 and 1 or -1)))
+        offset = math.max(0, math.min(math.max(0, total - listRows), offset - (delta > 0 and 1 or -1)))
         RefreshWindow()
     end)
     frame.spells, frame.hits = {}, {}
@@ -818,7 +820,8 @@ local function Layout(frame, f)
     local K = Kit()
     if not K then return end
     local top = frame.farolInHub and -10 or -44
-    local listH = 30 + LIST_ROWS * 54 + 6
+    local listH = 30 + listRows * 54 + 6
+    local ext = frame.farolInHub and (K.Area(frame, 780, 580) - 780) or 0 -- 3.56: largura a mais que a Central deu
     local data = Data()
     local list = data.list
     -- Lista
@@ -826,7 +829,7 @@ local function Layout(frame, f)
     p.title:SetText(T("cbt_list")); p.sub:SetText(string.format(ns.TN and ns.TN("cbt_list_sub", #list) or T("cbt_list_sub"), #list))
     for i, b in ipairs(frame.fights) do
         local idx = offset + i
-        local fight = list[idx]
+        local fight = i <= listRows and list[idx]
         if fight then
             b:ClearAllPoints(); b:SetPoint("TOPLEFT", 22, top - 32 - (i - 1) * 54)
             b.fightIndex = idx
@@ -841,7 +844,8 @@ local function Layout(frame, f)
         end
     end
     -- Detalhe da luta escolhida
-    local x, w = 268, 502
+    local x, w = 268, 502 + ext
+    local half = math.floor((w - 6) / 2) -- 248 no tamanho de sempre: os cartões Positivo e Negativo
     local head = K.Panel(frame, "head", x, top, w, 70)
     head.title:SetText(f and Combat.Title(f) or ""); head.sub:SetText(f and ((ns.FormatWhen and ns.FormatWhen(f.t) or "") .. " · " .. ns.T(f.k == "duel" and "cbt_duel" or (f.r == "l" and "cbt_loss" or "cbt_win"))) or "")
     local stats = {
@@ -851,39 +855,39 @@ local function Layout(frame, f)
         { "cbt_heal", Short(f.h) },
         { "cbt_deaths", tostring(f.dd) },
     }
-    for i, s in ipairs(stats) do K.Stat(frame, "st" .. i, x + 12 + (i - 1) * 98, top - 32, 92, T(s[1]), s[2]) end
+    for i, s in ipairs(stats) do K.Stat(frame, "st" .. i, x + 12 + (i - 1) * (98 + math.floor(ext / 5)), top - 32, 92, T(s[1]), s[2]) end
     -- Positivo
     local py = top - 78
-    local pos = K.Panel(frame, "pos", x, py, 248, 214)
+    local pos = K.Panel(frame, "pos", x, py, half, 214)
     pos.title:SetText(ns.C.good .. "▲|r " .. T("cbt_pos")); pos.sub:SetText(T("cbt_pos_sub"))
     local total = math.max(1, f.d)
     for i, row in ipairs(frame.spells) do
         local s = f.sp[i]
         local bar = K.Bar(frame, "sp" .. i)
         if s then
-            row:ClearAllPoints(); row:SetPoint("TOPLEFT", x + 12, py - 32 - (i - 1) * 28); row:SetWidth(224)
+            row:ClearAllPoints(); row:SetPoint("TOPLEFT", x + 12, py - 32 - (i - 1) * 28); row:SetWidth(half - 24)
             row.spellID = s.i
             row.icon:SetTexture(SpellIcon(s.i))
             row.name:SetText(SpellName(s.i)); PaintSpell(row.name, s.i)
             row.value:SetText(string.format("%s · %d%%", Short(s.a), math.floor(s.a / total * 100 + 0.5)))
-            row.name:SetWidth(206)
+            row.name:SetWidth(half - 42)
             row:Show()
-            K.SetBar(bar, x + 12, py - 50 - (i - 1) * 28, 144, s.a / total, true, K.ColorOf(ns.C.good))
+            K.SetBar(bar, x + 12, py - 50 - (i - 1) * 28, half - 104, s.a / total, true, K.ColorOf(ns.C.good))
         else
-            row:Hide(); K.SetBar(bar, x + 12, py - 50, 224, 0, false)
+            row:Hide(); K.SetBar(bar, x + 12, py - 50, half - 24, 0, false)
         end
     end
     local u = f.u
     local ly = py - 32 - 4 * 28 - 4
     if #f.sp == 0 then
-        PlaceRow(frame.lines[1], x + 12, py - 32, 224, ns.C.dim .. T("cbt_no_spells") .. "|r", "")
+        PlaceRow(frame.lines[1], x + 12, py - 32, half - 24, ns.C.dim .. T("cbt_no_spells") .. "|r", "")
     else
-        PlaceRow(frame.lines[1], x + 12, ly, 224, T("cbt_crits"), u and string.format(T("cbt_crits_v"), u.crit, u.hit) or T("cbt_none"))
+        PlaceRow(frame.lines[1], x + 12, ly, half - 24, T("cbt_crits"), u and string.format(T("cbt_crits_v"), u.crit, u.hit) or T("cbt_none"))
     end
-    PlaceRow(frame.lines[2], x + 12, ly - 20, 224, T("cbt_avoid"), u and tostring(u.avoid) or T("cbt_none"))
+    PlaceRow(frame.lines[2], x + 12, ly - 20, half - 24, T("cbt_avoid"), u and tostring(u.avoid) or T("cbt_none"))
     -- Negativo
-    local nx = x + 254
-    local neg = K.Panel(frame, "neg", nx, py, 248, 214)
+    local nx = x + half + 6
+    local neg = K.Panel(frame, "neg", nx, py, half, 214)
     neg.title:SetText(ns.C.bad .. "▼|r " .. T("cbt_neg")); neg.sub:SetText(T("cbt_neg_sub"))
     local maxHit = math.max(1, f.hits[1] and f.hits[1].a or 1)
     for i, row in ipairs(frame.hits) do
@@ -895,26 +899,26 @@ local function Layout(frame, f)
             local tags = (h.ev and (ns.C.warn .. T("cbt_avoidable") .. "|r") or "") .. ((h.ev and h.dl) and " " or "")
                 .. (h.dl and (ns.C.bad .. T("cbt_deadly") .. "|r") or "")
             row.who.right = row.who.right or frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            PlaceRow(row.who, nx + 12, y, 224, Combat.PersonName(h), tags, true)
-            row:ClearAllPoints(); row:SetPoint("TOPLEFT", nx + 12, y - 16); row:SetWidth(224)
+            PlaceRow(row.who, nx + 12, y, half - 24, Combat.PersonName(h), tags, true)
+            row:ClearAllPoints(); row:SetPoint("TOPLEFT", nx + 12, y - 16); row:SetWidth(half - 24)
             row.spellID = h.i
             row.icon:SetTexture(SpellIcon(h.i))
             row.name:SetText(SpellName(h.i)); PaintSpell(row.name, h.i)
-            row.name:SetWidth(206)
+            row.name:SetWidth(half - 42)
             row.value:SetText(Short(h.a))
             row:Show()
-            K.SetBar(bar, nx + 12, y - 34, 164, h.a / maxHit, true, K.ColorOf(ns.C.bad))
+            K.SetBar(bar, nx + 12, y - 34, half - 84, h.a / maxHit, true, K.ColorOf(ns.C.bad))
         else
-            row:Hide(); HideRow(row.who); K.SetBar(bar, nx + 12, py - 50, 224, 0, false)
+            row:Hide(); HideRow(row.who); K.SetBar(bar, nx + 12, py - 50, half - 24, 0, false)
         end
     end
     local hy = py - 32 - 3 * 42 - 4
     if #f.hits == 0 then
-        PlaceRow(frame.lines[3], nx + 12, py - 32, 224, ns.C.dim .. T("cbt_no_hits") .. "|r", "")
-        PlaceRow(frame.lines[4], nx + 12, hy, 224, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
+        PlaceRow(frame.lines[3], nx + 12, py - 32, half - 24, ns.C.dim .. T("cbt_no_hits") .. "|r", "")
+        PlaceRow(frame.lines[4], nx + 12, hy, half - 24, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
     else
-        PlaceRow(frame.lines[3], nx + 12, hy, 224, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
-        PlaceRow(frame.lines[4], nx + 12, hy - 20, 224, T("cbt_blocked"), u and tostring(u.blk) or T("cbt_none"))
+        PlaceRow(frame.lines[3], nx + 12, hy, half - 24, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
+        PlaceRow(frame.lines[4], nx + 12, hy - 20, half - 24, T("cbt_blocked"), u and tostring(u.blk) or T("cbt_none"))
     end
     -- Participantes
     local ay = py - 222
@@ -1000,7 +1004,13 @@ RefreshWindow = function()
     end
     frame.offText:Hide()
     selected = math.max(1, math.min(selected, #list))
-    offset = math.max(0, math.min(offset, math.max(0, #list - LIST_ROWS)))
+    -- 3.56: quantas lutas cabem na altura (8 no tamanho de sempre; na Central do visual novo, as que couberem)
+    listRows = LIST_ROWS
+    if frame.farolInHub and K then
+        local _, h = K.Area(frame, 780, 580)
+        listRows = math.max(LIST_ROWS, math.min(MAX_LIST, math.floor((h - 120) / 54)))
+    end
+    offset = math.max(0, math.min(offset, math.max(0, #list - listRows)))
     if K then
         K.ShowPanels(frame, true)
         local off = frame.farolPanels and frame.farolPanels.off
@@ -1008,7 +1018,7 @@ RefreshWindow = function()
         Layout(frame, list[selected])
     end
     frame.clear:Show()
-    local listH = 30 + LIST_ROWS * 54 + 6
+    local listH = 30 + listRows * 54 + 6
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", 22, top - listH - 4)
     -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
     if frame.farolInHub then

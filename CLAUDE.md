@@ -620,6 +620,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   crescem com zoom (`Hub.Zoom`); a Início é a única que se reorganiza. Simulador: `GetChildren`, `GetObjectType`,
   `SetAlpha`, `IsEnabled` e `Left/Middle/Right` nos modelos de botão/caixa. Testes do visual de sempre que fazem login
   "novo" passam `hubNew = false`.
+- **Sem zoom no visual novo (3.56, aprovado pelo dono):** com `db.hubNew`, as telas da Central não crescem mais com
+  `Hub.Zoom`: a letra fica no `db.hubScale` e o espaço extra mostra mais. `Hub.DetailArea(frame)` devolve (W, H, escala)
+  da janela encaixada (escala = min(1, área/tamanho de sempre), só diminui; W/H = o tamanho de sempre ou a área inteira;
+  `frame.farolFixedSize` = só o tamanho de sempre, usado pelas Configurações); `Dock` grava `frame.farolArea = {w, h, sc}`
+  (o `Release` apaga) e o `FitScale` usa a escala dele; `Hub.Reflow(frame)` (chamado pelo `ApplySize`) refaz o tamanho e
+  chama `farolDetail(true)`. Nos módulos, `Kit.Area(frame, w, h)` = max(tamanho de sempre, área) (NaN = o de sempre):
+  listas mostram mais linhas (`MAX_ROWS` = 40 criadas, `fit` pela altura), cartões alargam ou vão para mais colunas
+  (Guardados, Metas de farm), caixas de texto alargam (Anotações). Personagens/Profissões: `LayoutChars`/`LayoutProfs`
+  (≥ 1040 px: instâncias e descanso lado a lado; profissões em 2 colunas). Configurações, Primeiros passos e Busca
+  ficam no tamanho de sempre, centralizadas. Visual de sempre e estilo simples: iguais. O checker do `test_textfit`
+  ignora `SetScale`: ele mede as telas em 1000×682, 1300×900 e 1800×1200 (e recolhida em 1800).
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

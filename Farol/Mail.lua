@@ -563,6 +563,9 @@ end
 ---------------------------------------------------------------------------
 
 local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
+-- 3.56: na Central (visual novo) a janela ganha o espaço que sobra: "ext" px a mais de largura e "fit" linhas na lista.
+local MAX_ROWS = 40
+local ext, fit = 0, ROWS
 local FILTERS = { { "all", 84 }, { "soon", 104 }, { "me", 150 } }
 local FILTER_KEY = { all = "ml_f_all", soon = "ml_f_soon", me = "ml_f_me" }
 local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
@@ -595,7 +598,7 @@ end
 
 local function CreateRow(frame, i)
     local row = CreateFrame("Button", "FarolMailRow" .. i, frame)
-    row:SetSize(LIST_W - 22, ROW_H - 2)
+    row:SetSize((LIST_W + ext) - 22, ROW_H - 2)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetSize(20, 20)
@@ -670,7 +673,7 @@ local function CreateWindow()
         frame.filters[i] = b
     end
     frame.rows = {}
-    for i = 1, ROWS do frame.rows[i] = CreateRow(frame, i) end
+    for i = 1, MAX_ROWS do frame.rows[i] = CreateRow(frame, i) end
     frame.offText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.offText:SetJustifyH("LEFT"); frame.offText:SetJustifyV("TOP")
     frame.toggle = CreateFrame("Button", "FarolMailToggle", frame, "UIPanelButtonTemplate")
@@ -760,7 +763,7 @@ local function ShowRow(row, line)
 end
 
 function Mail.Scroll(step)
-    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - ROWS)))
+    offset = math.max(0, math.min(offset + (step or 0), math.max(0, lastLines - fit)))
     pcall(RefreshWindow)
 end
 
@@ -787,13 +790,24 @@ RefreshWindow = function()
         return
     end
     K.ShowPanels(frame, true)
+    local W, H = 770, 530
+    if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    ext = W - 770
+    fit = frame.farolInHub and math.max(ROWS, math.min(MAX_ROWS, math.floor((H - 126) / ROW_H))) or ROWS
+    for _, row in ipairs(frame.rows) do
+        row:SetWidth(LIST_W + ext - 22)
+        row.info:ClearAllPoints(); row.info:SetPoint("LEFT", row, "LEFT", 154, 0); row.info:SetWidth(192 + ext)
+        row.when:ClearAllPoints(); row.when:SetPoint("LEFT", row, "LEFT", 350 + ext, 0)
+        row.item:SetWidth(330 + ext)
+        row.count:ClearAllPoints(); row.count:SetPoint("LEFT", row, "LEFT", 386 + ext, 0)
+    end
     local off = frame.farolPanels and frame.farolPanels.off
     if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Lista de cartas
     local all = Mail.Letters("all")
     local gold = 0
     for _, r in ipairs(all) do gold = gold + (r.letter.g or 0) end
-    local list = K.Panel(frame, "list", 10, top, LIST_W, 500)
+    local list = K.Panel(frame, "list", 10, top, (LIST_W + ext), frame.farolInHub and (H - 30) or 500)
     list.title:SetText(T("ml_title"))
     list.sub:SetText(#all > 0 and string.format(ns.TN("ml_head", #all), #all, Money(gold)) or T("ml_sub"))
     local x = 24
@@ -809,30 +823,30 @@ RefreshWindow = function()
     if not found then selected = nil end
     local lines = Lines(letters)
     lastLines = #lines
-    offset = math.max(0, math.min(offset, math.max(0, #lines - ROWS)))
+    offset = math.max(0, math.min(offset, math.max(0, #lines - fit)))
     for i, row in ipairs(frame.rows) do
-        local line = lines[offset + i]
+        local line = i <= fit and lines[offset + i]
         row:ClearAllPoints(); row:SetPoint("TOPLEFT", 24, top - 66 - (i - 1) * ROW_H)
         if line then ShowRow(row, line) end
     end
-    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - ROWS * ROW_H - 8, LIST_W - 28))
+    local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 66 - fit * ROW_H - 8, (LIST_W + ext) - 28))
     if #all == 0 then foot:SetText(T("ml_none"))
     elseif #letters == 0 then foot:SetText(T("ml_none_filter"))
     else foot:SetText(T("ml_click")) end
     -- Personagens: quando a caixa de cada um foi aberta
     local chars = RealmChars()
-    local side = K.Panel(frame, "chars", SIDE_X, top, SIDE_W, 280)
+    local side = K.Panel(frame, "chars", (SIDE_X + ext), top, SIDE_W, 280)
     side.title:SetText(T("ml_chars_title")); side.sub:SetText(T("ml_chars_sub"))
     local inner = SIDE_W - 24
     local hidden = false
     for i = 1, SEEN_ROWS do
         local c = chars[i]
         local y = top - 34 - (i - 1) * 36
-        local name = K.Text(frame, "char" .. i, "GameFontHighlight", SIDE_X + 12, y, inner)
-        local count = ns.Dim(K.Text(frame, "char" .. i .. "n", "GameFontHighlightSmall", SIDE_X + 12, y - 16,
+        local name = K.Text(frame, "char" .. i, "GameFontHighlight", (SIDE_X + ext) + 12, y, inner)
+        local count = ns.Dim(K.Text(frame, "char" .. i .. "n", "GameFontHighlightSmall", (SIDE_X + ext) + 12, y - 16,
             math.floor(inner / 2) - 2))
         local seen = ns.Dim(K.Text(frame, "char" .. i .. "t", "GameFontHighlightSmall",
-            SIDE_X + 12 + math.floor(inner / 2) + 2, y - 16, math.floor(inner / 2) - 2, "RIGHT"))
+            (SIDE_X + ext) + 12 + math.floor(inner / 2) + 2, y - 16, math.floor(inner / 2) - 2, "RIGHT"))
         if c then
             local label = c.me and string.format(T("ml_you"), c.name) or c.name
             Fit(name, label, inner)
@@ -849,25 +863,25 @@ RefreshWindow = function()
             name:SetText(""); count:SetText(""); seen:SetText("")
         end
     end
-    local more = ns.Dim(K.Text(frame, "charsMore", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36, inner))
+    local more = ns.Dim(K.Text(frame, "charsMore", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 34 - SEEN_ROWS * 36, inner))
     more:SetText(#chars > SEEN_ROWS and string.format(ns.TN("ml_more", #chars - SEEN_ROWS), #chars - SEEN_ROWS) or "")
-    local note = ns.Dim(K.Text(frame, "charsNote", "GameFontHighlightSmall", SIDE_X + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
+    local note = ns.Dim(K.Text(frame, "charsNote", "GameFontHighlightSmall", (SIDE_X + ext) + 12, top - 34 - SEEN_ROWS * 36 - 16, inner))
     if note.SetWordWrap then note:SetWordWrap(true) end
     note:SetText(hidden and T("ml_hidden") or T("ml_note"))
     -- Opções
-    local opts = K.Panel(frame, "opts", SIDE_X, top - 288, SIDE_W, 212)
+    local opts = K.Panel(frame, "opts", (SIDE_X + ext), top - 288, SIDE_W, 212)
     opts.title:SetText(T("ml_opts_title")); opts.sub:SetText("")
-    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", SIDE_X + 10, top - 322)
+    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", (SIDE_X + ext) + 10, top - 322)
     frame.warn.label:SetText(T("ml_warn_opt")); frame.warn:SetChecked(WarnOn()); frame.warn:Show()
-    local hint = ns.Dim(K.Text(frame, "warnHint", "GameFontHighlightSmall", SIDE_X + 40, top - 348, SIDE_W - 52))
+    local hint = ns.Dim(K.Text(frame, "warnHint", "GameFontHighlightSmall", (SIDE_X + ext) + 40, top - 348, SIDE_W - 52))
     if hint.SetWordWrap then hint:SetWordWrap(true) end
     hint:SetText(T("ml_warn_hint"))
-    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", SIDE_X + 14, top - 424); frame.clear:Show()
+    frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 424); frame.clear:Show()
     -- 3.47: na Central, "Registro" e apagar ficam no cabeçalho da seção (Hub.UpdateHead usa este frame.clear)
     if frame.farolInHub then
         frame.clear:Hide(); frame.toggle:Hide()
     else
-        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", SIDE_X + 14, top - 450); frame.toggle:Show()
+        frame.toggle:ClearAllPoints(); frame.toggle:SetPoint("TOPLEFT", (SIDE_X + ext) + 14, top - 450); frame.toggle:Show()
     end
 end
 

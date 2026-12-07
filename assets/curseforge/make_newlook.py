@@ -1,4 +1,4 @@
-"""Imagem 37 do CurseForge (3.53): o visual novo da Central em prévia. Chamado pelo make_pages.py.
+"""Imagem 37 do CurseForge (3.53): o visual novo da Central. Chamado pelo make_pages.py.
 Ícones de linha iguais aos de assets/media/make_icons.js (a arte do jogo)."""
 # Ícones de linha, todos no mesmo estilo (traço 1.6, cantos redondos, 20x20); viram TGA brancos pintados por cor no jogo
 P = {
@@ -157,9 +157,9 @@ def window(w, h, scale, cols, col=False, logo=""):
              + r("Notes pending", "2/5") + r("Kept items", '4 · <span class="pill g">1 ready</span>') + r("Next alarm", "07:30"))
       + card("chars", "Characters and professions", "3 characters on this realm", '<div style="display:flex;flex-wrap:wrap;gap:0 40px">' + r("Account gold", '1482<span class="gc">g</span> 10<span class="sc">s</span>')
              + r("First Aid", "133/150") + r("Fishing", "40/75") + '</div>', "grid-column:1/-1"))
-    # Cabeçalho como no jogo: [-] Text 100% [+]  New look (preview) (interruptor); estreita = só os botões e o interruptor
+    # Cabeçalho como no jogo: [-] Text 100% [+]  New look (interruptor); estreita = só os botões e o interruptor
     pct = "Text 100%" if cols >= 3 else ""
-    lbl = '<span style="margin-left:10px">New look (preview)</span>' if cols >= 3 else ""
+    lbl = '<span style="margin-left:10px">New look</span>' if cols >= 3 else ""
     ctl = ('<span style="margin-left:auto;display:flex;gap:7px;align-items:center;font-size:11.5px;color:#cfc6b2">'
            f'<span class="btn" style="padding:0 8px;height:22px">&minus;</span>{pct}<span class="btn" style="padding:0 8px;height:22px">+</span>'
            f'{lbl}<span class="tg on" style="margin-left:6px"><i></i></span></span>')
@@ -181,5 +181,5 @@ def build(page, logo):
         f'<div><div class="nlb">Wide · Larga<small>3 columns · 3 colunas</small></div>{window(1000, 700, .52, 3, logo=logo)}</div>'
         f'<div><div class="nlb">Narrow · Estreita<small>2 columns · 2 colunas</small></div>{window(760, 910, .47, 2, logo=logo)}</div>'
         f'<div><div class="nlb">Collapsed · Recolhida<small>wider cards · cartões mais largos</small></div>{window(600, 910, .47, 2, True, logo=logo)}</div></div>')
-    page("farol-37-hub-new-look", stage, "New look (preview): resize the window, the cards follow",
-         "Visual novo (prévia): mude o tamanho da janela e os cartões acompanham", CSS + LBL)
+    page("farol-37-hub-new-look", stage, "New look: resize the window, the cards follow",
+         "Visual novo: mude o tamanho da janela e os cartões acompanham", CSS + LBL)

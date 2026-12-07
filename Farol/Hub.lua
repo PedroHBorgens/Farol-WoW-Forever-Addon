@@ -158,10 +158,10 @@ local STRINGS = {
         hub_off       = "estilo simples: cada janela do Farol abre sozinha, como antes.",
         hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
-        hub_look      = "Visual novo (prévia)",
-        hub_look_tip  = "Cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela. Nesta versão só a Início muda; as outras telas vêm nas próximas.",
-        hub_look_on   = "Visual novo (prévia) ligado: puxe a alça no canto de baixo para mudar o tamanho da Central. Para voltar: o mesmo interruptor na Início ou /farol central visual off.",
-        hub_look_off  = "Visual novo (prévia) desligado: a Central voltou ao visual de sempre.",
+        hub_look      = "Visual novo",
+        hub_look_tip  = "Cantos arredondados, ícones novos e botões, interruptores e caixas de texto próprios em todas as telas da Central. A alça no canto de baixo muda o tamanho da janela.",
+        hub_look_on   = "Visual novo ligado: puxe a alça no canto de baixo para mudar o tamanho da Central. Para voltar: o mesmo interruptor na Início ou /farol central visual off.",
+        hub_look_off  = "Visual novo desligado: a Central voltou ao visual de sempre.",
         hub_look_usage = "uso: /farol central visual on || off",
         hub_text      = "Letra %d%%",
         hub_text_tip  = "Tamanho da letra da Central (70%% a 130%%). O tamanho da janela é na alça do canto de baixo.",
@@ -172,7 +172,7 @@ local STRINGS = {
         opt_hub_ask   = "Clique de novo: volta às janelas simples",
         opt_sec_shortcuts = "Atalhos",
         news_gentab = "Aba Geral na Central com um assunto por cartão, perfil em dois botões que dizem o que muda e uma linha do que faz cada botão de Restaurar e apagar",
-        news_newlook = "Visual novo da Central em prévia (desligado): cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela — ligue no interruptor da Início",
+        news_newlook = "Visual novo da Central (desligado): cantos arredondados, ícones novos e a Início que se adapta ao tamanho da janela — ligue no interruptor da Início",
         news_newlook_all = "Visual novo em todas as telas da Central: quadros arredondados, botões próprios, interruptores e caixas de texto novas (desligado para quem já usa — ligue no interruptor da Início)",
         news_toolstab = "Aba Ferramentas na Central nos grupos da lateral, com ícone e o estado de agora de cada uma; as desligadas ficam apagadas e abrem a tela com o Ligar",
         news_warntab = "Aba Avisos mais amigável na Central: escolha rápida que diz o que faz, \"N de M ligados\", limites que se leem como frase e as pausas numa linha",
@@ -316,10 +316,10 @@ local STRINGS = {
         hub_off       = "simple style: each Farol window opens on its own, as before.",
         hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
-        hub_look      = "New look (preview)",
-        hub_look_tip  = "Rounded corners, new icons and a Home page that adapts to the window size. In this version only Home changes; the other screens come next.",
-        hub_look_on   = "New look (preview) on: drag the handle in the bottom corner to change the hub size. To go back: the same switch on Home or /farol central visual off.",
-        hub_look_off  = "New look (preview) off: the hub is back to the usual look.",
+        hub_look      = "New look",
+        hub_look_tip  = "Rounded corners, new icons and its own buttons, switches and text boxes on every hub screen. The handle in the bottom corner changes the window size.",
+        hub_look_on   = "New look on: drag the handle in the bottom corner to change the hub size. To go back: the same switch on Home or /farol central visual off.",
+        hub_look_off  = "New look off: the hub is back to the usual look.",
         hub_look_usage = "usage: /farol central visual on || off",
         hub_text      = "Text %d%%",
         hub_text_tip  = "Text size of the hub (70%% to 130%%). The window size is on the handle in the bottom corner.",
@@ -330,7 +330,7 @@ local STRINGS = {
         opt_hub_ask   = "Click again: back to simple windows",
         opt_sec_shortcuts = "Shortcuts",
         news_gentab = "General tab in the hub with one subject per card, profile as two buttons that say what changes and a line on what each Restore and delete button does",
-        news_newlook = "New hub look in preview (off): rounded corners, new icons and a Home page that adapts to the window size — turn it on with the switch on Home",
+        news_newlook = "New hub look (off): rounded corners, new icons and a Home page that adapts to the window size — turn it on with the switch on Home",
         news_newlook_all = "New look on every hub screen: rounded panels, Farol's own buttons, switches and new text boxes (off if you already use Farol — turn it on with the switch on Home)",
         news_toolstab = "Tools tab in the hub in the sidebar groups, with each tool's icon and current state; the ones turned off are dimmed and open the screen with Turn on",
         news_warntab = "Friendlier Warnings tab in the hub: a quick choice that says what it does, \"N of M on\", limits that read as a sentence and breaks on one line",
@@ -2159,7 +2159,7 @@ function Hub.BuildHead(frame)
     end)
     h.label = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     h.label:SetPoint("RIGHT", h.switch, "LEFT", -6, 0); h.label:SetJustifyH("RIGHT")
-    -- 3.53: na Início, o interruptor do visual novo (prévia) e, com ele ligado, o tamanho da letra.
+    -- 3.53: na Início, o interruptor do visual novo e, com ele ligado, o tamanho da letra.
     h.look = Kit.Toggle(h, "FarolHubHeadLook", function(value) Hub.SetLook(value) end)
     h.lookLabel = h:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     h.lookLabel:SetPoint("RIGHT", h.look, "LEFT", -6, 0); h.lookLabel:SetJustifyH("RIGHT")

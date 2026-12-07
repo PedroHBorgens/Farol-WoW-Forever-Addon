@@ -2,6 +2,11 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.55.0 — New look, no longer a preview
+- The hub's new look is no longer called a preview: the switch on Home now reads "New look" / "Visual novo", and its
+  messages and tooltip were updated (the tooltip now says it covers every hub screen, not only Home).
+- Nothing else changes: it stays on by default only for new installs; players who updated keep their choice.
+
 ## 3.54.1 — Fix
 - New look: in Loot (and other screens with a list), the rows without loot no longer leave empty rounded boxes below
   the list, covering the bottom of the hub.

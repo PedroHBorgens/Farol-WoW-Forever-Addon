@@ -2849,7 +2849,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -5223,6 +5223,8 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.mailChars = ns.Mail.Sanitize(type(saved) == "table" and saved.mailChars or nil) -- caixa de correio (3.42)
         db.recipeChars = ns.Recipes.Sanitize(type(saved) == "table" and saved.recipeChars or nil) -- receitas (3.43)
         db.recipeNames = ns.Recipes.SanitizeNames(type(saved) == "table" and saved.recipeNames or nil)
+        db.recipeMats = ns.Recipes.SanitizeMats(type(saved) == "table" and saved.recipeMats or nil) -- materiais (3.58)
+        db.craftPlans = ns.Recipes.SanitizePlans(type(saved) == "table" and saved.craftPlans or nil)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa

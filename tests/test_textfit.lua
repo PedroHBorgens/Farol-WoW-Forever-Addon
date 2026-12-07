@@ -4,7 +4,7 @@
 -- Nomes digitados pelo jogador (de propósito compridos aqui) podem terminar com "..." e ficam de fora.
 local LC = require("layout_check")
 
-local LONG = { "comprido", "compr", "Longo", "Alternativo", "Porto Antigo", "Excepcional", "Item Com Um Nome", "Alquimia para o nível alto" }
+local LONG = { "comprido", "compr", "Longo", "Alternativo", "Porto Antigo", "Excepcional", "Item Com Um Nome", "Alquimia para o nível alto", "Fabricar: ", "Craft: " }
 local function Real(list)
     local out = {}
     for _, p in ipairs(list) do
@@ -154,6 +154,20 @@ local function RecipeData(H)
     chars[realm]["Personagem Alternativo Longo"] = { t = now - 86400, p = profs(12) }
     chars[realm][(H.ns.CurrentCharacter())] = { t = now, p = profs(2) }
     for i, n in ipairs({ "Tor", "Lena", "Bram", "Ivo", "Zara" }) do chars[realm][n] = { t = now - i * 86400, p = profs(1) } end
+    -- 3.58: materiais (8 por receita, nomes compridos, quantidades grandes), parte deles com os personagens
+    local mats, wn = rawget(db, "recipeMats"), rawget(db, "whereNames")
+    for id = 1001, 1039 do
+        local m = {}
+        for k = 1, 8 do m[k] = { i = 7400 + k, q = k == 1 and 1000 or k } end
+        mats[id] = { t = now, m = m }
+        mats[id + 1000] = { t = now, m = m }
+    end
+    for k = 1, 8 do wn[7400 + k] = { n = "Material Com Um Nome Muito Comprido Mesmo " .. k, t = now } end
+    do
+        local wc = rawget(db, "whereChars")
+        wc[realm] = wc[realm] or {}
+        wc[realm][(H.ns.CurrentCharacter())] = { t = now, b = { [7401] = 99999, [7402] = 3 } }
+    end
 end
 
 local function Scenario(T, Mock, locale)
@@ -230,6 +244,12 @@ local function Scenario(T, Mock, locale)
         rbox:SetText("Receita Com Um Nome Bem Comprido"); rbox._scripts.OnTextChanged(rbox, true); check(H, "FarolRecipes", "recipes search")
         rbox:SetText("nada assim mesmo de jeito nenhum"); rbox._scripts.OnTextChanged(rbox, true); check(H, "FarolRecipes", "recipes nothing found")
         rbox:SetText(""); rbox._scripts.OnTextChanged(rbox, true)
+        -- 3.58: materiais da receita escolhida (falta muito; acompanhada; sem materiais anotados)
+        H:click(H.env.FarolRecipesRow1); check(H, "FarolRecipes", "recipes materials")
+        H:click(H.env.FarolRecipesMore); H:click(H.env.FarolRecipesMore); check(H, "FarolRecipes", "recipes materials tracked")
+        rawset(H.ns.GetDB(), "recipeMats", {}); H.ns.Recipes.Refresh(); check(H, "FarolRecipes", "recipes no materials")
+        H:click(H.env.FarolRecipesBack)
+        RecipeData(H)
         H:click(H.env.FarolRecipesClear); check(H, "FarolRecipes", "recipes clear asks")
         H:click(H.env.FarolRecipesFilter1); H.env.FarolRecipes:Hide()
         local wbox2 = H.env.FarolWhereSearch
@@ -296,6 +316,12 @@ local function Scenario(T, Mock, locale)
             local tag = " " .. size[1] .. "x" .. size[2]
             for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look " .. sec[1] .. tag) end
             for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look " .. key .. tag) end
+            -- 3.58: materiais da receita escolhida
+            H.ns.Hub.Select("recipes")
+            if H.env.FarolRecipesRow1:IsShown() then
+                H:click(H.env.FarolRecipesRow1); check(H, "FarolRecipes", "new look recipe materials" .. tag)
+                H:click(H.env.FarolRecipesRow1)
+            end
             -- 3.57: Busca em 3 colunas e mais linhas; Configurações em todas as abas
             for _, q in ipairs({ "nome", "comprido", "missoes", "ouro" }) do H.ns.Search.Open(q); check(H, "FarolHub", "new look search " .. q .. tag) end
             H.ns.Hub.Select("settings")

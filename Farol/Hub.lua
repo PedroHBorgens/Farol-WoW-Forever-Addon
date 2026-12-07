@@ -903,6 +903,21 @@ local function GoalsRows()
     if type(level) == "table" and Finite(level.target, 1, 200) then
         Add(string.format(T("hub_goal_level"), level.target), level, XP_COLOR)
     end
+    -- 3.58: receitas acompanhadas ("Quero fazer N" na tela Receitas)
+    local plans = ns.Recipes and Call(ns.Recipes.PlanStatuses)
+    if type(plans) == "table" then
+        for _, st in ipairs(plans) do
+            if #rows >= 2 * HOME_BARS then break end
+            if type(st) == "table" and type(st.name) == "string" and Finite(st.n, 1, 999) then
+                local right
+                if st.done then right = ns.C.good .. T("hub_craft_ok") .. "|r"
+                elseif Finite(st.missing, 1, 99) then right = string.format(ns.TN("hub_craft_lack", st.missing), st.missing)
+                else right = T("hub_none") end
+                rows[#rows + 1] = { string.format(T("hub_goal_craft"), st.name, st.n), right, name = true }
+                rows[#rows + 1] = { bar = (Finite(st.pct, 0, 100) or 0) / 100, color = st.done and ns.C.good or ns.C.warn }
+            end
+        end
+    end
     local farm = Farm and Call(Farm.Statuses)
     if type(farm) == "table" then
         for _, status in ipairs(farm) do

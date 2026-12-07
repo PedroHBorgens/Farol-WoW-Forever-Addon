@@ -20,6 +20,16 @@
   IsTradeSkillReady() = true com a janela aberta. Com a janela fechada o jogo ainda responde com a última profissão
   aberta: por isso a leitura só acontece entre TRADE_SKILL_SHOW e TRADE_SKILL_CLOSE.
 
+  3.58 (do que preciso para fabricar): junto com as receitas o Farol anota os materiais comuns de cada uma e mostra,
+  para a receita escolhida, quanto precisa e quanto você tem em bolsas, banco e correio de todos os personagens
+  (pelo "Onde está o item"); "Quero fazer N" guarda a receita no Início e "Virar metas de farm" cria metas de farm
+  para o que falta (só quando o jogador clica).
+  FarolDB.recipeMats[id da receita] = { t, m = { {i = id do item, q = quantidade 1..1000} } }  (até 4000 receitas, os
+      mais recentes; até 8 materiais; só os comuns: reagentType 1)
+  FarolDB.craftPlans = { {r = id da receita, n = 1..999} }  (até 10, sem receita repetida)
+  Confirmado no WoW Forever (3.58, /run): GetRecipeSchematic(id, false).reagentSlotSchematics[i] = { quantityRequired
+  = 5, reagentType = 1, reagents = { {itemID = 2318} } }.
+
   Desligado até o jogador ligar (regra 8: db.recipeLog; a linha no tooltip é db.recipeTip). Só lê: nunca fabrica,
   nunca abre nem fecha a janela da profissão, nunca muda filtros, não pede nada ao servidor; profissão de outro jogador
   (link), da guilda ou de NPC não é anotada. Nada é enviado. Tudo é validado ao carregar.
@@ -43,6 +53,10 @@ local ROW_H = 24
 local SEEN_ROWS = 5
 local WHO_MAX = 3            -- nomes mostrados antes do "+N"
 local CHAT_MAX = 5
+local MAX_MATS = 8           -- materiais por receita (3.58)
+local MAX_QTY = 1000
+local MAX_MAT_RECIPES = 4000
+local MAX_PLANS, MAX_PLAN_N = 10, 999
 
 local STRINGS = {
     pt = {
@@ -61,7 +75,6 @@ local STRINGS = {
         rc_none        = "Nenhuma receita anotada: abra a janela de uma profissão.",
         rc_none_filter = "Nenhuma receita com \"%s\".",
         rc_count       = "%d receitas com \"%s\"", rc_count_1 = "%d receita com \"%s\"",
-        rc_hover       = "passe o mouse para ver o item e quem sabe fazer",
         rc_chars_title = "Personagens",            rc_chars_sub = "profissões e perícia",
         rc_you         = "%s (você)",
         rc_no_prof     = "nenhuma profissão anotada",
@@ -93,6 +106,26 @@ local STRINGS = {
         rc_off_hint    = "receitas está desligado: /farol receitas ligar",
         rc_usage       = "uso: /farol receitas [lista||ligar||desligar||tooltip||limpar||texto]",
         rc_unknown     = "receita %d",
+        rc_hover2      = "clique numa receita para ver os materiais",
+        rc_makes       = "dá para fazer %d",
+        rc_want        = "Quero fazer",
+        rc_plan_on     = "no Início, em Metas",
+        rc_plan_off    = "mude o número para acompanhar no Início",
+        rc_col_mat     = "MATERIAL",               rc_col_have = "TEM / PRECISA",
+        rc_missing     = "Faltam %d materiais para %d.", rc_missing_1 = "Falta %d material para %d.",
+        rc_all_set     = "Você tem tudo para %d.",
+        rc_to_farm     = "Virar metas de farm",
+        rc_back        = "Voltar",
+        rc_no_mats     = "Materiais ainda não anotados: abra a janela da profissão com esta receita.",
+        rc_mat_none    = "ninguém tem",
+        rc_mats_note   = "Conta bolsas, banco e correio de todos os personagens, pelo Onde está o item.",
+        rc_farm_done   = "receitas: metas de farm para o que falta de %s.",
+        rc_used_in     = "Usado em:",
+        rc_craft_mats  = "Sabe fazer: %s · materiais para %d",
+        news_crafting  = "Receitas: clique numa receita para ver os materiais, quanto você tem em todos os personagens e o que falta; \"Quero fazer N\" no Início e metas de farm para o que falta — vem com o registro de receitas (desligado; ligue em /farol receitas)",
+        hub_goal_craft = "Fabricar: %s ×%d",
+        hub_craft_ok   = "tem tudo",
+        hub_craft_lack = "faltam %d",               hub_craft_lack_1 = "falta 1",
     },
     en = {
         help_recipes   = "  /farol recipes [text]  - recipes of all your characters; with text, who can make it",
@@ -110,7 +143,6 @@ local STRINGS = {
         rc_none        = "No recipe noted: open a profession window.",
         rc_none_filter = "No recipe with \"%s\".",
         rc_count       = "%d recipes with \"%s\"", rc_count_1 = "%d recipe with \"%s\"",
-        rc_hover       = "hover to see the item and who can make it",
         rc_chars_title = "Characters",             rc_chars_sub = "professions and skill",
         rc_you         = "%s (you)",
         rc_no_prof     = "no profession noted",
@@ -142,6 +174,26 @@ local STRINGS = {
         rc_off_hint    = "recipes is off: /farol recipes on",
         rc_usage       = "usage: /farol recipes [list||on||off||tooltip||clear||text]",
         rc_unknown     = "recipe %d",
+        rc_hover2      = "click a recipe to see its materials",
+        rc_makes       = "can make %d",
+        rc_want        = "I want to make",
+        rc_plan_on     = "on Home, under Goals",
+        rc_plan_off    = "change the number to track it on Home",
+        rc_col_mat     = "MATERIAL",               rc_col_have = "HAVE / NEED",
+        rc_missing     = "%d materials missing for %d.", rc_missing_1 = "%d material missing for %d.",
+        rc_all_set     = "You have everything for %d.",
+        rc_to_farm     = "Make farm goals",
+        rc_back        = "Back",
+        rc_no_mats     = "Materials not noted yet: open the profession window with this recipe.",
+        rc_mat_none    = "nobody has it",
+        rc_mats_note   = "Counts bags, bank and mail of all characters, from Where is the item.",
+        rc_farm_done   = "recipes: farm goals for what %s is missing.",
+        rc_used_in     = "Used in:",
+        rc_craft_mats  = "Can make it: %s · materials for %d",
+        news_crafting  = "Recipes: click a recipe to see its materials, how many you have on all characters and what is missing; \"I want to make N\" on Home and farm goals for what is missing — comes with the recipe log (off; turn it on in /farol recipes)",
+        hub_goal_craft = "Craft: %s ×%d",
+        hub_craft_ok   = "all set",
+        hub_craft_lack = "%d missing",              hub_craft_lack_1 = "1 missing",
     },
 }
 for lang, entries in pairs(STRINGS) do
@@ -269,6 +321,50 @@ function Recipes.SanitizeNames(saved)
     return clean
 end
 
+-- Materiais (3.58): escolhe os mais recentes pelos números ANTES de limpar as listas (arquivo enorme = tempo linear).
+local function CleanMats(m)
+    if type(m) ~= "table" then return nil end
+    local out = {}
+    for k = 1, MAX_MATS * 2 do
+        local e = m[k]
+        if e == nil then break end
+        local i = type(e) == "table" and Int(e.i, 1, MAX_ID)
+        local q = type(e) == "table" and Int(e.q, 1, MAX_QTY)
+        if i and q and #out < MAX_MATS then out[#out + 1] = { i = i, q = q } end
+    end
+    return #out > 0 and out or nil
+end
+function Recipes.SanitizeMats(saved)
+    if type(saved) ~= "table" then return {} end
+    local pick, seen = {}, 0
+    for id, e in pairs(saved) do
+        seen = seen + 1
+        if seen > MAX_MAT_RECIPES * 4 then break end
+        id = Int(id, 1, MAX_ID)
+        local t = id and type(e) == "table" and Int(e.t, 0, 4e9)
+        if t then pick[id] = e end
+    end
+    pick = ns.KeepRecent(pick, MAX_MAT_RECIPES, function(e) return e.t end)
+    local clean = {}
+    for id, e in pairs(pick) do
+        local m = CleanMats(e.m)
+        if m then clean[id] = { t = e.t, m = m } end
+    end
+    return clean
+end
+function Recipes.SanitizePlans(saved)
+    local clean, seen = {}, {}
+    if type(saved) ~= "table" then return clean end
+    for k = 1, MAX_PLANS * 4 do
+        local e = saved[k]
+        if e == nil then break end
+        local r = type(e) == "table" and Int(e.r, 1, MAX_ID)
+        local n = type(e) == "table" and Int(e.n, 1, MAX_PLAN_N)
+        if r and n and not seen[r] and #clean < MAX_PLANS then clean[#clean + 1] = { r = r, n = n }; seen[r] = true end
+    end
+    return clean
+end
+
 local function Chars()
     local db = DB()
     if not db then return {} end
@@ -280,6 +376,19 @@ local function Names()
     if not db then return {} end
     if type(rawget(db, "recipeNames")) ~= "table" then rawset(db, "recipeNames", {}) end
     return rawget(db, "recipeNames")
+end
+
+local function Mats()
+    local db = DB()
+    if not db then return {} end
+    if type(rawget(db, "recipeMats")) ~= "table" then rawset(db, "recipeMats", {}) end
+    return rawget(db, "recipeMats")
+end
+local function Plans()
+    local db = DB()
+    if not db then return {} end
+    if type(rawget(db, "craftPlans")) ~= "table" then rawset(db, "craftPlans", {}) end
+    return rawget(db, "craftPlans")
 end
 
 local function Me()
@@ -322,7 +431,7 @@ function Recipes.ReadOpen()
     if not profId or profName == "" then return nil end
     local okIds, ids = Call("GetAllRecipeIDs")
     if not okIds or type(ids) ~= "table" then return nil end
-    local r, names, n = {}, {}, 0
+    local r, names, mats, n = {}, {}, {}, 0
     for i = 1, math.min(#ids, MAX_READ) do
         local id = Int(ids[i], 1, MAX_ID)
         if id and r[id] == nil and n < MAX_RECIPES then
@@ -330,7 +439,23 @@ function Recipes.ReadOpen()
             if okR and type(recipe) == "table" and recipe.learned == true then
                 local item = 0
                 local okS, schematic = Call("GetRecipeSchematic", id, false)
-                if okS and type(schematic) == "table" then item = Int(schematic.outputItemID, 1, MAX_ID) or 0 end
+                if okS and type(schematic) == "table" then
+                    item = Int(schematic.outputItemID, 1, MAX_ID) or 0
+                    -- 3.58: materiais comuns (reagentType 1); os opcionais/de qualidade ficam de fora
+                    local slots, list = schematic.reagentSlotSchematics, {}
+                    if type(slots) == "table" then
+                        for k = 1, MAX_MATS * 2 do
+                            local slot = slots[k]
+                            if slot == nil then break end
+                            local basic = type(slot) == "table" and (slot.reagentType == 1 or slot.reagentType == nil)
+                            local first = basic and type(slot.reagents) == "table" and slot.reagents[1]
+                            local mid = type(first) == "table" and Int(first.itemID, 1, MAX_ID)
+                            local q = mid and Int(slot.quantityRequired, 1, MAX_QTY)
+                            if q and #list < MAX_MATS then list[#list + 1] = { i = mid, q = q } end
+                        end
+                    end
+                    if #list > 0 then mats[id] = list end
+                end
                 r[id] = item; n = n + 1
                 local name = Clean(recipe.name, 60)
                 if name ~= "" then names[id] = name end
@@ -340,7 +465,7 @@ function Recipes.ReadOpen()
     if n == 0 then return nil end -- leitura vazia: não apaga o que já estava anotado
     local s = Int(info.skillLevel, 0, MAX_SKILL) or 0
     local m = Int(info.maxSkillLevel, 0, MAX_SKILL) or 0
-    return profId, { n = profName, s = s, m = math.max(m, s), t = Clock(), r = r }, names
+    return profId, { n = profName, s = s, m = math.max(m, s), t = Clock(), r = r }, names, mats
 end
 
 local tradeOpen = false
@@ -360,7 +485,7 @@ end
 
 function Recipes.Scan()
     if not (Recipes.Enabled() and tradeOpen) then return false end
-    local profId, prof, names = Recipes.ReadOpen()
+    local profId, prof, names, mats = Recipes.ReadOpen()
     if not profId then return false end
     local name, realm = Me()
     if not name then return false end
@@ -389,6 +514,15 @@ function Recipes.Scan()
     entry.p[profId] = prof
     entry.t = prof.t
     Learn(names, prof.t)
+    local dict, count = Mats(), 0
+    for _ in pairs(dict) do count = count + 1 end
+    for id, list in pairs(mats or {}) do
+        if dict[id] then
+            dict[id].m, dict[id].t = list, prof.t
+        elseif count < MAX_MAT_RECIPES then
+            dict[id] = { t = prof.t, m = list }; count = count + 1
+        end
+    end
     return true
 end
 
@@ -520,14 +654,147 @@ function Recipes.Find(score)
     return out
 end
 
+---------------------------------------------------------------------------
+-- 3.58: do que preciso para fabricar (materiais, quanto tem, quanto falta, metas)
+---------------------------------------------------------------------------
+
+function Recipes.Mats(id)
+    local e = Mats()[id]
+    return type(e) == "table" and type(e.m) == "table" and e.m or nil
+end
+
+local function ItemName(id)
+    if ns.Where and ns.Where.NameOf then
+        local ok, name = pcall(ns.Where.NameOf, id)
+        if ok and type(name) == "string" then return name end
+    end
+    return "#" .. id
+end
+
+-- Materiais da receita para fazer n: { {i, q, need, have, name, r = registro do Where} }, quantas dá para fazer agora e
+-- quantos materiais faltam. nil se os materiais não foram anotados.
+function Recipes.Need(id, n)
+    local mats = Recipes.Mats(id)
+    if not mats then return nil end
+    n = Int(n, 1, MAX_PLAN_N) or 1
+    local out, can, missing = {}, nil, 0
+    for _, m in ipairs(mats) do
+        local have, r = 0, nil
+        if ns.Where and ns.Where.Holdings then
+            local ok, total, rec = pcall(ns.Where.Holdings, m.i)
+            if ok and type(total) == "number" and total == total and total >= 0 then have, r = total, rec end
+        end
+        local need = m.q * n
+        out[#out + 1] = { i = m.i, q = m.q, need = need, have = have, name = ItemName(m.i), r = r }
+        local times = math.floor(have / m.q)
+        can = can and math.min(can, times) or times
+        if have < need then missing = missing + 1 end
+    end
+    return out, can or 0, missing
+end
+
+-- Quantas vezes dá para fazer o item (a melhor receita anotada no reino); nil se nenhuma tem materiais anotados.
+function Recipes.CanMake(item)
+    item = Int(item, 1, MAX_ID)
+    if not item or not Recipes.Enabled() then return nil end
+    local best
+    for _, c in ipairs(RealmChars()) do
+        for _, prof in pairs(c.info.p) do
+            for id, made in pairs(prof.r) do
+                if made == item then
+                    local need, can = Recipes.Need(id, 1)
+                    if need then best = math.max(best or 0, can) end
+                end
+            end
+        end
+    end
+    return best
+end
+
+-- Receitas (do reino) que usam o item: { {name, q} } em ordem de nome.
+function Recipes.UsedIn(item)
+    item = Int(item, 1, MAX_ID)
+    local out = {}
+    if not item or not Recipes.Enabled() then return out end
+    for _, e in ipairs(Recipes.List("all", "")) do
+        for _, m in ipairs(Recipes.Mats(e.id) or {}) do
+            if m.i == item then out[#out + 1] = { name = e.n, q = m.q }; break end
+        end
+    end
+    return out
+end
+
+function Recipes.Plan(id)
+    for _, p in ipairs(Plans()) do if p.r == id then return p.n end end
+    return nil
+end
+
+-- Guarda "quero fazer n" (aparece no Início); n nil/0 tira. Até 10 receitas.
+function Recipes.SetPlan(id, n)
+    id = Int(id, 1, MAX_ID)
+    if not id then return false end
+    local list = Plans()
+    n = Int(n, 0, MAX_PLAN_N) or 0
+    for k, p in ipairs(list) do
+        if p.r == id then
+            if n == 0 then table.remove(list, k) else p.n = n end
+            return true
+        end
+    end
+    if n == 0 or #list >= MAX_PLANS then return false end
+    list[#list + 1] = { r = id, n = n }
+    return true
+end
+
+-- Para o Início: { {name, n, missing, pct, done} } das receitas acompanhadas (só com o registro ligado).
+function Recipes.PlanStatuses()
+    local out = {}
+    if not Recipes.Enabled() then return out end
+    for _, p in ipairs(Plans()) do
+        local need, _, missing = Recipes.Need(p.r, p.n)
+        local st = { name = Recipes.NameOf(p.r, 0), n = p.n, missing = missing or 0 }
+        if need then
+            local got, all = 0, 0
+            for _, m in ipairs(need) do got = got + math.min(m.have, m.need); all = all + m.need end
+            st.pct = all > 0 and math.floor(got / all * 100) or 0
+            st.done = missing == 0
+        end
+        out[#out + 1] = st
+    end
+    return out
+end
+
+-- "Virar metas de farm": uma meta para cada material que falta (alvo = quanto precisa). Só quando o jogador clica.
+function Recipes.MakeFarm(id, n)
+    local need = Recipes.Need(id, n)
+    if not (need and ns.Farm and ns.Farm.Set) then return 0 end
+    local made = 0
+    for _, m in ipairs(need) do
+        if m.have < m.need and m.need <= 100000 then
+            local ok, done = pcall(ns.Farm.Set, m.i, m.name, m.need)
+            if ok and done then made = made + 1 end
+        end
+    end
+    if made > 0 then Print(string.format(T("rc_farm_done"), Recipes.NameOf(id, 0))) end
+    return made
+end
+
 -- Linha no tooltip do item (opcional; o gancho é o dos itens guardados: Keep.HookTooltip).
 function Recipes.AddTooltipLine(tooltip, data)
     if not (TipOn() and tooltip and tooltip.AddLine and ns.Keep and ns.Keep.TooltipItemId) then return end
     local id = ns.Keep.TooltipItemId(tooltip, data)
     if not Int(id, 1, MAX_ID) then return end
     local who = Recipes.Crafters(id)
-    if #who == 0 then return end
-    tooltip:AddLine(T("rc_tip_prefix") .. " " .. WhoText(who), 1, 0.84, 0.35, true)
+    if #who > 0 then tooltip:AddLine(T("rc_tip_prefix") .. " " .. WhoText(who), 1, 0.84, 0.35, true) end
+    -- 3.58: material de receitas anotadas = "Usado em: Tônico (2), Óleo (1)"
+    local used = Recipes.UsedIn(id)
+    if #used > 0 then
+        local parts = {}
+        for k = 1, math.min(3, #used) do parts[k] = used[k].name .. " (" .. used[k].q .. ")" end
+        local text = table.concat(parts, ", ")
+        if #used > 3 then text = text .. " " .. string.format(T("rc_who_more"), #used - 3) end
+        tooltip:AddLine(T("rc_used_in") .. " " .. text, 1, 0.84, 0.35, true)
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -536,6 +803,7 @@ end
 
 local window, RefreshWindow
 local filter, query, offset = "all", "", 0
+local selected -- 3.58: receita escolhida (só na sessão)
 local lastLines = 0
 
 function Recipes.Refresh()
@@ -580,7 +848,9 @@ function Recipes.Clear()
     if not db then return end
     rawset(db, "recipeChars", {})
     rawset(db, "recipeNames", {})
-    offset = 0
+    rawset(db, "recipeMats", {})
+    rawset(db, "craftPlans", {})
+    offset, selected = 0, nil
     Print(T("rc_cleared"))
     if Recipes.Enabled() and tradeOpen then pcall(Recipes.Scan) end
     RefreshOthers()
@@ -662,8 +932,38 @@ local function CreateRow(frame, i)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    -- 3.58: clicar escolhe a receita (materiais ao lado); clicar de novo volta aos personagens
+    row:SetScript("OnClick", function(self)
+        if not self.e then return end
+        selected = selected ~= self.e.id and self.e.id or nil
+        pcall(RefreshWindow)
+    end)
     row:EnableMouseWheel(true)
     row:SetScript("OnMouseWheel", function(_, delta) Recipes.Scroll(-(tonumber(delta) or 0) * 3) end)
+    return row
+end
+
+-- 3.58: linha de material (nome à esquerda, "tem / precisa" à direita; o mouse mostra onde está)
+local function CreateMatRow(frame, i)
+    local row = CreateFrame("Button", "FarolRecipesMat" .. i, frame)
+    row:SetSize(SIDE_W - 24, 20)
+    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.name:SetPoint("LEFT", 0, 0); row.name:SetWidth(SIDE_W - 130); row.name:SetJustifyH("LEFT")
+    row.count = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    row.count:SetPoint("RIGHT", 0, 0); row.count:SetWidth(100); row.count:SetJustifyH("RIGHT")
+    for _, fs in ipairs({ row.name, row.count }) do if fs.SetWordWrap then fs:SetWordWrap(false) end end
+    row:SetScript("OnEnter", function(self)
+        local m = self.m
+        if not (m and GameTooltip) then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if not (GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, m.i)) then
+            GameTooltip:AddLine(m.name, 1, 1, 1)
+        end
+        local parts = m.r and ns.Where and ns.Where.Parts and ns.Where.Parts(m.r, 4)
+        GameTooltip:AddLine(parts and parts ~= "" and parts or T("rc_mat_none"), 1, 0.84, 0.35, true)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     return row
 end
 
@@ -727,6 +1027,28 @@ local function CreateWindow()
     check.label:SetWidth(SIDE_W - 56); check.label:SetJustifyH("LEFT")
     check:SetScript("OnClick", function(self) Recipes.SetTip(self:GetChecked() and true or false) end)
     frame.tip = check
+    -- 3.58: materiais da receita escolhida
+    frame.mats = {}
+    for i = 1, MAX_MATS do frame.mats[i] = CreateMatRow(frame, i) end
+    local function Btn(name, w, text, fn)
+        local b = CreateFrame("Button", name, frame, "UIPanelButtonTemplate")
+        b:SetSize(w, 22); b:SetText(text); b:SetScript("OnClick", fn)
+        return b
+    end
+    frame.less = Btn("FarolRecipesLess", 26, "-", function()
+        local n = selected and Recipes.Plan(selected)
+        if n then Recipes.SetPlan(selected, n - 1) end
+        pcall(RefreshWindow)
+    end)
+    frame.more = Btn("FarolRecipesMore", 26, "+", function()
+        if selected then Recipes.SetPlan(selected, math.min(MAX_PLAN_N, (Recipes.Plan(selected) or 1) + 1)) end
+        pcall(RefreshWindow)
+    end)
+    frame.toFarm = Btn("FarolRecipesFarm", 160, "", function()
+        if selected then Recipes.MakeFarm(selected, Recipes.Plan(selected) or 1) end
+        pcall(RefreshWindow)
+    end)
+    frame.back = Btn("FarolRecipesBack", 80, "", function() selected = nil; pcall(RefreshWindow) end)
     frame.farolDetail = function(on) frame.farolInHub = on and true or false; pcall(RefreshWindow) end
     frame.farolDetailSize = { 770, 530 }
     frame:SetScript("OnShow", function() pcall(RefreshWindow) end)
@@ -742,6 +1064,8 @@ local function HideAll(frame)
     for _, row in ipairs(frame.rows) do row:Hide() end
     for _, b in ipairs(frame.filters) do b:Hide() end
     frame.offText:Hide(); frame.toggle:Hide(); frame.clear:Hide(); frame.tip:Hide()
+    for _, row in ipairs(frame.mats) do row:Hide() end
+    frame.less:Hide(); frame.more:Hide(); frame.toFarm:Hide(); frame.back:Hide()
     local K = Kit()
     if K then K.ShowPanels(frame, false) end
 end
@@ -752,7 +1076,83 @@ local function ShowRow(row, e)
     Fit(row.name, e.n, 240)
     if e.me and ns.C then row.name:SetText(ns.C.warn .. row.name:GetText() .. "|r") end
     Fit(row.who, WhoText(e.who), 170, true)
+    if e.id == selected then row:LockHighlight() else row:UnlockHighlight() end
     row:Show()
+end
+
+local CHAR_KEYS = { "chars", "opts", "text:charsMore", "text:charsNote", "text:tipHint" }
+for i = 1, SEEN_ROWS do CHAR_KEYS[#CHAR_KEYS + 1] = "text:char" .. i; CHAR_KEYS[#CHAR_KEYS + 1] = "text:char" .. i .. "p" end
+local MAT_KEYS = { "mats", "text:matWant", "text:matN", "text:matPlan", "text:matHead1", "text:matHead2", "text:matSum",
+    "text:matNote" }
+local function HideKeys(frame, keys)
+    for _, key in ipairs(keys) do
+        local p = frame.farolPanels and frame.farolPanels[key]
+        if p then for _, part in ipairs(p.parts) do part:Hide() end end
+    end
+end
+
+-- 3.58: materiais da receita escolhida, no lugar de Personagens e Opções
+-- números grandes ficam curtos na coluna estreita: 12345 = "12k", 2500000 = "2.5M"
+local function Num(n)
+    if n >= 1000000 then return string.format("%.1fM", math.floor(n / 100000) / 10) end
+    if n >= 10000 then return math.floor(n / 1000) .. "k" end
+    return tostring(n)
+end
+
+local function ShowMats(frame, K, e, top, height)
+    local sx, inner = SIDE_X + ext, SIDE_W - 24
+    local texts = {}
+    for _, key in ipairs(MAT_KEYS) do if key ~= "mats" then texts[#texts + 1] = key end end
+    HideKeys(frame, texts)
+    local n = Recipes.Plan(e.id)
+    local want = n or 1
+    local need, can, missing = Recipes.Need(e.id, want)
+    local p = K.Panel(frame, "mats", sx, top, SIDE_W, height)
+    p.sub:SetText(need and string.format(T("rc_makes"), can) or "")
+    local subW = tonumber(p.sub:GetStringWidth()) or 90
+    if subW ~= subW or subW > 120 then subW = 120 end
+    Fit(p.title, e.n, inner - subW - 12)
+    frame.back:SetText(T("rc_back"))
+    frame.back:ClearAllPoints(); frame.back:SetPoint("TOPLEFT", sx + SIDE_W - 92, top - height + 34); frame.back:Show()
+    if not need then
+        local sum = K.Text(frame, "matSum", "GameFontHighlight", sx + 12, top - 40, inner)
+        if sum.SetWordWrap then sum:SetWordWrap(true) end
+        sum:SetText(T("rc_no_mats"))
+        return
+    end
+    K.Text(frame, "matWant", "GameFontHighlight", sx + 12, top - 38, inner - 96):SetText(T("rc_want"))
+    frame.less:ClearAllPoints(); frame.less:SetPoint("TOPLEFT", sx + SIDE_W - 104, top - 34); frame.less:Show()
+    K.Text(frame, "matN", "GameFontHighlight", sx + SIDE_W - 78, top - 38, 40, "CENTER"):SetText(tostring(want))
+    frame.more:ClearAllPoints(); frame.more:SetPoint("TOPLEFT", sx + SIDE_W - 38, top - 34); frame.more:Show()
+    ns.Dim(K.Text(frame, "matPlan", "GameFontHighlightSmall", sx + 12, top - 62, inner)):SetText(T(n and "rc_plan_on" or "rc_plan_off"))
+    K.Text(frame, "matHead1", "GameFontNormalSmall", sx + 12, top - 84, inner - 90):SetText(T("rc_col_mat"))
+    K.Text(frame, "matHead2", "GameFontNormalSmall", sx + SIDE_W - 102, top - 84, 90, "RIGHT"):SetText(T("rc_col_have"))
+    for i, row in ipairs(frame.mats) do
+        local m = need[i]
+        row:ClearAllPoints(); row:SetPoint("TOPLEFT", sx + 12, top - 98 - (i - 1) * 22)
+        if m then
+            row.m = m
+            Fit(row.name, m.name, SIDE_W - 130)
+            local color = ns.C and (m.have >= m.need and ns.C.good or ns.C.bad) or ""
+            row.count:SetText(color .. Num(m.have) .. "|r / " .. Num(m.need))
+            row:Show()
+        else
+            row.m = nil
+        end
+    end
+    local y = top - 98 - #need * 22 - 10
+    local sum = K.Text(frame, "matSum", "GameFontHighlight", sx + 12, y, inner)
+    if missing > 0 then
+        sum:SetText(string.format(ns.TN("rc_missing", missing), missing, want))
+        frame.toFarm:SetText(T("rc_to_farm"))
+        frame.toFarm:ClearAllPoints(); frame.toFarm:SetPoint("TOPLEFT", sx + 12, y - 30); frame.toFarm:Show()
+        if K.Skin and frame.farolInHub then K.Skin(frame.toFarm, "primary") end
+    else
+        sum:SetText(string.format(T("rc_all_set"), want))
+    end
+    local note = ns.Dim(K.Text(frame, "matNote", "GameFontHighlightSmall", sx + 12, top - height + 74, inner))
+    if note.SetWordWrap then note:SetWordWrap(true) end
+    note:SetText(T("rc_mats_note"))
 end
 
 function Recipes.Scroll(step)
@@ -826,8 +1226,19 @@ RefreshWindow = function()
     elseif clean ~= "" then
         Fit(foot, string.format(ns.TN("rc_count", #shown), #shown, clean), (LIST_W + ext) - 28, true)
     else
-        foot:SetText(T("rc_hover"))
+        foot:SetText(T("rc_hover2"))
     end
+    -- 3.58: receita escolhida = materiais no lugar de Personagens e Opções
+    local pick
+    if selected then for _, e in ipairs(all) do if e.id == selected then pick = e break end end end
+    if not pick then selected = nil end
+    if pick then
+        HideKeys(frame, CHAR_KEYS)
+        ShowMats(frame, K, pick, top, frame.farolInHub and (H - 30) or 500)
+        if frame.farolInHub then frame.clear:Hide(); frame.toggle:Hide() end
+        return
+    end
+    HideKeys(frame, MAT_KEYS)
     -- Personagens: profissões e perícia
     local chars = RealmChars()
     local side = K.Panel(frame, "chars", (SIDE_X + ext), top, SIDE_W, 280)

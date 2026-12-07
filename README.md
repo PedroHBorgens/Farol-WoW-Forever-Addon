@@ -508,8 +508,15 @@ characters in one list:
 - **Who can make it** also shows in [Where is the item](#where-is-the-item-since-339), in the hub search and, with
   its own option (off), as one more line in the **item tooltip** ("Can make it: Aldric, Mira").
   `/farol recipes bandage` answers in chat; `/farol recipes list` lists each character's professions.
+- **What do I need to craft** (since 3.58): click a recipe to see its **materials**, how many you need and how many
+  you **have on all your characters** (bags, bank and mail, from Where is the item) — "10 / 2", in red when it is not
+  enough — and how many times you can make it. **I want to make** [−] N [+] keeps the recipe on **Home** (Goals card:
+  "Craft: Tonic ×5 — 2 missing"); **Make farm goals** creates a [farm goal](#farm-goals-items) for each missing
+  material (only when you click). Where is the item adds "· materials for N" to "Can make it", and the item tooltip
+  option adds "Used in: Tonic (2), Oil (1)". The materials are noted with the recipes (open the profession window once
+  more after updating).
 
-Only numbers (the recipe, the item it makes, the skill) and the names the game gives, only your own characters, only
+Only numbers (the recipe, the item it makes, its materials, the skill) and the names the game gives, only your own characters, only
 on your computer. Farol never crafts, never opens or closes the profession window and never changes its filters; a
 profession linked by another player, a guild's or an NPC's is not noted; there are no requests to the server. **Clear
 notes** (asks first) deletes it all, and forgetting a character also forgets its recipes.

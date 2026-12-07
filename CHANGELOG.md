@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.58.0 — What do I need to craft
+- Recipes: click a recipe to see its **materials**, how many you need and how many you have on **all your
+  characters** (bags, bank and mail, from Where is the item), and how many times you can make it.
+- **I want to make** [−] N [+] keeps the recipe on Home (Goals card: "Craft: Tonic ×5 — 2 missing", with a bar).
+- **Make farm goals** creates a farm goal for each missing material (only when you click).
+- Where is the item: "Can make it: Aldric · materials for 3". Item tooltip (recipe option): "Used in: Tonic (2)".
+- Comes with the recipe log (**off**); materials are noted with the recipes (open the profession window once more).
+  Only numbers are saved, validated on load; Farol never crafts, buys or asks the server for anything.
+
 ## 3.57.0 — Finishing the modern hub
 - Modern hub: the last screens that stayed at the usual size now use a bigger window too, with the text at the size
   you chose:

@@ -490,6 +490,38 @@ function Where.Search(query, filter)
     return out
 end
 
+-- 3.58: quanto os personagens do reino têm de um item (bolsas, banco, vestido e correio). Devolve o total e o mesmo
+-- registro de Where.Search ({ id, n, chars = { {name, me, b, k, e, m, total} } }) para Where.Parts; nil se ninguém tem.
+function Where.Holdings(id)
+    if type(id) ~= "number" or id ~= id or id < 1 or id ~= math.floor(id) then return 0, nil end
+    local r = { id = id, total = 0, chars = {} }
+    local _, realm = Me()
+    for _, c in ipairs(RealmChars()) do
+        local who = { name = c.name, me = c.me, b = 0, k = 0, e = 0, m = 0, total = 0 }
+        local mail
+        if ns.Mail and ns.Mail.Items and realm then
+            local ok, map = pcall(ns.Mail.Items, realm, c.name)
+            if ok and type(map) == "table" then mail = map end
+        end
+        for _, field in ipairs({ "b", "k", "e", "m" }) do
+            local source = field == "m" and mail or c.info[field]
+            local count = type(source) == "table" and tonumber(source[id]) or 0
+            if count and count == count and count > 0 and count < 1e9 then
+                who[field] = who[field] + count; who.total = who.total + count
+            end
+        end
+        if who.total > 0 then r.chars[#r.chars + 1] = who; r.total = r.total + who.total end
+    end
+    if r.total == 0 then return 0, nil end
+    r.n = NameOf(id)
+    table.sort(r.chars, function(a, b)
+        if a.me ~= b.me then return a.me end
+        if a.total ~= b.total then return a.total > b.total end
+        return a.name < b.name
+    end)
+    return r.total, r
+end
+
 -- "Mira 20 (banco)": um personagem numa linha curta (tooltip e chat).
 local function Part(who)
     local text = who.name .. " " .. who.total
@@ -771,7 +803,10 @@ local function Lines(results)
             for _, who in ipairs(r.chars) do lines[#lines + 1] = { kind = "char", who = who } end
             -- quem sabe fazer (Recipes.lua, 3.43: só com o registro de receitas ligado)
             local makers = ns.Recipes and ns.Recipes.Crafters and ns.Recipes.Crafters(r.id) or {}
-            if #makers > 0 then lines[#lines + 1] = { kind = "craft", makers = makers } end
+            if #makers > 0 then
+                local can = ns.Recipes.CanMake and ns.Recipes.CanMake(r.id)
+                lines[#lines + 1] = { kind = "craft", makers = makers, can = can }
+            end
         end
     end
     return lines
@@ -804,6 +839,9 @@ local function ShowRow(row, line)
     elseif line.kind == "craft" then
         row.name:SetWidth(LIST_W + ext - 80); row.name:SetFontObject("GameFontHighlightSmall"); row.name:SetTextColor(1, 0.84, 0.35)
         local text = string.format(T("rc_craft"), table.concat(line.makers, ", "))
+        -- 3.58: com os materiais anotados, quantas vezes dá para fazer com o que todos os personagens têm
+        local can = line.can
+        if type(can) == "number" then text = string.format(T("rc_craft_mats"), table.concat(line.makers, ", "), can) end
         local cut = ns.Search and ns.Search.Fit
         if cut then pcall(cut, row.name, text, LIST_W + ext - 80, true) else row.name:SetText(text) end
         row.name:Show()

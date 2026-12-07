@@ -109,7 +109,7 @@ return {
         T.eq(#list, 5)
         T.eq(list[1], "Bandagem de Linho|" .. me .. ", Mira", "your character first, then the others")
         T.ok(table.concat(list, "/"):find("Poção de Cura|Mira", 1, true))
-        T.eq(txt(H, "foot"), "passe o mouse para ver o item e quem sabe fazer")
+        T.eq(txt(H, "foot"), "clique numa receita para ver os materiais")
         T.has(H.env.FarolRecipes.farolPanels.list.sub and H:text(H.env.FarolRecipes.farolPanels.list.sub) or "", "5 receitas")
         -- filtro e busca
         H:click(H.env.FarolRecipesFilter2)

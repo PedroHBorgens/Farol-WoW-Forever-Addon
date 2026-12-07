@@ -22,7 +22,7 @@ return {
         T.eq(H.env.FarolHubNavhome.icon._texture, "Interface\\Icons\\INV_Misc_Map_01", "usual icons")
         T.ok(H.env.FarolHubHeadLook:IsShown(), "the switch is on the Home header")
         T.eq(H.env.FarolHubHeadLook.farolOn, false)
-        T.has(H.env.FarolHubHead.lookLabel._text, "New look")
+        T.has(H.env.FarolHubHead.lookLabel._text, "Modern hub")
         T.ok(not H.env.FarolHubTextBigger:IsShown(), "text size only with the new look")
         H.ns.Hub.Select("tasks"); T.ok(not H.env.FarolHubHeadLook:IsShown(), "only on Home")
         for _, bad in ipairs({ "x", 0 / 0, math.huge, -5, 99999, 12 }) do
@@ -40,7 +40,7 @@ return {
         local hub, home = H.env.FarolHub, H.env.FarolHub.pages.home
         local oldX = X(home.cards[2])
         H:click(H.env.FarolHubHeadLook)
-        T.eq(H.env.FarolDB.hubNew, true); T.has(H:lastMsg(), "Visual novo ligado")
+        T.eq(H.env.FarolDB.hubNew, true); T.has(H:lastMsg(), "Central moderna ligada")
         T.ok(hub.farolLook, "window art created")
         T.eq(hub.farolLook.fill.parts[1]._texture, MEDIA .. "Round"); T.eq(hub.farolLook.edge.parts[5]._texture, MEDIA .. "RoundEdge")
         T.eq(hub.farolLook.shadow.parts[9]._texture, MEDIA .. "Shadow")
@@ -60,7 +60,7 @@ return {
         H:click(H.env.FarolHubTextSmaller); H:click(H.env.FarolHubTextSmaller); T.eq(H.env.FarolDB.hubScale, 0.9)
         -- Desliga: tudo como antes
         H:click(H.env.FarolHubHeadLook)
-        T.eq(H.env.FarolDB.hubNew, false); T.has(H:lastMsg(), "desligado")
+        T.eq(H.env.FarolDB.hubNew, false); T.has(H:lastMsg(), "Central clássica")
         T.eq(hub._bgAlpha, 1); T.ok(hub.backing:IsShown())
         T.eq(H.env.FarolHubNavhome.icon._texture, "Interface\\Icons\\INV_Misc_Map_01")
         T.ok(not hub.farolLook.fill.parts[1]:IsShown(), "rounded art hidden")
@@ -136,7 +136,7 @@ return {
         T.eq(H.env.FarolDB.hubNew, true); T.eq(H.env.FarolDB.hub, true, "turns the hub on too"); T.ok(H.env.FarolHub:IsShown())
         H:slash("central visual off"); T.eq(H.env.FarolDB.hubNew, false)
         H:slash("central visual"); T.eq(H.env.FarolDB.hubNew, true, "alone: switches")
-        H:slash("central visual talvez"); T.has(H:lastMsg(), "usage: /farol central visual on | off"); T.eq(H.env.FarolDB.hubNew, true)
+        H:slash("central visual talvez"); T.has(H:lastMsg(), "usage: /farol hub visual on | off"); T.eq(H.env.FarolDB.hubNew, true)
     end },
 
     { "3.54 new install starts in the new look (owner-approved); whoever updates keeps the usual one", function(T, Mock)
@@ -330,5 +330,24 @@ return {
         local Kit = H.ns.Hub.Kit
         local w, h = Kit.Area(L, 770, 480); T.eq(w, 770); T.eq(h, 480)
     end },
+    { "3.56.1 the three interfaces have one name each: separate windows, classic hub, modern hub (PT/EN)", function(T, Mock)
+        local H = Login(Mock, {})
+        local OLD = { "estilo detalhado", "estilo simples", "visual novo", "visual de sempre", "janelas simples",
+            "detailed style", "simple style", "new look", "usual look", "simple windows", "new hub look" }
+        for _, lang in ipairs({ "pt", "en" }) do
+            for k, v in pairs(H.ns.STRINGS[lang]) do
+                if type(v) == "string" then
+                    local low = v:lower()
+                    for _, old in ipairs(OLD) do T.ok(not low:find(old, 1, true), lang .. " " .. k .. " still says '" .. old .. "'") end
+                end
+            end
+        end
+        local pt, en = H.ns.STRINGS.pt, H.ns.STRINGS.en
+        T.eq(pt.hub_look, "Central moderna"); T.eq(en.hub_look, "Modern hub")
+        T.has(pt.hub_look_tip, "Central clássica"); T.has(en.hub_look_tip, "classic hub")
+        T.has(pt.opt_hub, "janelas soltas"); T.has(en.opt_hub, "separate windows")
+        T.has(pt.hub_off, "janelas soltas"); T.has(en.hub_off, "separate windows")
+        -- em inglês, o comando é /farol hub (não "central")
+        T.has(en.hub_look_on, "/farol hub visual off"); T.has(en.hub_look_usage, "/farol hub visual")
+    end },
 }
-

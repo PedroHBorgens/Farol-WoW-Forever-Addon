@@ -506,7 +506,7 @@ kpick = ('<div class="tip" style="width:420px;font-size:13.5px;line-height:1.5">
 page("farol-19-kept-items", f'{kwin}<div style="display:flex;flex-direction:column;gap:16px;align-items:flex-start">{kpick}{kchat}{ktip}</div>',
      "Kept items: save materials for later, get reminded", "Itens guardados: materiais para depois, com lembrete no comerciante e na hora certa",
      KCSS + CHAT_CSS)
-# 20. Farol hub (detailed style)
+# 20. Farol hub
 HCSS = """.hub{position:relative;width:1060px;height:540px;background:linear-gradient(#17140f,#0d0c0a);border:3px solid #7a5f2a;border-radius:10px;box-shadow:0 0 0 2px #000,0 14px 40px #000;display:grid;grid-template-columns:190px 1fr;grid-template-rows:46px 1fr 30px;font:13px/1.35 'DejaVu Sans',sans-serif;color:#e8e2d0;transform:scale(.88);margin-top:46px}
 .htop{grid-column:1/3;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:8px 8px 0 0;position:relative}
 .hban{font:bold 20px 'DejaVu Serif',serif;color:#ffd75a;padding:2px 34px;border:1px solid #7a5f2a;border-radius:4px;background:#1b150b}
@@ -857,7 +857,7 @@ G51CSS = """.gl{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:
 def ck51(on, t): return f'<div class="ck3{"" if on else " off"}"><span class="box">{"✓" if on else ""}</span><span>{t}</span></div>'
 def card51(t, sub, body, cls=""): return f'<div class="hpan {cls}" style="margin:0 0 6px"><h4>{t}<small>{sub}</small></h4>{body}</div>'
 def gl51(btn, d, kind="k6n"): return f'<div class="gl"><span class="{kind}">{btn}</span><span class="d">{d}</span></div>'
-_g51l = (card51("Farol hub", "this look", ck51(1, "Detailed style (Farol hub)") + ck51(1, "Hub search"))
+_g51l = (card51("Farol hub", "this look", ck51(1, "Hub (off: separate windows)") + ck51(1, "Hub search"))
   + card51("Chat messages", "", '<div class="gl">Farol messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span></div>' + ck51(1, "Session summary at login") + ck51(0, "Where XP and gold come from")
       + gl51("Summary now", "gold, XP and loot of this session, in the chat"))
   + card51("Minimap and accessibility", "", ck51(1, "Show minimap button") + ck51(0, "Lock the minimap button") + ck51(0, "Colorblind colors (blue · yellow · orange)")))
@@ -918,7 +918,7 @@ pop_alarm = ('<div class="pop glow" style="width:400px">' + ptop("Alarm", ' <spa
     + '<div class="bt" style="margin-top:10px"><span class="b2">Snooze (5 min)</span><span class="b2">Stop</span></div></div></div></div>')
 page("farol-26-hub-popups", '<div style="display:flex;gap:26px;align-items:flex-start;margin-top:70px">'
      f'<div style="display:flex;flex-direction:column;gap:22px">{pop_one}{pop_alarm}</div>{pop_many}</div>',
-     "Warnings and alarms in the Farol look", "Avisos e alarmes no visual do Farol (estilo detalhado)", POPCSS)
+     "Warnings and alarms in the Farol look", "Avisos e alarmes no visual do Farol (na Central)", POPCSS)
 # 27. Combat log (3.35)
 CBCSS = """.fc{border:1px solid #5a4520;border-radius:5px;background:#16120b;padding:4px 8px;margin-bottom:5px;font-size:12px}
 .fc.on{border-color:#ffd100;background:linear-gradient(#2c2210,#16120b)}.fc b{color:#fff}.fr{display:flex;justify-content:space-between;font-size:12px;margin:2px 0}
@@ -1285,6 +1285,6 @@ navs = _navs
 page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",
      "Recolha o menu: mais espaço para o que importa (só os ícones)", HCSS + TCSS + RPCSS + RCCSS + COLCSS)
 import sys; sys.path.insert(0, OUT)
-import make_newlook; make_newlook.build(page, logo) # 37 (3.53): visual novo
-import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): visual novo em todas as telas
+import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
+import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas
 print("pages ok")

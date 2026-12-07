@@ -75,7 +75,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
 | `/farol diag`       | Shows in your own chat how the game answered (character, realm, gold, last logout, events); read-only |
-| `/farol hub`        | Farol hub (detailed style): every window in one panel with a side bar; `off` = simple style; `start` = Getting started; `size 70-130` = hub size; `visual on/off` = new look |
+| `/farol hub`        | Farol hub: every window in one panel with a side bar; `off` = separate windows; `start` = Getting started; `size 70-130` = hub size; `visual on/off` = modern / classic hub |
 | `/farol keep`       | Items kept for later: reason, when they become useful, reminders (`[item]: reason`, `list`, `remove N`, `undo`) |
 | `/farol notes`      | Account notepad: up to 10 notes with a done checkbox (`new Title`, `list`, `undo`) |
 | `/farol task`       | Daily and weekly task list (resets on its own; `/farol task add Name`) |
@@ -528,7 +528,7 @@ difference), and shows the results in cards — a click takes you there:
   `/farol` commands, to type in chat).
 
 Up to 5 lines per card ("and N more"). Esc clears the box. `/farol search wool` opens the hub with the result; with the
-simple style it answers in chat. The search lives only in memory: nothing is saved, nothing is sent and there are no
+separate windows it answers in chat. The search lives only in memory: nothing is saved, nothing is sent and there are no
 requests to the server.
 
 ## Daily and weekly tasks
@@ -562,12 +562,18 @@ with `/farol notes` or **Notes...** in Menu > Tools.
 - Commands: `/farol notes new Title`, `/farol notes list`, `/farol notes undo`, `/farol notes button on|off`.
 - The notes stay on your computer; nothing is sent. Saved text is checked on load (size limits, no chat codes).
 
-## Farol hub (detailed style)
+## Farol hub
 
-Since 3.27 Farol has two styles. **Simple** works as always: each window opens on its own. **Detailed** puts
-everything in one panel, the **Farol hub**. Since 3.28 a **new install** starts in the detailed style; if you already
-used Farol, nothing changes until you choose. Turn it on with `/farol hub` (or Menu > General > "Detailed style (Farol
-hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it asks for a second click, 3.44).
+Farol has three interfaces (names since 3.56.1):
+
+| Name | What it is | How to choose |
+|---|---|---|
+| **Separate windows** | each window opens on its own, as always | `/farol hub off`, or uncheck Settings › General › "Hub (off: separate windows)" |
+| **Classic hub** | everything in one panel with a fixed frame; the ◢ grip zooms | the "Modern hub" switch in the Home header off, or `/farol hub visual off` |
+| **Modern hub** | rounded cards; the ◢ grip gives more space and the screens rearrange | the "Modern hub" switch on, or `/farol hub visual on` |
+
+A **new install** starts in the modern hub. If you already used Farol, nothing changes until you choose. Inside the
+hub, going back to separate windows asks for a second click (3.44).
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
 - A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
@@ -602,7 +608,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
 - **Tasks, Notes and Kept items** (3.29) in cards: tasks in two columns (daily and weekly, each with "N of M", a
   progress bar and the time to reset); notes with the list on the left and the editor on the right ("edited ...");
   kept items as cards with the item's icon, the count (bank included), the reason and when you can use it. The
-  simple style keeps the usual windows.
+  separate windows keep the usual windows.
 - **Goals, Completed quests and Dungeons** (3.30) in cards: gold and level side by side ("You have", "Left", the
   time at this pace and a progress bar) and the farm goals as cards (icon, bar, gain this session, estimate);
   completed quests with a summary (recorded, today, total in the game) and the list with the Wowhead link;
@@ -614,7 +620,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   ("3 of 8" on), Warnings in cards per group with the numbers on each line, one card per tool, and General in cards
   (Language, Profiles, Chat, Bar and clock, Minimap and accessibility; "Restore and delete" apart, in red). Same options
   as the usual menu, kept in sync; outside the hub the menu stays as always.
-- **Warning and alarm popups** (3.33) in the hub look when the detailed style is on: the Farol frame, a colored
+- **Warning and alarm popups** (3.33) in the hub look when the hub is on: the Farol frame, a colored
   stripe for the level (alert, attention, information), an icon for the kind of warning and the text as title + detail;
   the alarm shows the time in big numbers, the name and Local/Server, with a brighter border while it rings.
 - **Hub size** (3.31): drag the ◢ grip in the bottom-right corner to make the whole hub bigger or smaller (70% to
@@ -624,7 +630,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   on **Home** (3.34.1).
 - The other sections are the usual windows, placed inside the hub; dragging them moves the hub. With the detailed
   style on, opening any Farol window (by command, the menu or the minimap button) opens it inside the hub.
-- **Clean top (3.44):** only the search, the title and the close button. Language and the detailed/simple style are in
+- **Clean top (3.44):** only the search, the title and the close button. Language and the choice between hub and separate windows are in
   **Settings › General**; **Summary now** is in the Shortcuts card there; the bottom line shows the version.
 - **Collapse the menu (3.44):** the arrow button under the side bar leaves only the icons (hover one to see its name)
   and the hub gets narrower; the data keeps its size. Want the data bigger? Collapse and drag the ◢ grip: same space,
@@ -637,7 +643,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
 - **Clearer buttons (3.46):** inside the hub, turning a feature on or off is a **switch** (gold with the knob on the
   right = on; dark = off) in Getting started and in the sections that record (recipes, mail, reputations, timeline,
   combat); other buttons are bronze, the main one with a gold border, and only **deleting** is red with ⚠. Checkboxes
-  in Settings stay as they were; the simple style keeps the game's buttons.
+  in Settings stay as they were; separate windows keep the game's buttons.
 - **Section header (3.47):** every hub section starts with the same strip: icon, name and one line of state
   ("64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2"...). In sections that record (recipes, mail,
   reputations, timeline, combat, completed quests) the **Recording** switch and the red clear button are always on its
@@ -646,7 +652,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   in the hub's bronze buttons (the open one in gold), "Which bar are you editing?" (a bar that is off shows dimmed;
   hover it to see why), a **Quick start** card where each pack says what it turns on, "3 of 3 on" on every card, a
   single hint at the bottom with "13 of 31 items on the bar", and "⚙ set up" written next to items that have settings.
-  Only "Forget characters" stays red. The checkboxes and the simple style stay as they were.
+  Only "Forget characters" stays red. The checkboxes and separate windows stay as they were.
 - **Friendlier Warnings tab (3.49):** in the hub, "Recommended only" and "Turn all off" say what they do before you
   click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
   each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the
@@ -659,7 +665,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   Bar and clock, Language, Profile, Minimap and accessibility, Restore and delete). Profile is two buttons —
   "Account | This character" — with a line saying what it means; Language says what "Auto" picked; each Restore
   button says what it does, and the footer explains the option under the mouse.
-- **New look (3.53–3.56):** switch "New look" in the Home header, or `/farol hub visual on|off`. On by default
+- **Modern hub (3.53–3.56; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
   only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
   soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded
   panels, Farol's own buttons (main action in gold, delete in red), check boxes drawn as switches and dark rounded text
@@ -667,7 +673,7 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   columns and, since 3.56, the other screens use the space without zooming: lists (Loot, Where is the item, Quests,
   Dungeons, Combat, Mail, Recipes, Warnings) show more rows, cards (Professions, Characters, Tasks, Goals, Kept items)
   widen or go into more columns and the note box widens — the text keeps the size you chose with the − / + buttons. Collapsing the
-  sidebar keeps the window size and widens the cards. Turning it off brings everything back.
+  sidebar keeps the window size and widens the cards. Turning it off goes back to the classic hub.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

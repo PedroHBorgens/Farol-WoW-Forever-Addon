@@ -92,10 +92,10 @@ return {
         H:click(H.env.FarolHubNavsettings); local dset = H.env.FarolOptions.detailControls; H:click(dset.tabs.general)
         H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true, "1st click only asks"); T.ok(hub:IsShown())
         T.eq(dset.hub._checked, true); T.has(H:text(dset.hub.label), "Clique de novo")
-        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, false); T.ok(not hub:IsShown()); T.has(H:lastMsg(), "estilo simples")
+        H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, false); T.ok(not hub:IsShown()); T.has(H:lastMsg(), "janelas soltas")
         H:slash("notas"); T.eq(H.env.FarolNotes:GetParent(), H.env.UIParent, "simple again: not docked"); H:slash("notas")
         H:slash("menu"); local set = H.env.FarolOptions.controls; H:click(set.tabs.general)
-        T.eq(H:text(set.hub.label), "Estilo detalhado (Central do Farol)"); T.eq(set.hub._checked, false)
+        T.eq(H:text(set.hub.label), "Central (desligado: janelas soltas)"); T.eq(set.hub._checked, false)
         H:check(set.hub, true); T.eq(H.env.FarolDB.hub, true)
         T.eq(H.env.FarolOptions:GetParent(), H.env.FarolHubContent, "the open menu moves into the hub")
         H.env.FarolHub:Hide()
@@ -456,7 +456,7 @@ return {
         T.eq(E.env.FarolDB.lang, "pt"); T.eq(E:text(E.env.FarolHubNavhome.text), "Início", "hub follows the language")
         T.eq(E:text(dset.summaryNow), "Resumo agora"); E:click(dset.summaryNow)
         T.has(chat(E), "resumo da sessão")
-        T.has(E:text(dset.hub.label), "Estilo detalhado")
+        T.has(E:text(dset.hub.label), "janelas soltas")
     end },
 
     { "3.44: sidebar collapses to icons, remembers the choice, the hub gets narrower and the data area keeps its size", function(T, Mock)
@@ -493,7 +493,7 @@ return {
         H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true)
         H.now = H.now + 6 -- passou do prazo: volta a perguntar
         H.ns.RefreshOptions()
-        T.eq(H:text(dset.hub.label), "Estilo detalhado (Central do Farol)", "ask expired")
+        T.eq(H:text(dset.hub.label), "Central (desligado: janelas soltas)", "ask expired")
         H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, true, "asks again after 5 s")
         H:check(dset.hub, false); T.eq(H.env.FarolDB.hub, false)
         H:slash("menu"); local set = H.env.FarolOptions.controls; H:click(set.tabs.general)

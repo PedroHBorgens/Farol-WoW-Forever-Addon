@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.56.1 — One name for each interface
+- The three interfaces now have one name each, the same in the game, the help and the READMEs:
+  **separate windows** (each window opens on its own; was "simple style"), **classic hub** (fixed frame; was
+  "detailed style" + "usual look") and **modern hub** (rounded cards that rearrange; was "new look").
+- The switch in the Home header now reads "Modern hub" / "Central moderna"; the box in Settings › General reads
+  "Hub (off: separate windows)" / "Central (desligado: janelas soltas)".
+- Fix: in English, the messages of the switch said `/farol central visual`; they now say `/farol hub visual` (both work).
+- Only texts change: nothing is turned on and the saved settings stay the same.
+
 ## 3.56.0 — Bigger hub, more on screen (new look)
 - In the new look, the hub screens no longer zoom when you make the window bigger with the ◢ grip: the text keeps the
   size chosen with "Text N%" and the extra space shows more. Lists (Loot, Where is the item, Completed quests,

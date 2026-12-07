@@ -33,6 +33,22 @@ personalizável, alarmes, janela de saques e avisos. Publicado no CurseForge: <h
   sem precisar do visual novo, e as janelas dele continuam no `test_textfit`.
 - As regras do projeto continuam valendo igual (função nova desligada, PT/EN, nada enviado, texto nunca cortado).
 
+## Nomes das 3 interfaces (decisão do dono, 3.56.1)
+
+Use sempre estes nomes em textos do jogo, READMEs, CurseForge, changelog e aqui (o `test_newlook` falha se um texto
+do jogo voltar a dizer "estilo simples/detalhado", "visual novo/de sempre", "simple/detailed style", "new/usual look"):
+
+| Nome (PT / EN) | O que é | No código |
+|---|---|---|
+| **Janelas soltas** / **Separate windows** | cada janela abre sozinha | `db.hub = false` |
+| **Central clássica** / **Classic hub** | Central com moldura fixa, a alça ◢ dá zoom | `db.hub = true`, `db.hubNew = false` |
+| **Central moderna** / **Modern hub** | cartões arredondados, a alça ◢ dá espaço e as telas se reorganizam | `db.hub = true`, `db.hubNew = true` |
+
+"Central" sozinha = qualquer uma das duas (a moderna é o padrão de instalação nova). As chaves salvas não mudam. Na
+documentação técnica escreva "Central clássica" por extenso ("estilo clássico" aqui são as regras do jogo). Seções
+antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo detalhado" (= Central) e "visual novo"
+(= Central moderna).
+
 ## WoW Forever: fatos técnicos que custaram descobrir
 
 - Cliente **1.60.1**, **Interface 16001**, família *Mainline* (API moderna, a mesma do Midnight).

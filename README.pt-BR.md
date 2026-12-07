@@ -75,7 +75,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
 | `/farol diagnostico` | Mostra no seu próprio chat como o jogo respondeu (personagem, reino, ouro, último logout, eventos); só leitura |
-| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = visual novo |
+| `/farol central`    | Central do Farol: todas as janelas num painel com barra lateral; `off` = janelas soltas; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = Central moderna / clássica |
 | `/farol guardar`    | Itens guardados para depois: motivo, quando ficam úteis, lembretes (`[item]: motivo`, `lista`, `tirar N`, `desfazer`) |
 | `/farol notas`      | Bloco de notas da conta: até 10 anotações com caixinha de concluída (`nova Título`, `lista`, `desfazer`) |
 | `/farol tarefa`     | Lista de tarefas diárias e semanais (zera sozinha; `/farol tarefa add Nome`) |
@@ -570,13 +570,18 @@ digitar. Abra com `/farol notas` ou **Anotações...** em Menu > Ferramentas.
 - As anotações ficam só no seu computador; nada é enviado. O texto salvo é conferido ao carregar (tamanhos máximos,
   sem códigos do chat).
 
-## Central do Farol (estilo detalhado)
+## Central do Farol
 
-Desde a 3.27 o Farol tem dois estilos. O **simples** funciona como sempre: cada janela abre sozinha. O **detalhado**
-junta tudo num painel só, a **Central do Farol**. Desde a 3.28 uma **instalação nova** já começa no estilo detalhado;
-quem já usava o Farol continua como estava até escolher. Ligue com `/farol central` (ou Menu > Geral > "Estilo
-detalhado (Central do Farol)"); `/farol central off` ou desmarcar essa caixinha volta (dentro da Central ela pede um 2º
-clique, 3.44).
+O Farol tem três interfaces (nomes desde a 3.56.1):
+
+| Nome | O que é | Como escolher |
+|---|---|---|
+| **Janelas soltas** | cada janela abre sozinha, como sempre | `/farol central off`, ou desmarcar Configurações › Geral › "Central (desligado: janelas soltas)" |
+| **Central clássica** | tudo num painel com moldura fixa; a alça ◢ dá zoom | interruptor "Central moderna" do cabeçalho da Início desligado, ou `/farol central visual off` |
+| **Central moderna** | cartões arredondados; a alça ◢ dá mais espaço e as telas se reorganizam | interruptor "Central moderna" ligado, ou `/farol central visual on` |
+
+Uma **instalação nova** começa na Central moderna. Quem já usava o Farol continua como estava até escolher. Dentro da
+Central, voltar às janelas soltas pede um 2º clique (3.44).
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
 - Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
@@ -613,7 +618,7 @@ clique, 3.44).
 - **Tarefas, Anotações e Guardados** (3.29) em cartões: tarefas em duas colunas (diárias e semanais, cada uma com
   "N de M", barra de progresso e o tempo até o reset); anotações com a lista à esquerda e o editor à direita
   ("editada ..."); guardados em cartões com o ícone do item, a quantidade (com o banco), o motivo e quando dá para
-  usar. O estilo simples continua com as janelas de sempre.
+  usar. As janelas soltas continuam como sempre.
 - **Metas, Missões concluídas e Masmorras** (3.30) em cartões: ouro e nível lado a lado ("Você tem", "Falta", o
   tempo no ritmo atual e uma barra) e as metas de farm em cartões (ícone, barra, ganho da sessão, estimativa); missões
   concluídas com um resumo (registradas, hoje, total no jogo) e a lista com o link do Wowhead; masmorras com a corrida
@@ -625,7 +630,7 @@ clique, 3.44).
   por grupo de itens ("3 de 8" ligados), Avisos em cartões por grupo com os números na própria linha, um cartão por
   ferramenta e Geral em cartões (Idioma, Perfis, Chat, Barra e relógio, Minimapa e acessibilidade; "Restaurar e
   apagar" à parte, em vermelho). As mesmas opções do menu de sempre, sincronizadas; fora da Central o menu fica igual.
-- **Janelinhas de aviso e de alarme** (3.33) no visual da Central quando o estilo detalhado está ligado: moldura do
+- **Janelinhas de aviso e de alarme** (3.33) no visual da Central quando a Central está ligada: moldura do
   Farol, faixa colorida do nível (alerta, atenção, informação), ícone do tipo de aviso e o texto em título + detalhe; o
   alarme mostra a hora em destaque, o nome e Local/Servidor, com a borda mais clara enquanto toca.
 - **Tamanho da Central** (3.31): arraste a alça ◢ no canto inferior direito para aumentar ou diminuir a Central
@@ -636,7 +641,7 @@ clique, 3.44).
   Central começa pela **Início** (3.34.1).
 - As outras seções são as janelas de sempre, encaixadas na Central; arrastá-las move a Central. Com o estilo
   detalhado ligado, qualquer janela do Farol (por comando, pelo menu ou pelo botão do minimapa) abre dentro dela.
-- **Topo limpo (3.44):** só a busca, o título e o fechar. Idioma e estilo detalhado/simples ficam em **Configurações ›
+- **Topo limpo (3.44):** só a busca, o título e o fechar. Idioma e a escolha entre Central e janelas soltas ficam em **Configurações ›
   Geral**; o **Resumo agora** fica no cartão Atalhos de lá; a linha de baixo mostra a versão.
 - **Recolher o menu (3.44):** o botão de seta embaixo da barra lateral deixa só os ícones (passe o mouse para ver o
   nome) e a Central fica mais estreita; os dados continuam do mesmo tamanho. Quer os dados maiores? Recolha e arraste a
@@ -649,7 +654,7 @@ clique, 3.44).
 - **Botões mais claros (3.46):** dentro da Central, ligar ou desligar uma função é um **interruptor** (dourado com a
   bolinha à direita = ligado; escuro = desligado) nos Primeiros passos e nas seções com registro (receitas, correio,
   reputações, linha do tempo, combate); os outros botões são bronze, o principal com borda dourada, e só **apagar** é
-  vermelho com ⚠. As caixinhas das Configurações ficam como estavam; o estilo simples continua com os botões do jogo.
+  vermelho com ⚠. As caixinhas das Configurações ficam como estavam; as janelas soltas continuam com os botões do jogo.
 - **Cabeçalho das seções (3.47):** toda seção da Central começa com a mesma faixa: ícone, nome e uma linha de estado
   ("64 receitas · 5 personagens anotados", "diárias 2 de 3 · semanais 0 de 2"...). Nas seções com registro (receitas,
   correio, reputações, linha do tempo, combate, missões concluídas) o interruptor **Registro** e o botão vermelho de
@@ -659,7 +664,7 @@ clique, 3.44).
   Avisos, Ferramentas, Geral) nos botões bronze da Central (a aberta em dourado), "Qual barra você está editando?" (barra
   desligada aparece apagada; passe o mouse para ver por quê), o cartão **Começo rápido**, em que cada pacote diz o que
   liga, "3 de 3 ligados" em cada cartão, uma dica só no rodapé com "13 de 31 itens na barra" e "⚙ configurar" escrito
-  ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e o estilo simples
+  ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e as janelas soltas
   continuam como estavam.
 - **Aba Avisos mais amigável (3.49):** na Central, "Só os recomendados" e "Desligar todos" dizem o que fazem antes do
   clique, cada cartão mostra "3 de 5 ligados", os limites de munição e reagentes se leem como frase ("avisar com menos
@@ -674,9 +679,9 @@ clique, 3.44).
   "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
   botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
   cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
-- **Visual novo (3.53–3.56):** interruptor "Visual novo" no cabeçalho da Início, ou
-  `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua no de sempre até
-  ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais
+- **Central moderna (3.53–3.56; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
+  `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua na Central clássica
+  até ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais
   finas. Desde a 3.54 **todas as telas da Central** usam o visual: quadros arredondados, botões próprios (a ação
   principal em dourado, apagar em vermelho), caixinhas desenhadas como interruptores e caixas de texto escuras e
   arredondadas, com borda dourada enquanto você digita. A alça ◢ muda o tamanho da janela de verdade: a Início se arruma
@@ -684,7 +689,7 @@ clique, 3.44).
   Missões, Masmorras, Combates, Correio, Receitas, Avisos) mostram mais linhas, cartões (Profissões, Personagens,
   Tarefas, Metas, Guardados) alargam ou vão para mais colunas e a caixa das anotações alarga — a letra fica no tamanho
   escolhido nos botões − / +. Recolher a
-  lateral mantém o tamanho da janela e alarga os cartões. Desligar volta tudo ao que era.
+  lateral mantém o tamanho da janela e alarga os cartões. Desligar volta à Central clássica.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

@@ -97,5 +97,5 @@ def build(page, logo):
     stage = (f'<div style="display:flex;gap:30px;align-items:flex-start;margin-top:30px">'
              f'<div><div class="nlb">Tasks · Tarefas<small>switches, rounded boxes, gold main button</small></div>{tasks}</div>'
              f'<div><div class="nlb">Where is the item · Onde está o item<small>gold border while you type</small></div>{where}</div></div>')
-    page("farol-38-hub-new-look-screens", stage, "The new look on every hub screen",
-         "O visual novo em todas as telas da Central", NL.CSS + NL.LBL + CSS)
+    page("farol-38-hub-new-look-screens", stage, "The modern hub on every screen",
+         "A Central moderna em todas as telas", NL.CSS + NL.LBL + CSS)

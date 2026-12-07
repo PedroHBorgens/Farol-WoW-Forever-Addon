@@ -44,11 +44,11 @@ return {
 
     { "no junk: 'Junk 0' in English; items still loading are counted when they arrive", function(T, Mock)
         local H = setup(Mock, { locale = "enUS" })
-        H.bagItems = { [0] = { [1] = { 9010, 5 } } }; H:update(1)
+        H.bagItems = { [0] = { [1] = { 9010, 5 } } }; H:event("BAG_UPDATE", 0); H:update(1)
         T.has(H:bar(), "Junk 0")
         T.has(tip(H), "Junk in bags (vendor value) = 0")
         H.bagItems = { [0] = { [1] = { 9001, 8 }, [2] = { 9003, 1 } } }
-        H.itemsLoading = { [9003] = true }; H:update(1)
+        H.itemsLoading = { [9003] = true }; H:event("BAG_UPDATE", 0); H:update(1)
         T.has(H:bar(), "Junk 64s 0c (1)", "the sword is not loaded yet")
         T.has(tip(H), "loading information for 1 item...")
         H.itemsLoading = nil; H:update(1)
@@ -82,14 +82,14 @@ return {
         local H = setup(Mock)
         H.items[9001] = { "Couro Rasgado", 0, 0 / 0 }; H.items[9002] = { "Garra", 0, math.huge }
         H.items[9003] = { "Espada|Hitem:1|h", 0, -5 }
-        H:update(1); T.has(H:bar(), "Lixo 0", "invalid prices are ignored")
+        H:event("BAG_UPDATE", 0); H:update(1); T.has(H:bar(), "Lixo 0", "invalid prices are ignored")
         H.items[9001] = { "Couro Rasgado", 0, 800 }
         H.bagItems = { [0] = { [1] = { 9001, 0 / 0 }, [2] = { 9001, -3 }, [3] = { 9001, 1e9 } } }
-        H:update(1); T.has(H:bar(), "Lixo 24s 0c (3)", "odd stack sizes count as 1")
+        H:event("BAG_UPDATE", 0); H:update(1); T.has(H:bar(), "Lixo 24s 0c (3)", "odd stack sizes count as 1")
         H.env.C_Container.GetContainerItemInfo = function() error("blocked by the game") end
-        H:update(1); T.has(H:bar(), "Lixo 0"); tip(H)
+        H:event("BAG_UPDATE", 0); H:update(1); T.has(H:bar(), "Lixo 0"); tip(H)
         H.env.C_Container = nil; H.env.GetContainerNumSlots = nil
-        H:update(1); T.has(H:bar(), "Lixo --", "no bag API at all")
+        H:event("BAG_UPDATE", 0); H:update(1); T.has(H:bar(), "Lixo --", "no bag API at all")
     end },
 
     { "a strange bag count from the game never causes an endless loop", function(T, Mock)

@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.59.0 — Even lighter
+- Less work every second, nothing visible changes:
+  - the bar updates once a second (was twice) and only redraws the items whose text changed; the grid is rebuilt only
+    when items, columns or widths change;
+  - junk in bags is read again only when your bags change, an item finishes loading, the kept list changes or every
+    30 s (was every half second);
+  - modern hub: switches, buttons and text boxes are styled once (new rows still get the look within a second), and
+    the sidebar and Home cards only redraw when what they show changes.
+- In tests, the modern hub on Settings now creates ~1.6 MB of temporary memory per minute instead of ~8.4 MB, and a
+  new test fails if that goes back up. No new option; nothing is turned on.
+
 ## 3.58.0 — What do I need to craft
 - Recipes: click a recipe to see its **materials**, how many you need and how many you have on **all your
   characters** (bags, bank and mail, from Where is the item), and how many times you can make it.

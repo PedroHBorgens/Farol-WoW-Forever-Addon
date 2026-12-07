@@ -286,6 +286,13 @@ function Keep.Has(id)
     return IndexOf(id) ~= nil
 end
 
+-- 3.59: "assinatura" da lista (os números dos itens), para o lixo das bolsas saber quando reler.
+function Keep.Signature()
+    local ids = {}
+    for i, entry in ipairs(List()) do ids[i] = tostring(entry.id) end
+    return table.concat(ids, ",")
+end
+
 function Keep.Entry(id)
     local i = IndexOf(tonumber(id) or -1)
     return i and List()[i] or nil

@@ -67,6 +67,11 @@ function Frame:GetChildren()
     for kid in pairs(self._kids or {}) do if kid._parent == self then list[#list + 1] = kid end end
     return (table.unpack or unpack)(list)
 end
+function Frame:GetNumChildren()
+    local n = 0
+    for kid in pairs(self._kids or {}) do if kid._parent == self then n = n + 1 end end
+    return n
+end
 function Frame:SetAlpha(a) self._alpha = a end
 
 function Frame:SetSize(w, h) self._w, self._h = w, h end

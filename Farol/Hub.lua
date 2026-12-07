@@ -682,9 +682,24 @@ local function HomeCard(page, x, y, w, h, titleKey, section)
 end
 
 -- entries: { "rótulo", "valor" } = linha; { bar = 0..1, color = código da paleta ou {r, g, b} } = barra fina.
+-- 3.59: assinatura do que o cartão mostra; igual à da última vez = nada a redesenhar (a Início atualiza 1x/s).
+local function HomeSig(card, w, entries, sub)
+    local parts = { tostring(w), tostring(card.farolPad), tostring(card.farolTop), tostring(card.farolNew),
+        T(card.titleKey), sub or "", ns.C and ns.C.good or "" }
+    for _, e in ipairs(entries) do
+        local color = type(e.color) == "table" and table.concat(e.color, ",") or tostring(e.color)
+        parts[#parts + 1] = tostring(e[1]) .. "\1" .. tostring(e[2]) .. "\1" .. tostring(e.bar) .. "\1" .. color
+            .. "\1" .. tostring(e.small) .. "\1" .. tostring(e.name)
+    end
+    return table.concat(parts, "\2")
+end
+
 local function SetHome(card, entries, sub)
     local Kit = Hub.Kit
     local w = card.farolW or card:GetWidth()
+    local sig = HomeSig(card, w, entries, sub)
+    if card.farolHomeSig == sig then return end
+    card.farolHomeSig = sig
     card.title:SetText(T(card.titleKey))
     card.sub:SetText(sub or "")
     FitPair(card.title, card.sub, w - (card.farolPad or 0))
@@ -1543,7 +1558,8 @@ local function PaintCheck(cb)
     t.farolShowsOn = on
     -- desativada (opção que depende de outra): apagada, como a caixinha do jogo
     local ok, enabled = pcall(cb.IsEnabled, cb)
-    local a = (ok and enabled == false) and 0.4 or 1
+    t.farolEnabled = not (ok and enabled == false)
+    local a = t.farolEnabled and 1 or 0.4
     for _, part in ipairs({ t.edge, t.fill, t.knob }) do if part.SetAlpha then part:SetAlpha(a) end end
 end
 Kit.PaintCheck = PaintCheck
@@ -1608,10 +1624,15 @@ end
 -- Passa pelos quadros de uma tela (janela encaixada ou página) e veste botões, caixinhas e caixas de texto do jogo.
 -- on = false tira só o que esta função vestiu (os botões que o próprio módulo veste continuam com ele).
 local function IsGameButton(b) return type(b.Left) == "table" and type(b.Middle) == "table" and type(b.Right) == "table" end
-function Kit.SkinTree(root, on, depth)
+function Kit.SkinTree(root, on, depth, maxDepth)
     if not (root and root.GetChildren) then return end
     depth = depth or 0
-    if depth > 6 then return end
+    if depth > (maxDepth or 6) then return end
+    -- 3.59: sem filhos = nada a percorrer (a maioria dos quadros); evita criar uma tabela por quadro a cada segundo
+    if root.GetNumChildren then
+        local okN, count = pcall(root.GetNumChildren, root)
+        if okN and count == 0 then return end
+    end
     local kids = { pcall(root.GetChildren, root) }
     if kids[1] ~= true then return end -- erro do jogo ao ler: deixa como está
     for i = 2, #kids do
@@ -1619,15 +1640,22 @@ function Kit.SkinTree(root, on, depth)
         if type(kid) == "table" then
             local ok, kind = pcall(kid.GetObjectType, kid)
             kind = ok and kind or nil
+            -- 3.59: o que já está vestido não é vestido de novo a cada segundo (só repinta se ficou ativa/desativada)
             if kind == "CheckButton" then
-                if on or kid.farolTog then Kit.CheckLook(kid, on) end
+                local t = kid.farolTog
+                if on and t and kid.farolTogOn then
+                    local okE, enabled = pcall(kid.IsEnabled, kid)
+                    if t.farolEnabled ~= not (okE and enabled == false) then PaintCheck(kid) end
+                elseif on or t then
+                    Kit.CheckLook(kid, on)
+                end
             elseif kind == "EditBox" then
-                if IsGameButton(kid) and (on or kid.farolBox) then Kit.BoxLook(kid, on) end
+                if IsGameButton(kid) and (on or kid.farolBox) and not (on and kid.farolBoxOn) then Kit.BoxLook(kid, on) end
             elseif kind == "Button" and IsGameButton(kid) then
                 if on and not kid.farolSkin then Kit.Skin(kid, "normal"); kid.farolAutoSkin = true
                 elseif not on and kid.farolAutoSkin then kid.farolAutoSkin = nil; Kit.Skin(kid, nil) end
             end
-            Kit.SkinTree(kid, on, depth + 1)
+            Kit.SkinTree(kid, on, depth + 1, maxDepth)
         end
     end
 end
@@ -2532,16 +2560,20 @@ local function CreateHub()
     if frame.SetScale then frame:SetScale(ns.ScreenFit and ns.ScreenFit(frame, Hub.Scale()) or Hub.Scale()) end
 
     -- Atualiza a página Início uma vez por segundo enquanto a Central está aberta.
-    local elapsed = 0
+    local elapsed, skinTick = 0, 0
     frame:SetScript("OnUpdate", function(_, dt)
         elapsed = elapsed + (tonumber(dt) or 0)
         if elapsed < 1 then return end
         elapsed = 0
         if current == "home" then pcall(RefreshHome, frame.pages.home) end
         -- 3.54: linhas e botões criados depois (a lista cresceu) também ganham o visual novo
+        -- 3.59: a cada segundo só os dois primeiros níveis (onde as listas criam linhas novas); tudo a cada 10 s
         if Hub.New() then
-            if docked then pcall(Kit.SkinTree, docked, true) end
-            if frame.pages[current] then pcall(Kit.SkinTree, frame.pages[current], true) end
+            skinTick = (skinTick or 0) + 1
+            local deep = skinTick >= 10
+            if deep then skinTick = 0 end
+            if docked then pcall(Kit.SkinTree, docked, true, nil, not deep and 1 or nil) end
+            if frame.pages[current] then pcall(Kit.SkinTree, frame.pages[current], true, nil, not deep and 1 or nil) end
         end
         pcall(Hub.UpdateNav, frame)
         pcall(Hub.UpdateHead, frame)
@@ -2559,7 +2591,7 @@ function Hub.Refresh()
     hub.title:SetText(T("hub_title"))
     local version = Version()
     hub.version:SetText(version ~= "" and ("· " .. version) or "")
-    Hub.UpdateNav(hub)
+    Hub.UpdateNav(hub, true)
     local name, realm = nil, nil
     if ns.CurrentCharacter then
         local ok, n, r = pcall(ns.CurrentCharacter)
@@ -2671,7 +2703,7 @@ function Hub.ApplySide(frame)
     frame.collapse:ClearAllPoints()
     if col then frame.collapse:SetPoint("BOTTOMLEFT", (side - 24) / 2 + 2, FOOT_H + 10)
     else frame.collapse:SetPoint("BOTTOMLEFT", SIDE_W - 42, FOOT_H + 10) end
-    Hub.UpdateNav(frame)
+    Hub.UpdateNav(frame, true)
     local arrow = col and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
     frame.collapse:SetNormalTexture(arrow .. "Up")
     frame.collapse:SetPushedTexture(arrow .. "Down")
@@ -2863,10 +2895,16 @@ end
 
 -- Estado de cada botão da lateral (3.45): aberta (dourada), desligada (apagada + "off") ou normal. Roda no Refresh e
 -- uma vez por segundo com a Central aberta (uma função ligada em outro lugar aparece sem precisar reabrir).
-function Hub.UpdateNav(frame)
+function Hub.UpdateNav(frame, force)
     frame = frame or hub
     if not (frame and frame.nav) then return end
     local col = Hub.Collapsed()
+    -- 3.59: só redesenha a lateral quando algo dela mudou (seção aberta, recolhida, visual, idioma ou uma desligada)
+    local sig = { tostring(current), tostring(col), tostring(Hub.New()), tostring(frame.farolLook), T("hub_home") }
+    for _, section in ipairs(SECTIONS) do sig[#sig + 1] = Hub.IsOff(section.key) and "1" or "0" end
+    sig = table.concat(sig, ":")
+    if not force and frame.farolNavSig == sig then return end
+    frame.farolNavSig = sig
     for _, section in ipairs(SECTIONS) do
         local b = frame.nav[section.key]
         local on, off = section.key == current, Hub.IsOff(section.key)

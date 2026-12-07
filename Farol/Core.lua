@@ -15,7 +15,7 @@
 local ADDON_NAME, ns = ... -- ns: tabela compartilhada com Alarm.lua
 local ICON = "|TInterface\\AddOns\\Farol\\Media\\Farol:16:16|t" -- ícone do addon (Media/Farol.tga)
 local PREFIX = "|cff33ccffFarol|r: "
-local UPDATE_INTERVAL = 0.5 -- segundos entre atualizações do painel
+local UPDATE_INTERVAL = 1 -- segundos entre atualizações do painel (3.59: era 0,5)
 
 -- Itens da barra, na ordem em que aparecem.
 local ITEM_ORDER = {
@@ -2389,7 +2389,30 @@ local function GetJunk()
     table.sort(items, function(a, b) return a.value > b.value end)
     return { total = total, slots = slots, pending = pending, items = items }, source
 end
-ns.GetJunk = GetJunk -- usado pelo aviso de bolsas
+-- 3.59 (Farol mais leve 2): o lixo só é relido quando as bolsas mudam (BAG_UPDATE), quando um item termina de carregar,
+-- quando a lista de guardados muda ou a cada 30 s (segurança). Antes eram todas as bolsas a cada meio segundo.
+Profiles.junk = { dirty = true }
+function Profiles.CachedJunk()
+    local c = Profiles.junk
+    local okT, now = pcall(GetTime)
+    now = (okT and type(now) == "number" and now == now) and now or 0
+    local sig = ""
+    if ns.Keep and ns.Keep.Signature then
+        local okS, value = pcall(ns.Keep.Signature)
+        if okS and type(value) == "string" then sig = value end
+    end
+    if c.dirty or c.sig ~= sig or not c.at or now - c.at >= 30 or now < c.at or (c.value and c.value.pending > 0) then
+        c.value, c.source = GetJunk()
+        c.dirty, c.sig, c.at = false, sig, now
+    end
+    return c.value, c.source
+end
+Profiles.junkWatch = CreateFrame("Frame")
+for _, event in ipairs({ "BAG_UPDATE", "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED", "PLAYER_ENTERING_WORLD" }) do
+    pcall(Profiles.junkWatch.RegisterEvent, Profiles.junkWatch, event)
+end
+Profiles.junkWatch:SetScript("OnEvent", function() Profiles.junk.dirty = true end)
+ns.GetJunk = Profiles.CachedJunk -- usado pelo aviso de bolsas
 ns.ReadBagSlot, ns.LastBag = ReadSlot, LastBag -- busca de item pelo nome nas metas de farm (Farm.lua; só lê)
 
 -- Ouro atual. O WoW Forever devolve 0 no momento de sair do jogo (PLAYER_LOGOUT, também no /reload): nessa hora
@@ -3104,7 +3127,7 @@ ITEM_TEXT = {
         return table.concat(parts, " · ")
     end,
     junk = function()
-        local junk = GetJunk()
+        local junk = Profiles.CachedJunk()
         if not junk then return T("label_junk") .. " --" end
         if junk.slots == 0 then return T("label_junk") .. " 0" end
         return T("label_junk") .. " " .. FormatMoneyShort(junk.total) .. " (" .. junk.slots .. ")"
@@ -3377,7 +3400,7 @@ end
 
 -- Desenha a barra atual.
 function Profiles.Layout()
-    local parts, keys = {}, {}
+    local parts, keys, keyList = {}, {}, {}
     for _, key in ipairs(db.order or ITEM_ORDER) do -- ordem escolhida pelo jogador
         if db.items[key] then
             local ok, value = pcall(ITEM_TEXT[key])
@@ -3386,6 +3409,7 @@ function Profiles.Layout()
                 if db.icons then value = IconTag(key) .. value end
                 parts[#parts + 1] = value
                 keys[#parts] = key
+                keyList[#parts] = key
             end
         end
     end
@@ -3394,11 +3418,18 @@ function Profiles.Layout()
         parts = { ns.C.dim .. T("none_shown") .. "|r" }
     end
 
-    -- Largura de cada informação.
+    -- Largura de cada informação. 3.59: só mede o texto que mudou (o resto vem do que a barra já mostrava); a
+    -- aparência (fonte) apaga essa memória.
+    local cache = frame.farolLayout
+    if not cache then cache = { text = {}, width = {} }; frame.farolLayout = cache end
     local widths = {}
     for i, part in ipairs(parts) do
-        measure:SetText(part)
-        widths[i] = measure:GetStringWidth() or 0
+        if cache.text[i] == part and cache.width[i] then
+            widths[i] = cache.width[i]
+        else
+            measure:SetText(part)
+            widths[i] = measure:GetStringWidth() or 0
+        end
     end
 
     -- Quantas colunas cabem: começa com tudo numa linha e reduz até caber na largura escolhida.
@@ -3427,6 +3458,20 @@ function Profiles.Layout()
 
     -- Posiciona cada célula na grade, alinhada à esquerda.
     local lineHeight = LineHeight()
+    -- 3.59: grade igual à da última vez (mesmos itens, colunas e larguras) = só troca o texto das células que mudaram.
+    local geo = n .. ":" .. cols .. ":" .. lineHeight .. ":" .. total .. ":" .. table.concat(colWidths, ",") .. ":"
+        .. table.concat(keyList, ",")
+    if not isSizing and cache.geo == geo then
+        for i = 1, n do
+            if cache.text[i] ~= parts[i] then
+                local cell = Cell(i)
+                cell:SetText(parts[i])
+                if cache.width[i] ~= widths[i] then cell.hover:SetSize(widths[i] + Profiles.GAP_X, lineHeight) end
+                cache.text[i], cache.width[i] = parts[i], widths[i]
+            end
+        end
+        return
+    end
     local colX, x = {}, Profiles.PAD_X
     for col = 1, cols do
         colX[col] = x
@@ -3446,6 +3491,8 @@ function Profiles.Layout()
         if keys[i] then cell.hover:Show() else cell.hover:Hide() end
     end
     for i = n + 1, #cells do cells[i]:Hide(); cells[i].hover:Hide() end
+    for i = 1, math.max(n, #cache.text) do cache.text[i], cache.width[i] = parts[i], widths[i] end
+    cache.geo = not isSizing and geo or nil
 
     layoutRows = math.ceil(n / cols)
     if not isSizing then frame:SetWidth(math.max(60, total)) end -- a barra encolhe até o conteúdo
@@ -3458,6 +3505,7 @@ local function UpdateText() Profiles.Each(Profiles.Layout) end
 
 -- Escala, fundo e borda da barra atual.
 function Profiles.Appearance()
+    frame.farolLayout = nil -- 3.59: fonte/escala mudam as larguras: mede tudo de novo
     frame:SetScale(db.scale)
     if FONT_PATH then
         for _, cell in ipairs(cells) do cell:SetFont(FONT_PATH, db.fontSize, FONT_FLAGS) end
@@ -3606,7 +3654,7 @@ TIP.supply = function()
 end
 
 TIP.junk = function()
-    local junk = Safe(GetJunk)
+    local junk = Safe(Profiles.CachedJunk)
     if not junk then AddPair(T("tt_junk"), "--") return end
     AddPair(T("tt_junk"), junk.slots > 0 and FormatMoneyShort(junk.total) or "0")
     if junk.slots > 0 then

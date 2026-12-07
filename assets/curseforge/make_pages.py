@@ -1285,6 +1285,6 @@ navs = _navs
 page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",
      "Recolha o menu: mais espaço para o que importa (só os ícones)", HCSS + TCSS + RPCSS + RCCSS + COLCSS)
 import sys; sys.path.insert(0, OUT)
-import make_newlook; make_newlook.build(page, logo) # 37 (3.53): visual novo em prévia
+import make_newlook; make_newlook.build(page, logo) # 37 (3.53): visual novo
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): visual novo em todas as telas
 print("pages ok")

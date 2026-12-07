@@ -590,7 +590,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   minimapa só arrastando). O `/farol diagnostico` mostra a memória (`UpdateAddOnMemoryUsage` + `GetAddOnMemoryUsage`/
   `C_AddOns.GetAddOnMemoryUsage`, em `pcall`, validada). Módulo novo com relógio: use `ns.Wake`/`ns.Sleep`
   (`tests/test_light.lua` confere que tudo dorme após o login).
-- **Visual novo em prévia (3.53, aprovado pelo dono):** `db.hubNew` (desligado, regra 8) + `db.hubW`/`hubH` (tamanho da
+- **Visual novo (3.53; "prévia" saiu do nome na 3.55, aprovado pelo dono):** `db.hubNew` (desligado, regra 8) + `db.hubW`/`hubH` (tamanho da
   Central no visual novo; validados 500–2400 × 500–1600). Interruptor só no cabeçalho da Início (`FarolHubHeadLook`,
   rótulo `hub_look`; com ele ligado, `FarolHubTextSmaller`/`FarolHubTextBigger` + "Letra N%" = `db.hubScale`; em janela
   estreita somem o rótulo e depois o "Letra N%", que continuam no tooltip) e `/farol central visual on|off`.

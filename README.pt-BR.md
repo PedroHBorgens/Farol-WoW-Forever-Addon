@@ -75,7 +75,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
 | `/farol diagnostico` | Mostra no seu próprio chat como o jogo respondeu (personagem, reino, ouro, último logout, eventos); só leitura |
-| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = visual novo (prévia) |
+| `/farol central`    | Central do Farol (estilo detalhado): todas as janelas num painel com barra lateral; `off` = estilo simples; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = visual novo |
 | `/farol guardar`    | Itens guardados para depois: motivo, quando ficam úteis, lembretes (`[item]: motivo`, `lista`, `tirar N`, `desfazer`) |
 | `/farol notas`      | Bloco de notas da conta: até 10 anotações com caixinha de concluída (`nova Título`, `lista`, `desfazer`) |
 | `/farol tarefa`     | Lista de tarefas diárias e semanais (zera sozinha; `/farol tarefa add Nome`) |
@@ -674,7 +674,7 @@ clique, 3.44).
   "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
   botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
   cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
-- **Visual novo (3.53–3.54):** interruptor "Visual novo (prévia)" no cabeçalho da Início, ou
+- **Visual novo (3.53–3.54):** interruptor "Visual novo" no cabeçalho da Início, ou
   `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua no de sempre até
   ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais
   finas. Desde a 3.54 **todas as telas da Central** usam o visual: quadros arredondados, botões próprios (a ação

@@ -1,6 +1,6 @@
--- Visual novo da Central em prévia (3.53): arte própria arredondada, ícones de linha das seções, a Início que se
+-- Visual novo da Central (3.53; sem "prévia" desde a 3.55): arte própria arredondada, ícones de linha das seções, a Início que se
 -- reorganiza pelo tamanho da janela (2, 3 ou 4 colunas) e a alça que muda o tamanho de verdade. Desligado (regra 8).
--- New hub look in preview: own rounded art, line icons, a Home page that rearranges by window size, real resizing.
+-- New hub look: own rounded art, line icons, a Home page that rearranges by window size, real resizing.
 
 local MEDIA = "Interface\\AddOns\\Farol\\Media\\"
 local function Login(Mock, extra, opts)
@@ -22,7 +22,7 @@ return {
         T.eq(H.env.FarolHubNavhome.icon._texture, "Interface\\Icons\\INV_Misc_Map_01", "usual icons")
         T.ok(H.env.FarolHubHeadLook:IsShown(), "the switch is on the Home header")
         T.eq(H.env.FarolHubHeadLook.farolOn, false)
-        T.has(H.env.FarolHubHead.lookLabel._text, "New look (preview)")
+        T.has(H.env.FarolHubHead.lookLabel._text, "New look")
         T.ok(not H.env.FarolHubTextBigger:IsShown(), "text size only with the new look")
         H.ns.Hub.Select("tasks"); T.ok(not H.env.FarolHubHeadLook:IsShown(), "only on Home")
         for _, bad in ipairs({ "x", 0 / 0, math.huge, -5, 99999, 12 }) do
@@ -40,7 +40,7 @@ return {
         local hub, home = H.env.FarolHub, H.env.FarolHub.pages.home
         local oldX = X(home.cards[2])
         H:click(H.env.FarolHubHeadLook)
-        T.eq(H.env.FarolDB.hubNew, true); T.has(H:lastMsg(), "Visual novo (prévia) ligado")
+        T.eq(H.env.FarolDB.hubNew, true); T.has(H:lastMsg(), "Visual novo ligado")
         T.ok(hub.farolLook, "window art created")
         T.eq(hub.farolLook.fill.parts[1]._texture, MEDIA .. "Round"); T.eq(hub.farolLook.edge.parts[5]._texture, MEDIA .. "RoundEdge")
         T.eq(hub.farolLook.shadow.parts[9]._texture, MEDIA .. "Shadow")
@@ -253,6 +253,19 @@ return {
         end
         L:Hide()
         T.ok(not p.list.round.fill.parts[5]:IsShown(), "outside the hub everything hides")
+    end },
+    { "3.55 no 'preview' left in the new look texts (PT/EN)", function(T, Mock)
+        for _, loc in ipairs({ "ptBR", "enUS" }) do
+            local H = Mock.new({ locale = loc })
+            H:login({ items = { fps = true }, hub = true, startPending = false })
+            for _, k in ipairs({ "hub_look", "hub_look_tip", "hub_look_on", "hub_look_off", "news_newlook" }) do
+                local txt = H.ns.T(k):lower()
+                T.ok(not txt:find("prévia", 1, true) and not txt:find("preview", 1, true), loc .. " " .. k .. ": " .. txt)
+            end
+            local tip = H.ns.T("hub_look_tip")
+            T.ok(not tip:find("Nesta versão", 1, true) and not tip:find("In this version", 1, true), "tip no longer says only Home changes")
+            T.ok(tip:find("Central", 1, true) or tip:find("hub", 1, true), "tip mentions every hub screen")
+        end
     end },
 }
 

@@ -321,9 +321,7 @@ function Start.Build(p)
         end
         p.groups[gi] = card
     end
-    local fy = -(INTRO_H + GAP) - 2 * (CARD_H + GAP) - 2
     p.rec = Button(p, "FarolStartRecommended", 190, function() Start.Recommended() end)
-    p.rec:SetPoint("TOPLEFT", 0, fy)
     p.rec:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(T("st_rec_tip"), 1, 1, 1, true)
@@ -331,10 +329,40 @@ function Start.Build(p)
     end)
     p.rec:SetScript("OnLeave", function() GameTooltip:Hide() end)
     p.settings = Button(p, "FarolStartSettings", 170, function() if ns.Hub then ns.Hub.Select("settings") end end)
-    p.settings:SetPoint("TOPLEFT", 198, fy)
     p.undo = Button(p, "FarolStartUndo", 110, function() Start.Undo() end)
-    p.undo:SetPoint("TOPRIGHT", 0, fy)
     Kit.Skin(p.rec, "primary"); Kit.Skin(p.settings, "normal"); Kit.Skin(p.undo, "normal")
+    Start.Layout(p, W)
+end
+
+-- 3.57: na Central moderna a página ganha a área inteira. Com espaço para 4 cartões de 381 px, os 4 ficam lado a
+-- lado; senão, 2 × 2 com cartões mais largos. Sem número válido = o tamanho de sempre (770 px, 2 × 2).
+function Start.Layout(p, w)
+    p = p or page
+    if not p then return end
+    w = tonumber(w)
+    if not w or w ~= w or w < W or w > 1e5 then w = W end
+    w = math.floor(w)
+    p.W = w
+    local cols = w >= 4 * COL_W + 3 * GAP and 4 or 2
+    local cw = math.floor((w - (cols - 1) * GAP) / cols)
+    local Kit = ns.Hub.Kit
+    p.intro:SetWidth(w); p.introText:SetWidth(w - 24)
+    for gi, card in ipairs(p.groups) do
+        local x = ((gi - 1) % cols) * (cw + GAP)
+        local y = -(INTRO_H + GAP) - math.floor((gi - 1) / cols) * (CARD_H + GAP)
+        card:ClearAllPoints(); card:SetPoint("TOPLEFT", x, y); card:SetWidth(cw)
+        if card.more then card.more:SetWidth(cw - 24) end
+    end
+    for _, row in ipairs(p.rows) do row.name:SetWidth(cw - 42 - 100); row.desc:SetWidth(cw - 42 - 100) end
+    local lines = math.ceil(#p.groups / cols)
+    local fy = -(INTRO_H + GAP) - lines * (CARD_H + GAP) - 2
+    p.rec:ClearAllPoints(); p.rec:SetPoint("TOPLEFT", 0, fy)
+    p.settings:ClearAllPoints(); p.settings:SetPoint("TOPLEFT", 198, fy)
+    p.undo:ClearAllPoints(); p.undo:SetPoint("TOPLEFT", w - 110, fy)
+    if ns.Hub.New and ns.Hub.New() then
+        pcall(Kit.Look, p.intro, true)
+        for _, card in ipairs(p.groups) do pcall(Kit.Look, card, true) end
+    end
 end
 
 function Start.Refresh(p)
@@ -346,7 +374,7 @@ function Start.Refresh(p)
     local on, total = Start.Count()
     p.count:SetText(string.format(T("st_count"), on, total))
     local r, g, b = Kit.ColorOf(ns.C.good)
-    Kit.SetBar(p.bar, 12, -52, W - 24, total > 0 and on / total or 0, true, r, g, b)
+    Kit.SetBar(p.bar, 12, -52, (p.W or W) - 24, total > 0 and on / total or 0, true, r, g, b)
     for gi, group in ipairs(GROUPS) do
         local card = p.groups[gi]
         card.title:SetText(T("st_g_" .. group.key))

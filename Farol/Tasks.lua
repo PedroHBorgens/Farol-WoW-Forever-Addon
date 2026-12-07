@@ -457,6 +457,7 @@ SimpleLayout = function(frame)
     local addY = -98 - MAX_TASKS * ROW_HEIGHT + 20
     frame.hint:Show(); frame.resets:Show()
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 26, -108); frame.empty:SetWidth(0)
+    frame.warn.label:SetWidth(400)
     for i, row in ipairs(frame.rows) do
         local y = -98 - (i - 1) * ROW_HEIGHT
         row.check:ClearAllPoints(); row.check:SetPoint("TOPLEFT", 20, y)
@@ -474,14 +475,18 @@ DetailLayout = function(frame, list, now, daily, weekly)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
     local W, H = Kit.Area(frame, DETAIL_W, DETAIL_H) -- 3.56: o espaço que a Central deu (padrão 770 x 500)
-    local cw = math.floor((W - 26) / 2) -- largura de cada coluna (372 no tamanho de sempre)
+    -- 3.57: com espaço para 3 colunas de 372 px, o lembrete vira a 3ª coluna, ao lado de Diárias e Semanais
+    local three = W >= 3 * 372 + 36
+    local cw = three and math.floor((W - 36) / 3) or math.floor((W - 26) / 2) -- 372 no tamanho de sempre
+    local colH = three and (H - 134) or (H - 182)
     local new = Kit.Panel(frame, "new", 8, -6, W - 16, 70)
     new.title:SetText(T("task_new")); new.sub:SetText(T("task_new_sub"))
     frame.hint:Hide(); frame.resets:Hide()
     frame.name:ClearAllPoints(); frame.name:SetPoint("TOPLEFT", 26, -40); frame.name:SetWidth(470)
     local cols = { { key = "daily", x = 8, weekly = false, reset = daily }, { key = "weekly", x = cw + 18, weekly = true, reset = weekly } }
+    frame.farolThree = three
     for _, col in ipairs(cols) do
-        local panel = Kit.Panel(frame, col.key, col.x, -84, cw, H - 182)
+        local panel = Kit.Panel(frame, col.key, col.x, -84, cw, colH)
         local total, done = 0, 0
         for _, task in ipairs(list) do
             if (task.w and true or false) == col.weekly then
@@ -508,8 +513,16 @@ DetailLayout = function(frame, list, now, daily, weekly)
     end
     frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -126)
     frame.empty:SetWidth(cw - 26); frame.empty:SetJustifyH("LEFT") -- fica dentro da coluna Diárias (3.31.2)
-    Kit.Panel(frame, "warn", 8, -(H - 90), W - 16, 38)
-    frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -(H - 83))
+    if three then
+        local x3 = 2 * (cw + 10) + 8
+        Kit.Panel(frame, "warn", x3, -84, cw, 84)
+        frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", x3 + 10, -116)
+        frame.warn.label:SetWidth(cw - 50)
+    else
+        Kit.Panel(frame, "warn", 8, -(H - 90), W - 16, 38)
+        frame.warn:ClearAllPoints(); frame.warn:SetPoint("TOPLEFT", 18, -(H - 83))
+        frame.warn.label:SetWidth(400)
+    end
     frame.undoText:ClearAllPoints(); frame.undoText:SetPoint("TOPLEFT", 24, -(H - 36))
     frame.undo:ClearAllPoints(); frame.undo:SetPoint("TOPRIGHT", -18, -(H - 40))
 end

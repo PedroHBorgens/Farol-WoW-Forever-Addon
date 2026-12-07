@@ -679,7 +679,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
   botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
   cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
-- **Central moderna (3.53–3.56; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
+- **Central moderna (3.53–3.57; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
   `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua na Central clássica
   até ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais
   finas. Desde a 3.54 **todas as telas da Central** usam o visual: quadros arredondados, botões próprios (a ação
@@ -688,7 +688,10 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   em 2, 3 ou 4 colunas e, desde a 3.56, as outras telas usam o espaço sem zoom: listas (Saques, Onde está o item,
   Missões, Masmorras, Combates, Correio, Receitas, Avisos) mostram mais linhas, cartões (Profissões, Personagens,
   Tarefas, Metas, Guardados) alargam ou vão para mais colunas e a caixa das anotações alarga — a letra fica no tamanho
-  escolhido nos botões − / +. Recolher a
+  escolhido nos botões − / +. Desde a 3.57 Configurações, Primeiros passos e Busca também usam o espaço: os cartões
+  de cada aba das Configurações vão para até 4 colunas (ou mais grupos de itens lado a lado), Primeiros passos mostra
+  os 4 cartões lado a lado, a Busca vai para 3 colunas e mostra até 10 resultados por cartão, e Tarefas põe o lembrete
+  numa 3ª coluna. Recolher a
   lateral mantém o tamanho da janela e alarga os cartões. Desligar volta à Central clássica.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 

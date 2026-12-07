@@ -292,8 +292,8 @@ return {
         H.ns.Hub.Select("profs"); T.eq(Hub.Frame().pages.profs:GetScale(), 1)
         H.ns.Hub.Select("chars"); local page = Hub.Frame().pages.chars
         T.eq(page.side, true, "locks and rest side by side"); T.eq(page.rest._points and true or true, true)
-        -- Configurações fica no tamanho de sempre (centralizada, sem zoom para cima)
-        H.ns.Hub.Select("settings"); T.eq(H.env.FarolOptions:GetWidth(), 770); T.ok(H.env.FarolOptions:GetScale() <= 1)
+        -- Configurações (3.57): ganha a largura toda, sem zoom para cima
+        H.ns.Hub.Select("settings"); T.ok(H.env.FarolOptions:GetWidth() >= 1070); T.ok(H.env.FarolOptions:GetScale() <= 1)
         -- de volta ao tamanho de sempre: tudo volta
         Hub.SetSize(1000, 682); H.ns.Hub.Select("loot")
         T.eq(shown(L.rows), base); T.eq(L:GetWidth(), 770)
@@ -349,5 +349,48 @@ return {
         T.has(pt.hub_off, "janelas soltas"); T.has(en.hub_off, "separate windows")
         -- em inglês, o comando é /farol hub (não "central")
         T.has(en.hub_look_on, "/farol hub visual off"); T.has(en.hub_look_usage, "/farol hub visual")
+    end },
+    { "3.57 modern hub, wide: settings, first steps, search and tasks spread into columns", function(T, Mock)
+        local saved = { items = { fps = true }, hub = true, startPending = false, hubNew = true }
+        local H = Mock.new():login(saved)
+        H:slash("central")
+        local Hub = H.ns.Hub
+        Hub.SetSize(1800, 1200)
+        -- Configurações: grupos de itens em mais de 3 colunas, rodapé embaixo e mais largo
+        Hub.Select("settings")
+        local set = H.env.FarolOptions.detailControls
+        local P = set.pages.bar.farolPanels
+        T.ok(P.grp1.bg._y and true, "panels have a position")
+        T.eq(P.grp4.bg._y, P.grp1.bg._y, "4th item group on the first line")
+        T.ok(P.foot.bg._y < -452, "footer goes down to the end (" .. tostring(P.foot.bg._y) .. ")")
+        -- Avisos: os 4 cartões numa linha
+        local WP = set.warnings.page.farolPanels
+        T.eq(WP.wchar.bg._y, WP.wgear.bg._y, "warning cards side by side"); T.eq(WP.wbreak.bg._y, WP.wgear.bg._y)
+        -- Ferramentas: os 4 grupos lado a lado; Geral: "Restaurar e apagar" na 4ª coluna, no alto
+        local TP = set.pages.tools.farolPanels
+        T.eq(TP.tgrp3.bg._y, TP.tgrp1.bg._y); T.eq(TP.tgrp4.bg._y, TP.tgrp1.bg._y)
+        T.eq(set.pages.general.farolPanels.restore.bg._y, -2)
+        -- Primeiros passos: 4 cartões lado a lado
+        Hub.Select("start")
+        local start = Hub.Frame().pages.start
+        T.ok(start.groups[1]._y, "cards have a position")
+        T.eq(start.groups[4]._y, start.groups[1]._y, "4 first-steps cards on one line")
+        -- Busca: 3 colunas e mais de 5 linhas por cartão com a Central alta
+        local search = Hub.Frame().pages.search
+        T.eq(search.cols, 3); T.eq(search.grow, true)
+        -- Tarefas: o lembrete vira a 3ª coluna
+        Hub.Select("tasks"); T.eq(H.env.FarolTasks.farolThree, true)
+        -- de volta ao tamanho de sempre: tudo como antes
+        Hub.SetSize(1000, 682)
+        Hub.Select("settings")
+        T.eq(P.grp4.bg._y, -240, "usual size: 3 columns"); T.eq(P.foot.bg._y, -452)
+        T.eq(WP.wchar.bg._y, -252); T.eq(TP.tgrp3.bg._y, -232); T.eq(set.pages.general.farolPanels.restore.bg._y, -288)
+        Hub.Select("start"); T.ok(start.groups[3]._y ~= start.groups[1]._y, "first steps back to 2 columns")
+        T.eq(search.cols, 2)
+        Hub.Select("tasks"); T.eq(H.env.FarolTasks.farolThree, false)
+        -- Central clássica: nada muda, nem na largura
+        Hub.SetLook(false)
+        Hub.Select("settings"); T.eq(P.grp4.bg._y, -240); T.eq(H.env.FarolOptions:GetWidth(), 770)
+        T.eq(search.grow, false)
     end },
 }

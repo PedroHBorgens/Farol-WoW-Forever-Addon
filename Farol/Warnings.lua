@@ -1910,7 +1910,14 @@ local function DetailSet(set)
         if header then header:Hide() end
         return panel
     end
-    local function Put(region, x, y) region:ClearAllPoints(); region:SetPoint("TOPLEFT", x, y) end
+    -- 3.57: na Central moderna larga os 4 cartões ficam numa linha e "Como avisar" + rodapé descem até o fim. Os lugares
+    -- abaixo são os do tamanho de sempre; o deslocamento (ox, oy) de cada cartão move o cartão inteiro.
+    local W, footY = set.wideW or 770, set.footY or -452
+    local wide = W >= 1534
+    local ox, oy = 0, 0
+    local function Put(region, x, y) region:ClearAllPoints(); region:SetPoint("TOPLEFT", x + ox, y + oy) end
+    local Card0 = Card
+    Card = function(key, x, y, w, h, ...) return Card0(key, x + ox, y + oy, w, h, ...) end
     local function Text(key, x, y, w)
         set.hubText = set.hubText or {}
         local fs = set.hubText[key]
@@ -1930,7 +1937,7 @@ local function DetailSet(set)
         panel.sub:SetText(on == #keys and ("|cffffd100" .. text .. "|r") or text)
     end
     -- Escolha rápida: cada botão diz o que faz antes do clique
-    local quick = Card("wtop", 8, -2, 754, 64, T("warn_quick"))
+    local quick = Card("wtop", 8, -2, W - 16, 64, T("warn_quick"))
     quick.title:SetFontObject("GameFontNormal"); quick.sub:SetText(T("warn_quick_sub"))
     set.topHint:Hide()
     local usual = 0
@@ -1954,6 +1961,7 @@ local function DetailSet(set)
     Put(set.questFull, 400, -98); Put(set.questReady, 400, -122); Put(set.hearthReady, 400, -146)
     Put(set.tasks, 400, -170); Put(set.questValue, 400, -194); Put(set.questLevel, 400, -218)
     set.questReady.label:SetText(T("warn_questReady_hub"))
+    if wide then ox, oy = 764, 180 end
     local char = Card("wchar", 8, -252, 372, 150, T("warn_sec_char"), set.charHeader)
     Count(char, { "talents", "ranks", "prof", "restFull", "goals" })
     Put(set.talents, 18, -278); Put(set.ranks, 18, -302); Put(set.prof, 18, -326)
@@ -1969,13 +1977,14 @@ local function DetailSet(set)
     end
     Text("breaknote", 404, -340, 348):SetText(T("warn_break_note"))
     -- Como avisar: som, "Adiar por padrão", Testar e Histórico à direita
-    Card("whow", 8, -408, 754, 36, "", set.howHeader)
+    ox, oy = 0, footY + 452
+    Card("whow", 8, -408, W - 16, 36, "", set.howHeader)
     Put(set.sound, 18, -414)
     set.remindLabel:SetText(T("warn_remind_hub")); Put(set.remindLabel, 200, -421)
-    set.test:SetWidth(120); Put(set.test, 506, -415)
+    set.test:SetWidth(120); Put(set.test, 506 + W - 770, -415)
     set.history:SetWidth(120)
     -- Rodapé: "N de M avisos ligados" + barrinha; embaixo, a dica (ou o aviso sob o mouse)
-    Card("wfoot", 8, -450, 754, 56)
+    Card("wfoot", 8, -450, W - 16, 56)
     local settings, on, all = Settings(), 0, 0
     for _, key in ipairs(TOGGLE_KEYS) do all = all + 1; if settings[key] then on = on + 1 end end
     all = all + 1; if settings.questValue then on = on + 1 end
@@ -1985,7 +1994,7 @@ local function DetailSet(set)
     local cw = tonumber(count:GetStringWidth()) or 200
     if cw ~= cw or cw > 200 then cw = 200 end
     Kit.SetBar(Kit.Bar(page, "wcount"), 30 + cw, -466, 120, all > 0 and on / all or 0, true)
-    Put(set.info, 20, -484); set.info:SetWidth(730)
+    Put(set.info, 20, -484); set.info:SetWidth(W - 40)
     Warnings.ShowInfo(set, set.infoKey)
     for _, button in ipairs({ set.recommended, set.allOff, set.test, set.history }) do Kit.Skin(button, "normal") end -- 3.48
 end

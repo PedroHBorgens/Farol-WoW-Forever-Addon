@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.57.0 — Finishing the modern hub
+- Modern hub: the last screens that stayed at the usual size now use a bigger window too, with the text at the size
+  you chose:
+  - **Settings**: every tab spreads out — item groups side by side (up to 6), the four warning cards on one line, the
+    four tool groups side by side and the General cards in 3–4 columns; the footer goes down to the bottom.
+  - **Getting started**: the 4 cards side by side.
+  - **Search**: 3 columns and, with a taller window, up to 10 results per card.
+  - **Tasks**: daily, weekly and the reminder in 3 columns.
+- At the usual size everything stays where it was. The classic hub and separate windows don't change. No new option;
+  nothing is turned on.
+
 ## 3.56.1 — One name for each interface
 - The three interfaces now have one name each, the same in the game, the help and the READMEs:
   **separate windows** (each window opens on its own; was "simple style"), **classic hub** (fixed frame; was

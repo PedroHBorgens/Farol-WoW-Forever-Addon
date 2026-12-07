@@ -4495,7 +4495,15 @@ function Profiles.DetailLayout(set)
         panel.title:SetText(title or ""); panel.sub:SetText(sub or "")
         return panel
     end
-    for _, key in ipairs(Profiles.TABS) do set.pages[key]:SetSize(770, 510) end
+    -- 3.57: na Central moderna a janela ganha a área inteira (W x H); os cartões vão para mais colunas e o rodapé desce
+    -- até o fim. No tamanho de sempre (770 x 560) tudo fica exatamente onde estava.
+    local W, H = 770, 560
+    local window = set.pages.bar.GetParent and set.pages.bar:GetParent()
+    if window and Kit.Area then W, H = Kit.Area(window, 770, 560) end
+    W, H = math.floor(W), math.floor(H)
+    local dx, footY = W - 770, -(H - 50 - 58)
+    set.wideW, set.wideH, set.footY = W, H - 50, footY
+    for _, key in ipairs(Profiles.TABS) do set.pages[key]:SetSize(W, H - 50) end
     -- Barra
     local page = set.pages.bar
     -- 3.48 (aprovado pelo dono): abas com ícone nos botões da Central, "Qual barra você está editando?", "Começo
@@ -4522,32 +4530,37 @@ function Profiles.DetailLayout(set)
     Put(set.shown, 18, -54)
     set.locked:ClearAllPoints(); set.locked:SetPoint("LEFT", set.shown.label, "RIGHT", 10, 0)
     set.shown.label:SetText(T("opt_shown_hub")); set.locked.label:SetText(T("opt_locked_hub"))
-    Card(page, "packcard", 360, -2, 402, 84, T("pk_card"), T("pk_card_sub")).title:SetFontObject("GameFontNormal")
+    Card(page, "packcard", 360, -2, W - 368, 84, T("pk_card"), T("pk_card_sub")).title:SetFontObject("GameFontNormal")
     set.packBox:Hide(); set.packLabel:Hide()
     set.packDesc = set.packDesc or {}
+    local packW = math.min(180, math.floor((W - 368 - 42) / 4))
     for i, button in ipairs(set.packs) do
-        local x = 372 + (i - 1) * 96
-        button:SetWidth(90); Put(button, x, -28); skin(button, "normal")
+        local x = 372 + (i - 1) * (packW + 6)
+        button:SetWidth(packW); Put(button, x, -28); skin(button, "normal")
         local desc = set.packDesc[i]
         if not desc then
             desc = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
             desc:SetJustifyH("LEFT"); desc:SetJustifyV("TOP")
             set.packDesc[i] = desc
         end
-        desc:SetWidth(90); Put(desc, x + 1, -53)
+        desc:SetWidth(packW); Put(desc, x + 1, -53)
         desc:SetText(T("pk_short_" .. button.key))
     end
+    -- Grupos: quantas colunas couberem (3 a 6), sem passar do rodapé; cada linha tem a altura do maior cartão
+    local cols, rowY, rowH = Profiles.BarGrid(W, footY)
+    local gw = math.floor((W - 16 - (cols - 1) * 8) / cols)
     for g, group in ipairs(Profiles.GROUPS) do
-        local col, row = (g - 1) % 3, math.floor((g - 1) / 3)
-        local x, y, h = 8 + col * 254, row == 0 and -94 or -240, row == 0 and 140 or 206
+        local col, row = (g - 1) % cols, math.floor((g - 1) / cols)
+        local x, y, h = 8 + col * (gw + 8), rowY[row + 1], rowH[row + 1]
         local on = 0
         for _, key in ipairs(group[2]) do if db.items[key] then on = on + 1 end end
         local count = string.format(T("opt_card_on"), on, #group[2])
-        local card = Card(page, "grp" .. g, x, y, 246, h, T(group[1]), count)
+        local card = Card(page, "grp" .. g, x, y, gw, h, T(group[1]), count)
         card.title:SetFontObject("GameFontNormal")
         -- "2 de 5 ligados"; se não couber ao lado do título ("Equipamento e bolsas"), só "2 de 5" (medido sem a cor)
         local tw, sw = tonumber(card.title:GetStringWidth()) or 0, tonumber(card.sub:GetStringWidth()) or 0
-        if not (tw + sw <= 214) then count = string.format(T("warn_card_count"), on, #group[2]) end
+        -- (3.57: o cartão pode ser mais largo; a conta guarda a folga de 15% da fonte do jogo, igual à de 246 px)
+        if not ((tw + sw) * 1.15 + 8 <= gw - 24) then count = string.format(T("warn_card_count"), on, #group[2]) end
         card.sub:SetText(on == #group[2] and ("|cffffd100" .. count .. "|r") or count) -- dourado quando todos
         set.groups[g]:Hide()
         for i, key in ipairs(group[2]) do
@@ -4561,7 +4574,7 @@ function Profiles.DetailLayout(set)
                 gear.word:SetText(T("opt_gear_word"))
                 local lw = tonumber(set.items[key].label:GetStringWidth()) or 999
                 local ww = tonumber(gear.word:GetStringWidth()) or 999
-                local fits = lw == lw and ww == ww and lw + ww <= 176
+                local fits = lw == lw and ww == ww and lw + ww <= gw - 70
                 if fits then gear.word:Show() else gear.word:Hide() end
                 if gear.SetHitRectInsets then gear:SetHitRectInsets(-4, fits and -(ww + 6) or -4, -4, -4) end
             end
@@ -4569,19 +4582,19 @@ function Profiles.DetailLayout(set)
     end
     -- Rodapé: "N de M itens na barra" + barrinha, Desfazer (depois de um pacote), Aparência e Ordem; embaixo, a dica
     -- (ou o que o item sob o mouse mostra).
-    Card(page, "foot", 8, -452, 754, 56)
+    Card(page, "foot", 8, footY, W - 16, 56)
     local on, total = ItemCounts()
     local packMsg = Profiles.packBackup and Profiles.packBackup.name
     if not packMsg then set.hint:SetText(string.format(T("opt_count_hub"), on, total)) end
-    Put(set.hint, 20, -462); set.hint:SetWidth(packMsg and 380 or 200); set.hint:SetJustifyH("LEFT")
+    Put(set.hint, 20, footY - 10); set.hint:SetWidth(packMsg and 380 or 200); set.hint:SetJustifyH("LEFT")
     local countBar = Kit.Bar(page, "count")
     local hw = tonumber(set.hint:GetStringWidth()) or 200
     if hw ~= hw or hw > 200 then hw = 200 end
-    Kit.SetBar(countBar, 30 + hw, -467, 120, total > 0 and on / total or 0, not packMsg)
-    set.packUndo:SetWidth(92); Put(set.packUndo, 412, -457); skin(set.packUndo, "normal")
-    set.appearance:SetWidth(120); Put(set.appearance, 510, -457); skin(set.appearance, "normal")
-    set.order:SetWidth(120); Put(set.order, 636, -457); skin(set.order, "normal")
-    Put(set.info, 20, -484); set.info:SetWidth(730)
+    Kit.SetBar(countBar, 30 + hw, footY - 15, 120, total > 0 and on / total or 0, not packMsg)
+    set.packUndo:SetWidth(92); Put(set.packUndo, 412 + dx, footY - 5); skin(set.packUndo, "normal")
+    set.appearance:SetWidth(120); Put(set.appearance, 510 + dx, footY - 5); skin(set.appearance, "normal")
+    set.order:SetWidth(120); Put(set.order, 636 + dx, footY - 5); skin(set.order, "normal")
+    Put(set.info, 20, footY - 32); set.info:SetWidth(W - 40)
     Profiles.ShowInfo(set, set.infoKey)
     -- Ferramentas (3.50, aprovado pelo dono): os grupos da lateral da Central, cada ferramenta com o ícone, o nome e o
     -- estado de agora (o mesmo do cabeçalho da seção); funções desligadas ficam apagadas e abrem a tela com o "Ligar".
@@ -4598,7 +4611,25 @@ function Profiles.DetailLayout(set)
     -- Avisos (Warnings.lua)
     if set.warnings and ns.Warnings and ns.Warnings.DetailSet then
         set.warnings.detail = true
+        set.warnings.wideW, set.warnings.footY = W, footY
         ns.Warnings.DetailSet(set.warnings)
+    end
+end
+
+-- 3.57: grade dos grupos de itens da aba Barra na Central moderna. Tenta de 6 colunas para baixo (no mínimo 3, a de
+-- sempre) e fica com a maior que não passa do rodapé. Devolve colunas, o topo e a altura de cada linha.
+function Profiles.BarGrid(W, footY)
+    local groups = Profiles.GROUPS
+    local most = math.max(3, math.min(6, math.floor(((tonumber(W) or 770) - 8) / 254)))
+    for cols = most, 3, -1 do
+        local ys, hs, y = {}, {}, -94
+        for row = 1, math.ceil(#groups / cols) do
+            local n = 0
+            for g = (row - 1) * cols + 1, math.min(#groups, row * cols) do n = math.max(n, #groups[g][2]) end
+            ys[row], hs[row] = y, n <= 5 and 140 or 206
+            y = y - hs[row] - 6
+        end
+        if cols == 3 or y + 6 >= (tonumber(footY) or -452) + 6 then return cols, ys, hs end
     end
 end
 
@@ -4609,7 +4640,13 @@ Profiles.GEN_DESC = { "hub", "hubSearch", "summary", "sources", "chat", "summary
     "colorblind", "serverTime", "goldTotal", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
     "forget" }
 
-function Profiles.DetailGeneral(set, page, Card, Put, skin)
+function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
+    -- 3.57: na Central moderna larga, "Barra e relógio" e "Restaurar e apagar" vão para a 3ª (e a 4ª) coluna.
+    -- Os lugares abaixo são os do tamanho de sempre; o deslocamento (ox, oy) de cada cartão move o cartão inteiro.
+    local W, footY = set.wideW or 770, set.footY or -452
+    local ox, oy = 0, 0
+    local function Card(p, key, x, y, ...) return Card0(p, key, x + ox, y + oy, ...) end
+    local function Put(region, x, y) Put0(region, x + ox, y + oy) end
     -- Esquerda: Central do Farol, Mensagens no chat (com o "Resumo agora"), Minimapa e acessibilidade
     Card(page, "ghub", 8, -2, 372, 78, T("gen_card_hub"), T("gen_card_hub_sub"))
     Put(set.hub, 18, -28); Put(set.hubSearch, 18, -52)
@@ -4649,10 +4686,12 @@ function Profiles.DetailGeneral(set, page, Card, Put, skin)
     set.pflStatus:SetText(T(char and "gen_pfl_char" or "gen_pfl_account")); set.pflStatus:SetWidth(204)
     Put(set.pflStatus, 404, -126)
     Put(set.copy, 618, -122)
+    if W >= 1152 then ox, oy = 382, 170 end -- 3ª coluna, no alto
     Card(page, "barclock", 390, -172, 372, 108, T("opt_sec_bar"))
     Put(set.serverTime, 400, -198); Put(set.goldTotal, 400, -222)
     set.appearanceAll:SetWidth(140); Put(set.appearanceAll, 402, -252)
     set.appearanceHint:SetText(T("gen_app_hub")); set.appearanceHint:SetWidth(196)
+    if W >= 1534 then ox, oy = 764, 286 elseif W >= 1152 then ox, oy = 382, 172 end -- 4ª coluna ou embaixo da 3ª
     local restore = Card(page, "restore", 390, -288, 372, 128, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r",
         T("gen_restore_sub"))
     Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
@@ -4687,9 +4726,10 @@ function Profiles.DetailGeneral(set, page, Card, Put, skin)
             end
         end
     end
-    Card(page, "gfoot", 8, -452, 754, 56)
-    set.genHint:SetText(T("gen_hint_hub")); Put(set.genHint, 20, -462); set.genHint:SetWidth(730)
-    set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r"); Put(set.genInfo, 20, -484); set.genInfo:SetWidth(730)
+    ox, oy = 0, 0
+    Card(page, "gfoot", 8, footY, W - 16, 56)
+    set.genHint:SetText(T("gen_hint_hub")); Put(set.genHint, 20, footY - 10); set.genHint:SetWidth(W - 40)
+    set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r"); Put(set.genInfo, 20, footY - 32); set.genInfo:SetWidth(W - 40)
 end
 
 -- Aba Ferramentas da Central (3.50): uma linha clicável por seção, nos grupos de Hub.NAV_GROUPS.
@@ -4740,12 +4780,15 @@ function Profiles.DetailTools(set, page, Card, Put)
     if not (Hub and Hub.NAV_GROUPS and Hub.SECTIONS) then return end
     local icons = {}
     for _, section in ipairs(Hub.SECTIONS) do icons[section.key] = section.icon end
+    local W, footY = set.wideW or 770, set.footY or -452
     local slot = 0
     for _, group in ipairs(Hub.NAV_GROUPS) do
         if group[1] then
             slot = slot + 1
             local x = slot % 2 == 1 and 8 or 390
             local y = slot <= 2 and -2 or -232
+            -- 3.57: Central moderna larga = os 4 grupos lado a lado (ou 3 + 1 embaixo)
+            if W >= 1534 then x, y = 8 + (slot - 1) * 382, -2 elseif W >= 1152 and slot == 3 then x, y = 772, -2 end
             Card(page, "tgrp" .. slot, x, y, 372, slot <= 2 and 224 or 186, T(group[1]), T(Profiles.TOOL_SUB[group[1]] or ""))
             for i, key in ipairs(group[2]) do
                 local row = Profiles.ToolRow(set, page, key)
@@ -4773,11 +4816,11 @@ function Profiles.DetailTools(set, page, Card, Put)
         set.toolInfo = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         set.toolHint:SetJustifyH("LEFT"); set.toolNote:SetJustifyH("RIGHT"); set.toolInfo:SetJustifyH("LEFT")
     end
-    Card(page, "tfoot", 8, -452, 754, 56)
-    set.toolHint:SetText(T("tools_hint_hub")); Put(set.toolHint, 20, -462); set.toolHint:SetWidth(360)
+    Card(page, "tfoot", 8, footY, W - 16, 56)
+    set.toolHint:SetText(T("tools_hint_hub")); Put(set.toolHint, 20, footY - 10); set.toolHint:SetWidth(360)
     set.toolNote:SetText(T("tools_summary_hub")); set.toolNote:SetWidth(360)
-    set.toolNote:ClearAllPoints(); set.toolNote:SetPoint("TOPRIGHT", page, "TOPLEFT", 750, -464)
-    set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r"); Put(set.toolInfo, 20, -484); set.toolInfo:SetWidth(730)
+    set.toolNote:ClearAllPoints(); set.toolNote:SetPoint("TOPRIGHT", page, "TOPLEFT", W - 20, footY - 12)
+    set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r"); Put(set.toolInfo, 20, footY - 32); set.toolInfo:SetWidth(W - 40)
 end
 
 -- Estilo detalhado (3.44): dentro da Central, desmarcar pede um 2º clique em até 5 s, porque a Central fecha e cada
@@ -4837,7 +4880,7 @@ local function CreateOptionsWindow()
     -- Central do Farol (3.32): dentro dela o menu aparece em cartões (um 3º conjunto de controles, feito na 1ª
     -- vez); fora dela, o de sempre. Os dois mostram as mesmas opções (RefreshOptions atualiza todos).
     window.farolDetailSize = { 770, 560 }
-    window.farolFixedSize = true -- 3.56: no visual novo fica no tamanho de sempre (sem zoom para cima), no centro
+    -- 3.57: na Central moderna ganha a área inteira (os cartões vão para mais colunas; Profiles.DetailLayout)
     window.farolDetail = function(on)
         local simple, detail = window.controls, window.detailControls
         if on and not detail then

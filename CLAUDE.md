@@ -647,6 +647,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   (≥ 1040 px: instâncias e descanso lado a lado; profissões em 2 colunas). Configurações, Primeiros passos e Busca
   ficam no tamanho de sempre, centralizadas. Visual de sempre e estilo simples: iguais. O checker do `test_textfit`
   ignora `SetScale`: ele mede as telas em 1000×682, 1300×900 e 1800×1200 (e recolhida em 1800).
+- **Central moderna terminada (3.57, aprovado pelo dono):** Configurações, Primeiros passos e Busca também usam a área
+  inteira (o `farolFixedSize` das Configurações saiu). Configurações: `Profiles.DetailLayout` lê `W, H` por
+  `Kit.Area(janela, 770, 560)` e guarda `set.wideW`/`wideH`/`footY` (rodapé em `-(H - 108)`; também em `set.warnings`);
+  grupos de itens por `Profiles.BarGrid(W, footY)` (3 a 6 colunas, a maior que não passa do rodapé; altura da linha
+  = maior cartão: ≤ 5 itens 140, senão 206); Geral/Ferramentas/Avisos movem cartões inteiros com um deslocamento
+  (`ox, oy`) sobre os lugares de sempre: ≥ 1152 px = 3ª coluna, ≥ 1534 px = 4 colunas. "N de M ligados" ao lado do
+  título só cabe se `(título + sub) * 1,15 + 8 ≤ largura - 24`. Primeiros passos: `Start.Layout(p, w)` (≥ 1548 = 4
+  cartões lado a lado). Busca: `Search.Layout(p, w, h, grow)` (≥ 1159 = 3 colunas; `grow` só na Central moderna:
+  até `MAX_SHOW` 10 linhas por cartão pela altura; `Search.Run(texto, n)`, o chat continua com 5). Tarefas: com
+  `W ≥ 1152` o lembrete vira a 3ª coluna (`frame.farolThree`). `Kit.Look` só mexe em linhas com `left`/`right`. No
+  tamanho de sempre (770) tudo fica igual; Central clássica e janelas soltas não mudam.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

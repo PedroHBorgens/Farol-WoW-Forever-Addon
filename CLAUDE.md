@@ -608,8 +608,9 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 - **Visual novo em todas as telas (3.54, aprovado pelo dono):** `db.hubNew` vem **ligado só em instalação nova** (lista
   `ON_NEW_INSTALL` do `test_defaults.lua`; quem atualiza recebe desligado). As peças do Kit mudam juntas: `Kit.Panel`
   (só em janela encaixada, `frame.farolDocked`; as janelinhas de aviso/alarme ficam iguais) desenha fundo/borda com
-  `Kit.RoundAt(frame, camada, arquivo, canto).Place(x, y, w, h)` e esconde as peças lisas (`p.flat`; visibilidade por
-  `Kit.PanelShown`/`p.shown`); `Kit.SetBar`/`SetTrack` trocam a cor do trilho; `Kit.Card` entra em `Kit.cards` e ganha
+  `Kit.RoundAt(frame, camada, arquivo, canto).Place(x, y, w, h)`; as peças arredondadas entram em `p.parts` (3.54.1: os
+  módulos mostram/escondem painéis percorrendo `p.parts`) e o visual vai só pela **transparência** (`SetAlpha`: lisas
+  0 / arredondadas 1 no visual novo, o contrário no de sempre) — nunca esconder uma peça para trocar o visual; `Kit.SetBar`/`SetTrack` trocam a cor do trilho; `Kit.Card` entra em `Kit.cards` e ganha
   `Kit.Look`; `Kit.Skin` usa cantos arredondados (`NEW_SKIN`: principal dourado com texto escuro) e registra em
   `Kit.skinned`. `Kit.SkinTree(quadro, on)` (no `Dock`, no `Release` com off, 1x/s com a Central aberta e no
   `ApplyLook`) veste o que é do jogo: botão com `Left/Middle/Right` (`UIPanelButtonTemplate`) → `Kit.Skin "normal"`

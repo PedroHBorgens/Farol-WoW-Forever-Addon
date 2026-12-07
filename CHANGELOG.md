@@ -2,6 +2,10 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.54.1 — Fix
+- New look: in Loot (and other screens with a list), the rows without loot no longer leave empty rounded boxes below
+  the list, covering the bottom of the hub.
+
 ## 3.54.0 — New look on every hub screen
 - The new look now covers **every screen of the hub**, not only Home: the panels of every section (Characters,
   Professions, Tasks, Notes, Kept items, Where is the item, Loot, Goals, Quests, Dungeons, Alarms, Warnings, Settings

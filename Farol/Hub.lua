@@ -1127,25 +1127,35 @@ function Kit.Panel(frame, key, x, y, w, h)
         local N = Kit.NEW
         p.round = { fill = Kit.RoundAt(frame, "BACKGROUND", "Round", 8, 1), edge = Kit.RoundAt(frame, "BORDER", "RoundEdge", 8, 1) }
         p.round.fill:Color(N.card[1], N.card[2], N.card[3], 1); p.round.edge:Color(N.edge[1], N.edge[2], N.edge[3], 1)
-        p.flat = { [p.bg] = true, [p.top] = true, [p.bottom] = true, [p.left] = true, [p.right] = true }
+        p.flat = { p.bg, p.top, p.bottom, p.left, p.right }
+        -- 3.55: as peças arredondadas entram em p.parts: os módulos que mostram/escondem um painel percorrendo
+        -- p.parts (linhas da lista que sobram, cartões vazios) levam o fundo arredondado junto. Antes ele ficava
+        -- aparecendo embaixo da lista dos Saques, por cima do rodapé da Central.
+        local shown = p.bg:IsShown()
+        for _, g in ipairs({ p.round.fill, p.round.edge }) do
+            for _, t in ipairs(g.parts) do
+                p.parts[#p.parts + 1] = t
+                if shown then t:Show() else t:Hide() end
+            end
+        end
     end
-    if p.round then p.round.fill:Place(x, y, w, h); p.round.edge:Place(x, y, w, h) end
+    if p.round then
+        -- o visual escolhido vai pela transparência; mostrar/esconder continua com quem desenha a tela
+        p.round.fill:Place(x, y, w, h); p.round.edge:Place(x, y, w, h)
+        for _, g in ipairs({ p.round.fill, p.round.edge }) do
+            for _, t in ipairs(g.parts) do t:SetAlpha(p.new and 1 or 0) end
+        end
+        for _, t in ipairs(p.flat) do t:SetAlpha(p.new and 0 or 1) end
+    end
     local N = Kit.NEW
     if p.new then p.title:SetTextColor(N.gold[1], N.gold[2], N.gold[3]) else p.title:SetTextColor(1, 0.82, 0) end
-    Kit.PanelShown(p, p.shown == nil or p.shown == true)
     return p
 end
 
-function Kit.PanelShown(p, on)
-    p.shown = on and true or false
-    for _, part in ipairs(p.parts) do
-        if on and not (p.new and p.flat and p.flat[part]) then part:Show() else part:Hide() end
-    end
-    if p.round then p.round.fill:Shown(on and p.new); p.round.edge:Shown(on and p.new) end
-end
-
 function Kit.ShowPanels(frame, on)
-    for _, p in pairs(frame.farolPanels or {}) do Kit.PanelShown(p, on) end
+    for _, p in pairs(frame.farolPanels or {}) do
+        for _, part in ipairs(p.parts) do if on then part:Show() else part:Hide() end end
+    end
 end
 
 -- Barrinha de progresso feita de texturas (fundo + parte cheia), presa a um painel.

@@ -154,7 +154,7 @@ return {
         local daily = W.farolPanels.daily
         T.ok(daily.new and daily.round, "panel in the new look")
         T.ok(daily.round.fill.parts[5]:IsShown(), "rounded fill shown"); T.eq(daily.round.fill.parts[1]._texture, MEDIA .. "Round")
-        T.ok(not daily.bg:IsShown(), "flat background hidden"); T.ok(daily.title:IsShown(), "title shown")
+        T.eq(daily.bg._alpha, 0, "flat background invisible"); T.eq(daily.round.fill.parts[5]._alpha, 1); T.ok(daily.title:IsShown(), "title shown")
         T.eq(daily.title._color[1], H.ns.Hub.Kit.NEW.gold[1], "gold title")
         -- botões do jogo: pele arredondada; a principal com texto escuro
         local found
@@ -190,12 +190,12 @@ return {
         local list = W.farolPanels.list
         T.ok(not list.new, "usual look"); T.ok(list.bg:IsShown()); T.ok(not H.env.FarolWhereTip.farolTog)
         H.ns.Hub.SetLook(true)
-        T.ok(list.new and list.round.fill.parts[5]:IsShown() and not list.bg:IsShown(), "panel converted")
+        T.ok(list.new and list.round.fill.parts[5]:IsShown() and list.round.fill.parts[5]._alpha == 1 and list.bg._alpha == 0, "panel converted")
         T.ok(H.env.FarolWhereTip.farolTog.edge:IsShown(), "check box converted")
         T.ok(H.env.FarolWhereSearch.farolBox.fill.parts[1]:IsShown(), "search box converted")
         T.eq(H.env.FarolWhereFilter1.farolSkin, "normal")
         H.ns.Hub.SetLook(false)
-        T.ok(not list.new and list.bg:IsShown() and not list.round.fill.parts[5]:IsShown(), "panel back")
+        T.ok(not list.new and list.bg:IsShown() and list.bg._alpha == 1 and list.round.fill.parts[5]._alpha == 0, "panel back")
         T.ok(not H.env.FarolWhereTip.farolTog.edge:IsShown()); T.eq(H.env.FarolWhereFilter1.farolSkin, nil)
         T.ok(not H.env.FarolWhereSearch.farolBox.fill.parts[1]:IsShown())
     end },
@@ -223,6 +223,36 @@ return {
         b.GetChildren = function() error("blocked") end
         T.ok(pcall(H.ns.Hub.Kit.SkinTree, W, true), "no error")
         T.ok(not cb.farolTog, "unreadable object skipped"); T.eq(b.farolSkin, "normal", "the rest is dressed")
+    end },
+
+    { "3.55 Loot in the new look: list rows without loot leave no empty rounded box (they covered the hub footer)", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" })
+        local items = {}
+        for i = 1, 3 do items[i] = { link = "|cff9d9d9d|Hitem:" .. (900 + i) .. "::|h[Lixo " .. i .. "]|h|r", n = 1, t = 1800000000 - i, q = 0 } end
+        H:login({ items = { fps = true }, hub = true, startPending = false, hubNew = true })
+        H.env.FarolCharDB.items = items
+        H:slash("saques"); local L = H.env.FarolLoot
+        T.eq(L.farolDocked, true)
+        local p = L.farolPanels
+        local shownRows = 0
+        for i = 1, 30 do
+            local card = p["lrow" .. i]
+            if card then
+                local round = card.round and card.round.fill.parts[5]
+                T.ok(round, "row " .. i .. " has the rounded art")
+                T.eq(round:IsShown(), card.bg:IsShown(), "row " .. i .. ": rounded box follows the row")
+                if round:IsShown() then shownRows = shownRows + 1; T.eq(round._alpha, 1) end
+            end
+        end
+        T.ok(shownRows <= 3, "only rows with loot have a box (" .. shownRows .. ")")
+        -- visual de sempre: a peça arredondada fica invisível mesmo quando a linha aparece
+        H.ns.Hub.SetLook(false)
+        for i = 1, 30 do
+            local card = p["lrow" .. i]
+            if card and card.round then T.eq(card.round.fill.parts[5]._alpha, 0, "usual look: no rounded art " .. i) end
+        end
+        L:Hide()
+        T.ok(not p.list.round.fill.parts[5]:IsShown(), "outside the hub everything hides")
     end },
 }
 

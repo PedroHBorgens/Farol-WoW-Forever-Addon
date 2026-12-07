@@ -159,7 +159,7 @@ def window(w, h, scale, cols, col=False, logo=""):
              + r("First Aid", "133/150") + r("Fishing", "40/75") + '</div>', "grid-column:1/-1"))
     # Cabeçalho como no jogo: [-] Text 100% [+]  New look (interruptor); estreita = só os botões e o interruptor
     pct = "Text 100%" if cols >= 3 else ""
-    lbl = '<span style="margin-left:10px">New look</span>' if cols >= 3 else ""
+    lbl = '<span style="margin-left:10px">Modern hub</span>' if cols >= 3 else ""
     ctl = ('<span style="margin-left:auto;display:flex;gap:7px;align-items:center;font-size:11.5px;color:#cfc6b2">'
            f'<span class="btn" style="padding:0 8px;height:22px">&minus;</span>{pct}<span class="btn" style="padding:0 8px;height:22px">+</span>'
            f'{lbl}<span class="tg on" style="margin-left:6px"><i></i></span></span>')
@@ -181,5 +181,5 @@ def build(page, logo):
         f'<div><div class="nlb">Wide · Larga<small>3 columns · 3 colunas</small></div>{window(1000, 700, .52, 3, logo=logo)}</div>'
         f'<div><div class="nlb">Narrow · Estreita<small>2 columns · 2 colunas</small></div>{window(760, 910, .47, 2, logo=logo)}</div>'
         f'<div><div class="nlb">Collapsed · Recolhida<small>wider cards · cartões mais largos</small></div>{window(600, 910, .47, 2, True, logo=logo)}</div></div>')
-    page("farol-37-hub-new-look", stage, "New look: resize the window, the cards follow",
-         "Visual novo: mude o tamanho da janela e os cartões acompanham", CSS + LBL)
+    page("farol-37-hub-new-look", stage, "Modern hub: resize the window, the cards follow",
+         "Central moderna: mude o tamanho da janela e os cartões acompanham", CSS + LBL)

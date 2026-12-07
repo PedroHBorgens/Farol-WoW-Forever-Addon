@@ -604,7 +604,21 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   partes de `Media/Round|RoundEdge|Shadow.tga`, `:Color`/`:Shown`), `Kit.Icon(tex, chave)` (atlas `Media/Icons.tga`
   8 × 4, `Hub.ICON_CELLS`), `Kit.Look(cartão, on, ícone)` (faixa de título; desligado devolve o cartão ao de antes),
   cores `Kit.NEW`. Arte gerada por `node assets/media/make_icons.js && python3 assets/media/make_media.py` (ícones SVG
-  próprios → TGA sem compressão; `test_toc` confere). Próximas versões convertem as outras telas.
+  próprios → TGA sem compressão; `test_toc` confere).
+- **Visual novo em todas as telas (3.54, aprovado pelo dono):** `db.hubNew` vem **ligado só em instalação nova** (lista
+  `ON_NEW_INSTALL` do `test_defaults.lua`; quem atualiza recebe desligado). As peças do Kit mudam juntas: `Kit.Panel`
+  (só em janela encaixada, `frame.farolDocked`; as janelinhas de aviso/alarme ficam iguais) desenha fundo/borda com
+  `Kit.RoundAt(frame, camada, arquivo, canto).Place(x, y, w, h)` e esconde as peças lisas (`p.flat`; visibilidade por
+  `Kit.PanelShown`/`p.shown`); `Kit.SetBar`/`SetTrack` trocam a cor do trilho; `Kit.Card` entra em `Kit.cards` e ganha
+  `Kit.Look`; `Kit.Skin` usa cantos arredondados (`NEW_SKIN`: principal dourado com texto escuro) e registra em
+  `Kit.skinned`. `Kit.SkinTree(quadro, on)` (no `Dock`, no `Release` com off, 1x/s com a Central aberta e no
+  `ApplyLook`) veste o que é do jogo: botão com `Left/Middle/Right` (`UIPanelButtonTemplate`) → `Kit.Skin "normal"`
+  (`farolAutoSkin`), `CheckButton` → interruptor (`Kit.CheckLook`: troca só a aparência; `SetChecked` da instância
+  repinta, `OnClick` por `HookScript`, desativada = alfa 0,4), caixa `InputBoxTemplate` → `Kit.BoxLook` (borda dourada
+  com o foco, sem esconder a caixa). `Kit.Round(…, out)` aceita `{esq, cima, dir, baixo}`. As outras telas ainda
+  crescem com zoom (`Hub.Zoom`); a Início é a única que se reorganiza. Simulador: `GetChildren`, `GetObjectType`,
+  `SetAlpha`, `IsEnabled` e `Left/Middle/Right` nos modelos de botão/caixa. Testes do visual de sempre que fazem login
+  "novo" passam `hubNew = false`.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
@@ -706,6 +720,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Receitas (janela / seção da Central, linha "Sabe fazer") | 35 |
 | Central: lateral recolhida (e topo/rodapé de todas as telas da Central: 20–36) | 36 |
 | Visual novo da Central (prévia: cartões arredondados, Início em 2/3/4 colunas) | 37 |
+| Visual novo nas outras telas da Central (painéis, botões, interruptores, caixas de texto) | 38 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

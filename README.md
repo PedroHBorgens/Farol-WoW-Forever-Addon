@@ -659,11 +659,13 @@ hub)"); `/farol hub off` or unchecking that box goes back (inside the hub it ask
   Bar and clock, Language, Profile, Minimap and accessibility, Restore and delete). Profile is two buttons —
   "Account | This character" — with a line saying what it means; Language says what "Auto" picked; each Restore
   button says what it does, and the footer explains the option under the mouse.
-- **New look (preview, 3.53, off by default):** switch "New look (preview)" in the Home header, or `/farol hub visual
-  on|off`. Rounded window and cards with a soft shadow, line icons, cards with a title band and thinner bars. The ◢
-  grip then changes the window size itself: Home rearranges in 2, 3 or 4 columns, and the text size has its own
-  − / + buttons. Collapsing the sidebar keeps the window size and widens the cards. Only Home is redrawn for now; the
-  other screens keep the usual look and grow with the window. Turning it off brings everything back.
+- **New look (3.53–3.54):** switch "New look (preview)" in the Home header, or `/farol hub visual on|off`. On by default
+  only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
+  soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded
+  panels, Farol's own buttons (main action in gold, delete in red), check boxes drawn as switches and dark rounded text
+  boxes with a gold border while you type. The ◢ grip changes the window size itself: Home rearranges in 2, 3 or 4
+  columns, the other screens grow with the window, and the text size has its own − / + buttons. Collapsing the
+  sidebar keeps the window size and widens the cards. Turning it off brings everything back.
 - The bar itself does not change in either style. Read-only; nothing is sent.
 
 ## Kept items (for later)

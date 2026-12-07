@@ -130,7 +130,7 @@ return {
     end },
 
     { "3.29: Tasks in cards inside the hub (daily | weekly), back to the usual layout outside", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }):login({ hub = true })
+        local H = Mock.new({ locale = "ptBR" }):login({ hub = true, hubNew = false })
         H:slash("tarefa add Pescaria"); H:slash("tarefa add semanal Masmorra"); H:slash("tarefa add Ervas")
         H:slash("tarefa feita 1")
         H:slash("tarefa"); local W = H.env.FarolTasks
@@ -150,7 +150,7 @@ return {
     { "3.29: Notes and Kept items in cards inside the hub", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" })
         H.items[7001] = { "Erva-de-luar", 2, 25 }; H.itemCounts[7001] = 4
-        H:login({ hub = true, notes = { { t = "Rota", x = "a", m = 1800000000 }, { t = "Feita", x = "", d = true } } })
+        H:login({ hub = true, hubNew = false, notes = { { t = "Rota", x = "a", m = 1800000000 }, { t = "Feita", x = "", d = true } } })
         H:slash("notas"); local N = H.env.FarolNotes
         T.eq(N.farolDocked, true); T.ok(N.farolPanels.list.bg:IsShown())
         T.eq(H:text(N.farolPanels.list.title), "Anotações"); T.eq(H:text(N.farolPanels.list.sub), "1 de 2 pendentes")
@@ -261,7 +261,7 @@ return {
     end },
 
     { "3.31: hub size grip (70% to 130%, saved and validated), size command and the medallion parts", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true })
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, hubNew = false })
         H:slash("central"); local hub = H.env.FarolHub
         T.eq(hub:GetScale(), 1, "100% by default"); T.ok(H.env.FarolHubResize, "grip exists")
         local cx, cy = 1000, 500

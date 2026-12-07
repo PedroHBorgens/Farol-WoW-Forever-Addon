@@ -60,6 +60,14 @@ function Frame:SetParent(parent)
     if type(parent) == "table" then parent._kids = parent._kids or {}; parent._kids[self] = true end
 end
 function Frame:IsVisible() return self._shown end
+function Frame:GetObjectType() return self._kind end
+-- Como o jogo: devolve os quadros filhos (não as texturas nem os textos). A ordem não é garantida.
+function Frame:GetChildren()
+    local list = {}
+    for kid in pairs(self._kids or {}) do if kid._parent == self then list[#list + 1] = kid end end
+    return (table.unpack or unpack)(list)
+end
+function Frame:SetAlpha(a) self._alpha = a end
 
 function Frame:SetSize(w, h) self._w, self._h = w, h end
 function Frame:SetWidth(w) self._w = w end
@@ -94,6 +102,7 @@ function Frame:SetToplevel(value) self._toplevel = value end
 function Frame:GetParent() return self._parent end
 function Frame:Enable() self._disabled = false end
 function Frame:Disable() self._disabled = true end
+function Frame:IsEnabled() return not self._disabled end
 function Frame:HookScript(name, fn)
     local original = self._scripts[name]
     self._scripts[name] = function(...)
@@ -180,6 +189,10 @@ function Mock.new(opts)
         local frame = NewObject(env, kind, name)
         frame._template = template
         frame._parent = parent
+        -- Modelos do jogo com as 3 texturas (parentKey Left/Middle/Right): botão e caixa de texto
+        if type(template) == "string" and (string.find(template, "UIPanelButtonTemplate", 1, true) or string.find(template, "InputBoxTemplate", 1, true)) then
+            frame.Left, frame.Middle, frame.Right = NewObject(env, "Texture"), NewObject(env, "Texture"), NewObject(env, "Texture")
+        end
         if type(parent) == "table" then parent._kids = parent._kids or {}; parent._kids[frame] = true end
         table.insert(H.frames, frame)
         if name then env[name] = frame end

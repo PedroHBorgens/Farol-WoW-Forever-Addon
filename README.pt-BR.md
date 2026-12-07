@@ -674,12 +674,14 @@ clique, 3.44).
   "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
   botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
   cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
-- **Visual novo (prévia, 3.53, vem desligado):** interruptor "Visual novo (prévia)" no cabeçalho da Início, ou
-  `/farol central visual on|off`. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de
-  título e barras mais finas. A alça ◢ passa a mudar o tamanho da janela de verdade: a Início se arruma em 2, 3 ou 4
-  colunas, e o tamanho da letra ganha os botões − / +. Recolher a lateral mantém o tamanho da janela e alarga os
-  cartões. Por enquanto só a Início foi redesenhada; as outras telas ficam no visual de sempre e crescem com a
-  janela. Desligar volta tudo ao que era.
+- **Visual novo (3.53–3.54):** interruptor "Visual novo (prévia)" no cabeçalho da Início, ou
+  `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua no de sempre até
+  ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais
+  finas. Desde a 3.54 **todas as telas da Central** usam o visual: quadros arredondados, botões próprios (a ação
+  principal em dourado, apagar em vermelho), caixinhas desenhadas como interruptores e caixas de texto escuras e
+  arredondadas, com borda dourada enquanto você digita. A alça ◢ muda o tamanho da janela de verdade: a Início se arruma
+  em 2, 3 ou 4 colunas, as outras telas crescem com a janela, e o tamanho da letra ganha os botões − / +. Recolher a
+  lateral mantém o tamanho da janela e alarga os cartões. Desligar volta tudo ao que era.
 - A barra em si não muda nos dois estilos. Só leitura; nada é enviado.
 
 ## Itens guardados (para depois)

@@ -116,7 +116,7 @@ local DEFAULTS = {
     keepTooltip = false,    -- itens guardados: linha "guardado" no tooltip do item (3.26, desligado)
     hub = false,            -- estilo detalhado: Central do Farol (3.27, desligado = estilo simples de sempre)
     hubScale = 1,           -- tamanho da Central (3.31): 0.7 a 1.3, proporcional
-    hubNew = false,         -- visual novo da Central, em prévia (Hub.lua, 3.53): regra 8, só o jogador liga
+    hubNew = false,         -- visual novo da Central (Hub.lua, 3.53): ligado só em instalação nova (3.54, aprovado)
     hubW = 1000, hubH = 682, -- tamanho da Central no visual novo (3.53): a janela muda de tamanho de verdade
     fontSize = 11,          -- tamanho do texto da barra (8 a 24)
     iconSize = 14,          -- tamanho dos ícones da barra e dos botões ao lado (10 a 32)
@@ -1211,6 +1211,8 @@ local function SanitizeDB(saved)
     -- Estilo detalhado (Central do Farol): aprovado pelo dono (3.28) só em INSTALAÇÃO NOVA (sem itens salvos).
     -- Quem já usa o Farol continua no estilo simples até escolher (regra 8: atualizar nunca liga nada).
     if saved.hub == nil and next(savedItems) == nil then clean.hub = true end
+    -- Visual novo da Central (3.54): aprovado pelo dono também só em INSTALAÇÃO NOVA; quem já usa continua no de sempre.
+    if saved.hubNew == nil and next(savedItems) == nil then clean.hubNew = true end
     -- Primeiros passos (3.36): só a instalação nova abre a página sozinha, uma vez (Start.TakePending apaga).
     if next(savedItems) == nil and saved.startPending == nil then clean.startPending = true end
 
@@ -2847,7 +2849,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false

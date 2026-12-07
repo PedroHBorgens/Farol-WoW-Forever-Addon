@@ -27,7 +27,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Where is the item** (*always on*) — search an item in the bags, bank and equipped gear of all your characters (and their mail, with Mail on); optional line in the item tooltip.
 - **Reputations** (*starts off*) — every faction with today's and this week's gains, a 14-day chart and how many days to the next standing at your pace; optional notice on a new standing.
 - **Mail** (*starts off*) — the letters with items or gold of all your characters, noted when you open the mailbox, the one expiring first on top; optional notice at login when something expires in less than 3 days. Never takes or sends anything, and the sender is not saved.
-- **Recipes** (**new**, *starts off*) — the learned recipes of all your characters, noted when you open a profession window, with search: who can make each item (also in Where is the item, the hub search and, optionally, the item tooltip). Never crafts anything.
+- **Recipes** (**new**, *starts off*) — the learned recipes of all your characters, noted when you open a profession window, with search: who can make each item (also in Where is the item, the hub search and, optionally, the item tooltip), and what you need to craft: the materials of a recipe, how many you have on all characters, plans on Home and farm goals for what is missing. Never crafts anything.
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
@@ -89,7 +89,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Onde está o item** (*sempre ligado*) — procure um item nas bolsas, no banco e no que está vestido de todos os seus personagens (e no correio deles, com o Correio ligado); linha opcional no tooltip do item.
 - **Reputações** (*vem desligado*) — todas as facções com o que subiu hoje e na semana, gráfico de 14 dias e em quantos dias chega ao próximo nível pelo seu ritmo; aviso opcional ao subir de nível.
 - **Correio** (*vem desligado*) — as cartas com itens ou ouro de todos os seus personagens, anotadas quando você abre a caixa de correio, a que expira primeiro em cima; aviso opcional no login quando algo expira em menos de 3 dias. Nunca pega nem envia nada, e quem mandou não é salvo.
-- **Receitas** (**novo**, *vem desligado*) — as receitas aprendidas de todos os seus personagens, anotadas quando você abre a janela de uma profissão, com busca: quem sabe fazer cada item (também no Onde está o item, na busca da Central e, se quiser, no tooltip do item). Nunca fabrica nada.
+- **Receitas** (**novo**, *vem desligado*) — as receitas aprendidas de todos os seus personagens, anotadas quando você abre a janela de uma profissão, com busca: quem sabe fazer cada item (também no Onde está o item, na busca da Central e, se quiser, no tooltip do item), e do que você precisa para fabricar: os materiais de uma receita, quanto tem em todos os personagens, planos no Início e metas de farm para o que falta. Nunca fabrica nada.
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
 - **Combates** (*vem desligado*) — veja abaixo.
 - **Saques** — o que você pegou, com filtros · **Alarmes** — hora local ou do servidor, com soneca · **Avisos** — o histórico, dia a dia.

@@ -302,6 +302,17 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
   KeepOnly` (Core). Testes trocam `Recipes.clock`; simulador `H.trade = { prof = {id, nome, s, m}, ready, linked,
   recipes = { {id, nome, aprendida, item} } }` (sem `C_TradeSkillUI` no modo `wotlk`). Primeiros passos: "Metas de
   ouro e nível" foi para o cartão Barra (cada cartão tem 5 linhas).
+  **3.58 (do que preciso para fabricar):** junto com as receitas, `FarolDB.recipeMats[receita] = { t, m = { {i, q 1..1000} } }`
+  (máx. 4000 receitas pelos mais recentes, 8 materiais, só `reagentType` 1 = comum; o opcional fica de fora) e
+  `FarolDB.craftPlans = { {r, n 1..999} }` (máx. 10, sem receita repetida; `SanitizeMats`/`SanitizePlans`). **Confirmado
+  no WoW Forever (3.58, `/run`):** `GetRecipeSchematic(id, false).reagentSlotSchematics[i]` = `{ quantityRequired = 5,
+  reagentType = 1, reagents = { {itemID = 2318} } }`. Quanto tem = `Where.Holdings(id)` (bolsas + banco + vestido +
+  correio de todos os personagens do reino); `Recipes.Need(id, n)`, `CanMake(item)` (linha "materiais para N" do
+  Where), `UsedIn(item)` (tooltip "Usado em", com `recipeTip`), `SetPlan`/`PlanStatuses` (cartão Metas da Início,
+  linhas "Fabricar: …" com barra) e `MakeFarm` (`Farm.Set` para cada material que falta, só no clique). Janela:
+  clicar numa receita troca o quadro Personagens pelo de materiais (`FarolRecipesMat1..8`, `Less`/`More`, `Farm`,
+  `Back`; seleção só na sessão). Simulador: 5º campo da receita no `H.trade` = `{ {item, qtd, tipo?} }`.
+  `tests/test_crafting.lua`. A busca do Onde está o item usa `string.lower` (não iguala "Ó"/"ó").
 - **Nomes genéricos** em tudo que o jogador vê (addon, READMEs, CurseForge, imagens, vídeos): nada de personagens,
   lugares ou itens da Blizzard. Um teste do `test_toc.lua` procura uma lista desses nomes; ao achar outro, acrescente.
 
@@ -658,6 +669,9 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   até `MAX_SHOW` 10 linhas por cartão pela altura; `Search.Run(texto, n)`, o chat continua com 5). Tarefas: com
   `W ≥ 1152` o lembrete vira a 3ª coluna (`frame.farolThree`). `Kit.Look` só mexe em linhas com `left`/`right`. No
   tamanho de sempre (770) tudo fica igual; Central clássica e janelas soltas não mudam.
+- **Do que preciso para fabricar (3.58, aprovado pelo dono):** materiais das receitas, quanto tem em todos os
+  personagens, "Quero fazer N" no Início e metas de farm para o que falta; vem com `recipeLog` (sem opção nova).
+  Detalhes na seção das Receitas acima.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
@@ -760,6 +774,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Central: lateral recolhida (e topo/rodapé de todas as telas da Central: 20–36) | 36 |
 | Visual novo da Central (prévia: cartões arredondados, Início em 2/3/4 colunas) | 37 |
 | Visual novo nas outras telas da Central (painéis, botões, interruptores, caixas de texto) | 38 |
+| Do que preciso para fabricar (materiais na janela Receitas, "Fabricar" no Início, "Usado em") | 39 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -1284,6 +1284,37 @@ col_html = ('<div style="display:flex;gap:36px;align-items:flex-end;margin-top:2
 navs = _navs
 page("farol-36-hub-collapsed-sidebar", col_html, "Collapse the menu: more room for what matters",
      "Recolha o menu: mais espaço para o que importa (só os ícones)", HCSS + TCSS + RPCSS + RCCSS + COLCSS)
+# 39. Do que preciso para fabricar (3.58): materiais da receita escolhida, quanto tem em todos os personagens, plano e metas
+CRCSS = """.mr{display:grid;grid-template-columns:22px 1fr 96px;gap:8px;align-items:center;font-size:12.5px;padding:4px 6px;border-bottom:1px solid #ffffff10}
+.mr .ic2{font-family:'Noto Color Emoji';font-size:15px}.mr .c{text-align:right}.mr .ok{color:#40ff40}.mr .no{color:#ff6666}
+.qb{display:inline-block;border:1px solid #6b5a3a;border-radius:3px;background:#1c160c;padding:1px 8px;font-size:13px}
+.pb{display:inline-block;border:1px solid #ffd100;border-radius:4px;background:#ffd100;color:#1a1408;padding:3px 12px;font-size:12px;font-weight:600}
+.nb{display:inline-block;border:1px solid #6b5a3a;border-radius:4px;padding:3px 12px;font-size:12px}"""
+def mrow(icon, name, have, need):
+    cls = "ok" if have >= need else "no"
+    return f'<div class="mr"><span class="ic2">{icon}</span><span>{name}</span><span class="c"><span class="{cls}">{have}</span> / {need}</span></div>'
+cr_list = rc_list.replace('<div class="ttp">', '<div class="ttp" style="display:none">')
+cr_side = ('<div style="flex:1.15;display:flex;flex-direction:column;gap:0">'
+    '<div class="hpan"><h4>Heavy linen bandage<small>can make 4</small></h4>'
+    '<div style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin-bottom:3px">I want to make <span class="qb">−</span><b style="color:#fff;width:22px;text-align:center">10</b><span class="qb">+</span></div>'
+    '<div class="dim" style="font-size:11px;margin-bottom:8px">on Home, in Goals</div>'
+    '<div class="mr" style="font-size:10.5px;color:#a89a78;border:0"><span></span><span>MATERIAL</span><span class="c">HAVE / NEED</span></div>'
+    + mrow("🧵", "Linen cloth", 9, 20) + mrow("🧶", "Coarse thread", 14, 10) + mrow("🫙", "Small vial", 4, 10)
+    + '<div style="font-size:12.5px;margin:10px 0 8px">2 materials missing for 10.</div>'
+    '<div style="display:flex;gap:8px"><span class="pb">Make farm goals</span><span class="nb" style="margin-left:auto">Back</span></div>'
+    '<div class="dim" style="font-size:11px;margin-top:12px">Counts bags, bank and mail of all characters, from Where is the item.</div></div>'
+    '<div class="hpan"><h4>Home › Goals<small>what you want to make</small></h4>'
+    '<div style="display:flex;font-size:12.5px"><span>Craft: Heavy linen bandage ×10</span><span style="margin-left:auto;color:#ffd100">2 missing</span></div>'
+    '<div style="height:4px;background:#2a2418;border-radius:2px;margin-top:5px"><div style="width:68%;height:4px;background:#ffd100;border-radius:2px"></div></div>'
+    '<div style="font-size:12px;margin-top:10px">Item tooltip: <span style="color:#ffd700">Used in: Heavy linen bandage (2), Linen bandage (1)</span></div>'
+    '</div></div>')
+cr_main = '<div class="hmain" style="display:flex;gap:8px;align-items:flex-start">' + cr_list + cr_side + '</div>'
+navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
+cr_html = hub_small("Recipes", cr_main, scale=.74)
+navs = _navs
+page("farol-39-recipe-materials", f'<div style="display:flex;justify-content:center;margin-top:30px">{cr_html}</div>',
+     "What do I need to craft: materials and what is missing",
+     "Do que preciso para fabricar: materiais, quanto tem, o que falta", HCSS + TCSS + RPCSS + RCCSS + CRCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

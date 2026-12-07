@@ -387,7 +387,7 @@ function Mock.new(opts)
         return "|cffffffff|Hitem:" .. it[1] .. "::::|h[" .. tostring(item[1]) .. "]|h|r"
     end
     -- Profissões (3.43): H.trade = { prof = {professionID, professionName, skillLevel, maxSkillLevel}, ready, linked,
-    -- recipes = { {id, name, learned, item} } }. Como no WoW Forever (confirmado com /run): GetAllRecipeIDs também lista
+    -- recipes = { {id, name, learned, item, mats = { {item, qtd, tipo?} }} } }. Como no WoW Forever (confirmado com /run): GetAllRecipeIDs também lista
     -- as não aprendidas; o jogo responde mesmo com a janela fechada (a última profissão aberta).
     H.trade = nil
     if mode ~= "wotlk" then
@@ -418,7 +418,13 @@ function Mock.new(opts)
             GetRecipeSchematic = function(id)
                 local r = Rec(id)
                 if not r then return nil end
-                return { recipeID = id, outputItemID = r[4], quantityMin = 1, quantityMax = 1 }
+                -- 3.58: materiais como no WoW Forever (confirmado com /run: quantityRequired, reagentType 1 = comum,
+                -- reagents[1].itemID). r[5] = { {item, qtd, tipo?} }; tipo padrão 1.
+                local slots = {}
+                for i, m in ipairs(r[5] or {}) do
+                    slots[i] = { quantityRequired = m[2], reagentType = m[3] or 1, reagents = { { itemID = m[1] } } }
+                end
+                return { recipeID = id, outputItemID = r[4], quantityMin = 1, quantityMax = 1, reagentSlotSchematics = slots }
             end,
         }
     end

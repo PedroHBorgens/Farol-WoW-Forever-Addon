@@ -493,8 +493,15 @@ numa lista só:
 - **Quem sabe fazer** aparece também no [Onde está o item](#onde-está-o-item-desde-a-339), na busca da Central e, com
   opção própria (desligada), numa linha a mais no **tooltip do item** ("Sabe fazer: Aldric, Mira").
   `/farol receitas bandagem` responde no chat; `/farol receitas lista` mostra as profissões de cada personagem.
+- **Do que preciso para fabricar** (desde a 3.58): clique numa receita para ver os **materiais**, quanto precisa e
+  quanto você **tem em todos os personagens** (bolsas, banco e correio, pelo Onde está o item) — "10 / 2", em vermelho
+  quando não basta — e quantas vezes dá para fazer. **Quero fazer** [−] N [+] deixa a receita no **Início** (cartão
+  Metas: "Fabricar: Tônico ×5 — faltam 2"); **Virar metas de farm** cria uma [meta de farm](#metas-de-farm-itens)
+  para cada material que falta (só quando você clica). O Onde está o item acrescenta "· materiais para N" ao "Sabe
+  fazer", e a opção do tooltip do item mostra "Usado em: Tônico (2), Óleo (1)". Os materiais são anotados junto com as
+  receitas (abra a janela da profissão mais uma vez depois de atualizar).
 
-Só números (a receita, o item que ela faz, a perícia) e os nomes que o jogo dá, só os seus personagens, só no seu
+Só números (a receita, o item que ela faz, os materiais, a perícia) e os nomes que o jogo dá, só os seus personagens, só no seu
 computador. O Farol nunca fabrica, nunca abre nem fecha a janela da profissão e nunca muda os filtros dela; profissão
 de outro jogador (link), da guilda ou de NPC não é anotada; não há pedidos ao servidor. **Apagar anotações** (pergunta
 antes) apaga tudo, e esquecer um personagem também esquece as receitas dele.

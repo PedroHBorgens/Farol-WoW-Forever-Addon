@@ -38,7 +38,7 @@ return {
     end },
 
     { "news line says the option is off and where to turn it on", function(T, Mock)
-        local H = Mock.new():login({ items = { fps = true }, newsSeen = #Mock.new():login().ns.NEWS - 32 })
+        local H = Mock.new():login({ items = { fps = true }, newsSeen = (function(l) for i, k in ipairs(l) do if k == "news_colors" then return i - 1 end end end)(Mock.new():login().ns.NEWS) })
         T.has(all(H), "cores para daltonismo (azul, amarelo e laranja) e janelas mais legíveis — desligado (ligue em Menu > Geral)")
     end },
 

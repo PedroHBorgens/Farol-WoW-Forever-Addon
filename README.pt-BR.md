@@ -918,6 +918,11 @@ servidor, e as contagens ficam só na memória. Um print dele ajuda muito ao rel
 bolsas que mudaram, uma masmorra em andamento, uma busca sendo digitada) e dorme o resto do tempo; com o registro de
 combate desligado, o Farol nem escuta os eventos da luta. O `/farol diagnostico` mostra quanta memória o Farol usa e
 quantas partes estão trabalhando agora.
+**Ainda mais leve (3.59):** a barra atualiza uma vez por segundo e só redesenha o que mudou; o lixo nas bolsas só é
+relido quando as bolsas mudam; a Central moderna não "veste" de novo todos os interruptores e botões a cada segundo, e
+a lateral e os cartões da Início só redesenham quando o que mostram muda. Com a Central aberta nas Configurações, o
+Farol cria cerca de 5× menos memória temporária (menos trabalho para a limpeza de memória do jogo). Nada do que se vê
+muda.
 
 ## Segurança
 

@@ -672,6 +672,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 - **Do que preciso para fabricar (3.58, aprovado pelo dono):** materiais das receitas, quanto tem em todos os
   personagens, "Quero fazer N" no Início e metas de farm para o que falta; vem com `recipeLog` (sem opção nova).
   Detalhes na seção das Receitas acima.
+- **Farol mais leve 2 (3.59, aprovado pelo dono):** medido no simulador (`tests/test_lighter.lua`, com teto de lixo
+  por minuto). Barra: `UPDATE_INTERVAL` 1 s (era 0,5); `Profiles.Layout` guarda em `frame.farolLayout` o texto/largura
+  de cada célula e a assinatura da grade (`geo` = itens, colunas, larguras, altura da linha): grade igual = só
+  `SetText` nas células que mudaram; `Profiles.Appearance` apaga a memória (fonte nova). Lixo: `Profiles.CachedJunk`
+  (= `ns.GetJunk`) relê só com `BAG_UPDATE`/`BAG_UPDATE_DELAYED`/`GET_ITEM_INFO_RECEIVED`/`PLAYER_ENTERING_WORLD`
+  (quadro `Profiles.junkWatch`), item pendente, `Keep.Signature()` diferente ou 30 s. Testes que mudam
+  `H.bagItems`/preços disparam `BAG_UPDATE` (como o jogo). Central: `Kit.SkinTree(raiz, on, prof, maxProf)` pula
+  quadro sem filhos (`GetNumChildren`), não veste de novo o que já está vestido (interruptor só repinta se mudou
+  ativo/desativado: `farolTog.farolEnabled`); 1x/s só 2 níveis, tudo a cada 10 s. `Hub.UpdateNav(frame, force)` e
+  `SetHome` (`card.farolHomeSig`) comparam uma assinatura antes de redesenhar. O "memória viva" do simulador não vale
+  para o jogo (os quadros do simulador são tabelas Lua; no jogo ficam no C).
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

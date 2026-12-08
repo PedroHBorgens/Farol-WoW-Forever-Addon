@@ -11,7 +11,11 @@
 Precisa de ffmpeg."""
 import json, os, re, subprocess, sys
 OUT = os.path.dirname(os.path.abspath(__file__))
-TIMING = os.path.join(OUT, "youtube_timing.json")
+# FAROL_VIDEO=modern → vídeo da Central moderna (modern.py, modern_timing.json, farol-modern.*.srt); padrão = o passeio da 3.35.
+VIDEO = os.environ.get("FAROL_VIDEO", "youtube")
+SCRIPT, TIMING, SRT = {"youtube": ("youtube.py", "youtube_timing.json", "farol-youtube"),
+                       "modern": ("modern.py", "modern_timing.json", "farol-modern")}[VIDEO]
+TIMING = os.path.join(OUT, TIMING)
 BREATH = 2.2  # segundos de respiro depois da fala em cada cena (vídeo da Central: mais ágil)
 
 def silences(mp3):
@@ -22,8 +26,8 @@ def silences(mp3):
 
 def prepare(mp3, ends):
     sys.path.insert(0, OUT)
-    ns = {"__file__": os.path.join(OUT, "youtube.py")}
-    src = open(os.path.join(OUT, "youtube.py"), encoding="utf-8").read().split("timing_path =")[0]
+    ns = {"__file__": os.path.join(OUT, SCRIPT)}
+    src = open(os.path.join(OUT, SCRIPT), encoding="utf-8").read().split("timing_path =")[0]
     exec(compile(src, "youtube", "exec"), ns)  # só SCENES e MIN_DUR (não gera a página)
     keys = [sc[0] for sc in ns["SCENES"]]
     sil = silences(mp3)
@@ -54,8 +58,8 @@ def mix(mp3, video, out):
     print("ok", out)
 
 def load_scenes():
-    ns = {"__file__": os.path.join(OUT, "youtube.py")}
-    src = open(os.path.join(OUT, "youtube.py"), encoding="utf-8").read().split("timing_path =")[0]
+    ns = {"__file__": os.path.join(OUT, SCRIPT)}
+    src = open(os.path.join(OUT, SCRIPT), encoding="utf-8").read().split("timing_path =")[0]
     exec(compile(src, "youtube", "exec"), ns)
     return ns
 
@@ -127,7 +131,7 @@ def subs(mp3=None):
         c = cues[lang]
         for n in range(len(c) - 1):
             if c[n][1] > c[n + 1][0] - 0.05: c[n] = (c[n][0], c[n + 1][0] - 0.05, c[n][2])
-    for lang, name in (("en", "farol-youtube.en.srt"), ("pt", "farol-youtube.pt-BR.srt")):
+    for lang, name in (("en", SRT + ".en.srt"), ("pt", SRT + ".pt-BR.srt")):
         lines = []
         for n, (a, b, text) in enumerate(cues[lang], 1):
             lines.append(f"{n}\n{stamp(a)} --> {stamp(b)}\n{text}\n")

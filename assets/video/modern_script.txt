@@ -1,0 +1,25 @@
+This is the modern hub of Farol, with everything new since our last video. Let's take a look.
+
+The modern hub has rounded cards, switches, and a sidebar grouped by theme. Drag the corner, and instead of zooming, the hub gives you more room. Home goes from two to four columns, and every screen rearranges itself to show more.
+
+New here? Getting started lists every feature that comes turned off, with a short description. Turn on what you like, one by one, or turn on the recommended ones in one click. Changed your mind? Undo puts everything back.
+
+The search box at the top finds anything in Farol. Type a few letters, and you get sections, options, items, notes, quests and commands, each one taking you straight there.
+
+Where is the item remembers the bags, bank and gear of all your characters. Search for an item, and see who has it, where it is, and when Farol last saw it.
+
+Recipes notes what each of your characters can craft, when you open the profession window. Pick a recipe, and say how many you want to make. Farol adds up the materials on all your characters, shows what is missing, and turns it into farm goals with one click.
+
+Mail keeps track of the letters with items or gold on every character, and can warn you before they expire. Only the mailbox you open yourself is read, and the sender is never saved.
+
+Reputations shows every faction, how much you gained each day, and about how many days until the next level.
+
+Timeline keeps one summary per day, for ninety days: account gold, where your experience and gold came from, levels and dungeons.
+
+Characters now lets you forget a character you deleted. Farol shows exactly what will be erased, asks again, and gives you an Undo.
+
+Settings were redone too. Every card says how many items are on, packs turn on a group in one click, and switches replace the tiny boxes. Tools lists every section, and the ones that are off look dimmed.
+
+Collapse the sidebar to keep only the icons, and give the cards more room. And Farol got lighter: the bar and the hub only redraw what changed.
+
+Farol only reads and shows. It never automates anything, and it never sends anything. It is free, open source, and in English and Portuguese. Get it on CurseForge, and thanks for watching!

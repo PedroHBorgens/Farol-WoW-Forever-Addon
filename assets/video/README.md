@@ -1,13 +1,15 @@
 # YouTube video / Vídeo do YouTube
 
-The Farol video is the YouTube tour of the hub (below). The 60-second promo video was removed in 3.35.
+There are two Farol videos on YouTube: the tour of the hub (3.35, `youtube.py`) and the tour of the **modern hub**
+and everything added after it (3.59, `modern.py`, below). The 60-second promo video was removed in 3.35.
 It uses the same look as the CurseForge images — drawings of the add-on's windows, not in-game footage, with the
 "Illustration · Ilustração" label — and generic names (no Blizzard characters, places or items). Requires Python 3,
 Node.js with Playwright (Chromium) and `ffmpeg`. `record.js` renders every frame of `youtube.html` with Playwright
 and pipes it to `ffmpeg` (H.264, `yuv420p`, `+faststart`); the same `t` always gives the same frame.
 When a hub screen changes in the add-on, update the CurseForge image: the video uses the same drawings.
 
-O vídeo do Farol é o passeio pela Central no YouTube (abaixo); o vídeo de 60 segundos foi retirado na 3.35. Mesmo
+São dois vídeos do Farol no YouTube: o passeio pela Central (3.35, `youtube.py`) e o da **Central moderna** com
+tudo o que veio depois (3.59, `modern.py`, abaixo); o vídeo de 60 segundos foi retirado na 3.35. Mesmo
 estilo das imagens do CurseForge (ilustração, selo "Illustration · Ilustração", nomes genéricos). Ao mudar uma tela da
 Central, atualize a imagem do CurseForge: o vídeo usa os mesmos desenhos.
 
@@ -43,3 +45,25 @@ Desde a 3.35 é um passeio pela **Central do Farol** em 12 cenas, destacando o q
 parágrafo de narração por cena, com legendas do YouTube em inglês e português. O áudio não é versionado;
 `youtube_timing.json` guarda onde está cada parágrafo e a duração de cada cena. Narração gratuita e local com o Piper
 (comandos acima); as legendas `.srt` sobem no YouTube em Legendas → Adicionar idioma → Enviar arquivo ("Com tempo").
+
+## Modern hub video (~2.7 min, narrated) / Vídeo da Central moderna (~2,7 min, narrado)
+
+`modern.py` uses the same engine (`youtube.js`, `record.js`, `youtube_audio.py`) with 13 scenes: intro, the modern hub
+(drag the corner: Home in 2, 3 and 4 columns), Getting started, Search, Where is the item, Recipes and materials,
+Mail, Reputations, Timeline, forgetting a character, the friendlier Settings, the collapsed sidebar and "lighter",
+closing. The screens are drawn in the modern hub style of `assets/curseforge/make_newlook.py` (images 37/38), not with
+the classic hub drawings. `youtube.js` also flips switches (`.tg` inside a `data-tg` row) when the cursor clicks and
+types text (`type` + `into` actions). `FAROL_VIDEO=modern` makes `youtube_audio.py` use `modern.py`,
+`modern_timing.json` and `farol-modern.*.srt`:
+
+```
+FAROL_VIDEO=modern python3 assets/video/youtube_audio.py piper en-us-ryan-high.onnx narration.mp3
+python3 assets/video/modern.py                                                 # writes modern.html
+PAGE=modern.html node assets/video/record.js video modern-silent.mp4
+FAROL_VIDEO=modern python3 assets/video/youtube_audio.py mix narration.mp3 modern-silent.mp4 farol-modern.mp4
+FAROL_VIDEO=modern python3 assets/video/youtube_audio.py subs narration.mp3   # farol-modern.en.srt / .pt-BR.srt
+```
+
+Mesmo motor e mesma voz; 13 cenas com a Central moderna e as funções da 3.36 à 3.59, desenhadas no estilo das imagens
+37/38. `FAROL_VIDEO=modern` troca o roteiro, o tempo das cenas e o nome das legendas. Um teste do `test_toc.lua` confere
+que cada cena tem narração em PT, tempo mínimo, desenho e ações, e que o `modern_script.txt` está atualizado.

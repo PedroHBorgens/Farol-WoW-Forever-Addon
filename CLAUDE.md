@@ -795,5 +795,7 @@ inglês com o Piper, legendas EN/PT; mesmas regras das imagens: selo "Illustrati
 da Blizzard): passeio pela Central em 12 cenas
 (`youtube.py`: `SCENES`/`NARRATION_PT`, telas em `LAYERS` vindas do `make_pages.py`, ações em `ACTS`; `youtube.js`
 desenha o quadro). Ao mudar uma tela da Central, a cena correspondente muda junto (os desenhos são os das imagens).
-Comandos no `assets/video/README.md`.
+Comandos no `assets/video/README.md`. **Vídeo da Central moderna (3.59, `modern.py`):** 13 cenas (~2,7 min) com a
+Central moderna e as funções da 3.36 à 3.59, telas no estilo do `make_newlook.py`, mesmo motor (`youtube.js` também
+vira interruptores e digita texto) e `FAROL_VIDEO=modern` no `youtube_audio.py`; o `test_toc` confere as tabelas de cenas.
 `.html`/`.mp4`/prévias não são versionados.

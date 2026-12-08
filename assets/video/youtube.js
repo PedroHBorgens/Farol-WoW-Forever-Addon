@@ -33,6 +33,8 @@ function rect(el) { const r = el.getBoundingClientRect(); return { x: r.left, y:
 
 // Caixinhas: guarda o estado original para cada quadro voltar ao começo (determinístico).
 const original = new Map();
+// Interruptores (.tg dentro de um quadro com data-tg) e textos digitados (type): voltam ao original a cada quadro.
+const tgOrig = new Map(), typed = new Map();
 function boxOf(el) { if (!el) return null; const c = el.closest('.ck, .ck2, .tk') || el; return c.querySelector('.box'); }
 
 function activeLayer(sc, lt) {
@@ -71,6 +73,8 @@ window.render = function (t) {
   op($('capx'), Math.min(seg(lt, .2, .6), 1 - seg(lt, d - .3, d)));
   // Caixinhas de volta ao original
   original.forEach((txt, box) => { box.textContent = txt; });
+  tgOrig.forEach((cls, tg) => { tg.className = cls; });
+  typed.forEach((html, el) => { el.innerHTML = html; });
   let hl = null, badge = null, pop = null, zoom = 1;
   let cur = null, curPrev = null, curT0 = 0, curT1 = 0, clickAt = -1;
   for (const a of sc.acts) {
@@ -80,6 +84,15 @@ window.render = function (t) {
     }
     if (a.badge && lt >= at && lt < until) badge = { text: a.badge, k: Math.min(seg(lt, at, at + .3), 1 - seg(lt, until - .3, until)) };
     if (a.pop && lt >= at && lt < until) pop = { html: a.pop, at: a.at, k: Math.min(seg(lt, at, at + .3), 1 - seg(lt, until - .3, until)) };
+    if (a.type && lt >= at) {
+      // digita o texto aos poucos dentro do elemento (into), com o cursor de texto piscando
+      const el = find(root, a.into);
+      if (el) {
+        if (!typed.has(el)) typed.set(el, el.innerHTML);
+        const n = Math.round(a.type.length * seg(lt, at, until));
+        el.innerHTML = a.type.slice(0, n) + (Math.floor(lt * 2.5) % 2 ? '' : '<span style="color:#ffd75a">|</span>');
+      }
+    }
     if (a.zoom && lt >= at) zoom = 1 + (a.zoom - 1) * ease(seg(lt, at, until));
     if (a.click) {
       // o cursor sai do ponto anterior 0,9 s antes do clique
@@ -97,6 +110,8 @@ window.render = function (t) {
   for (const a of sc.acts) {
     if (!a.click || lt < a.f * d) continue;
     const target = a.click[0] === '$' && a.click.startsWith('$#p') ? document.querySelector(a.click.slice(1)) : find(root, a.click, a.up);
+    const row = target && target.closest('[data-tg]'), tg = row && row.querySelector('.tg');
+    if (tg) { if (!tgOrig.has(tg)) tgOrig.set(tg, tg.className); const o = tgOrig.get(tg); tg.className = / on\b/.test(o) ? o.replace(/ on\b/, '') : o + ' on'; }
     const box = boxOf(target);
     if (box) { if (!original.has(box)) original.set(box, box.textContent); box.textContent = original.get(box) ? '' : '✓'; }
   }

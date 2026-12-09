@@ -896,6 +896,11 @@ and the counts live only in memory. A screenshot of it helps a lot when you repo
 bags that changed, a dungeon run, a search being typed) and sleeps the rest of the time; with the combat log off,
 Farol doesn't even listen to fight events. `/farol diag` shows how much memory Farol uses and how many parts are
 working right now.
+**Measure Farol (3.60):** `/farol diag measure` watches for 60 seconds how much Farol's memory grows and then says
+what was open (which hub and page, how many bars, how many parts were working), whether that is light, normal or
+heavy, the most likely cause when it is heavy, and compares with your previous measurement in the same session
+(`/farol diag measure stop` cancels). It only reads: nothing is saved or sent. Try it with the hub open and then
+closed, and send the two results when you report slowness.
 **Even lighter (3.59):** the bar updates once a second and only redraws what changed; junk in bags is read again
 only when your bags change; the modern hub no longer re-styles every switch and button every second, and its sidebar
 and Home cards only redraw when what they show changes. With the hub open on Settings, Farol now creates about 5×

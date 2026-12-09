@@ -2,6 +2,14 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.60.0 — Measure Farol
+- New `/farol diag measure` (PT: `/farol diagnostico medir`): for 60 seconds it watches how much Farol's memory grows,
+  then shows in your chat what was open (separate windows, classic or modern hub and the page; visible bars; how many
+  parts were working), a verdict (**light** under 400 KB/min, **normal** under 1.5 MB/min, **heavy** above), the most
+  likely cause when heavy (the hub page, a read that didn't finish or the bar) and a comparison with your previous
+  measurement in the same session. `/farol diag measure stop` cancels.
+- Only reads: nothing is saved, sent or requested from the server; the clock sleeps again when the measurement ends.
+
 ## 3.59.0 — Even lighter
 - Less work every second, nothing visible changes:
   - the bar updates once a second (was twice) and only redraws the items whose text changed; the grid is rebuilt only

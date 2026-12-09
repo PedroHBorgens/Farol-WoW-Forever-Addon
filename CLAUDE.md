@@ -64,6 +64,11 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
   ouro), o último logout (`FarolCharDB.diag = { lz = o jogo deu 0 de ouro, t }`, validado) e contagens de eventos só
   na memória (`QUEST_TURNED_IN`, `QUEST_COMPLETE`, `QUEST_ACCEPTED`, mensagem `ERR_QUEST_COMPLETE_S`, `PLAYER_MONEY`).
   Ao descobrir outro comportamento estranho do jogo, acrescente uma linha ao diagnóstico.
+  **3.60 (`/farol diagnostico medir`):** `Diag.Command(resto)` → `Diag.Measure(palavra)`: 60 s (`MEASURE_SECONDS`) com
+  `ns.Wake` num quadro próprio, amostra a memória 1x/s (`Diag.Memory`, só crescimento positivo), conta Central/página
+  (`Hub.Current`), barras visíveis e o máximo de `ns.Ticking()`; veredito leve < 400 KB/min (`Diag.LIGHT`), pesado
+  ≥ 1500 (`Diag.HEAVY`) com causa provável; compara com `Diag.lastMeasure` (só na memória). Nada salvo; tempo inválido
+  (NaN, < 0, > 10 s) é ignorado; `parar` cancela. `tests/test_measure.lua`.
 - **De onde vem o XP e o ouro (Sources.lua, 3.19):** XP de missão = `xpReward` do `QUEST_TURNED_IN(id, xp, ouro)`;
   monstros = XP em luta ou até 3 s depois (`PLAYER_REGEN_*`); ouro de saque = com `LOOT_OPENED` aberto (+1 s);
   comerciante = entre `MERCHANT_SHOW`/`MERCHANT_CLOSED` (+ vendas, − compras/consertos). Sem valor na entrega, conta a
@@ -362,7 +367,7 @@ Farol/
                     tooltip opcional; seção "recipes" da Central; /farol receitas)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
-  Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos (só leitura)
+  Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
   Start.lua         Primeiros passos (3.36): página da Central com as 18 funções que vêm desligadas, Ligar/Desligar

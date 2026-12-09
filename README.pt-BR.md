@@ -918,6 +918,10 @@ servidor, e as contagens ficam só na memória. Um print dele ajuda muito ao rel
 bolsas que mudaram, uma masmorra em andamento, uma busca sendo digitada) e dorme o resto do tempo; com o registro de
 combate desligado, o Farol nem escuta os eventos da luta. O `/farol diagnostico` mostra quanta memória o Farol usa e
 quantas partes estão trabalhando agora.
+**Início mais leve com planos de fabricar (3.60.1):** com a Central aberta na Início e planos de "Fabricar", o Farol
+não reconta mais a cada segundo o que todos os personagens têm; só quando bolsas, banco, correio, receitas ou planos
+mudam (ou uma vez por minuto). Nada muda no que se vê.
+
 **Medir o Farol (3.60):** `/farol diagnostico medir` observa por 60 segundos quanto a memória do Farol cresce e depois
 diz o que estava aberto (qual Central e página, quantas barras, quantas partes trabalhando), se isso é leve, normal
 ou pesado, a causa mais provável quando é pesado, e compara com a medição anterior da mesma sessão

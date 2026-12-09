@@ -688,6 +688,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   ativo/desativado: `farolTog.farolEnabled`); 1x/s só 2 níveis, tudo a cada 10 s. `Hub.UpdateNav(frame, force)` e
   `SetHome` (`card.farolHomeSig`) comparam uma assinatura antes de redesenhar. O "memória viva" do simulador não vale
   para o jogo (os quadros do simulador são tabelas Lua; no jogo ficam no C).
+- **Início mais leve (3.60.1, medido no jogo com o `/farol diagnostico medir`: 16–81 MB/min com a Início aberta):**
+  `Recipes.PlanStatuses` (cartão "Fabricar" da Início, pedido 1x/s) guarda o resultado (`planCache`, lista
+  compartilhada: só ler) e só refaz com `Recipes.Touch()` — chamado por `Where.Touch`/`Mail.Touch` em toda escrita
+  (bolsas, banco, caixa lida, esquecer/devolver personagem) e por `SetPlan`/`Scan`/`Clear` —, quando muda
+  `recipeLog`/`mailLog` ou a cada 60 s (`PLAN_TTL`: cartas que expiram). `Where.Holdings(id, memo)` e
+  `Recipes.Need(id, n, memo)`: o `memo` guarda a lista de personagens e o correio de cada um durante um recálculo;
+  personagem sem o item não cria tabela. Escrita nova em `whereChars`/`mailChars`/`recipeMats`/`craftPlans`: chame o
+  `Touch`. `tests/test_lighter.lua` tem o teto da Início com 12 personagens, 40 cartas e 10 planos (< 5 MB/min).
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

@@ -896,6 +896,10 @@ and the counts live only in memory. A screenshot of it helps a lot when you repo
 bags that changed, a dungeon run, a search being typed) and sleeps the rest of the time; with the combat log off,
 Farol doesn't even listen to fight events. `/farol diag` shows how much memory Farol uses and how many parts are
 working right now.
+**Lighter Home with craft plans (3.60.1):** with the hub open on Home and "Craft" plans, Farol no longer recounts
+every second what all your characters hold; it recounts only when bags, bank, mail, recipes or plans change (or once
+a minute). Nothing visible changes.
+
 **Measure Farol (3.60):** `/farol diag measure` watches for 60 seconds how much Farol's memory grows and then says
 what was open (which hub and page, how many bars, how many parts were working), whether that is light, normal or
 heavy, the most likely cause when it is heavy, and compares with your previous measurement in the same session

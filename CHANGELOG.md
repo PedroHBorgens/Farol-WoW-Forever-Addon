@@ -2,7 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
-## Unreleased — Automatic security check (internal, nothing changes in the game)
+## 3.60.1 — Lighter Home with craft plans
+- Fixed: with the hub open on **Home** and "Craft" plans (3.58), Farol recomputed every second, for every material of
+  every plan, what all your characters hold in bags, bank and mail, rebuilding each mailbox letter by letter. In the
+  game this showed up in `/farol diag measure` as **16–81 MB of temporary memory per minute** (verdict "heavy", cause
+  "hub open (Home)").
+- Now the result is kept and only recomputed when something changes (bags, bank, mail, recipes or plans) or every
+  60 s; within one recompute each character's mail is read once, and characters without the item create nothing. In
+  tests with 12 characters, 40 letters each and 10 plans: ~475 MB per minute before, under 2 MB now. Nothing visible
+  changes.
+- PT: Corrigido: com a Central aberta na **Início** e planos de "Fabricar" (3.58), o Farol recalculava a cada segundo,
+  para cada material de cada plano, o que todos os personagens têm nas bolsas, banco e correio (o correio era remontado
+  carta por carta). Agora a conta fica guardada e só é refeita quando algo muda ou a cada 60 s.
+
+### Automatic security check (internal, nothing changes in the game)
 - Every push and pull request now runs a security check on GitHub (`tests/security.lua`, also in the test suite):
   secrets (private keys and tokens), e-mails and personal folders in any versioned file; the workflow itself (actions
   pinned by commit SHA, read-only permissions, no `pull_request_target`, no secrets, checkout without credentials);

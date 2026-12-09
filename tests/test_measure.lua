@@ -105,4 +105,41 @@ return {
         T.eq(H.ns.Diag.Measuring(), true, "bad frame times are ignored")
         H:slash("diagnostico medir parar")
     end },
+    { "3.60.2 measure: says which Farol functions created the memory and which modules kept working; all restored", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ hub = false, items = { quests = true } })
+        H.quests = {}
+        for i = 1, 20 do H.quests[i] = { title = "Missão " .. i, level = 20, have = 1, need = 5 } end
+        idle(H)
+        memory(H, 40)
+        local read, barText, update = H.ns.Quests.Read, H.ns.Quests.BarText, H.ns.UpdateText
+        H.msgs = {}; H:slash("diagnostico medir")
+        T.ok(H.ns.Quests.Read ~= read, "while measuring, Farol's own functions are wrapped")
+        -- o diário muda o tempo todo: a leitura é refeita e aparece na lista
+        for s = 1, 60 do H.quests[1].have = s % 5; H:update(1) end
+        local out = all(H)
+        T.has(out, "Quem mais criou memória (por minuto): ")
+        T.ok(string.find(out, "Quests.", 1, true) ~= nil, "the quest log reads are named")
+        T.ok(not string.find(out, "Módulos que ficaram trabalhando", 1, true), "only the measure clock was awake: not listed")
+        T.has(out, "módulos trabalhando: até 0", "the measure clock itself is not counted")
+        T.ok(H.ns.Quests.Read == read and H.ns.Quests.BarText == barText and H.ns.UpdateText == update,
+            "every function is back to the original at the end")
+        T.has(H:bar(), "Missões 20/20")
+        -- um módulo acordado aparece pelo nome
+        memory(H, 40)
+        H.msgs = {}; H:slash("diagnostico medir")
+        H:event("BAG_UPDATE", 0); run(H, 60)
+        out = all(H)
+        T.has(out, "Módulos que ficaram trabalhando: Where")
+        -- cancelar também devolve tudo; um invólucro guardado em algum lugar só repassa a chamada
+        H:slash("diagnostico medir")
+        local kept = H.ns.Quests.Read
+        T.ok(kept ~= read)
+        H:slash("diagnostico medir parar")
+        T.ok(H.ns.Quests.Read == read, "stop restores too")
+        T.ok(kept() == read(), "a wrapper kept somewhere still just passes the call")
+        local E = Mock.new({ locale = "enUS" }):login({ hub = false, items = { quests = true } })
+        idle(E); memory(E, 40)
+        E.msgs = {}; E:slash("diag measure"); run(E, 60)
+        T.has(E.strip(table.concat(E.msgs, "\n")), "What created the most memory (per minute): ")
+    end },
 }

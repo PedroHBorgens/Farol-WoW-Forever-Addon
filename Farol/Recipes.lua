@@ -1402,7 +1402,7 @@ events:SetScript("OnEvent", function(_, event)
     if not DB() then return end
     if event == "TRADE_SKILL_SHOW" then
         tradeOpen = true
-        if Recipes.Enabled() then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
+        if Recipes.Enabled() then dirty, dirtyAt = true, clock; ns.Wake(events, Tick, "Recipes") end
     elseif event == "TRADE_SKILL_CLOSE" then
         if dirty and Recipes.Enabled() then ReadNow() end
         tradeOpen, dirty = false, false
@@ -1411,7 +1411,7 @@ events:SetScript("OnEvent", function(_, event)
     elseif tradeOpen and Recipes.Enabled() then
         -- a lista mudou (carregou, aprendeu uma receita, trocou de profissão): lê um pouco depois do último aviso
         dirty, dirtyAt = true, clock
-        ns.Wake(events, Tick)
+        ns.Wake(events, Tick, "Recipes")
     end
 end)
 Tick = function(_, elapsed)

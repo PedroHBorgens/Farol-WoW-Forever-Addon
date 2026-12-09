@@ -526,7 +526,7 @@ function Search.BuildBox(hub)
     box:SetScript("OnTextChanged", function(self, userInput)
         if not userInput then return end
         pending, wait = self:GetText() or "", DELAY
-        ns.Wake(ticker, Tick)
+        ns.Wake(ticker, Tick, "Search")
     end)
     box:SetScript("OnEnterPressed", function(self)
         pending = nil

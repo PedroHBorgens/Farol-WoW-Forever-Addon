@@ -171,4 +171,21 @@ return {
         local kb = garbage(H, 60)
         T.ok(kb < 5000, string.format("Home with 10 craft plans: %.0f KB per minute (was ~475000 before 3.60.1)", kb))
     end },
+    { "3.60.2 quest log: read once and kept until the game says it changed (or 30 s), however many places ask", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { quests = true }, hub = true, hubNew = true, startPending = false })
+        H.quests = {}
+        for i = 1, 20 do H.quests[i] = { title = "Missão " .. i, level = 20, have = 1, need = 5 } end
+        H:slash("central"); H:slash("aviso missoes on"); H:update(2)
+        local reads = count(H.env.C_QuestLog, "GetInfo")
+        H:update(1); reads[1] = 0 -- trocar a função conta como mudança para o simulador: uma leitura
+        for _ = 1, 20 do H:update(1) end
+        T.eq(reads[1], 0, "bar, Home card and warnings for 20 s with the log unchanged: not read again")
+        T.has(H:bar(), "Missões 20/20")
+        H.quests[21] = { title = "Nova", level = 20 }; H:update(1)
+        T.ok(reads[1] > 0 and reads[1] <= 21, "the log changed (QUEST_LOG_UPDATE): read once")
+        T.has(H:bar(), "Missões 21/")
+        reads[1] = 0
+        for _ = 1, 31 do H:update(1) end
+        T.ok(reads[1] > 0 and reads[1] <= 21 * 2, "and once every 30 s just in case")
+    end },
 }

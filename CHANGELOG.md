@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.60.2 — Quest log read once, and the measure names the culprit
+- The quest log is now read once and kept until the game says it changed (or every 30 s). Before, the bar, the hub's
+  Home and the warnings each read it again several times per second, and every read creates a large table per quest
+  in the game. Nothing visible changes.
+- `/farol diag measure` now also lists **what created the most memory** (the 5 Farol functions with the most, per
+  minute, and how many times each ran) and **which modules kept working**. The measure's own clock no longer counts
+  as a "module working". Only Farol's own functions are watched, only during the 60 s; everything goes back to normal
+  at the end and nothing is saved.
+- PT: O diário de missões agora é lido uma vez e guardado até o jogo avisar que mudou (ou a cada 30 s). O
+  `/farol diagnostico medir` mostra também **quem mais criou memória** e **quais módulos ficaram trabalhando**.
+
 ## 3.60.1 — Lighter Home with craft plans
 - Fixed: with the hub open on **Home** and "Craft" plans (3.58), Farol recomputed every second, for every material of
   every plan, what all your characters hold in bags, bank and mail, rebuilding each mailbox letter by letter. In the

@@ -825,7 +825,7 @@ local function Tick(_, elapsed)
     if window and window:IsShown() then pcall(RefreshWindow) end
 end
 function Timeline.SyncTick()
-    if Timeline.Enabled() then ns.Wake(events, Tick) else ns.Sleep(events) end
+    if Timeline.Enabled() then ns.Wake(events, Tick, "Timeline") else ns.Sleep(events) end
 end
 events:SetScript("OnEvent", function(_, event, arg1)
     if not ns.GetDB() then return end

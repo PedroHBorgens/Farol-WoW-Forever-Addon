@@ -1013,7 +1013,7 @@ end
 events:SetScript("OnEvent", function(_, event)
     if not DB() or not Rep.Enabled() then return end
     if event == "UPDATE_FACTION" then
-        if not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
+        if not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick, "Reputation") end
     else
         ReadNow()
     end

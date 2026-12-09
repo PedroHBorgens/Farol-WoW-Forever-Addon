@@ -217,7 +217,33 @@ function Quests.Source()
 end
 
 -- Lê o diário. nil se o jogo não informar; senão { count, max, ready = {}, active = {}, high, closed, level }.
+-- 3.60.2: a barra, a Início da Central e os avisos pedem o diário várias vezes por segundo, e cada leitura no jogo
+-- cria uma tabela grande por missão (C_QuestLog.GetInfo, GetQuestObjectives). Agora a leitura fica guardada e só é
+-- refeita quando o jogo avisa que o diário mudou (eventos abaixo) ou a cada READ_TTL segundos. A tabela devolvida é
+-- compartilhada: só para ler.
+local READ_TTL = 30
+local readCache, readAt
+function Quests.Touch() readCache, readAt = nil, nil end
+do
+    local watch = CreateFrame("Frame")
+    for _, event in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
+        "UNIT_QUEST_LOG_CHANGED", "QUEST_WATCH_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do
+        pcall(watch.RegisterEvent, watch, event) -- evento que o cliente não tem: ignorado
+    end
+    watch:SetScript("OnEvent", function() Quests.Touch() end)
+end
+
+local ReadNow
 function Quests.Read()
+    local okNow, now = pcall(GetTime)
+    now = okNow and type(now) == "number" and now == now and now or nil
+    if readCache and now and readAt and now >= readAt and now - readAt < READ_TTL then return readCache end
+    local data = ReadNow()
+    readCache, readAt = data, now
+    return data
+end
+
+ReadNow = function()
     local modern = C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo
     local numFn = modern and C_QuestLog.GetNumQuestLogEntries or GetNumQuestLogEntries
     if type(numFn) ~= "function" or (not modern and type(GetQuestLogTitle) ~= "function") then return nil end

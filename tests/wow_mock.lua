@@ -721,6 +721,7 @@ function Mock.new(opts)
     end
 
     function H:event(name, ...)
+        if name ~= "QUEST_LOG_UPDATE" then self:questSync() end
         if name == "PLAYER_LOGOUT" then self.loggingOut = true end
         for _, frame in ipairs(self.frames) do
             if frame._events[name] and frame._scripts.OnEvent then
@@ -735,13 +736,41 @@ function Mock.new(opts)
         env.FarolDB = savedDB
         env.FarolCharDB = savedCharDB
         self:load()
+        self.questSig = nil; self:questSync() -- ponto de partida: mudanças daqui em diante disparam QUEST_LOG_UPDATE
         self:event("ADDON_LOADED", "Farol")
         self:event("PLAYER_ENTERING_WORLD")
         return self
     end
 
     -- Avança o relógio e roda OnUpdate dos frames visíveis (como o jogo faz).
+    -- O jogo dispara QUEST_LOG_UPDATE quando o diário muda (o Farol guarda a leitura até isso, 3.60.2): o simulador
+    -- confere H.quests e as funções do diário antes de cada passo e dispara o evento se algo mudou.
+    function H:questSync()
+        local parts = {}
+        for i, q in ipairs(self.quests or {}) do
+            parts[#parts + 1] = i
+            for _, k in ipairs({ "title", "level", "done", "failed", "header", "collapsed", "hidden", "have", "need", "xp", "money" }) do
+                parts[#parts + 1] = tostring(q[k])
+            end
+        end
+        local log = env.C_QuestLog
+        parts[#parts + 1] = tostring(self.questMax) .. tostring(self.xp and self.xp.level)
+        parts[#parts + 1] = log and (tostring(log.GetNumQuestLogEntries) .. tostring(log.GetInfo) .. tostring(log.IsComplete)
+            .. tostring(log.GetQuestObjectives) .. tostring(log.GetMaxNumQuestsCanAccept)) or ""
+        for _, k in ipairs({ "GetNumQuestLogEntries", "GetQuestLogTitle", "GetQuestLogRewardXP", "GetQuestLogRewardMoney",
+            "UnitLevel", "UnitXP", "UnitXPMax", "GetQuestLogLeaderBoard" }) do
+            parts[#parts + 1] = tostring(env[k])
+        end
+        local sig = table.concat(parts, "\1")
+        if self.questSig ~= nil and sig ~= self.questSig then
+            self.questSig = sig
+            self:event("QUEST_LOG_UPDATE")
+        end
+        self.questSig = sig
+    end
+
     function H:update(seconds)
+        self:questSync()
         self.now = self.now + seconds
         for _, frame in ipairs(self.frames) do
             if frame._shown and frame._scripts.OnUpdate then
@@ -750,7 +779,7 @@ function Mock.new(opts)
         end
     end
 
-    function H:slash(text) env.SlashCmdList.FAROL(text) end
+    function H:slash(text) self:questSync(); env.SlashCmdList.FAROL(text) end
 
     -- Mostra o texto como o chat do WoW: tira códigos de cor/ícone/link e "||" vira "|".
     function H.strip(text)

@@ -54,7 +54,7 @@ FPS · Latency · Memory · Coordinates · Zone · Speed · **Hearthstone (where
 ### Alarms, loot and session summary
 - Up to **10 alarms** (local or server time) with snooze — the sound and message only for you.
 - The **recent loot** window: 5–20 items, quality filter, when you looted each one.
-- A **session summary** in your own chat: gold, XP, reputation, loot and warnings; optionally where the XP and gold came from (*starts off*). `/farol diag` shows how the game answered (read-only).
+- A **session summary** in your own chat: gold, XP, reputation, loot and warnings; optionally where the XP and gold came from (*starts off*). `/farol diag` shows how the game answered (read-only).  `/farol diag measure` measures for 60 s how heavy Farol is right now (read-only).
 
 ### Accessibility and languages
 **Colorblind-friendly colors** (blue · yellow · orange) as an option, opaque windows, texts that are never cut. English and Brazilian Portuguese (follows your client, or `/farol lang en|pt`).
@@ -116,7 +116,7 @@ FPS · Latência · Memória · Coordenadas · Zona · Velocidade · **Pedra de 
 ### Alarmes, saques e resumo da sessão
 - Até **10 alarmes** (hora local ou do servidor) com soneca — o som e a mensagem só para você.
 - A janela de **últimos saques**: 5 a 20 itens, filtro de qualidade, quando você saqueou cada um.
-- Um **resumo da sessão** no seu próprio chat: ouro, XP, reputação, saques e avisos; opcionalmente de onde vieram o XP e o ouro (*vem desligado*). `/farol diagnostico` mostra como o jogo respondeu (só leitura).
+- Um **resumo da sessão** no seu próprio chat: ouro, XP, reputação, saques e avisos; opcionalmente de onde vieram o XP e o ouro (*vem desligado*). `/farol diagnostico` mostra como o jogo respondeu (só leitura).  `/farol diagnostico medir` mede por 60 s o quanto o Farol está pesando agora (só leitura).
 
 ### Acessibilidade e idiomas
 **Cores para daltonismo** (azul · amarelo · laranja) como opção, janelas opacas, textos que nunca ficam cortados. Português do Brasil e inglês (segue o idioma do cliente, ou `/farol lang pt|en`).

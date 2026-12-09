@@ -966,7 +966,10 @@ lua5.1 tests/run.lua
 ```
 
 O GitHub Actions roda os testes a cada push e pull request (`.github/workflows/tests.yml`) e anexa a cada
-execução um pacote `Farol-<versão>` pronto para instalar (aba Actions → a execução → *Artifacts*).
+execução um pacote `Farol-<versão>` pronto para instalar (aba Actions → a execução → *Artifacts*). Cada execução também
+faz uma verificação de segurança automática (`lua5.1 tests/security.lua`): nada de segredos, e-mails ou pastas pessoais
+no repositório, o próprio workflow (ações fixadas pelo commit, permissão só de leitura, sem segredos), só arquivos de
+addon no pacote e a mesma versão em todos os `.toc`; também roda os testes em Lua 5.4 três vezes e confere o pacote.
 
 ## Publicando no CurseForge
 

@@ -5,6 +5,8 @@
   Uso / usage (na raiz do repositório / from the repository root):
       lua5.1 tests/run.lua
 
+  FAROL_ONLY=test_toc,test_globals lua5.1 tests/run.lua  (só essas suítes / only these suites)
+
   Sai com código 1 se algum teste falhar (o GitHub Actions marca a execução como falha).
 ]]
 
@@ -81,7 +83,19 @@ local SUITES = {
     "test_runs", "test_combat",
     "test_minimap", "test_farm", "test_quests", "test_defaults", "test_hearth", "test_menu2", "test_a11y", "test_undo", "test_copy", "test_hardening", "test_completed", "test_realm", "test_forever_real", "test_sources", "test_chat", "test_warnpopup", "test_notes", "test_questvalue", "test_keep", "test_hub", "test_start", "test_forget", "test_timeline", "test_where", "test_reputation", "test_mail", "test_recipes", "test_crafting", "test_search", "test_light", "test_lighter", "test_measure", "test_newlook", "test_focus", "test_textfit",
     "test_globals",
+    "test_security",
 }
+
+-- FAROL_ONLY=test_toc,test_globals roda só essas suítes (o workflow usa para mostrar a varredura de APIs à parte).
+local only = os.getenv and os.getenv("FAROL_ONLY")
+if only and only ~= "" then
+    local keep, picked = {}, {}
+    for name in string.gmatch(only, "[%w_]+") do keep[name] = true end
+    for _, name in ipairs(SUITES) do
+        if keep[name] then picked[#picked + 1] = name end
+    end
+    SUITES = picked
+end
 
 local passed, failed = 0, 0
 local failures = {}

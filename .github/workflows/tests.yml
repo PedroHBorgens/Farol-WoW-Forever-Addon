@@ -14,17 +14,32 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (fixado pelo SHA)
         with:
           persist-credentials: false
 
-      - name: Install Lua 5.1 (same version as the WoW client)
-        run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: Install Lua 5.1 (same version as the WoW client) and Lua 5.4
+        run: sudo apt-get update && sudo apt-get install -y lua5.1 lua5.4
 
       - name: Run tests
         run: lua5.1 tests/run.lua
+
+      # Verificação de segurança (depois da 3.60.0): segredos, dados pessoais, este workflow e o conteúdo do pacote.
+      - name: Security check (secrets, personal data, workflow, package)
+        run: lua5.1 tests/security.lua
+
+      - name: Forbidden APIs and globals
+        run: FAROL_ONLY=test_toc,test_globals,test_hardening,test_fuzz lua5.1 tests/run.lua
+
+      # O Lua 5.4 embaralha a ordem do pairs a cada execução: 3 vezes para pegar testes que só falham às vezes.
+      - name: Run tests on Lua 5.4 (3 times)
+        run: |
+          for i in 1 2 3; do
+            lua5.4 tests/run.lua > lua54.log 2>&1 || { tail -n 60 lua54.log; exit 1; }
+            tail -n 1 lua54.log
+          done
 
       - name: Read add-on version
         id: version
@@ -37,6 +52,14 @@ jobs:
           mkdir -p dist
           cp -r Farol dist/Farol
           cp LICENSE dist/Farol/LICENSE.txt
+
+      # O CurseForge recusa ZIP com arquivos soltos na raiz: só a pasta Farol, com LICENSE.txt dentro.
+      - name: Check package layout
+        run: |
+          test "$(ls -A dist)" = "Farol"
+          test -f dist/Farol/LICENSE.txt
+          test -f dist/Farol/Farol_Mainline.toc
+          test -z "$(find dist -name '.*')"
 
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (fixado pelo SHA)

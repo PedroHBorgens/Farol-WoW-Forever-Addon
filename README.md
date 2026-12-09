@@ -941,7 +941,10 @@ lua5.1 tests/run.lua
 ```
 
 GitHub Actions runs them on every push and pull request (`.github/workflows/tests.yml`) and attaches an
-install-ready `Farol-<version>` package to each run (Actions tab → the run → *Artifacts*).
+install-ready `Farol-<version>` package to each run (Actions tab → the run → *Artifacts*). Each run also does an
+automatic security check (`lua5.1 tests/security.lua`): no secrets, e-mails or personal folders in the repository,
+the workflow itself (actions pinned by commit, read-only permissions, no secrets), only add-on files in the package
+and the same version in every `.toc`; it also runs the tests on Lua 5.4 three times and checks the package layout.
 
 ## Publishing on CurseForge
 

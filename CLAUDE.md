@@ -699,6 +699,9 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
 lua5.1 tests/run.lua        # ~900 testes (2 passadas); deve terminar com "0 failed"
 ```
 
+- `FAROL_ONLY=test_toc,test_globals lua5.1 tests/run.lua` roda só essas suítes; `lua5.1 tests/security.lua` roda só a
+  verificação de segurança (precisa do `git ls-files`; no `lupa` não há `io.popen` e o teste do repositório inteiro é pulado, mas o passo do
+  workflow falha de verdade).
 - **Duas passadas (3.18):** a 1ª com o simulador "de livro"; a 2ª, **forever-real** (`Mock.REAL`), com reino `""` e
   sobrenome ("Montes"). O ouro 0 no `PLAYER_LOGOUT` vale sempre no modo `forever` (`H.loggingOut`; dispare
   `PLAYER_MONEY` ao mudar `H.money` no meio do teste, como o jogo faz). Suítes com dados salvos num reino/nome fixos
@@ -734,6 +737,12 @@ lua5.1 tests/run.lua        # ~900 testes (2 passadas); deve terminar com "0 fai
    - Ele é **consultivo**: não bloqueia o merge pela regra do repositório, e pode **não rodar** (depende de estar
      ligado em Settings → Advanced Security e, na versão de teste, de licença/créditos de IA do Copilot). Rodou nos
      PRs #17–#25 e parou de ser disparado a partir do #26.
+   - **Verificação automática (depois da 3.60.0):** o próprio `test` agora roda `tests/security.lua` (segredos,
+     e-mails, pastas pessoais, regras do workflow, conteúdo do pacote e versão dos `.toc`; também a suíte
+     `test_security`), a varredura de APIs proibidas como passo à parte (`FAROL_ONLY=test_toc,test_globals,...`),
+     os testes em Lua 5.4 três vezes e o formato do pacote. Arquivo novo no pacote só pode ser `.lua/.toc/.xml/.tga`;
+     e-mail nenhum em arquivo versionado (crédito de commit fica só no git). Mexer no workflow: ações fixadas pelo SHA,
+     `permissions: contents: read`, sem `secrets.`, checkout com `persist-credentials: false` (o teste confere).
    - Se ele **não rodar** (esperar alguns minutos depois do `test`), o merge só acontece com: (1) a **análise de
      segurança local completa** passando — testes em Lua 5.1 e 5.4, fuzzing, `test_globals`, varredura de APIs
      proibidas e de escrita em `_G`, procura de segredos/dados pessoais, workflow sem mudanças e um teste

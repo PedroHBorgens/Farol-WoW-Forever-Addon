@@ -349,6 +349,7 @@ function Mail.Scan()
         if n >= MAX_NAMES then return false end
     end
     realmList[name] = { t = Clock(), n = total > shown and total or nil, l = list }
+    Mail.Touch()
     return true
 end
 
@@ -403,6 +404,11 @@ end
 
 -- Itens no correio de um personagem (Where.lua): { [id] = quantidade } das cartas que ainda não expiraram + quando foi
 -- lido. Só com o registro ligado.
+-- 3.60.1: o correio anotado mudou: as contas guardadas das receitas (cartão Fabricar do Início) refazem.
+function Mail.Touch()
+    if ns.Recipes and ns.Recipes.Touch then pcall(ns.Recipes.Touch) end
+end
+
 function Mail.Items(realm, name)
     if not Mail.Enabled() then return nil end
     local list = Chars()[realm]
@@ -544,6 +550,7 @@ function Mail.Take(realm, name)
         list[name] = nil
         if next(list) == nil then chars[realm] = nil end
     end
+    Mail.Touch()
     return type(entry) == "table" and entry or nil
 end
 function Mail.Put(realm, name, entry)
@@ -551,11 +558,13 @@ function Mail.Put(realm, name, entry)
     local chars = Chars()
     chars[realm] = chars[realm] or {}
     if chars[realm][name] == nil then chars[realm][name] = entry end
+    Mail.Touch()
 end
 function Mail.KeepOnly(realm, name)
     local list = Chars()[realm]
     if type(list) ~= "table" then return end
     for other in pairs(list) do if other ~= name then list[other] = nil end end
+    Mail.Touch()
 end
 
 ---------------------------------------------------------------------------

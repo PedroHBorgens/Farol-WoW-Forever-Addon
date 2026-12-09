@@ -117,4 +117,58 @@ return {
         kb = garbage(hub, 60)
         T.ok(kb < 4000, string.format("modern hub on Settings: %.0f KB per minute (was ~8400 before 3.59)", kb))
     end },
+    { "3.60.1 Home craft card: the result is kept and only recomputed when bags, bank, mail, recipes or plans change", function(T, Mock)
+        local now = os.time()
+        local db = { hub = false, recipeLog = true, mailLog = true,
+            recipeMats = { [777] = { t = now, m = { { i = 4242, q = 10 } } } },
+            recipeNames = { [777] = { n = "Receita Teste", t = now } }, craftPlans = { { r = 777, n = 1 } } }
+        local H = Mock.new({ locale = "ptBR" }):login(db)
+        H:update(3)
+        local R = H.ns.Recipes
+        local first = R.PlanStatuses()
+        T.eq(#first, 1); T.eq(first[1].pct, 0, "nothing in the bags: 0%")
+        T.ok(R.PlanStatuses() == first, "asked again with nothing changed: the kept result, no new tables")
+        H.bagItems = { [0] = { [1] = { 4242, 4 } } }; H:event("BAG_UPDATE", 0); H:update(3)
+        local after = R.PlanStatuses()
+        T.ok(after ~= first, "the bags changed: computed again")
+        T.eq(after[1].pct, 40, "4 of 10 in the bags: 40%")
+        R.SetPlan(777, 2)
+        T.eq(R.PlanStatuses()[1].pct, 20, "a new plan amount (4 of 20) is computed at once")
+        local kept = R.PlanStatuses()
+        R.clock = function() return now + 61 end
+        T.ok(R.PlanStatuses() ~= kept, "and again after 60 s (letters that expire, names loaded later)")
+        R.clock = nil
+        R.Clear()
+        T.eq(#R.PlanStatuses(), 0, "clearing the recipes clears the card at once")
+    end },
+
+    { "3.60.1 budget: modern hub on Home with many characters, letters and craft plans stays light", function(T, Mock)
+        local items = allItems(Mock)
+        local now, realm = os.time(), Mock.REAL and "-" or "Azralon"
+        local db = { items = items, hub = true, hubNew = true, startPending = false, mailLog = true, recipeLog = true,
+            whereChars = { [realm] = {} }, mailChars = { [realm] = {} }, recipeMats = {}, craftPlans = {} }
+        for c = 1, 12 do
+            local name = "Alt" .. string.char(64 + c)
+            local b = {}
+            for i = 1, 300 do b[1000 + i * 7 + c] = i end
+            db.whereChars[realm][name] = { t = now, kt = now, b = b, k = {}, e = {} }
+            local l = {}
+            for x = 1, 40 do
+                local its = {}
+                for j = 1, 6 do its[2000 + x * 10 + j] = j end
+                l[x] = { x = now + 86400 * 10, g = 100, i = its }
+            end
+            db.mailChars[realm][name] = { t = now, l = l }
+        end
+        for i = 1, 10 do
+            local m = {}
+            for j = 1, 6 do m[j] = { i = 1000 + j * 7 + 1, q = j } end
+            db.recipeMats[100000 + i] = { t = now, m = m }
+            db.craftPlans[i] = { r = 100000 + i, n = 5 }
+        end
+        local H = Mock.new({ locale = "ptBR" }):login(db)
+        H:slash("central"); H:update(3)
+        local kb = garbage(H, 60)
+        T.ok(kb < 5000, string.format("Home with 10 craft plans: %.0f KB per minute (was ~475000 before 3.60.1)", kb))
+    end },
 }

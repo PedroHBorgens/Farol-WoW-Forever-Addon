@@ -514,6 +514,7 @@ function Recipes.Scan()
     entry.p[profId] = prof
     entry.t = prof.t
     Learn(names, prof.t)
+    Recipes.Touch()
     local dict, count = Mats(), 0
     for _ in pairs(dict) do count = count + 1 end
     for id, list in pairs(mats or {}) do
@@ -673,7 +674,9 @@ end
 
 -- Materiais da receita para fazer n: { {i, q, need, have, name, r = registro do Where} }, quantas dá para fazer agora e
 -- quantos materiais faltam. nil se os materiais não foram anotados.
-function Recipes.Need(id, n)
+-- memo (3.60.1, opcional): tabela vazia compartilhada por várias contas seguidas; o Where guarda nela a lista de
+-- personagens e o correio de cada um, montados uma vez só (antes, cada material remontava o correio de todos).
+function Recipes.Need(id, n, memo)
     local mats = Recipes.Mats(id)
     if not mats then return nil end
     n = Int(n, 1, MAX_PLAN_N) or 1
@@ -681,7 +684,7 @@ function Recipes.Need(id, n)
     for _, m in ipairs(mats) do
         local have, r = 0, nil
         if ns.Where and ns.Where.Holdings then
-            local ok, total, rec = pcall(ns.Where.Holdings, m.i)
+            local ok, total, rec = pcall(ns.Where.Holdings, m.i, memo)
             if ok and type(total) == "number" and total == total and total >= 0 then have, r = total, rec end
         end
         local need = m.q * n
@@ -738,20 +741,41 @@ function Recipes.SetPlan(id, n)
     for k, p in ipairs(list) do
         if p.r == id then
             if n == 0 then table.remove(list, k) else p.n = n end
+            Recipes.Touch()
             return true
         end
     end
     if n == 0 or #list >= MAX_PLANS then return false end
     list[#list + 1] = { r = id, n = n }
+    Recipes.Touch()
     return true
 end
 
+-- 3.60.1: o Início pede isto a cada segundo. Antes, cada pedido somava de novo, para cada material de cada receita, as
+-- bolsas, o banco e o correio de todos os personagens (o correio era remontado carta por carta para cada material):
+-- no jogo, com o correio e alguns planos, isso criava dezenas de MB de memória temporária por minuto. Agora a conta
+-- fica guardada e só é refeita quando algo muda (bolsas, banco, correio, receitas, planos: Recipes.Touch) ou a cada
+-- PLAN_TTL segundos (cartas que expiram, nomes que o jogo carregou depois).
+local PLAN_TTL = 60
+local planCache -- { out, at, rec, mail }
+function Recipes.Touch() planCache = nil end
+
 -- Para o Início: { {name, n, missing, pct, done} } das receitas acompanhadas (só com o registro ligado).
+-- A lista devolvida é compartilhada (guardada): só para ler.
 function Recipes.PlanStatuses()
+    local enabled = Recipes.Enabled()
+    local mailOn = ns.Mail and ns.Mail.Enabled and ns.Mail.Enabled() or false
+    local now = Clock()
+    local c = planCache
+    if c and c.rec == enabled and c.mail == mailOn and type(now) == "number" and now >= c.at and now - c.at < PLAN_TTL then
+        return c.out
+    end
     local out = {}
-    if not Recipes.Enabled() then return out end
+    planCache = { out = out, at = now, rec = enabled, mail = mailOn }
+    if not enabled then return out end
+    local memo = {}
     for _, p in ipairs(Plans()) do
-        local need, _, missing = Recipes.Need(p.r, p.n)
+        local need, _, missing = Recipes.Need(p.r, p.n, memo)
         local st = { name = Recipes.NameOf(p.r, 0), n = p.n, missing = missing or 0 }
         if need then
             local got, all = 0, 0
@@ -850,6 +874,7 @@ function Recipes.Clear()
     rawset(db, "recipeNames", {})
     rawset(db, "recipeMats", {})
     rawset(db, "craftPlans", {})
+    Recipes.Touch()
     offset, selected = 0, nil
     Print(T("rc_cleared"))
     if Recipes.Enabled() and tradeOpen then pcall(Recipes.Scan) end

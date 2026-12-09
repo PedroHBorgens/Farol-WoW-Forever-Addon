@@ -377,6 +377,7 @@ function Where.ScanBags()
     local worn = ReadEquipped()
     if worn then entry.e = worn end
     entry.t = Clock()
+    Where.Touch()
     return true
 end
 
@@ -390,6 +391,7 @@ function Where.ScanBank()
     if slots == 0 then return false end
     entry.k = map
     entry.kt = Clock()
+    Where.Touch()
     return true
 end
 
@@ -409,6 +411,11 @@ end
 Where.NameOf = NameOf -- também usado pelo correio (Mail.lua)
 
 -- Personagens do reino atual (o atual primeiro), com o que foi anotado de cada um.
+-- 3.60.1: o que foi anotado mudou (bolsas, banco, esquecer personagem): as contas guardadas das receitas refazem.
+function Where.Touch()
+    if ns.Recipes and ns.Recipes.Touch then pcall(ns.Recipes.Touch) end
+end
+
 local function RealmChars()
     local me, realm = Me()
     local out = {}
@@ -492,27 +499,43 @@ end
 
 -- 3.58: quanto os personagens do reino têm de um item (bolsas, banco, vestido e correio). Devolve o total e o mesmo
 -- registro de Where.Search ({ id, n, chars = { {name, me, b, k, e, m, total} } }) para Where.Parts; nil se ninguém tem.
-function Where.Holdings(id)
+local HOLD_FIELDS = { "b", "k", "e", "m" }
+-- memo (3.60.1, opcional): tabela que quem chama passa vazia e reaproveita em várias contas seguidas (os materiais
+-- de uma receita): a lista de personagens e o correio de cada um são montados uma vez só. Sem memo, monta na hora.
+local function MailOf(memo, realm, name)
+    if not (ns.Mail and ns.Mail.Items and realm) then return nil end
+    if memo and memo.mail and memo.mail[name] ~= nil then return memo.mail[name] or nil end
+    local ok, map = pcall(ns.Mail.Items, realm, name)
+    map = ok and type(map) == "table" and map or nil
+    if memo then memo.mail = memo.mail or {}; memo.mail[name] = map or false end
+    return map
+end
+function Where.Holdings(id, memo)
     if type(id) ~= "number" or id ~= id or id < 1 or id ~= math.floor(id) then return 0, nil end
-    local r = { id = id, total = 0, chars = {} }
+    if type(memo) ~= "table" then memo = nil end
+    local r
     local _, realm = Me()
-    for _, c in ipairs(RealmChars()) do
-        local who = { name = c.name, me = c.me, b = 0, k = 0, e = 0, m = 0, total = 0 }
-        local mail
-        if ns.Mail and ns.Mail.Items and realm then
-            local ok, map = pcall(ns.Mail.Items, realm, c.name)
-            if ok and type(map) == "table" then mail = map end
-        end
-        for _, field in ipairs({ "b", "k", "e", "m" }) do
-            local source = field == "m" and mail or c.info[field]
+    local chars = memo and memo.chars
+    if not chars then
+        chars = RealmChars()
+        if memo then memo.chars = chars end
+    end
+    for _, c in ipairs(chars) do
+        local who -- só para quem tem o item (3.60.1: antes, uma tabela por personagem a cada conta)
+        for _, field in ipairs(HOLD_FIELDS) do
+            local source = field == "m" and MailOf(memo, realm, c.name) or (field ~= "m" and c.info[field])
             local count = type(source) == "table" and tonumber(source[id]) or 0
             if count and count == count and count > 0 and count < 1e9 then
+                if not who then who = { name = c.name, me = c.me, b = 0, k = 0, e = 0, m = 0, total = 0 } end
                 who[field] = who[field] + count; who.total = who.total + count
             end
         end
-        if who.total > 0 then r.chars[#r.chars + 1] = who; r.total = r.total + who.total end
+        if who then
+            r = r or { id = id, total = 0, chars = {} }
+            r.chars[#r.chars + 1] = who; r.total = r.total + who.total
+        end
     end
-    if r.total == 0 then return 0, nil end
+    if not r then return 0, nil end
     r.n = NameOf(id)
     table.sort(r.chars, function(a, b)
         if a.me ~= b.me then return a.me end
@@ -611,6 +634,7 @@ function Where.KeepOnly(realm, name)
     local list = Chars()[realm]
     if type(list) ~= "table" then return end
     for other in pairs(list) do if other ~= name then list[other] = nil end end
+    Where.Touch()
 end
 function Where.Forget(realm, name)
     local chars = Chars()
@@ -618,6 +642,7 @@ function Where.Forget(realm, name)
         chars[realm][name] = nil
         if next(chars[realm]) == nil then chars[realm] = nil end
     end
+    Where.Touch()
 end
 function Where.Take(realm, name)
     local list = Chars()[realm]
@@ -630,6 +655,7 @@ function Where.Put(realm, name, entry)
     local chars = Chars()
     chars[realm] = chars[realm] or {}
     if chars[realm][name] == nil then chars[realm][name] = entry end
+    Where.Touch()
 end
 
 ---------------------------------------------------------------------------

@@ -900,6 +900,10 @@ working right now.
 memory and which modules kept working, so a report points straight at the cause. The quest log is now read once and
 kept until the game says it changed.
 
+**Lighter Recipes and Reputations pages (3.60.3):** with the hub open on Recipes or Reputations, Farol no longer
+rebuilds the whole recipe list (or redoes every faction's math) every second; it keeps the result until something
+changes. The section header recounts every 5 s. Nothing visible changes.
+
 **Lighter Home with craft plans (3.60.1):** with the hub open on Home and "Craft" plans, Farol no longer recounts
 every second what all your characters hold; it recounts only when bags, bank, mail, recipes or plans change (or once
 a minute). Nothing visible changes.

@@ -922,6 +922,10 @@ quantas partes estão trabalhando agora.
 criaram memória e quais módulos ficaram trabalhando, para o relato já apontar a causa. O diário de missões agora é
 lido uma vez e guardado até o jogo avisar que mudou.
 
+**Receitas e Reputações mais leves (3.60.3):** com a Central aberta em Receitas ou Reputações, o Farol não remonta
+mais a lista inteira de receitas (nem refaz a conta de cada facção) a cada segundo; guarda o resultado até algo
+mudar. O cabeçalho da seção reconta a cada 5 s. Nada muda no que se vê.
+
 **Início mais leve com planos de fabricar (3.60.1):** com a Central aberta na Início e planos de "Fabricar", o Farol
 não reconta mais a cada segundo o que todos os personagens têm; só quando bolsas, banco, correio, receitas ou planos
 mudam (ou uma vez por minuto). Nada muda no que se vê.

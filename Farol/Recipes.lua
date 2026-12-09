@@ -571,9 +571,30 @@ local function ProfLine(info)
 end
 Recipes.ProfLine = ProfLine
 
+-- 3.60.3: a lista sem busca fica guardada (o cabeçalho da Central pedia 1x/s; a Busca e o "Usado em" também) até
+-- uma leitura nova, outro personagem/reino, esquecer/devolver personagem, um plano (Recipes.Touch) ou LIST_TTL s
+-- (nomes que o jogo carregou depois). Tabela compartilhada: quem recebe só lê.
+local LIST_TTL = 60
+local listCache = {} -- [filtro] = { out, chars, me, realm, at }
+local ListNow
+function Recipes.List(filter, query)
+    filter = filter == "me" and "me" or "all"
+    if type(query) == "string" and query ~= "" then return ListNow(filter, query) end
+    local chars, now = Chars(), Clock()
+    local me, realm = Me()
+    local c = listCache[filter]
+    if c and c.chars == chars and c.me == me and c.realm == realm and type(now) == "number"
+        and now >= c.at and now - c.at < LIST_TTL then
+        return c.out
+    end
+    local out = ListNow(filter, "")
+    listCache[filter] = { out = out, chars = chars, me = me, realm = realm, at = type(now) == "number" and now or 0 }
+    return out
+end
+
 -- Receitas do reino atual, uma por número: { id, item, n, prof, who = { nomes } , me }. filter "all" ou "me";
 -- query = texto (procura no nome da receita, do item e da profissão).
-function Recipes.List(filter, query)
+ListNow = function(filter, query)
     local q = Fold(Clean(query or "", 60))
     local byId, out = {}, {}
     for _, c in ipairs(RealmChars()) do
@@ -758,7 +779,7 @@ end
 -- PLAN_TTL segundos (cartas que expiram, nomes que o jogo carregou depois).
 local PLAN_TTL = 60
 local planCache -- { out, at, rec, mail }
-function Recipes.Touch() planCache = nil end
+function Recipes.Touch() planCache = nil; listCache = {} end
 
 -- Para o Início: { {name, n, missing, pct, done} } das receitas acompanhadas (só com o registro ligado).
 -- A lista devolvida é compartilhada (guardada): só para ler.
@@ -900,6 +921,7 @@ function Recipes.Take(realm, name)
         list[name] = nil
         if next(list) == nil then chars[realm] = nil end
     end
+    Recipes.Touch()
     return type(entry) == "table" and entry or nil
 end
 function Recipes.Put(realm, name, entry)
@@ -907,11 +929,13 @@ function Recipes.Put(realm, name, entry)
     local chars = Chars()
     chars[realm] = chars[realm] or {}
     if chars[realm][name] == nil then chars[realm][name] = entry end
+    Recipes.Touch()
 end
 function Recipes.KeepOnly(realm, name)
     local list = Chars()[realm]
     if type(list) ~= "table" then return end
     for other in pairs(list) do if other ~= name then list[other] = nil end end
+    Recipes.Touch()
 end
 
 ---------------------------------------------------------------------------

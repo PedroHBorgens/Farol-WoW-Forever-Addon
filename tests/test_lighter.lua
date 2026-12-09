@@ -188,4 +188,61 @@ return {
         for _ = 1, 31 do H:update(1) end
         T.ok(reads[1] > 0 and reads[1] <= 21 * 2, "and once every 30 s just in case")
     end },
+    { "3.60.3 Recipes page: the recipe list is kept between seconds; a new reading, forgetting a character or 60 s rebuild it", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" })
+        H.trade = { prof = { 171, "Alquimia", 112, 150 }, recipes = {} }
+        for i = 1, 300 do H.trade.recipes[i] = { 1300000 + i, "Receita " .. i, true, 279000 + i, { { 2318, 2 } } } end
+        H:login({ items = { fps = true }, hub = true, hubNew = true, startPending = false, recipeLog = true })
+        H:event("TRADE_SKILL_SHOW"); H:event("TRADE_SKILL_LIST_UPDATE"); H:update(1); H:event("TRADE_SKILL_CLOSE")
+        H:slash("central"); H.ns.Hub.Select("recipes"); H:update(2)
+        local R = H.ns.Recipes
+        local first = R.List("all", "")
+        T.eq(#first, 300); T.ok(R.List("all", "") == first, "same list until something changes")
+        T.has(H:text(H.env.FarolHubHead.state), "300")
+        local kb = garbage(H, 30)
+        T.ok(kb < 2000, string.format("Recipes page with 300 recipes for 30 s: %.0f KB (was ~5700 before 3.60.3)", kb))
+        H.trade.recipes[301] = { 1300301, "Receita nova", true, 279301, { { 2318, 1 } } }
+        H:event("TRADE_SKILL_SHOW"); H:event("TRADE_SKILL_LIST_UPDATE"); H:update(1); H:event("TRADE_SKILL_CLOSE")
+        T.eq(#R.List("all", ""), 301, "a new reading rebuilds the list")
+        H.ns.Hub.Select("recipes")
+        T.has(H:text(H.env.FarolHubHead.state), "301", "the section header shows the new count")
+        T.eq(#R.List("all", "receita nova"), 1, "a search is never cached")
+        local me, realm = H.ns.CurrentCharacter()
+        local entry = R.Take(realm, me)
+        T.eq(#R.List("all", ""), 0, "forgetting the character empties it")
+        R.Put(realm, me, entry); T.eq(#R.List("all", ""), 301, "and Undo brings it back")
+        local now = os.time(); R.clock = function() return now end
+        local kept = R.List("all", ""); T.ok(R.List("all", "") == kept)
+        R.clock = function() return now + 61 end
+        T.ok(R.List("all", "") ~= kept, "rebuilt after 60 s (names the game loaded later)")
+    end },
+    { "3.60.3 Reputations: the faction math is kept until a new reading, a cleared log, another day or 30 s", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" })
+        H.factions = {
+            { name = "Guarda do Vale", reaction = 6, min = 9000, max = 21000, value = 13200, id = 72 },
+            { name = "Mercadores do Porto", reaction = 4, min = 0, max = 3000, value = 500, id = 21 },
+        }
+        local day = os.time({ year = 2026, month = 11, day = 26, hour = 12 })
+        H:load(); H.ns.Reputation.clock = function() return day end
+        H.env.FarolDB = { items = { fps = true }, hub = true, hubNew = true, startPending = false, repLog = true }
+        H:event("ADDON_LOADED", "Farol"); H:event("PLAYER_ENTERING_WORLD", true, false); H:update(6)
+        local Rep = H.ns.Reputation
+        local stats = 0; local orig = Rep.Stats
+        Rep.Stats = function(...) stats = stats + 1; return orig(...) end
+        H:slash("central"); H.ns.Hub.Select("reps"); H:update(1); stats = 0
+        for _ = 1, 20 do H:update(1) end
+        T.eq(stats, 0, "Reputations page for 20 s with nothing new: no faction is counted again")
+        T.ok(Rep.Count() == 2)
+        local before = Rep.List("all")
+        H.factions[2].value = 900; H:event("UPDATE_FACTION"); H:update(6)
+        local after = Rep.List("all")
+        T.ok(after ~= before, "a new reading counts again")
+        local gain = 0; for _, r in ipairs(after) do if r.e.id == 21 then gain = r.s.today end end
+        T.eq(gain, 400, "with the new gain")
+        T.ok(Rep.List("all") == after)
+        H.ns.Reputation.clock = function() return day + 86400 end
+        T.ok(Rep.List("all") ~= after, "another day counts again")
+        local kept = Rep.List("week"); Rep.Clear()
+        T.ok(Rep.List("week") ~= kept, "clearing the log counts again")
+    end },
 }

@@ -2,6 +2,18 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.60.3 — Lighter Recipes and Reputations pages
+- Fixed: with the hub open on **Recipes**, the section header rebuilt the whole recipe list of every character every
+  second (and the search and the "Used in" tooltip line rebuilt it too); on **Reputations** it redid every faction's
+  math for the last 30 days every second. In the game `/farol diag measure` named them: `Recipes.List` and
+  `Reputation.Stats`.
+- Now both are kept until something changes (a new reading, a cleared log, forgetting a character, another day) or
+  every 60/30 s, and the section header recounts every 5 s. In tests with 300 recipes: ~5.7 MB per 30 s before,
+  ~0.3 MB now. Nothing visible changes.
+- PT: Corrigido: com a Central aberta em **Receitas**, o cabeçalho da seção remontava a lista inteira de receitas a
+  cada segundo; em **Reputações**, refazia a conta de cada facção dos últimos 30 dias. Agora as duas ficam guardadas
+  até algo mudar (ou a cada 60/30 s) e o cabeçalho reconta a cada 5 s. Nada muda no que se vê.
+
 ## 3.60.2 — Quest log read once, and the measure names the culprit
 - The quest log is now read once and kept until the game says it changed (or every 30 s). Before, the bar, the hub's
   Home and the warnings each read it again several times per second, and every read creates a large table per quest

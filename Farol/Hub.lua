@@ -2208,7 +2208,7 @@ Hub.HEAD_STATE = {
         local l = Len(Mod("Mail").Letters("all")); local c = Mod("Mail").CountChars()
         return TN("hub_st_mail", l) .. " · " .. TN("hub_st_noted", c)
     end,
-    reps = function() local n = Mod("Reputation").Totals(); return TN("hub_st_reps", tonumber(n) or 0) end,
+    reps = function() local n = Mod("Reputation").Count(); return TN("hub_st_reps", tonumber(n) or 0) end,
     timeline = function() local db = DB(); return TN("hub_st_days", Len(db and db.timelineDays)) end,
     combat = function() local c = CharDB(); return TN("hub_st_fights", Len(c and c.combat and c.combat.list)) end,
     quests = function()
@@ -2308,7 +2308,11 @@ local function TextWidth(fs, fallback)
     return fallback
 end
 
-function Hub.UpdateHead(frame)
+-- 3.60.3: no relógio de 1 s (tick = true) o estado do cabeçalho só é recontado a cada HEAD_EVERY s (algumas contas
+-- percorrem listas inteiras: personagens, cartas, receitas); trocar de seção, ligar/desligar ou Refresh recontam na hora.
+local HEAD_EVERY = 5
+local headCache = { key = nil, text = "", ticks = 0 }
+function Hub.UpdateHead(frame, tick)
     frame = frame or hub
     local h = frame and frame.head
     if not h then return end
@@ -2321,7 +2325,15 @@ function Hub.UpdateHead(frame)
         if h.farolLook then h.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92); h.icon:SetSize(22, 22); Tint(h.icon, 1, 1, 1, 1) end
     end
     h.title:SetText(T("hub_" .. key))
-    local ok, state = pcall(Hub.HEAD_STATE[key] or function() return "" end)
+    local ok, state
+    if tick and headCache.key == key and headCache.ticks < HEAD_EVERY - 1 then
+        headCache.ticks = headCache.ticks + 1
+        ok, state = true, headCache.text
+    else
+        ok, state = pcall(Hub.HEAD_STATE[key] or function() return "" end)
+        headCache.key, headCache.ticks = key, 0
+        headCache.text = ok and type(state) == "string" and state or ""
+    end
     local off = Hub.IsOff(key)
     if Hub.OFF_OPTION[key] and off then state = T("hub_st_off") end
     h.state:SetText(ok and type(state) == "string" and state or "")
@@ -2576,7 +2588,7 @@ local function CreateHub()
             if frame.pages[current] then pcall(Kit.SkinTree, frame.pages[current], true, nil, not deep and 1 or nil) end
         end
         pcall(Hub.UpdateNav, frame)
-        pcall(Hub.UpdateHead, frame)
+        pcall(Hub.UpdateHead, frame, true)
     end)
     frame:SetScript("OnShow", function() Hub.Refresh() end)
     frame:SetScript("OnHide", function() Release(docked, true) end)

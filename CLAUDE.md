@@ -706,6 +706,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `childKB`, zerada a cada segundo por `Diag.ProfileReset`) e devolvem as originais no fim ou no "parar"; linha
   `dg_m_top` com as 5 maiores e `dg_m_awake` com os nomes de `ns.TickingNames()` (`ns.Wake(quadro, fn, nome)`). O
   relógio da medição não conta em "módulos trabalhando". Módulo novo: entra em `Diag.MODULES`; `ns.Wake` com nome.
+- **Receitas e Reputações guardadas (3.60.3; no jogo a 3.60.2 deu 14,4 MB/min, culpados `Recipes.List` 26x e
+  `Reputation.Stats` 390x):** o cabeçalho (`Hub.HEAD_STATE`) pedia as listas inteiras 1x/s. `Recipes.List(filtro, "")`
+  guarda o resultado (tabela compartilhada: só ler; busca com texto nunca) até `Recipes.Touch` (leitura, plano,
+  `Take`/`Put`/`KeepOnly`, `Clear`), outra tabela `recipeChars`, outro personagem ou `LIST_TTL` 60 s.
+  `Reputation.List(filtro)` guarda até `Reputation.Touch` (`Sample`/`Clear`), outra tabela de dias, outro dia ou 30 s;
+  `Reputation.Count()` = nº de facções (o cabeçalho usa ele). `Hub.UpdateHead(frame, tick)`: no relógio de 1 s o
+  estado só é recontado a cada `HEAD_EVERY` (5) s; trocar de seção/Refresh reconta na hora. Escrita nova em
+  `recipeChars` ou nos dias de reputação: chame o `Touch`.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

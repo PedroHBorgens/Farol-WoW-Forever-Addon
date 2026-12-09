@@ -350,6 +350,7 @@ function Rep.Sample()
     if not list then return false end
     if #list == 0 and #live > 0 then return false end -- leitura vazia não apaga a anterior
     live, collapsed = list, closed or 0
+    Rep.Touch()
     local key = DayKey(Clock())
     if not key then return true end
     local days = Days()
@@ -465,8 +466,31 @@ local function Progress(e)
     return Short(math.max(0, e.v - e.min)) .. "/" .. Short(e.max - e.min)
 end
 
--- Facções com as contas, filtradas: "all" (ordem do painel), "today" (subiu hoje) ou "week" (subiu em 7 dias).
+-- 3.60.3: a lista com as contas fica guardada (o cabeçalho da Central e a janela pediam 1x/s, 16 facções × 30 dias
+-- cada vez) até uma leitura nova (Rep.Sample/Clear), outros dias salvos, outro dia ou 30 s. Tabela compartilhada:
+-- quem recebe só lê.
+local LIST_TTL = 30
+local listCache = {} -- [filtro] = { out, live, days, day, at }
+function Rep.Touch() listCache = {} end
+function Rep.Count() return #live end
+
+local ListNow
 function Rep.List(filter)
+    filter = (filter == "today" or filter == "week") and filter or "all"
+    local now = Clock()
+    local days = Days()
+    local day = DayKey(now)
+    local c = listCache[filter]
+    if c and c.live == live and c.days == days and c.day == day and now >= c.at and now - c.at < LIST_TTL then
+        return c.out
+    end
+    local out = ListNow(filter)
+    listCache[filter] = { out = out, live = live, days = days, day = day, at = now }
+    return out
+end
+
+-- Facções com as contas, filtradas: "all" (ordem do painel), "today" (subiu hoje) ou "week" (subiu em 7 dias).
+ListNow = function(filter)
     local map, cols = ByKey(), Window(CHART_DAYS)
     local out = {}
     for i, e in ipairs(live) do
@@ -551,6 +575,7 @@ end
 
 function Rep.Clear()
     if type(FarolCharDB) == "table" then FarolCharDB.rep = { d = {} } end
+    Rep.Touch()
     Print(T("rp_cleared"))
     if Rep.Enabled() then pcall(Rep.Sample) end
     Rep.Refresh()

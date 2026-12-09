@@ -978,13 +978,13 @@ events:SetScript("OnEvent", function(_, event)
     if event == "MAIL_SHOW" then
         mailOpen = true -- a caixa ainda está vazia aqui: a leitura espera o MAIL_INBOX_UPDATE
     elseif event == "MAIL_INBOX_UPDATE" then
-        if mailOpen and Mail.Enabled() and not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick) end
+        if mailOpen and Mail.Enabled() and not dirty then dirty, dirtyAt = true, clock; ns.Wake(events, Tick, "Mail") end
     elseif event == "MAIL_CLOSED" then
         if dirty and Mail.Enabled() then ReadNow() end
         mailOpen, dirty = false, false
         if window and window:IsShown() then pcall(RefreshWindow) end
     elseif event == "PLAYER_ENTERING_WORLD" then
-        if not warned and not warnAt then warnAt = clock + WARN_DELAY; ns.Wake(events, Tick) end
+        if not warned and not warnAt then warnAt = clock + WARN_DELAY; ns.Wake(events, Tick, "Mail") end
     end
 end)
 Tick = function(_, elapsed)

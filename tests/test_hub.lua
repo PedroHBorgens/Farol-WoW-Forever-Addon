@@ -378,7 +378,7 @@ return {
         T.eq(c2.section, "runs")
         -- valor das prontas, só com a opção ligada
         H.quests = { { title = "Pronta", level = 20, done = true, xp = 5000, money = 1800 }, { title = "Andando", level = 20 } }
-        H.env.FarolDB.warnings.questValue = true; H.ns.Hub.Refresh()
+        H.env.FarolDB.warnings.questValue = true; H:questSync(); H.ns.Hub.Refresh()
         local q = card(3)
         T.has(q, "Prontas para entregar="); T.has(q, "5000 XP"); T.ok(not string.find(q, "ligue em", 1, true), "no hint when on")
         T.ok(string.find(q, "sobe para o nível", 1, true) or string.find(q, ": faltam ", 1, true), "level line")

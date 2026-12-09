@@ -1072,7 +1072,7 @@ events:SetScript("OnEvent", function(_, event)
         if event == "PLAYER_ENTERING_WORLD" and TipOn() and ns.Keep then pcall(ns.Keep.HookTooltip) end
         if not dirty then dirty, dirtyAt = true, clock end
         if bankOpen and event ~= "PLAYER_ENTERING_WORLD" and event ~= "PLAYER_EQUIPMENT_CHANGED" then bankDirty = true end
-        ns.Wake(events, Tick)
+        ns.Wake(events, Tick, "Where")
     end
 end)
 Tick = function(_, elapsed)

@@ -3,7 +3,7 @@
 -- Ready quests value: reward XP/gold, totals on the bar and tooltip, level-up line and optional warning.
 
 local function tip(H)
-    H.env.GameTooltip.lines = {}
+    H:questSync(); H.env.GameTooltip.lines = {}
     H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end

@@ -1090,7 +1090,7 @@ events:SetScript("OnEvent", function(_, event, ...)
     elseif event == "PLAYER_REGEN_ENABLED" then
         pending = { counts = counts, duel = duelSeen, dead = dead }
         counts, tries = nil, 0
-        ns.Wake(events, Tick)
+        ns.Wake(events, Tick, "Combat")
     elseif event == "PLAYER_DEAD" then
         dead = true
         if pending then pending.dead = true end

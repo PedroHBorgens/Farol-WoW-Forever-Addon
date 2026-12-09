@@ -696,6 +696,16 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Recipes.Need(id, n, memo)`: o `memo` guarda a lista de personagens e o correio de cada um durante um recálculo;
   personagem sem o item não cria tabela. Escrita nova em `whereChars`/`mailChars`/`recipeMats`/`craftPlans`: chame o
   `Touch`. `tests/test_lighter.lua` tem o teto da Início com 12 personagens, 40 cartas e 10 planos (< 5 MB/min).
+- **Diário guardado e medição com culpados (3.60.2; no jogo a 3.60.1 ainda deu 21,8 MB/min):** `Quests.Read` guarda a
+  leitura (tabela compartilhada: só ler) até `QUEST_LOG_UPDATE`/`QUEST_ACCEPTED`/`QUEST_REMOVED`/`QUEST_TURNED_IN`/
+  `UNIT_QUEST_LOG_CHANGED`/`QUEST_WATCH_UPDATE`/`PLAYER_LEVEL_UP`/`PLAYER_ENTERING_WORLD` (`Quests.Touch`) ou 30 s
+  (`READ_TTL`). O simulador dispara `QUEST_LOG_UPDATE` sozinho quando `H.quests` ou as funções do diário mudam
+  (`H:questSync()`, chamado no `update`/`event`/`slash`; teste que muda o diário e lê sem passar por eles chama
+  `H:questSync()`). Medir: `Diag.ProfileStart/Stop` embrulham as funções de `ns` e dos módulos de `Diag.MODULES`
+  (`rawset`, só durante os 60 s; o invólucro anota `collectgarbage("count")` só da parte dela, com pilha `depth`/
+  `childKB`, zerada a cada segundo por `Diag.ProfileReset`) e devolvem as originais no fim ou no "parar"; linha
+  `dg_m_top` com as 5 maiores e `dg_m_awake` com os nomes de `ns.TickingNames()` (`ns.Wake(quadro, fn, nome)`). O
+  relógio da medição não conta em "módulos trabalhando". Módulo novo: entra em `Diag.MODULES`; `ns.Wake` com nome.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

@@ -623,5 +623,5 @@ events:SetScript("OnEvent", function(_, event)
         return
     end
     pcall(Runs.Update)
-    if Data().cur then ns.Wake(events, Tick) else ns.Sleep(events) end
+    if Data().cur then ns.Wake(events, Tick, "Runs") else ns.Sleep(events) end
 end)

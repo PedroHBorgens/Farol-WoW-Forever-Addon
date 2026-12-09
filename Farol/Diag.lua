@@ -67,6 +67,8 @@ local STRINGS = {
         dg_m_cause_bar = "a causa mais provável é a barra; menos itens ou menos barras ajudam.",
         dg_m_compare   = "Comparado com a medição anterior (%s): %s → %s por minuto",
         dg_m_note      = "É uma estimativa: o jogo informa a memória do addon, não o processamento.",
+        dg_m_top       = "Quem mais criou memória (por minuto): %s",
+        dg_m_awake     = "Módulos que ficaram trabalhando: %s",
     },
     en = {
         dg_memory      = "Farol memory: %s · modules working now: %d (the others sleep until there is work)",
@@ -113,6 +115,8 @@ local STRINGS = {
         dg_m_cause_bar = "the most likely cause is the bar; fewer items or fewer bars help.",
         dg_m_compare   = "Compared with the previous measurement (%s): %s → %s per minute",
         dg_m_note      = "This is an estimate: the game reports the add-on's memory, not its processing time.",
+        dg_m_top       = "What created the most memory (per minute): %s",
+        dg_m_awake     = "Modules that kept working: %s",
     },
 }
 for lang, entries in pairs(STRINGS) do
@@ -205,6 +209,103 @@ Diag.LIGHT, Diag.HEAVY = 400, 1500 -- KB por minuto: abaixo de LIGHT = leve; a p
 local measure -- medição em andamento (só na memória)
 local meter = CreateFrame("Frame")
 
+-- Quem criou a memória (3.60.2): durante a medição, cada função exportada dos módulos (ns.Quests.Read, ns.Hub...)
+-- passa por um invólucro que anota quanto a memória do jogo cresceu enquanto ela rodava (collectgarbage("count"),
+-- só a parte dela: o que as funções chamadas por ela criaram vai para elas). Só funções do próprio Farol; nada é
+-- salvo; tudo volta ao original no fim (um invólucro que ficou guardado em algum lugar só repassa a chamada).
+Diag.MODULES = { "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep",
+    "Quests", "Hearth", "Runs", "Combat", "Completed", "Sources", "Timeline", "Where", "Reputation", "Mail", "Recipes",
+    "Search", "Hub", "Start" }
+Diag.SKIP_NS = { Wake = true, Sleep = true, Ticking = true, Print = true, T = true, TN = true, GetDB = true }
+Diag.TOP = 5
+local prof -- { on, totals = {nome = KB}, calls = {nome = n}, wrapped = { {tabela, chave, original, invólucro} } }
+local depth, childKB = 0, {}
+
+local function Count()
+    local ok, kb = pcall(collectgarbage, "count")
+    return ok and type(kb) == "number" and kb == kb and kb or 0
+end
+
+local function Done(name, before, ...)
+    local p, d = prof, depth
+    if d > 0 then
+        local made = Count() - before
+        if made < 0 then made = 0 end -- a coleta rodou no meio: conta o que der
+        local own = made - (childKB[d] or 0)
+        if own < 0 then own = 0 end
+        depth = d - 1
+        if depth > 0 then childKB[depth] = (childKB[depth] or 0) + made end
+        if p and p.on then
+            p.totals[name] = (p.totals[name] or 0) + own
+            p.calls[name] = (p.calls[name] or 0) + 1
+        end
+    end
+    return ...
+end
+
+local function Wrap(tbl, key, name)
+    local original = rawget(tbl, key)
+    if type(original) ~= "function" then return end
+    local function wrapper(...)
+        if not (prof and prof.on) then return original(...) end
+        depth = depth + 1
+        childKB[depth] = 0
+        return Done(name, Count(), original(...))
+    end
+    rawset(tbl, key, wrapper)
+    prof.wrapped[#prof.wrapped + 1] = { tbl, key, original, wrapper }
+end
+
+function Diag.ProfileStart()
+    Diag.ProfileStop()
+    prof = { on = true, totals = {}, calls = {}, wrapped = {} }
+    depth = 0
+    for _, mod in ipairs(Diag.MODULES) do
+        local tbl = rawget(ns, mod)
+        if type(tbl) == "table" and tbl ~= Diag then
+            local keys = {}
+            for key, value in pairs(tbl) do
+                if type(key) == "string" and type(value) == "function" then keys[#keys + 1] = key end
+            end
+            for _, key in ipairs(keys) do Wrap(tbl, key, mod .. "." .. key) end
+        end
+    end
+    local keys = {}
+    for key, value in pairs(ns) do
+        if type(key) == "string" and type(value) == "function" and not Diag.SKIP_NS[key] then keys[#keys + 1] = key end
+    end
+    for _, key in ipairs(keys) do Wrap(ns, key, key) end
+end
+
+-- Devolve as originais e a lista { {nome, KB, chamadas} } das que mais criaram memória (maior primeiro).
+function Diag.ProfileStop()
+    local p = prof
+    prof, depth = nil, 0
+    if not p then return nil end
+    p.on = false
+    for _, w in ipairs(p.wrapped) do
+        if rawget(w[1], w[2]) == w[4] then rawset(w[1], w[2], w[3]) end
+    end
+    local list = {}
+    for name, kb in pairs(p.totals) do
+        if kb > 0 then list[#list + 1] = { name, kb, p.calls[name] or 0 } end
+    end
+    table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] > b[2] end return a[1] < b[1] end)
+    return list
+end
+
+-- A cada segundo do relógio da medição nada do Farol está rodando: zera a pilha (uma função que deu erro no meio
+-- não deixa a contagem torta).
+function Diag.ProfileReset() depth = 0 end
+
+-- Quadros acordados (ns.Wake) pelo nome do módulo; o relógio da própria medição não conta.
+local function AwakeNames(m)
+    local list = ns.TickingNames and ns.TickingNames() or {}
+    for _, name in ipairs(list) do
+        if name ~= "Diag" then m.awake[name] = true end
+    end
+end
+
 local function VisibleBars()
     local n = 0
     for _, bar in ipairs({ FarolFrame or false, FarolBar2 or false, FarolBar3 or false }) do
@@ -227,7 +328,9 @@ local function Sample(m)
         m.pages[page] = (m.pages[page] or 0) + 1
     end
     local ticking = ns.Ticking and ns.Ticking() or 0
+    if measure == m and ticking > 0 then ticking = ticking - 1 end -- o relógio da própria medição não conta
     if ticking > m.maxTick then m.maxTick = ticking end
+    if m.awake then AwakeNames(m) end
     m.secs = m.secs + 1
     local kb = Diag.Memory()
     if not kb then return end
@@ -247,6 +350,7 @@ function Diag.Finish()
     local m = measure
     measure = nil
     ns.Sleep(meter)
+    local top5 = Diag.ProfileStop()
     if not m then return end
     local C = ns.C
     if m.valid < 10 or not m.first then ns.Print(T("dg_m_none")); return end
@@ -278,6 +382,18 @@ function Diag.Finish()
         verdict = string.format(T("dg_m_heavy"), C.bad, cause)
     end
     ns.Print(verdict)
+    if top5 and #top5 > 0 then
+        local parts = {}
+        for i = 1, math.min(Diag.TOP, #top5) do
+            local e = top5[i]
+            parts[#parts + 1] = string.format("%s %s (%dx)", e[1], Diag.FormatKB(e[2] * 60 / math.max(1, m.secs)), e[3])
+        end
+        ns.Print(string.format(T("dg_m_top"), table.concat(parts, " · ")))
+    end
+    local names = {}
+    for name in pairs(m.awake or {}) do names[#names + 1] = name end
+    table.sort(names)
+    if #names > 0 then ns.Print(string.format(T("dg_m_awake"), table.concat(names, ", "))) end
     local prev = Diag.lastMeasure
     if prev then
         ns.Print(string.format(T("dg_m_compare"), prev.ctx, Diag.FormatKB(prev.perMin), Diag.FormatKB(perMin)))
@@ -290,6 +406,7 @@ local function Tick(_, elapsed)
     local m = measure
     if not m then ns.Sleep(meter); return end
     if type(elapsed) ~= "number" or elapsed ~= elapsed or elapsed < 0 or elapsed > 10 then elapsed = 0 end
+    Diag.ProfileReset()
     m.acc = m.acc + elapsed
     while m.acc >= 1 and measure do
         m.acc = m.acc - 1
@@ -301,15 +418,16 @@ end
 function Diag.Measure(word)
     word = string.lower(word or "")
     if word == "parar" or word == "stop" or word == "cancelar" or word == "cancel" then
-        if measure then measure = nil; ns.Sleep(meter); ns.Print(T("dg_m_stop")) else ns.Print(T("dg_m_idle")) end
+        if measure then measure = nil; ns.Sleep(meter); Diag.ProfileStop(); ns.Print(T("dg_m_stop")) else ns.Print(T("dg_m_idle")) end
         return
     end
     if measure then ns.Print(string.format(T("dg_m_busy"), Diag.MEASURE_SECONDS - measure.secs)); return end
     if not Diag.Memory() then ns.Print(T("dg_m_none")); return end
-    measure = { acc = 0, secs = 0, valid = 0, grow = 0, peak = 0, hubSec = 0, pages = {}, maxTick = 0 }
+    measure = { acc = 0, secs = 0, valid = 0, grow = 0, peak = 0, hubSec = 0, pages = {}, maxTick = 0, awake = {} }
+    ns.Wake(meter, Tick, "Diag")
     Sample(measure) -- leitura do começo (o ponto de partida; os 60 s contam depois dela)
-    measure.secs, measure.hubSec, measure.pages = 0, 0, {}
-    ns.Wake(meter, Tick)
+    measure.secs, measure.hubSec, measure.pages, measure.maxTick = 0, 0, {}, 0
+    Diag.ProfileStart()
     ns.Print(string.format(T("dg_m_start"), ns.C.warn, Diag.MEASURE_SECONDS))
 end
 

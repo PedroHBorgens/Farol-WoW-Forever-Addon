@@ -4970,8 +4970,9 @@ ns.RefreshOptions = function() RefreshOptions() end -- outras janelas mudam opç
 -- leitura daqui a pouco, uma luta para ler...). Sem nada pendente o quadro dorme e o jogo não chama nada dele a cada
 -- quadro. ns.Wake(quadro, função) liga; ns.Sleep(quadro) desliga; ns.Ticking() conta os acordados (diagnóstico).
 Profiles.ticking = {}
-function ns.Wake(frame, fn)
+function ns.Wake(frame, fn, name)
     if type(frame) ~= "table" or type(fn) ~= "function" then return end
+    if type(name) == "string" then frame.farolName = name end -- para o /farol diagnostico medir (3.60.2)
     if frame.farolTick ~= fn then
         frame.farolTick = fn
         frame:SetScript("OnUpdate", fn)
@@ -4983,6 +4984,13 @@ function ns.Sleep(frame)
     frame.farolTick = nil
     frame:SetScript("OnUpdate", nil)
     Profiles.ticking[frame] = nil
+end
+-- Nomes dos módulos acordados agora (os sem nome aparecem como "?").
+function ns.TickingNames()
+    local list = {}
+    for frame in pairs(Profiles.ticking) do list[#list + 1] = type(frame.farolName) == "string" and frame.farolName or "?" end
+    table.sort(list)
+    return list
 end
 function ns.Ticking()
     local n = 0

@@ -2,6 +2,15 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## Unreleased — Automatic security check (internal, nothing changes in the game)
+- Every push and pull request now runs a security check on GitHub (`tests/security.lua`, also in the test suite):
+  secrets (private keys and tokens), e-mails and personal folders in any versioned file; the workflow itself (actions
+  pinned by commit SHA, read-only permissions, no `pull_request_target`, no secrets, checkout without credentials);
+  the package (only `.lua`/`.toc`/`.xml`/`.tga`, nothing hidden, every file listed in the `.toc` exists, the same
+  version in the 4 `.toc`). It never prints what it found, only the file and line.
+- The workflow also shows the forbidden-API scan as its own step, runs the tests on Lua 5.4 three times and checks the
+  package layout (only the `Farol` folder, with `LICENSE.txt` inside). `FAROL_ONLY=suite1,suite2` runs only some suites.
+
 ## 3.60.0 — Measure Farol
 - New `/farol diag measure` (PT: `/farol diagnostico medir`): for 60 seconds it watches how much Farol's memory grows,
   then shows in your chat what was open (separate windows, classic or modern hub and the page; visible bars; how many

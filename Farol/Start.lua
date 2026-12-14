@@ -29,7 +29,7 @@ local STRINGS = {
         st_turn_on     = "Ligar",
         st_turn_off    = "Desligar",
         st_g_central   = "Na Central",       st_g_central_sub = "janelas e registros",
-        st_g_warn      = "Avisos",           st_g_warn_sub = "na tela e no chat",
+        st_g_warn      = "Avisos e resumos", st_g_warn_sub = "na tela e no chat",
         st_g_bar       = "Barra",            st_g_bar_sub = "o que aparece na barra",
         st_g_general   = "Geral",            st_g_general_sub = "outras opções",
         st_combat      = "Registro de combate",      st_combat_d = "suas 50 últimas lutas",
@@ -66,7 +66,7 @@ local STRINGS = {
         st_turn_on     = "Turn on",
         st_turn_off    = "Turn off",
         st_g_central   = "In the hub",       st_g_central_sub = "windows and logs",
-        st_g_warn      = "Warnings",         st_g_warn_sub = "on screen and in chat",
+        st_g_warn      = "Warnings and summaries", st_g_warn_sub = "on screen and in chat",
         st_g_bar       = "Bar",              st_g_bar_sub = "what the bar shows",
         st_g_general   = "General",          st_g_general_sub = "other options",
         st_combat      = "Combat log",               st_combat_d = "your last 50 fights",
@@ -165,6 +165,9 @@ local GROUPS = {
               if Warn("reag") ~= v then Call(ns.Warnings.SetEnabled, "reag", v) end
           end },
         WarnFeature("qready", "Interface\\Icons\\INV_Misc_Note_01", "questReady"),
+        { id = "week", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", -- 3.61: cartão "Sua semana" na Início
+          get = function() local db = DB() return db and db.weekCard == true or false end,
+          set = function(v) if Mod("Timeline") then Call(ns.Timeline.SetWeek, v) end end },
     } },
     { key = "bar", list = {
         ItemFeature("goldh", "Interface\\Icons\\INV_Misc_Coin_01", "goldh"),

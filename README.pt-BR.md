@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
@@ -438,6 +439,16 @@ números, até **90 dias**:
 
 Escolha **30, 60 ou 90 dias** no alto; passe o mouse num dia para ver os detalhes. Dias sem jogar ficam vazios. Nada é
 gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Apagar histórico** (pergunta antes) apaga.
+
+### Sua semana (desde a 3.61)
+
+**Desligado até você ligar** (`/farol semana ligar` ou o interruptor nos **Primeiros passos**; liga também a linha do
+tempo, de onde ele lê). A **Início** da Central ganha o cartão **Sua semana** com os **últimos 7 dias**: ouro ganho e a
+comparação com os 7 dias de antes, XP e níveis, missões · masmorras, tempo jogado e em quantos dias, e o melhor dia —
+ou, com o registro de reputações ligado, a reputação que mais subiu. Clique no cartão para abrir a Linha do tempo. Na
+Central moderna ele entra na grade de cartões; na Central clássica divide a faixa de baixo com Personagens.
+`/farol semana` mostra o mesmo resumo no chat (funciona também com as janelas soltas). Nada novo é gravado: tudo é
+contado a partir dos dias da linha do tempo.
 
 ## Onde está o item (desde a 3.39)
 

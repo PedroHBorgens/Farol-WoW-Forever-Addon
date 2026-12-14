@@ -66,6 +66,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol dungeon`    | Your last 10 dungeons and raids: time, XP, gold, loot, deaths (`/farol run`) |
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
+| `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
@@ -433,6 +434,16 @@ days**:
 
 Choose **30, 60 or 90 days** at the top; hover a day for its details. Days you did not play stay empty. Nothing is
 saved while it is off; turning it off keeps what was saved, and **Clear history** (asks first) deletes it.
+
+### Your week (since 3.61)
+
+**Off until you turn it on** (`/farol week on` or the switch in **Getting started**; it also turns the timeline on,
+since it reads from it). The hub's **Home** gets a **Your week** card with the **last 7 days**: gold earned and how it
+compares with the 7 days before, XP and levels, quests · dungeons, time played and in how many days, and the best day
+— or, with the reputation log on, the reputation that rose the most. Click the card to open the Timeline. In the
+modern hub it joins the grid of cards; in the classic hub it shares the bottom strip with Characters. `/farol week`
+shows the same summary in chat (it also works with separate windows). Nothing new is saved: it is all counted from
+the timeline days.
 
 ## Where is the item (since 3.39)
 

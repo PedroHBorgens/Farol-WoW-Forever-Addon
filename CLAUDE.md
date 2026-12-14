@@ -370,7 +370,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 18 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 19 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -714,6 +714,16 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Reputation.Count()` = nº de facções (o cabeçalho usa ele). `Hub.UpdateHead(frame, tick)`: no relógio de 1 s o
   estado só é recontado a cada `HEAD_EVERY` (5) s; trocar de seção/Refresh reconta na hora. Escrita nova em
   `recipeChars` ou nos dias de reputação: chame o `Touch`.
+- **Sua semana (3.61, aprovado pelo dono):** `db.weekCard` (desligado; ligar por `Timeline.SetWeek(true)` liga também a
+  `timeline`). `Timeline.Week()` = conta dos últimos 7 dias (`Window(14)`: os 7 primeiros são a semana anterior) com
+  `gold` (soma de `Net`), `prev`, `played`/`prevPlayed`, `x`, `u`, `n`, `r`, `p`, `best = {t, net}` e `rep = {name, gain}`
+  (`Reputation.List("week")[1]`, só com `repLog`; o nome vem do jogo e não é salvo). Guardado (tabela compartilhada: só
+  ler) até mudar a tabela/nº de dias, o dia ou os números do último dia (`DaySig`), ou 30 s; `Timeline.WeekTouch()`.
+  `Timeline.WeekRows()` = linhas `{rótulo, valor}` usadas pelo cartão e pelo chat (`/farol semana`, `WeekCommand`).
+  Central: `page.week` (`HomeCard`, clique abre a Linha do tempo), `Hub.WeekOn()`/`Hub.HomeCount()` (7 ou 6; usado no
+  `HomeNeed`); moderna = 7º cartão da grade; clássica = divide a faixa de baixo com Personagens (altura 110,
+  `farolRows = 4`). `SetHome` corta nomes compridos com `Search.Fit`. Primeiros passos: id `week` no cartão "Avisos e
+  resumos". `tests/test_week.lua`.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
@@ -826,6 +836,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Visual novo da Central (prévia: cartões arredondados, Início em 2/3/4 colunas) | 37 |
 | Visual novo nas outras telas da Central (painéis, botões, interruptores, caixas de texto) | 38 |
 | Do que preciso para fabricar (materiais na janela Receitas, "Fabricar" no Início, "Usado em") | 39 |
+| Sua semana (cartão da Início, `/farol semana`) | 40 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

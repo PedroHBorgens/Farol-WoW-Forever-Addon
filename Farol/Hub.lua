@@ -435,9 +435,15 @@ function Hub.HomeCols(w)
     return 2
 end
 -- Altura que a Início precisa no visual novo: "Esta sessão" + linhas de cartões + Personagens e profissões.
+-- 3.61: com o cartão "Sua semana" ligado a Início tem 7 cartões.
+function Hub.WeekOn()
+    local db = DB()
+    return db ~= nil and db.weekCard == true and ns.Timeline ~= nil
+end
+function Hub.HomeCount() return Hub.WeekOn() and 7 or 6 end
 function Hub.HomeNeed(cols)
     local hero = cols >= 3 and 116 or 154
-    return hero + Hub.GAP + math.ceil(6 / cols) * (142 + Hub.GAP) + 100
+    return hero + Hub.GAP + math.ceil(Hub.HomeCount() / cols) * (142 + Hub.GAP) + 100
 end
 function Hub.Zoom(cw, ch)
     if type(cw) ~= "number" or type(ch) ~= "number" or cw ~= cw or ch ~= ch or cw <= 0 or ch <= 0 then return 1 end
@@ -689,7 +695,7 @@ local function HomeSig(card, w, entries, sub)
     for _, e in ipairs(entries) do
         local color = type(e.color) == "table" and table.concat(e.color, ",") or tostring(e.color)
         parts[#parts + 1] = tostring(e[1]) .. "\1" .. tostring(e[2]) .. "\1" .. tostring(e.bar) .. "\1" .. color
-            .. "\1" .. tostring(e.small) .. "\1" .. tostring(e.name)
+            .. "\1" .. tostring(e.small) .. "\1" .. tostring(e.name) .. "\1" .. tostring(card.farolRows)
     end
     return table.concat(parts, "\2")
 end
@@ -716,7 +722,7 @@ local function SetHome(card, entries, sub)
                 Kit.SetBar(bar, 12, y + 1, w - 24, e.bar, true, r, g, b)
                 y = y - 10
             end
-        elseif ri < HOME_ROWS then
+        elseif ri < (card.farolRows or HOME_ROWS) then
             ri = ri + 1
             local row = card.rows[ri]
             row.left:ClearAllPoints(); row.left:SetPoint("TOPLEFT", 12, y)
@@ -729,6 +735,8 @@ local function SetHome(card, entries, sub)
                 rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.12) + 6 or 80
                 rw = math.max(1, math.min(rw, w - 60))
                 row.right:SetWidth(rw); row.left:SetWidth(math.max(1, w - 34 - rw))
+                -- 3.61: nome que não cabe termina em "..." (Search.Fit mede como o jogo)
+                if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, row.left, e[1] or "", math.max(1, w - 34 - rw)) end
             else
                 FitPair(row.left, row.right, w)
             end
@@ -815,6 +823,10 @@ local function BuildHome(page)
         HomeCard(page, x3, y3, colW, h, "hub_card_remind", "warnings"),
     }
     page.chars = Card(page, 0, y4, W, 84, "hub_card_chars", "chars", 3, 240)
+    -- 3.61: "Sua semana" (só com a opção ligada): na Central moderna entra na grade; na clássica divide a faixa de
+    -- baixo com Personagens e profissões.
+    page.week = HomeCard(page, 0, y4, colW, h, "wk_title", "timeline")
+    page.week:Hide()
 end
 
 -- 3.53: posições da Início. Visual de sempre = as medidas fixas de antes (3 colunas); visual novo = colunas pela
@@ -844,6 +856,9 @@ local function LayoutHome(page)
         page.xpText:SetWidth(W - 24)
         page.farolBarW = W - 24
     end
+    local week = Hub.WeekOn()
+    page.farolWeek = week
+    if week then page.week:Show() else page.week:Hide() end
     if not new then
         local colW = math.floor((W - 24) / 3)
         Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
@@ -851,17 +866,27 @@ local function LayoutHome(page)
         local x2, x3 = colW + 12, 2 * (colW + 12)
         local spots = { { 0, -116 }, { x2, -116 }, { x3, -116 }, { 0, -260 }, { x2, -260 }, { x3, -260 } }
         for i, card in ipairs(page.cards) do Place(card, spots[i][1], spots[i][2], colW, 136) end
-        Place(page.chars, 0, -404, W, 84)
+        if week then
+            local half = math.floor((W - 12) / 2)
+            Place(page.chars, 0, -404, half, 110)
+            Place(page.week, half + 12, -404, W - half - 12, 110)
+            page.week.farolRows = 4
+        else
+            Place(page.chars, 0, -404, W, 84)
+        end
     else
         local cols, gap = Hub.HomeCols(W), Hub.GAP
         local per = cols >= 3 and 4 or 2
         local heroH = per == 4 and 116 or 154
         Place(page.hero, 0, 0, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
         Fill(page.xpBack, 0.17, 0.145, 0.105, 1)
-        local n = #page.cards
+        local list = {}
+        for i, card in ipairs(page.cards) do list[i] = card end
+        if week then list[#list + 1] = page.week; page.week.farolRows = nil end
+        local n = #list
         local rows = math.ceil(n / cols)
         local top = -(heroH + gap)
-        for i, card in ipairs(page.cards) do
+        for i, card in ipairs(list) do
             local row, col = math.floor((i - 1) / cols), (i - 1) % cols
             local inRow = row == rows - 1 and (n - (rows - 1) * cols) or cols
             local w = math.floor((W - (inRow - 1) * gap) / inRow)
@@ -871,6 +896,7 @@ local function LayoutHome(page)
     end
     Kit.Look(page.hero, new, "clock")
     for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
+    Kit.Look(page.week, new, "timeline")
     Kit.Look(page.chars, new, "chars")
 end
 Hub.LayoutHome = LayoutHome
@@ -1092,6 +1118,15 @@ local function RefreshHome(page)
     SetHome(c[4], TaskRows())
     SetHome(c[5], GearRows())
     SetHome(c[6], RemindRows())
+    -- 3.61: ligar/desligar "Sua semana" muda a grade (e, na Central moderna, a altura mínima da janela)
+    if page.farolWeek ~= Hub.WeekOn() then
+        page.farolWeek = Hub.WeekOn()
+        if Hub.New() then pcall(Hub.ApplySize) else pcall(LayoutHome, page) end
+    end
+    if page.farolWeek and ns.Timeline and ns.Timeline.WeekRows then
+        local ok, rows = pcall(ns.Timeline.WeekRows)
+        SetHome(page.week, ok and type(rows) == "table" and rows or {}, T("wk_sub"))
+    end
     local list, total = nil, nil
     if ns.RealmCharacters then
         local ok, l, t = pcall(ns.RealmCharacters)

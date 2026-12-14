@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.61.0 — Your week
+- New (off until you turn it on): a **Your week** card on the hub's **Home** with the **last 7 days** from the
+  timeline — gold earned and how it compares with the 7 days before, XP and levels, quests · dungeons, time played and
+  in how many days, and the best day (or, with the reputation log on, the reputation that rose the most). Click it to
+  open the Timeline. Modern hub: it joins the grid of cards (2, 3 or 4 columns); classic hub: it shares the bottom
+  strip with Characters.
+- `/farol week` (`/farol semana`) shows the same summary in chat, with any interface; `on`/`off` turns the card on or
+  off. Also a switch in **Getting started** (the "Warnings" card is now "Warnings and summaries").
+- Turning it on also turns the timeline on (the card reads from it). Nothing new is saved besides the option; the
+  week is counted from the saved days and kept between seconds.
+- PT: Novo (desligado até você ligar): cartão **Sua semana** na **Início** da Central com os **últimos 7 dias** da
+  linha do tempo — ouro ganho comparado com os 7 dias de antes, XP e níveis, missões · masmorras, tempo jogado e o
+  melhor dia (ou a reputação que mais subiu). `/farol semana` mostra o mesmo no chat; interruptor nos Primeiros passos.
+  Ligar o cartão liga a linha do tempo; nada novo é gravado além da opção.
+
 ## 3.60.3 — Lighter Recipes and Reputations pages
 - Fixed: with the hub open on **Recipes**, the section header rebuilt the whole recipe list of every character every
   second (and the search and the "Used in" tooltip line rebuilt it too); on **Reputations** it redid every faction's

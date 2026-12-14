@@ -1315,6 +1315,38 @@ navs = _navs
 page("farol-39-recipe-materials", f'<div style="display:flex;justify-content:center;margin-top:30px">{cr_html}</div>',
      "What do I need to craft: materials and what is missing",
      "Do que preciso para fabricar: materiais, quanto tem, o que falta", HCSS + TCSS + RPCSS + RCCSS + CRCSS)
+# 40. Sua semana (3.61): cartão na Início (Central moderna) com os últimos 7 dias + /farol semana no chat
+WKCSS = """.wk{display:grid;grid-template-columns:repeat(3,250px);gap:10px}
+.wc{background:#17130d;border:1px solid #4a3d26;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#ddd;min-height:132px}
+.wc h5{margin:0 0 7px;font:600 14px 'Inter',sans-serif;color:#ffd100;display:flex;gap:6px;align-items:baseline}.wc h5 small{color:#a89a78;font-weight:500;font-size:11px}
+.wc .wr{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:#e8dcc0}.wc .wr b{color:#fff;font-weight:500}
+.wc.hl{border-color:#ffd100;box-shadow:0 0 0 2px #ffd10055,0 8px 26px #000a}
+.wc .gd{color:#40ff40}.wc .gold{color:#ffd700}.wc .silver{color:#c7c7cf}
+.chat{width:420px;background:#000a;border-radius:6px;padding:10px 12px;font:13px/1.55 'Inter',sans-serif;color:#fff}
+.chat .f{color:#ffd100}.chat .dim{color:#bbb}"""
+def wcard(title, sub, rows, hl=False):
+    r = "".join(f'<div class="wr"><span>{a}</span><b>{b}</b></div>' for a, b in rows)
+    return f'<div class="wc{" hl" if hl else ""}"><h5>{title}<small>{sub}</small></h5>{r}</div>'
+G = lambda g, s: f'{g}<span class="gold">g</span> {s}<span class="silver">s</span>'
+wk_cards = ('<div class="wk">'
+    + wcard("Goals", "gold and level", [("Gold goal", "62%"), ("Level 32", "3h 10m"), ("Craft: bandage ×10", "2 missing")])
+    + wcard("Now", "this session", [("Gold/h", "+" + G(12, 30)), ("XP/h", "18.4k"), ("Next alarm", "in 25m")])
+    + wcard("Quests", "quest log", [("In the log", "14 / 25"), ("Ready", "3"), ("Daily reset", "5h 12m")])
+    + wcard("Tasks and resets", "daily and weekly", [("Daily", "2 / 4"), ("Weekly", "1 / 2"), ("Weekly reset", "2d 4h")])
+    + wcard("Gear and bags", "durability and space", [("Durability", "87%"), ("Free bag slots", "8 / 80"), ("Junk", G(1, 20))])
+    + wcard("Your week", "last 7 days", [("Gold earned", '<span class="gd">+</span>' + G(62, 20)),
+        ("Week before", '<span class="gd">' + G(30, 0) + ' more</span>'), ("XP", "51.7k · 2 levels"),
+        ("Quests · dungeons", "12 · 3"), ("Time played", "3h 00m over 4 days"), ("Harbor Guild", "+1.2k rep")], True)
+    + '</div>')
+wk_chat = ('<div class="chat"><div><span class="f">Farol:</span> Your week (last 7 days):</div>'
+    '<div class="dim">&nbsp;&nbsp;Gold earned: +62g 20s</div><div class="dim">&nbsp;&nbsp;Week before: 30g 0s more</div>'
+    '<div class="dim">&nbsp;&nbsp;XP: 51.7k · 2 levels</div><div class="dim">&nbsp;&nbsp;Quests · dungeons: 12 · 3</div>'
+    '<div class="dim">&nbsp;&nbsp;Time played: 3h 00m over 4 days</div><div class="dim">&nbsp;&nbsp;Best day: Saturday +25g 0s</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol week</div></div>')
+wk_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content:center;margin-top:26px">'
+    + wk_cards + wk_chat + '</div>')
+page("farol-40-your-week", wk_html, "Your week: the last 7 days on Home",
+     "Sua semana: os últimos 7 dias na Início, comparados com a semana anterior", WKCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

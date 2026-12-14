@@ -67,6 +67,28 @@ local STRINGS = {
         tl_cleared     = "linha do tempo apagada.",
         tl_usage       = "uso: /farol linha [ligar||desligar||limpar]",
         st_timeline    = "Linha do tempo",        st_timeline_d = "ouro e níveis dia a dia",
+        -- 3.61: resumo da semana
+        wk_title       = "Sua semana",            wk_sub = "últimos 7 dias",
+        wk_gold        = "Ouro ganho",            wk_vs = "Semana anterior",
+        wk_more        = "%s a mais",             wk_less = "%s a menos",
+        wk_same        = "igual",                 wk_nodata = "sem dados",
+        wk_xp          = "XP",
+        wk_levels      = "%d níveis",             wk_levels_1 = "1 nível",
+        wk_qr          = "Missões · masmorras",
+        wk_time        = "Tempo jogado",
+        wk_in_days     = "%s em %d dias",         wk_in_days_1 = "%s em 1 dia",
+        wk_best        = "Melhor dia",
+        wk_rep         = "+%s rep",
+        wk_empty       = "Nenhum dia anotado nestes 7 dias.",
+        wk_need        = "Ligue a Linha do tempo para ver a semana.",
+        wk_chat_head   = "Sua semana (últimos 7 dias):",
+        wk_chat_rep    = "Reputação que mais subiu",
+        wk_on          = "resumo da semana ligado: cartão \"Sua semana\" na Início da Central (/farol semana).",
+        wk_off         = "resumo da semana desligado (o cartão sai da Início).",
+        wk_usage       = "uso: /farol semana [ligar||desligar]",
+        help_week      = "  /farol semana         - resumo dos últimos 7 dias: ouro, XP, missões e masmorras",
+        news_week      = "Sua semana: cartão na Início da Central com o ouro, o XP, as missões e as masmorras dos últimos 7 dias, comparado com a semana anterior — desligado (ligue em /farol semana ligar)",
+        st_week        = "Resumo da semana",      st_week_d = "cartão com os últimos 7 dias",
     },
     en = {
         help_timeline  = "  /farol timeline       - timeline: account gold and levels day by day (up to 90 days)",
@@ -116,6 +138,28 @@ local STRINGS = {
         tl_cleared     = "timeline cleared.",
         tl_usage       = "usage: /farol timeline [on||off||clear]",
         st_timeline    = "Timeline",              st_timeline_d = "gold and levels day by day",
+        -- 3.61: week summary
+        wk_title       = "Your week",             wk_sub = "last 7 days",
+        wk_gold        = "Gold earned",           wk_vs = "Week before",
+        wk_more        = "%s more",               wk_less = "%s less",
+        wk_same        = "the same",              wk_nodata = "no data",
+        wk_xp          = "XP",
+        wk_levels      = "%d levels",             wk_levels_1 = "1 level",
+        wk_qr          = "Quests · dungeons",
+        wk_time        = "Time played",
+        wk_in_days     = "%s over %d days",       wk_in_days_1 = "%s on 1 day",
+        wk_best        = "Best day",
+        wk_rep         = "+%s rep",
+        wk_empty       = "No day noted in these 7 days.",
+        wk_need        = "Turn on the Timeline to see your week.",
+        wk_chat_head   = "Your week (last 7 days):",
+        wk_chat_rep    = "Reputation that rose the most",
+        wk_on          = "week summary on: \"Your week\" card on the hub's Home (/farol week).",
+        wk_off         = "week summary off (the card leaves Home).",
+        wk_usage       = "usage: /farol week [on||off]",
+        help_week      = "  /farol week           - summary of the last 7 days: gold, XP, quests and dungeons",
+        news_week      = "Your week: a card on the hub's Home with the gold, XP, quests and dungeons of the last 7 days, compared with the week before — off (turn it on with /farol week on)",
+        st_week        = "Week summary",          st_week_d = "card with the last 7 days",
     },
 }
 for lang, entries in pairs(STRINGS) do
@@ -374,6 +418,135 @@ function Timeline.Period(n)
     if P.best and Net(P.best.e) <= 0 then P.best = nil end
     if P.worst and Net(P.worst.e) >= 0 then P.worst = nil end
     return P
+end
+
+---------------------------------------------------------------------------
+-- 3.61: resumo da semana (cartão "Sua semana" na Início, /farol semana). Só lê os dias que a linha do tempo já
+-- guardou: os últimos 7 dias contra os 7 de antes. Nada novo é salvo além da opção db.weekCard (desligada).
+---------------------------------------------------------------------------
+
+function Timeline.WeekOn()
+    local db = DB()
+    return db ~= nil and db.weekCard == true
+end
+
+-- A conta fica guardada (a Início pede 1x/s): refeita com outro dia, outra lista de dias, outro valor do dia de
+-- hoje (a anotação a cada 10 s) ou a cada 30 s. Tabela compartilhada: quem recebe só lê.
+local WEEK_TTL = 30
+local weekCache
+local function DaySig(e)
+    if type(e) ~= "table" then return "" end
+    return table.concat({ e.d or 0, e.g or 0, Net(e), e.x or 0, e.n or 0, e.r or 0, e.u or 0, e.p or 0 }, ",")
+end
+
+local function WeekNow()
+    local byKey = {}
+    for _, e in ipairs(Days()) do if type(e) == "table" and e.d then byKey[e.d] = e end end
+    local cols = Window(14)
+    local W = { gold = 0, prev = 0, x = 0, u = 0, n = 0, r = 0, p = 0, played = 0, prevPlayed = 0 }
+    for i, c in ipairs(cols) do
+        local e = c.key and byKey[c.key]
+        if e then
+            if i <= 7 then
+                W.prev = W.prev + Net(e); W.prevPlayed = W.prevPlayed + 1
+            else
+                local net = Net(e)
+                W.gold = W.gold + net; W.played = W.played + 1
+                W.x = W.x + (e.x or 0); W.u = W.u + (e.u or 0); W.n = W.n + (e.n or 0)
+                W.r = W.r + (e.r or 0); W.p = W.p + (e.p or 0)
+                if net > 0 and (not W.best or net > W.best.net) then W.best = { t = c.t, net = net } end
+            end
+        end
+    end
+    -- Reputação que mais subiu (só com o registro de reputações ligado; o nome vem do jogo, não é salvo).
+    local Rep = ns.Reputation
+    if Rep and Rep.Enabled and Rep.List then
+        local ok, on = pcall(Rep.Enabled)
+        local ok2, list = false, nil
+        if ok and on then ok2, list = pcall(Rep.List, "week") end
+        local top = ok2 and type(list) == "table" and list[1]
+        if type(top) == "table" and type(top.e) == "table" and type(top.s) == "table"
+            and type(top.s.week) == "number" and top.s.week > 0 and type(top.e.name) == "string" then
+            W.rep = { name = top.e.name, gain = top.s.week }
+        end
+    end
+    return W
+end
+
+function Timeline.Week()
+    local now = Clock()
+    local days = Days()
+    local key = DayKey(now)
+    local sig = DaySig(days[#days])
+    local c = weekCache
+    if c and c.days == days and c.n == #days and c.key == key and c.sig == sig and now >= c.at and now - c.at < WEEK_TTL then
+        return c.W
+    end
+    local W = WeekNow()
+    weekCache = { W = W, days = days, n = #days, key = key, sig = sig, at = now }
+    return W
+end
+function Timeline.WeekTouch() weekCache = nil end
+
+local function WeekDayName(t)
+    local ok, w = pcall(date, "%w", t)
+    w = ok and tonumber(w)
+    return w and T("tl_wd_" .. w) or ""
+end
+
+-- Linhas do resumo: { {rótulo, valor, name = true?} } (o cartão da Início e o chat usam as mesmas).
+function Timeline.WeekRows()
+    if not Timeline.Enabled() then return { { ns.C.dim .. T("wk_need") .. "|r", "" } }, false end
+    local W = Timeline.Week()
+    if W.played == 0 then return { { ns.C.dim .. T("wk_empty") .. "|r", "" } }, false end
+    local Delta = ns.FormatMoneyDelta or function(c) return tostring(c) end
+    local Short = ns.FormatMoneyShort or function(c) return tostring(c) end
+    local Big = ns.FormatBig or function(n) return tostring(n) end
+    local Dur = ns.FormatDuration or function(n) return tostring(math.floor(n / 60)) .. "m" end
+    local vs
+    if W.prevPlayed == 0 then vs = ns.C.dim .. T("wk_nodata") .. "|r"
+    elseif W.gold > W.prev then vs = ns.C.good .. string.format(T("wk_more"), Short(W.gold - W.prev)) .. "|r"
+    elseif W.gold < W.prev then vs = ns.C.warn .. string.format(T("wk_less"), Short(W.prev - W.gold)) .. "|r"
+    else vs = T("wk_same") end
+    local xp = Big(W.x)
+    if W.u > 0 then xp = xp .. " · " .. string.format(ns.TN("wk_levels", W.u), W.u) end
+    local rows = {
+        { T("wk_gold"), Delta(W.gold) },
+        { T("wk_vs"), vs },
+        { T("wk_xp"), xp },
+        { T("wk_qr"), W.n .. " · " .. W.r },
+        { T("wk_time"), string.format(ns.TN("wk_in_days", W.played), Dur(W.p), W.played) },
+    }
+    if W.rep then
+        rows[#rows + 1] = { W.rep.name, string.format(T("wk_rep"), Big(W.rep.gain)), name = true, rep = true }
+    elseif W.best then
+        rows[#rows + 1] = { T("wk_best"), WeekDayName(W.best.t) .. " " .. Delta(W.best.net) }
+    end
+    return rows, true
+end
+
+function Timeline.SetWeek(value)
+    local db = DB()
+    if not db then return end
+    db.weekCard = value == true
+    if db.weekCard and not Timeline.Enabled() then Timeline.SetEnabled(true) end -- o cartão precisa dos dias
+    Print(db.weekCard and T("wk_on") or T("wk_off"))
+    if ns.RefreshOptions then pcall(ns.RefreshOptions) end
+    if ns.Hub and ns.Hub.Refresh then pcall(ns.Hub.Refresh) end
+end
+
+function Timeline.WeekCommand(rest)
+    local arg = string.lower(string.match(rest or "", "^%s*(%S*)") or "")
+    if arg == "ligar" or arg == "on" then return Timeline.SetWeek(true) end
+    if arg == "desligar" or arg == "off" then return Timeline.SetWeek(false) end
+    if arg ~= "" then return Print(T("wk_usage")) end
+    local rows, any = Timeline.WeekRows()
+    if any then Print(T("wk_chat_head")) end
+    for _, r in ipairs(rows) do
+        if r.rep then Print("  " .. T("wk_chat_rep") .. ": " .. r[1] .. " " .. r[2])
+        elseif r[2] ~= "" then Print("  " .. r[1] .. ": " .. r[2])
+        else Print(r[1]) end
+    end
 end
 
 local function DateText(t)

@@ -236,6 +236,7 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolMailClear); check(H, "FarolMail", "mail clear asks")
         H:click(H.env.FarolMailFilter1); H.env.FarolMail:Hide()
         H:slash("onde"); check(H, "FarolWhere", "where with mail"); H.env.FarolWhere:Hide()
+        open("compras", "FarolShop") -- desligada (vem com o registro de receitas)
         open("receitas", "FarolRecipes") -- desligado
         open("receitas", "FarolRecipes", function() RecipeData(H) end)
         H:slash("receitas")
@@ -247,7 +248,13 @@ local function Scenario(T, Mock, locale)
         -- 3.58: materiais da receita escolhida (falta muito; acompanhada; sem materiais anotados)
         H:click(H.env.FarolRecipesRow1); check(H, "FarolRecipes", "recipes materials")
         H:click(H.env.FarolRecipesMore); H:click(H.env.FarolRecipesMore); check(H, "FarolRecipes", "recipes materials tracked")
+        -- 3.62: lista de compras cheia (10 planos, 8 materiais de nomes compridos, metas de farm)
+        open("compras", "FarolShop", function()
+            for id = 1001, 1010 do H.ns.Recipes.SetPlan(id, 999) end
+            for k = 1, 3 do H.ns.Farm.Set(7400 + k, "Material", 100000) end
+        end)
         rawset(H.ns.GetDB(), "recipeMats", {}); H.ns.Recipes.Refresh(); check(H, "FarolRecipes", "recipes no materials")
+        open("compras", "FarolShop") -- planos sem materiais anotados (só as metas de farm)
         H:click(H.env.FarolRecipesBack)
         RecipeData(H)
         H:click(H.env.FarolRecipesClear); check(H, "FarolRecipes", "recipes clear asks")
@@ -283,7 +290,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -361,7 +368,9 @@ local function Scenario(T, Mock, locale)
         E:slash("correio ligar"); E.ns.Hub.Select("mail"); check(E, "FarolMail", "hub mail just turned on (nothing read)")
         E:slash("correio desligar")
         E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes off")
+        E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop off")
         E:slash("receitas ligar"); E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes just turned on (nothing read)")
+        E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop empty")
         E:slash("receitas desligar")
         E:click(E.env.FarolHubNavchars); check(E, "FarolHub", "empty chars")
         -- 3.37: esquecer personagem — sugestão dos antigos, confirmação aberta (pior caso: tudo na lista) e Desfazer
@@ -408,7 +417,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

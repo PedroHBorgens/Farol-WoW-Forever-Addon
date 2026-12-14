@@ -213,7 +213,7 @@ local meter = CreateFrame("Frame")
 -- passa por um invólucro que anota quanto a memória do jogo cresceu enquanto ela rodava (collectgarbage("count"),
 -- só a parte dela: o que as funções chamadas por ela criaram vai para elas). Só funções do próprio Farol; nada é
 -- salvo; tudo volta ao original no fim (um invólucro que ficou guardado em algum lugar só repassa a chamada).
-Diag.MODULES = { "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep",
+Diag.MODULES = { "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep", "Shop",
     "Quests", "Hearth", "Runs", "Combat", "Completed", "Sources", "Timeline", "Where", "Reputation", "Mail", "Recipes",
     "Search", "Hub", "Start" }
 Diag.SKIP_NS = { Wake = true, Sleep = true, Ticking = true, Print = true, T = true, TN = true, GetDB = true }

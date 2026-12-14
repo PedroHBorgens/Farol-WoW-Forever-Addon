@@ -381,6 +381,7 @@ local SECTIONS = {
     { key = "reps", icon = "Interface\\Icons\\INV_Misc_Ribbon_01", frame = "FarolRep", open = function() ns.Reputation.ToggleWindow() end }, -- 3.41
     { key = "mail", icon = "Interface\\Icons\\INV_Letter_02", frame = "FarolMail", open = function() ns.Mail.ToggleWindow() end }, -- 3.42
     { key = "recipes", icon = "Interface\\Icons\\INV_Misc_Book_11", frame = "FarolRecipes", open = function() ns.Recipes.ToggleWindow() end }, -- 3.43
+    { key = "shop", icon = "Interface\\Icons\\INV_Misc_Bag_08", frame = "FarolShop", open = function() ns.Shop.ToggleWindow() end }, -- 3.62
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -393,7 +394,7 @@ Hub.SECTIONS = SECTIONS
 -- (SECTIONS continua na ordem de sempre: a Busca e os testes contam com ela.)
 Hub.NAV_GROUPS = {
     { false, { "home", "start" } },
-    { "hub_grp_chars", { "chars", "profs", "recipes", "reps", "timeline" } },
+    { "hub_grp_chars", { "chars", "profs", "recipes", "shop", "reps", "timeline" } },
     { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
     { "hub_grp_items", { "where", "keep", "loot", "mail" } },
     { "hub_grp_day", { "tasks", "notes", "alarms", "warnings" } },
@@ -401,7 +402,7 @@ Hub.NAV_GROUPS = {
 Hub.PINNED = "settings"
 -- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
 Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
-    recipes = "recipeLog", combat = "combatLog" }
+    recipes = "recipeLog", shop = "recipeLog", combat = "combatLog" }
 local BY_KEY, BY_FRAME = {}, {}
 for _, section in ipairs(SECTIONS) do
     BY_KEY[section.key] = section
@@ -959,6 +960,16 @@ local function GoalsRows()
             end
         end
     end
+    -- 3.62: lista de compras (só quando há algo nela)
+    local shop = ns.Shop and ns.Shop.Enabled and Call(ns.Shop.Enabled) and ns.Shop.Counts
+    if shop and #rows < 2 * HOME_BARS then
+        local ok, n, lack = pcall(ns.Shop.Counts)
+        n, lack = ok and Finite(n, 1, 1e6), ok and Finite(lack, 0, 1e6)
+        if n and lack then
+            rows[#rows + 1] = { T("hub_goal_shop"), lack > 0 and (ns.C.warn .. string.format(ns.TN("sh_missing", lack), lack) .. "|r")
+                or (ns.C.good .. T("hub_craft_ok") .. "|r") }
+        end
+    end
     local farm = Farm and Call(Farm.Statuses)
     if type(farm) == "table" then
         for _, status in ipairs(farm) do
@@ -1359,7 +1370,7 @@ end
 -- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
-    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23 }
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
     if not (tex and i) then return false end
@@ -2221,6 +2232,7 @@ local function TN(key, n, ...) return string.format(ns.TN and ns.TN(key, n) or T
 
 Hub.HEAD_SET = {
     recipes  = function(v) Mod("Recipes").SetEnabled(v) end,
+    shop     = function(v) Mod("Recipes").SetEnabled(v) end, -- 3.62: a lista vem com o registro de receitas
     mail     = function(v) Mod("Mail").SetEnabled(v) end,
     reps     = function(v) Mod("Reputation").SetEnabled(v) end,
     timeline = function(v) Mod("Timeline").SetEnabled(v) end,
@@ -2238,6 +2250,11 @@ Hub.HEAD_STATE = {
     recipes = function()
         local r = Len(Mod("Recipes").List("all", "")); local c = Mod("Recipes").CountChars()
         return TN("hub_st_recipes", r) .. " · " .. TN("hub_st_noted", c)
+    end,
+    shop = function()
+        local n, lack = Mod("Shop").Counts()
+        n, lack = tonumber(n) or 0, tonumber(lack) or 0
+        return TN("hub_st_shop", n) .. " · " .. TN("sh_missing", lack)
     end,
     mail = function()
         local l = Len(Mod("Mail").Letters("all")); local c = Mod("Mail").CountChars()

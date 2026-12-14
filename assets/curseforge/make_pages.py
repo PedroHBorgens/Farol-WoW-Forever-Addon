@@ -1347,6 +1347,38 @@ wk_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content
     + wk_cards + wk_chat + '</div>')
 page("farol-40-your-week", wk_html, "Your week: the last 7 days on Home",
      "Sua semana: os últimos 7 dias na Início, comparados com a semana anterior", WKCSS)
+# 41. Lista de compras (3.62): materiais dos planos + metas de farm numa lista, precisa/tem/falta, onde está
+SHCSS = """.shw{display:flex;gap:12px}.shp{background:#17130d;border:1px solid #4a3d26;border-radius:10px;padding:10px 12px;color:#ddd}
+.shp h5{margin:0 0 8px;font:600 14px 'Inter',sans-serif;color:#ffd100;display:flex;gap:6px;align-items:baseline}.shp h5 small{color:#a89a78;font-weight:500;font-size:11px}
+.sr{display:grid;grid-template-columns:24px 1fr auto;gap:2px 8px;padding:6px 6px;border:1px solid #3a3020;border-radius:6px;margin-bottom:5px;background:#1d170e}
+.sr .ic2{font-family:'Noto Color Emoji';font-size:16px;grid-row:span 2}.sr .n{color:#ffd100;font-size:13px}.sr .l{font-size:12.5px;text-align:right}
+.sr .d{grid-column:2 / span 2;font-size:11px;color:#b5aa90}.sr.hl{border-color:#ffd100;box-shadow:0 0 0 2px #ffd10044}
+.wn{color:#ffd100}.okc{color:#40ff40}.sm{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.pb2{display:inline-block;border-radius:5px;background:#ffd100;color:#1a1408;padding:5px 14px;font-size:12.5px;font-weight:600;margin-top:10px}
+.chat2{background:#000a;border-radius:6px;padding:10px 12px;font:12.5px/1.55 'Inter',sans-serif;color:#fff;margin-top:12px}
+.chat2 .f{color:#ffd100}.chat2 .dim{color:#bbb}"""
+def srow(icon, name, lack, detail, hl=False):
+    l = f'<span class="wn">missing {lack}</span>' if lack else '<span class="okc">complete</span>'
+    return f'<div class="sr{" hl" if hl else ""}"><span class="ic2">{icon}</span><span class="n">{name}</span><span class="l">{l}</span><span class="d">{detail}</span></div>'
+sh_list = ('<div class="shp" style="width:560px"><h5>Shopping list<small>craft plans and farm goals together</small></h5>'
+    + srow("🫙", "Small vial", 6, "have 4 of 10 · You 4 · Mira can craft it")
+    + srow("🧵", "Linen cloth", 5, "have 15 of 20 · You 9 · Mira 6 (bank) · farm goal", True)
+    + srow("🌿", "Sunleaf", 3, "have 11 of 14 · You 5 · Tomas 6 (mail)")
+    + srow("🧶", "Coarse thread", 0, "have 14 of 10 · You 14")
+    + srow("🪨", "Rough stone", 0, "have 40 of 30 · Tomas 40 (bank)")
+    + '<div class="dim" style="font-size:11px;margin-top:6px">Click an item to see where it is.</div></div>')
+sh_side = ('<div style="width:300px"><div class="shp"><h5>Summary<small>what this list asks</small></h5>'
+    '<div class="sm"><span>Craft plans</span><b>2</b></div><div class="sm"><span>Farm goals</span><b>1</b></div>'
+    '<div class="sm"><span>Items on the list</span><b>5</b></div><div class="sm"><span>Missing</span><b class="wn">3</b></div>'
+    '<span class="pb2">Create farm goals</span>'
+    '<div class="dim" style="font-size:11px;margin-top:8px">Counts bags, bank, equipped and mail of all your characters. Nothing is bought or moved.</div></div>'
+    '<div class="chat2"><div><span class="f">Farol:</span> Shopping list (5 items, 3 missing):</div>'
+    '<div class="dim">&nbsp;&nbsp;Small vial: missing 6 (have 4 of 10)</div><div class="dim">&nbsp;&nbsp;Linen cloth: missing 5 (have 15 of 20)</div>'
+    '<div class="dim">&nbsp;&nbsp;Sunleaf: missing 3 (have 11 of 14)</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol shopping</div></div></div>')
+sh_html = '<div class="shw" style="justify-content:center;margin-top:24px">' + sh_list + sh_side + '</div>'
+page("farol-41-shopping-list", sh_html, "Shopping list: everything your plans and goals need",
+     "Lista de compras: tudo o que os planos e metas pedem, quanto tem e o que falta", SHCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

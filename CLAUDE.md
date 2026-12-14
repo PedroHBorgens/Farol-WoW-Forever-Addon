@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -365,6 +365,8 @@ Farol/
   Recipes.lua       receitas dos personagens (3.43, desligado: receitas aprendidas de cada personagem, anotadas com a
                     janela da profissão aberta; quem sabe fazer cada item, também no Onde está o item, na Busca e no
                     tooltip opcional; seção "recipes" da Central; /farol receitas)
+  Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
+                    farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
@@ -724,6 +726,18 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `HomeNeed`); moderna = 7º cartão da grade; clássica = divide a faixa de baixo com Personagens (altura 110,
   `farolRows = 4`). `SetHome` corta nomes compridos com `Search.Fit`. Primeiros passos: id `week` no cartão "Avisos e
   resumos". `tests/test_week.lua`.
+- **Lista de compras (3.62, aprovado pelo dono, Shop.lua):** vem com `recipeLog` (sem opção nova, nada novo gravado).
+  `Shop.List()` junta `craftPlans` × `recipeMats` (soma o mesmo material) com `FarolCharDB.farm` (meta do mesmo item =
+  o maior número, nunca soma) → `{ items = { {id, name, need, have, lack, r, plans, farm, crafters} }, plans, farms,
+  unknown (planos sem materiais anotados), lack }`, o que falta primeiro. Quanto tem/onde = `Where.Holdings`/`Where.Parts`;
+  quem sabe fazer = `Recipes.Crafters` (só do que falta). Guardado (tabela compartilhada: só ler) até `Shop.Touch()`
+  (chamado pelo `Recipes.Touch`), outra assinatura de planos/metas, outra opção ou 60 s (`Shop.clock` nos testes).
+  Janela `FarolShop` (linhas `FarolShopRow1..40`, clique = `Where.Open(nome)`, `FarolShopFarm` = `Shop.MakeFarm` →
+  `Farm.Set` só no clique), seção `shop` no grupo Personagens (`OFF_OPTION` = recipeLog), linha "Lista de compras" no
+  cartão Metas da Início, `/farol compras [lista|metas]`. Nunca compra/vende/move nem mostra preço. Arquivo novo:
+  entra nos 4 `.toc`, no `ADDON_FILES` do simulador, no `FILES` do `test_globals`, nas listas do `test_hardening`,
+  `test_forever_real`, `test_toc`, `test_defaults`, `test_a11y`, `test_chat`, no `Diag.MODULES` e no `git add` (o
+  `tests/security.lua` confere o `.toc` contra os arquivos versionados). `tests/test_shop.lua`.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).
@@ -837,6 +851,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Visual novo nas outras telas da Central (painéis, botões, interruptores, caixas de texto) | 38 |
 | Do que preciso para fabricar (materiais na janela Receitas, "Fabricar" no Início, "Usado em") | 39 |
 | Sua semana (cartão da Início, `/farol semana`) | 40 |
+| Lista de compras (seção da Central, linha no cartão Metas, `/farol compras`) | 41 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

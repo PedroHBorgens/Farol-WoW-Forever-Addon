@@ -2,6 +2,22 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.62.0 — Shopping list
+- New (comes with the recipe log): a **Shopping list** section in the hub (Characters group, after Recipes) and
+  `/farol shopping` (`/farol compras`). It joins every material of your "I want to make N" craft plans and your farm
+  goals in one list: the same material in several plans is added up, and a farm goal for the same item counts only its
+  larger number. Each item shows need / have / missing (bags, bank, equipped and mail of all your characters on the
+  realm), where it is, and who can craft a missing item. Missing items come first.
+- Click an item to open Where is the item on it; **Create farm goals** (or `/farol shopping goals`) makes a farm goal
+  for each missing item. The Home's Goals card gets a "Shopping list: N missing" line.
+- Nothing new is saved; the list is counted from your plans, goals and notes and kept until something changes (or 60
+  s). Farol never buys, sells or moves items and shows no prices.
+- PT: Novo (vem com o registro de receitas): seção **Lista de compras** na Central e `/farol compras`. Junta os
+  materiais dos planos "Quero fazer N" e as metas de farm numa lista só (somando o mesmo material; meta de farm do
+  mesmo item vale o número maior), com precisa / tem / falta de todos os personagens, onde está e quem sabe fazer.
+  Clique abre o Onde está o item; **Criar metas de farm** (ou `/farol compras metas`). Linha "Lista de compras: faltam
+  N" no cartão Metas da Início. Nada novo é gravado.
+
 ## 3.61.0 — Your week
 - New (off until you turn it on): a **Your week** card on the hub's **Home** with the **last 7 days** from the
   timeline — gold earned and how it compares with the 7 days before, XP and levels, quests · dungeons, time played and

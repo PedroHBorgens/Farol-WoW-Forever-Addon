@@ -66,6 +66,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol masmorra`   | Suas 10 últimas masmorras e raides: tempo, XP, ouro, saques, mortes |
 | `/farol combate`    | Registro de combate: suas 50 últimas lutas, habilidades, quem te acertou, participantes (`ligar`/`desligar`/`limpar`) |
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
+| `/farol compras`    | Lista de compras: tudo o que os planos de fabricar e as metas de farm pedem, quanto você tem e o que falta (`metas` cria as metas de farm) |
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
@@ -449,6 +450,18 @@ ou, com o registro de reputações ligado, a reputação que mais subiu. Clique 
 Central moderna ele entra na grade de cartões; na Central clássica divide a faixa de baixo com Personagens.
 `/farol semana` mostra o mesmo resumo no chat (funciona também com as janelas soltas). Nada novo é gravado: tudo é
 contado a partir dos dias da linha do tempo.
+
+### Lista de compras (desde a 3.62)
+
+Vem com o **registro de receitas** (sem opção nova). A seção **Lista de compras** da Central (no grupo Personagens,
+depois de Receitas; também `/farol compras`) junta numa **lista só** todos os materiais dos seus planos **"Quero fazer
+N"** e das suas **metas de farm** — o mesmo material em dois planos é somado; quando uma meta de farm pede o mesmo
+item, vale o número maior (nunca conta duas vezes). Cada item mostra **quanto precisa, quanto tem e quanto falta**,
+somando bolsas, banco, o que está vestido e o correio de **todos os seus personagens** do reino, e **onde** está
+("Você 9 · Mira 8 (banco)"). O que falta vem primeiro; se um personagem seu sabe fabricar o item que falta, aparece
+lá. Clique num item para abrir o **Onde está o item** nele. **Criar metas de farm** cria uma meta para cada item que
+falta (`/farol compras metas`). O Farol nunca compra, vende nem move nada, e não mostra preços de leilão. Nada novo é
+gravado: a lista é contada a partir dos planos, das metas e do que o Farol já anotou.
 
 ## Onde está o item (desde a 3.39)
 

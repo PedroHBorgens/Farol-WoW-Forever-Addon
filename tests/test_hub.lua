@@ -730,7 +730,7 @@ return {
         -- uma linha por seção da lateral (fora Início, Primeiros passos e Configurações)
         local n = 0
         for _ in pairs(rows) do n = n + 1 end
-        T.eq(n, 17); T.eq(rows.home, nil); T.eq(rows.settings, nil)
+        T.eq(n, 18); T.eq(rows.home, nil); T.eq(rows.settings, nil)
         T.eq(H:text(rows.warnings.name), "Histórico de avisos"); T.eq(H:text(rows.chars.name), "Personagens")
         T.ok(rows.tasks.icon._texture ~= nil or rows.tasks.icon.GetTexture ~= nil)
         -- estado de agora (o mesmo do cabeçalho) e funções desligadas apagadas

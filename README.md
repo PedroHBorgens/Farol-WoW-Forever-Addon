@@ -66,6 +66,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol dungeon`    | Your last 10 dungeons and raids: time, XP, gold, loot, deaths (`/farol run`) |
 | `/farol combat`     | Combat log: your last 50 fights, abilities, what hit you, participants (`on`/`off`/`clear`) |
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
+| `/farol shopping`   | Shopping list: every material your craft plans and farm goals need, what you have and what is missing (`goals` creates farm goals) |
 | `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
@@ -444,6 +445,18 @@ compares with the 7 days before, XP and levels, quests · dungeons, time played 
 modern hub it joins the grid of cards; in the classic hub it shares the bottom strip with Characters. `/farol week`
 shows the same summary in chat (it also works with separate windows). Nothing new is saved: it is all counted from
 the timeline days.
+
+### Shopping list (since 3.62)
+
+Comes with the **recipe log** (no new option). The hub's **Shopping list** section (in the Characters group, after
+Recipes; also `/farol shopping`) joins in **one list** every material your **"I want to make N"** plans need and your
+**farm goals** — the same material in two plans is added up; when a farm goal asks for the same item, the larger number
+counts (never twice). Each item shows **how many you need, how many you have and how many are missing**, counting bags,
+bank, equipped gear and mail of **all your characters** on the realm, and **where** they are ("You 9 · Mira 8
+(bank)"). Missing items come first; if one of your characters can craft a missing item, it says so. Click an item to
+open **Where is the item** on it. **Create farm goals** makes a farm goal for each missing item (`/farol shopping
+goals`). Farol never buys, sells or moves anything, and shows no auction prices. Nothing new is saved: the list is
+counted from your plans, farm goals and what Farol already noted.
 
 ## Where is the item (since 3.39)
 

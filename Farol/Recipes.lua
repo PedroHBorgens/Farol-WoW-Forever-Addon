@@ -779,7 +779,10 @@ end
 -- PLAN_TTL segundos (cartas que expiram, nomes que o jogo carregou depois).
 local PLAN_TTL = 60
 local planCache -- { out, at, rec, mail }
-function Recipes.Touch() planCache = nil; listCache = {} end
+function Recipes.Touch()
+    planCache = nil; listCache = {}
+    if ns.Shop and ns.Shop.Touch then ns.Shop.Touch() end -- 3.62: a lista de compras usa as mesmas leituras
+end
 
 -- Para o Início: { {name, n, missing, pct, done} } das receitas acompanhadas (só com o registro ligado).
 -- A lista devolvida é compartilhada (guardada): só para ler.

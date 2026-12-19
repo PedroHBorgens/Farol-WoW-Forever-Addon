@@ -40,7 +40,7 @@ S.SECRETS = {
 
 -- Dados pessoais.
 S.EMAIL = "[%w%._%+%-]+@[%w%-]+%.[%w%.%-]*%a%a"
-S.EMAIL_OK = {} -- nenhum e-mail é permitido nos arquivos (o crédito dos commits fica só no git)
+S.EMAIL_OK = { ["pphhbbdev@gmail.com"] = true } -- só o e-mail público de doação (PayPal) do addon; nenhum outro e-mail é permitido nos arquivos (o crédito dos commits fica só no git)
 S.PATHS = {
     { "personal folder", "/home/%a" },
     { "personal folder", "/Users/%a" },

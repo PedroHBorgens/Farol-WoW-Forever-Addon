@@ -1025,7 +1025,7 @@ Este addon segue a [Política de Desenvolvimento de AddOns da Blizzard](https://
 |---|---|
 | Deve ser gratuito | ✅ Gratuito, licença MIT — sem versão paga nem funções pagas |
 | Código visível (sem ofuscação) | ✅ Lua simples e comentado na pasta `Farol` |
-| Sem propaganda ou pedidos de doação | ✅ Nenhum, nem no jogo nem neste repositório |
+| Sem propaganda, e sem pedido de doação no jogo | ✅ Nenhum no jogo. O único link de doação é opcional e fica na página do CurseForge e neste README, como a regra 5 da política permite ("limitado ao site ou ao site de distribuição do addon") |
 | Não pode prejudicar o desempenho do servidor | ✅ Só dois pedidos ao servidor, ambos de leitura e com limite: a lista da guilda (no máximo 1 vez por minuto, só com o item Guilda ligado) e a lista de instâncias salvas (1 vez ao entrar e depois no máximo 1 vez por minuto) — os mesmos pedidos que as janelas de Guilda e de Raide do jogo fazem |
 | Não pode automatizar o jogo | ✅ Usa só a API oficial de addons para **ler e mostrar** informações; nunca lança magias, move, seleciona alvos, compra, vende ou manda mensagens |
 | Deve seguir os Termos de Uso / EULA | ✅ Sem programas externos, sem leitura de memória, sem injeção — não é um `.exe` |
@@ -1038,6 +1038,12 @@ Este addon segue a [Política de Desenvolvimento de AddOns da Blizzard](https://
 - Evite programas que apertam teclas por você (ex.: macros de AutoHotkey); eles podem gerar ban por "automação de terceiros".
 - Nunca rode um `.exe` que diga ser addon. Addon de verdade é só arquivo de texto `.lua`/`.toc`/`.xml`.
 - Baixe só deste repositório (ou das releases oficiais dele) e nunca digite sua senha fora do launcher oficial da Battle.net.
+
+## Gostou do Farol?
+
+- **Deixe um comentário na [página do CurseForge](https://www.curseforge.com/wow/addons/farol).** Isso ajuda outros jogadores a achar o Farol e me diz o que melhorar.
+- **Achou um erro ou tem uma ideia?** [Abra uma issue](https://github.com/PedroHBorgens/Farol-WoW-Forever-Addon/issues) — eu leio todas.
+- **Quer agradecer?** Você pode me pagar uma cerveja pelo PayPal: envie o valor que quiser para **pphhbbdev@gmail.com** (no PayPal, escolha *Enviar* e digite esse e-mail). É totalmente opcional: o Farol continua gratuito, com todas as funções, para todo mundo, e a doação não libera nada.
 
 ## Histórico de versões
 

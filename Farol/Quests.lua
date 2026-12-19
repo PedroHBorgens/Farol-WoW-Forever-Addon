@@ -223,23 +223,38 @@ end
 -- compartilhada: só para ler.
 local READ_TTL = 30
 local readCache, readAt
-function Quests.Touch() readCache, readAt = nil, nil end
+local NOISY_GAP = 2
+local NOISY = { QUEST_LOG_UPDATE = true, UNIT_QUEST_LOG_CHANGED = true, QUEST_WATCH_UPDATE = true }
+local readStale, noisyAt
+function Quests.Touch() readCache, readAt, readStale = nil, nil, nil end
+function Quests.Stale() if readCache then readStale = true end end
 do
     local watch = CreateFrame("Frame")
     for _, event in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_TURNED_IN",
         "UNIT_QUEST_LOG_CHANGED", "QUEST_WATCH_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD" }) do
         pcall(watch.RegisterEvent, watch, event) -- evento que o cliente não tem: ignorado
     end
-    watch:SetScript("OnEvent", function() Quests.Touch() end)
+    -- 3.62.1: QUEST_LOG_UPDATE/UNIT_QUEST_LOG_CHANGED/QUEST_WATCH_UPDATE chegam várias vezes por segundo enquanto você
+    -- faz missões (no jogo: o diário era relido 1x/s, ~250 KB/min). Esses só marcam a leitura como velha, e ela é
+    -- refeita no máximo a cada NOISY_GAP s; aceitar, entregar, abandonar, subir de nível e entrar no mundo valem na hora.
+    watch:SetScript("OnEvent", function(_, event)
+        if NOISY[event] then Quests.Stale() else Quests.Touch() end
+    end)
 end
 
 local ReadNow
 function Quests.Read()
     local okNow, now = pcall(GetTime)
     now = okNow and type(now) == "number" and now == now and now or nil
-    if readCache and now and readAt and now >= readAt and now - readAt < READ_TTL then return readCache end
+    if readCache and now and readAt and now >= readAt and now - readAt < READ_TTL then
+        -- marcada como velha: refaz já se a última releitura por esses eventos foi há NOISY_GAP s ou mais; senão
+        -- devolve a guardada e espera (uma rajada de eventos = no máximo uma leitura a cada NOISY_GAP s)
+        if not readStale then return readCache end
+        if noisyAt and now >= noisyAt and now - noisyAt < NOISY_GAP then return readCache end
+        noisyAt = now
+    end
     local data = ReadNow()
-    readCache, readAt = data, now
+    readCache, readAt, readStale = data, now, nil
     return data
 end
 

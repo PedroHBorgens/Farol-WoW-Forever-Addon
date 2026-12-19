@@ -906,7 +906,15 @@ local function LastWarning()
     local list = type(FarolCharDB) == "table" and FarolCharDB.warnHistory
     local first = type(list) == "table" and list[1]
     if type(first) ~= "table" or type(first.text) ~= "string" then return nil end
-    return first.text, ns.FormatWhen and ns.FormatWhen(first.t) or ""
+    -- 3.62.1: a data só muda com outro aviso ou outro minuto (antes: refeita 1x/s com a Início aberta)
+    local okNow, now = pcall(time)
+    local key = tostring(first.t) .. "@" .. (okNow and type(now) == "number" and math.floor(now / 60) or "-")
+    local memo = Hub.lastWarnMemo
+    if not (memo and memo.key == key) then
+        memo = { key = key, when = ns.FormatWhen and ns.FormatWhen(first.t) or "" }
+        Hub.lastWarnMemo = memo
+    end
+    return first.text, memo.when
 end
 
 -- Cor de estado pela porcentagem (alto = bom): bom / atenção / alerta, sempre pela paleta.

@@ -738,6 +738,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   entra nos 4 `.toc`, no `ADDON_FILES` do simulador, no `FILES` do `test_globals`, nas listas do `test_hardening`,
   `test_forever_real`, `test_toc`, `test_defaults`, `test_a11y`, `test_chat`, no `Diag.MODULES` e no `git add` (o
   `tests/security.lua` confere o `.toc` contra os arquivos versionados). `tests/test_shop.lua`.
+- **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
+  culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
+  (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
+  `SKILL_LINES_CHANGED`/`CHAT_MSG_SKILL`/`TRADE_SKILL_LIST_UPDATE`/`LEARNED_SPELL_IN_TAB`/`SPELLS_CHANGED`/
+  `PLAYER_ENTERING_WORLD` (`Profiles.ProfTouch`) ou `PROF_TTL` 30 s; a leitura de verdade é `Profiles.ReadProfessionsNow`.
+  `Hearth.BindLocation` guarda o lugar limpo até `HEARTHSTONE_BOUND`/`PLAYER_ENTERING_WORLD` (`Hearth.Touch`) ou 60 s;
+  `Hearth.BarText` só refaz o texto se mudar lugar/pedra/segundo da recarga. `Quests`: `QUEST_LOG_UPDATE`/
+  `UNIT_QUEST_LOG_CHANGED`/`QUEST_WATCH_UPDATE` só marcam a leitura como velha (`Quests.Stale`): no máximo uma releitura
+  a cada `NOISY_GAP` 2 s; os outros eventos do diário valem na hora. `LastWarning` (Hub) guarda a data por aviso e
+  minuto (`Hub.lastWarnMemo`). O simulador dispara `SKILL_LINES_CHANGED`/`HEARTHSTONE_BOUND` quando o teste muda
+  `H.profs`/`H.skillLines`/`H.bind` ou as funções (no `questSync`); teste que muda o diário duas vezes seguidas avança 2 s.
 - **Memória (confirmado no WoW Forever, 3.52, `/run`):** `GetAddOnMemoryUsage` existe (função) e
   `C_AddOns.GetAddOnMemoryUsage` é `nil`; o simulador no modo `Mock.REAL` responde igual.
 - **Menus suspensos:** implementação própria em `Loot.lua` (o `UIDropDownMenu` da Blizzard é obsoleto e causa taint).

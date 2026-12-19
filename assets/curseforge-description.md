@@ -5,6 +5,8 @@
 
 > Unofficial add-on, not affiliated with Blizzard Entertainment. · Addon não oficial, não afiliado à Blizzard Entertainment.
 
+**Enjoying Farol? A short comment below helps other players find it. · Gostou do Farol? Um comentário curto aqui embaixo ajuda outros jogadores a encontrá-lo.**
+
 ---
 
 ## English
@@ -69,6 +71,11 @@ FPS · Latency · Memory · Coordinates · Zone · Speed · **Hearthstone (where
 ### Commands
 `/farol hub` the hub · `/farol menu` settings · `/farol combat` combat log · `/farol alarm` alarms · `/farol loot` loot · `/farol summary` session summary · `/farol help` all commands
 
+### Enjoying Farol?
+- **Leave a comment** on this page: what you use, what you miss, or a bug you found. I read every comment and many features came from player ideas.
+- **Follow** the project to hear about new versions.
+- **Want to say thanks?** Buy me a beer on PayPal: send any amount to **pphhbbdev@gmail.com** (in PayPal, choose *Send* and type this e-mail). Totally optional: Farol stays free, with every feature, for everyone. There is no donation request inside the game.
+
 ---
 
 ## Português (Brasil)
@@ -132,3 +139,8 @@ FPS · Latência · Memória · Coordenadas · Zona · Velocidade · **Pedra de 
 
 ### Comandos
 `/farol central` a Central · `/farol menu` configurações · `/farol combate` registro de combate · `/farol alarme` alarmes · `/farol saque` saques · `/farol resumo` resumo da sessão · `/farol ajuda` todos os comandos
+
+### Gostou do Farol?
+- **Deixe um comentário** aqui na página: o que você usa, o que falta ou um erro que achou. Eu leio todos, e muitas funções vieram de ideias de jogadores.
+- **Siga** o projeto para saber das versões novas.
+- **Quer agradecer?** Me pague uma cerveja pelo PayPal: envie o valor que quiser para **pphhbbdev@gmail.com** (no PayPal, escolha *Enviar* e digite esse e-mail). É totalmente opcional: o Farol continua gratuito, com todas as funções, para todo mundo. Não há pedido de doação dentro do jogo.

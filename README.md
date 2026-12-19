@@ -1000,7 +1000,7 @@ This addon follows Blizzard's [UI Add-On Development Policy](https://us.forums.b
 |---|---|
 | Must be free | ✅ Free, MIT license — no paid version, no paid features |
 | Code must be visible (no obfuscation) | ✅ Plain, commented Lua in the `Farol` folder |
-| No ads or donation requests | ✅ None, in game or in this repository |
+| No ads, and no donation requests in game | ✅ None in game. The only donation link is an optional one on the CurseForge page and in this README, which rule 5 of the policy allows ("limited to the add-on website or distribution site") |
 | Must not hurt realm performance | ✅ Only two server requests, both read-only and rate-limited: the guild roster (at most once a minute, only if the Guild item is on) and the saved-instance list (once at login, then at most once a minute) — the same requests the game's own Guild and Raid windows make |
 | Must not automate gameplay | ✅ Uses only the official addon API to **read and display** information; it never casts, moves, targets, buys, sells or sends chat |
 | Must follow the Terms of Use / EULA | ✅ No external programs, no memory reading, no injection — it is not a `.exe` |
@@ -1013,6 +1013,12 @@ This addon follows Blizzard's [UI Add-On Development Policy](https://us.forums.b
 - Avoid key-automation tools (e.g. AutoHotkey macros that press keys for you); they can trigger "third-party automation" bans.
 - Never run an `.exe` that claims to be an addon. Real addons are only `.lua`/`.toc`/`.xml` text files.
 - Download only from this repository (or its official releases), and never type your password anywhere but the official Battle.net launcher.
+
+## Enjoying Farol?
+
+- **Leave a comment on the [CurseForge page](https://www.curseforge.com/wow/addons/farol).** It helps other players find Farol and tells me what to improve next.
+- **Found a bug or have an idea?** [Open an issue](https://github.com/PedroHBorgens/Farol-WoW-Forever-Addon/issues) — I read every one.
+- **Want to say thanks?** You can buy me a beer on PayPal: send any amount to **pphhbbdev@gmail.com** (in PayPal, choose *Send* and type this e-mail). It is completely optional: Farol stays free, with every feature, for everyone, and a donation unlocks nothing.
 
 ## Changelog
 

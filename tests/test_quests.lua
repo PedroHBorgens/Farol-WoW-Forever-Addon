@@ -33,9 +33,9 @@ return {
         T.has(H:bar(), "Missões 0/20")
         log(H, 12); H:update(1)
         T.has(H:barRaw(), "|cff40ff4012/20|r", "green with room")
-        log(H, 17, 3); H:update(1)
+        log(H, 17, 3); H:update(2) -- 3.62.1: rajada de eventos do diário = no máx. 1 leitura a cada 2 s
         T.has(H:bar(), "Missões 17/20 · 3 prontas"); T.has(H:barRaw(), "|cffffff3a17/20|r", "yellow from max - 3")
-        log(H, 20, 1); H:update(1)
+        log(H, 20, 1); H:update(2)
         T.has(H:bar(), "Missões 20/20 · 1 pronta"); T.has(H:barRaw(), "|cffff666620/20|r", "red when full")
     end },
 

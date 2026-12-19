@@ -84,11 +84,30 @@ local function Clean(text, limit)
 end
 Hearth.Clean = function(text) return Clean(text, PLACE_MAX) end
 
+-- 3.62.1: o lugar só muda ao vincular a pedra; a barra perguntava (e limpava o texto) várias vezes por segundo.
+-- Guardado até HEARTHSTONE_BOUND/PLAYER_ENTERING_WORLD (Hearth.Touch) ou PLACE_TTL s; leitura sem lugar não é guardada.
+local PLACE_TTL = 60
+local placeCache, placeAt, placeRaw
+function Hearth.Touch() placeCache, placeAt, placeRaw = nil, nil, nil end
+do
+    local watch = CreateFrame("Frame")
+    for _, event in ipairs({ "HEARTHSTONE_BOUND", "PLAYER_ENTERING_WORLD" }) do pcall(watch.RegisterEvent, watch, event) end
+    watch:SetScript("OnEvent", function() Hearth.Touch() end)
+end
+local function Now()
+    local ok, now = pcall(GetTime)
+    return ok and type(now) == "number" and now == now and now or nil
+end
 function Hearth.BindLocation()
     if type(GetBindLocation) ~= "function" then return nil end
+    local now = Now()
+    if placeCache and now and placeAt and now >= placeAt and now - placeAt < PLACE_TTL then return placeCache end
     local ok, place = pcall(GetBindLocation)
     if not ok then return nil end
-    return Clean(place, PLACE_MAX)
+    if place ~= nil and place == placeRaw and placeCache then placeAt = now; return placeCache end
+    local clean = Clean(place, PLACE_MAX)
+    if clean and now then placeCache, placeAt, placeRaw = clean, now, place else Hearth.Touch() end
+    return clean
 end
 
 -- true/false se o jogo informou; nil se não deu para ler.
@@ -147,11 +166,18 @@ local function State(status)
 end
 
 -- Sem o lugar (o jogo não informou), o item some da barra, como a corrida fora de masmorras.
+-- 3.62.1: o texto da barra é refeito só quando muda o lugar, a pedra ou o segundo da recarga.
+local barKey, barText
 function Hearth.BarText()
-    local status = Hearth.Status()
-    if not status.place then return nil end
-    return Clean(status.place, PLACE_SHORT) .. (status.place ~= Clean(status.place, PLACE_SHORT) and ".." or "")
-        .. " · " .. State(status)
+    local place = Hearth.BindLocation()
+    if not place then return nil end
+    local stone, left = HasStone(), Remaining()
+    local key = place .. "\1" .. tostring(stone) .. "\1" .. (left and math.floor(left + 0.5) or "-")
+    if key == barKey then return barText end
+    local short = Clean(place, PLACE_SHORT)
+    barKey = key
+    barText = short .. (place ~= short and ".." or "") .. " · " .. State({ place = place, stone = stone, left = left })
+    return barText
 end
 
 function Hearth.Tooltip()

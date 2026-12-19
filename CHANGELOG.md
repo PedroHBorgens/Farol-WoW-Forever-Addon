@@ -2,6 +2,22 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.62.1 — Lighter bar and Home
+- Fixed: measured in the game with `/farol diag measure`, the bar alone made ~1.6 MB of temporary memory per minute and
+  the hub resting on Home ~2.7 MB. The culprits: professions read again every second (`ReadProfessions`), the
+  Hearthstone place asked and cleaned several times per second (`Hearth.BindLocation`/`BarText`), the quest log read
+  again on every `QUEST_LOG_UPDATE` (the game sends many while you quest) and the date of the last warning on Home
+  formatted every second.
+- Now professions are kept until the game says your skills changed (or 30 s), the Hearthstone place until you bind it
+  (or 60 s; the cooldown still counts every second), a burst of quest log updates reads the log at most once every
+  2 s (accepting, turning in or abandoning a quest still shows at once), and the warning date is redone once a minute.
+  Nothing visible changes.
+- PT: Corrigido: medido no jogo, a barra sozinha criava ~1,6 MB de memória temporária por minuto e a Central parada na
+  Início ~2,7 MB. Agora as profissões ficam guardadas até o jogo avisar que mudaram (ou 30 s), o lugar da Pedra de
+  Regresso até você vincular (ou 60 s), o diário é relido no máximo a cada 2 s numa rajada de atualizações (aceitar,
+  entregar ou abandonar continua na hora) e a data do último aviso na Início é refeita 1x por minuto. Nada muda no que
+  se vê.
+
 ## 3.62.0 — Shopping list
 - New (comes with the recipe log): a **Shopping list** section in the hub (Characters group, after Recipes) and
   `/farol shopping` (`/farol compras`). It joins every material of your "I want to make N" craft plans and your farm

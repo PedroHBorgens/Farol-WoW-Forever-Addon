@@ -1536,7 +1536,21 @@ local function AddProf(list, name, level, max, primary)
     end
 end
 
+-- 3.62.1: a leitura fica guardada (a barra e a Início pediam 2x/s; no jogo: ~165 KB/min só disto). Refeita quando o
+-- jogo avisa que as perícias mudaram (Profiles.profWatch) ou a cada PROF_TTL s. A lista devolvida é compartilhada:
+-- só para ler. Leitura que falhou (nil) não é guardada.
+Profiles.PROF_TTL = 30
+function Profiles.ProfTouch() Profiles.profCache = nil end
 local function ReadProfessions()
+    local cache = Profiles.profCache
+    local okNow, now = pcall(GetTime)
+    now = okNow and type(now) == "number" and now == now and now or nil
+    if cache and now and now >= cache.at and now - cache.at < Profiles.PROF_TTL then return cache.list, cache.source end
+    local list, source = Profiles.ReadProfessionsNow()
+    if list and now then Profiles.profCache = { list = list, source = source, at = now } else Profiles.profCache = nil end
+    return list, source
+end
+function Profiles.ReadProfessionsNow()
     if GetProfessions and GetProfessionInfo then
         local ok, p1, p2, _, fishing, cooking, firstAid = pcall(GetProfessions)
         if ok then
@@ -1576,6 +1590,14 @@ local function ReadProfessions()
     return nil
 end
 ns.ReadProfessions = ReadProfessions -- usado pelo aviso de "procure um instrutor"
+do
+    Profiles.profWatch = CreateFrame("Frame")
+    for _, event in ipairs({ "SKILL_LINES_CHANGED", "CHAT_MSG_SKILL", "TRADE_SKILL_LIST_UPDATE", "LEARNED_SPELL_IN_TAB",
+        "SPELLS_CHANGED", "PLAYER_ENTERING_WORLD" }) do
+        pcall(Profiles.profWatch.RegisterEvent, Profiles.profWatch, event) -- evento que o cliente não tem: ignorado
+    end
+    Profiles.profWatch:SetScript("OnEvent", function() Profiles.ProfTouch() end)
+end
 ns.PROF_FINAL = PROF_FINAL
 
 -- Situação no treinamento: "cap" (parou: procure um instrutor), "near" (faltam até 5), "final" ou "ok".

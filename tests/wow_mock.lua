@@ -736,7 +736,7 @@ function Mock.new(opts)
         env.FarolDB = savedDB
         env.FarolCharDB = savedCharDB
         self:load()
-        self.questSig = nil; self:questSync() -- ponto de partida: mudanças daqui em diante disparam QUEST_LOG_UPDATE
+        self.questSig, self.profSig, self.bindSig = nil, nil, nil; self:questSync() -- ponto de partida: mudanças daqui em diante disparam QUEST_LOG_UPDATE
         self:event("ADDON_LOADED", "Farol")
         self:event("PLAYER_ENTERING_WORLD")
         return self
@@ -767,6 +767,22 @@ function Mock.new(opts)
             self:event("QUEST_LOG_UPDATE")
         end
         self.questSig = sig
+        -- 3.62.1: profissões e Pedra de Regresso também ficam guardadas até o jogo avisar (SKILL_LINES_CHANGED,
+        -- HEARTHSTONE_BOUND): o simulador dispara o evento quando o teste muda H.profs/H.skillLines/H.bind ou as funções.
+        local pp = { tostring(env.GetProfessions), tostring(env.GetProfessionInfo), tostring(env.GetNumSkillLines),
+            tostring(env.GetSkillLineInfo) }
+        for _, list in ipairs({ self.profs or {}, self.skillLines or {} }) do
+            pp[#pp + 1] = "#" .. #list
+            for _, e in ipairs(list) do
+                for k = 1, 5 do pp[#pp + 1] = tostring(e[k]) end
+            end
+        end
+        local psig = table.concat(pp, "\1")
+        if self.profSig ~= nil and psig ~= self.profSig then self.profSig = psig; self:event("SKILL_LINES_CHANGED") end
+        self.profSig = psig
+        local bsig = tostring(self.bind) .. "\1" .. tostring(env.GetBindLocation)
+        if self.bindSig ~= nil and bsig ~= self.bindSig then self.bindSig = bsig; self:event("HEARTHSTONE_BOUND") end
+        self.bindSig = bsig
     end
 
     function H:update(seconds)

@@ -245,4 +245,56 @@ return {
         local kept = Rep.List("week"); Rep.Clear()
         T.ok(Rep.List("week") ~= kept, "clearing the log counts again")
     end },
+    { "3.62.1 professions and hearthstone place: read once and kept until the game says they changed (or 30/60 s)", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" })
+        H.profs = { { "Culinária", 200, 225, false }, { "Mineração", 100, 150, true } }
+        H.bind = "Vila do Farol"
+        H:login({ items = { prof = true, hearth = true }, hub = true, hubNew = true, startPending = false })
+        H:slash("central"); H:update(2)
+        local profReads, bindReads = 0, 0
+        local gp, gb = H.env.GetProfessionInfo, H.env.GetBindLocation
+        H.env.GetProfessionInfo = function(...) profReads = profReads + 1; return gp(...) end
+        H.env.GetBindLocation = function(...) bindReads = bindReads + 1; return gb(...) end
+        H:update(1); profReads, bindReads = 0, 0 -- trocar a função conta como mudança para o simulador
+        for _ = 1, 20 do H:update(1) end
+        T.eq(profReads, 0, "bar, Home and warnings for 20 s: professions not read again")
+        T.eq(bindReads, 0, "nor the hearthstone place")
+        T.has(H:bar(), "Mineração 100/150"); T.has(H:bar(), "Vila do Farol")
+        H.profs[2][2] = 101; H:update(1) -- o jogo avisa (SKILL_LINES_CHANGED)
+        T.has(H:bar(), "Mineração 101/150", "a skill point shows on the next second")
+        H.bind = "Porto Novo"; H:update(1) -- HEARTHSTONE_BOUND
+        T.has(H:bar(), "Porto Novo", "a new place shows on the next second")
+        profReads, bindReads = 0, 0
+        for _ = 1, 61 do H:update(1) end
+        T.ok(profReads > 0 and profReads <= 2 * 3, "professions read again every 30 s just in case")
+        T.ok(bindReads > 0 and bindReads <= 2, "the place every 60 s")
+        H.hearthCD = { H.now, 3600 }; H:update(1)
+        T.has(H:bar(), "Porto Novo · ", "the cooldown still counts down")
+    end },
+    { "3.62.1 quest log: a burst of QUEST_LOG_UPDATE reads at most once every 2 s; accepting a quest reads at once", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { quests = true }, hub = false })
+        H.quests = {}
+        for i = 1, 10 do H.quests[i] = { title = "Missão " .. i, level = 20, have = 1, need = 5 } end
+        H:update(3)
+        local reads = 0; local orig = H.ns.Quests.Read
+        local log = H.env.C_QuestLog; local gi = log.GetNumQuestLogEntries
+        log.GetNumQuestLogEntries = function(...) reads = reads + 1; return gi(...) end
+        H:update(3); reads = 0
+        for i = 1, 10 do H.quests[1].have = i % 5; H:event("QUEST_LOG_UPDATE"); H:update(0.5) end
+        T.ok(reads >= 1 and reads <= 3, "10 updates in 5 s: read at most once every 2 s (" .. reads .. ")")
+        H:update(3); reads = 0
+        H.quests[11] = { title = "Nova", level = 20 }; H:event("QUEST_ACCEPTED"); H:update(1)
+        T.has(H:bar(), "Missões 11/", "a new quest shows on the next second")
+        T.ok(orig ~= nil)
+    end },
+    { "3.62.1 Home: the date of the last warning is formatted once a minute, not every second", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, hubNew = true, startPending = false },
+            { warnHistory = { { text = "Bolsas quase cheias", t = os.time() - 120 } } })
+        H:slash("central"); H:update(2)
+        local calls = 0; local orig = H.ns.FormatWhen
+        H.ns.FormatWhen = function(...) calls = calls + 1; return orig(...) end
+        for _ = 1, 20 do H:update(1) end
+        T.ok(calls <= 2, "20 s on Home: the date formatted at most once per minute (" .. calls .. ")")
+        H.ns.FormatWhen = orig
+    end },
 }

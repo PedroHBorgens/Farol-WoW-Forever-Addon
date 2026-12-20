@@ -2,6 +2,24 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.64.0 — Personal records
+- New (off by default): **Personal records** — your best gold and XP day, most quests in a day, best gold and XP
+  session, fastest level (time played in the level), fastest dungeon (and the fastest run of each dungeon), most loot in
+  a dungeon, most damage in a fight and highest damage per second. A **Records** card on the hub's Home (hover for all,
+  click to list them in the chat) and `/farol records` (`/farol recordes`). Switch in Getting started.
+- Optional notice (off): `/farol records warn on` shows "New record" in the warning popup when you beat a record from
+  another day or session; `clear` deletes them (asks twice).
+- When turned on, the records start from what is already saved (Timeline days, the last dungeons and fights). Only
+  numbers, dates, the dungeon name and your own character's name are saved, validated on load.
+- Classic hub: with Your week, Who to play next and Records on, the bottom strip shows the three cards.
+- Getting started: the cards now have 6 rows (21 features).
+- PT: Novo (desligado): **Recordes pessoais** — dia e sessão com mais ouro e XP, dia com mais missões, nível mais
+  rápido, masmorra mais rápida (e a de cada uma), masmorra com mais saques, luta com mais dano e maior dano por segundo.
+  Cartão **Recordes** na Início (mouse = todos, clique = lista no chat) e `/farol recordes`; aviso opcional de novo
+  recorde (`/farol recordes aviso ligar`); `limpar` pede 2 vezes. Começa com o que já está salvo; só números, datas, o
+  nome da masmorra e o do seu personagem. Na Central clássica, com os três cartões extras, a faixa de baixo mostra os
+  três.
+
 ## 3.63.0 — Who to play next
 - New (off by default): a **Who to play next** card on the hub's Home and `/farol who` (`/farol quem`). It lists your
   other characters that have something waiting, the one with the most first, and why: mail with items or gold about to

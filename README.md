@@ -69,6 +69,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol shopping`   | Shopping list: every material your craft plans and farm goals need, what you have and what is missing (`goals` creates farm goals) |
 | `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
 | `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
+| `/farol records`    | Personal records: your best day, session, level, dungeon and fight; `on`/`off` shows the card on the hub's Home, `warn on`/`warn off` tells you when you beat one, `clear` deletes them (asks twice) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
@@ -462,6 +463,24 @@ The card shows the name, level and the main reason ("+1" = one more); click it t
 everyone with every reason in chat (it also works with separate windows). With the mail or recipe log off, the card
 and the chat say so. Daily tasks are saved only on each character, so they cannot be compared. Nothing new is saved:
 it is all counted from what Farol already noted, at most every 30 s.
+
+### Personal records (since 3.64)
+
+**Off until you turn it on** (`/farol records on` or the switch in **Getting started**). Farol keeps your **best
+ever**:
+- **best gold day**, **best XP day** and **most quests in a day** — for the whole account, needs the Timeline;
+- **best gold session** and **best XP session** (from logging in to logging out);
+- **fastest level**: the time played in one level, only when Farol saw the whole level (on before it started);
+- **fastest dungeon** (and the fastest run of **each** dungeon) and **most loot in a dungeon**;
+- **most damage in a fight** and **highest damage per second** (fights of 10 s or more) — needs the Combat log.
+
+The hub's **Home** gets a **Records** card with the 3 most recent (date, dungeon, character); hover it to see them all
+and click to list them in the chat. `/farol records` lists everything in the chat (also with separate windows). With
+`/farol records warn on` (off by default), the warning popup shows **"New record"** when you beat a record from another
+day or session — on the same day it only updates, and the first of each kind never warns. When you turn it on, the
+records start from what is already saved: the Timeline days (up to 90) and each character's last dungeons and fights.
+Only numbers, dates, the dungeon name and **your** character's name are saved — never other players' names. In the
+classic hub, with Your week and Who to play next also on, the bottom strip shows the three cards.
 
 ### Shopping list (since 3.62)
 

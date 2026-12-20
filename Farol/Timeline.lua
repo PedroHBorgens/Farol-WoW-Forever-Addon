@@ -335,6 +335,7 @@ function Timeline.Sample()
     end
     local g = AccountGold()
     if g then day.g = g end
+    if ns.Records then pcall(ns.Records.OnDay, day) end -- recordes do dia (3.64)
 end
 
 function Timeline.OnLevel(level)

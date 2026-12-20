@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -367,6 +367,8 @@ Farol/
                     tooltip opcional; seção "recipes" da Central; /farol receitas)
   Who.lua           quem jogar agora (3.63, desligado: cartão na Início e /farol quem com o personagem que tem mais
                     coisa esperando — correio vencendo, fabricar pronto, descanso, parado; só leitura)
+  Records.lua       recordes pessoais (3.64, desligado: melhor dia/sessão de ouro e XP, nível e masmorra mais
+                    rápidos, maior luta; cartão na Início, aviso opcional; /farol recordes; só lê os outros módulos)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -374,7 +376,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 20 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 21 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -754,6 +756,21 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   ganhou `wrap = true` (valor comprido vai para a linha de baixo; usado pelas linhas da semana). Primeiros passos: id
   `who` no cartão "Barra e Início" (5 linhas: a dica "mais itens em Configurações" virou o subtítulo).
   `/farol quem [ligar|desligar]`. `tests/test_who.lua`.
+- **Recordes pessoais (3.64, aprovado pelo dono, Records.lua):** `db.recordLog` (desligado; a opção **não** pode se
+  chamar `records`, que é a tabela salva) + `db.recordWarn` (aviso "Novo recorde" por `Warnings.Notice(texto, "record")`,
+  desligado). `FarolDB.records = { [chave] = { v, t, p? = sessão (`ns.SessionClock`), d? = dia AAAAMMDD, c? = o seu
+  personagem, n? = masmorra, l? = nível } }` (só as 10 chaves de `Records.KINDS`; `low` = menor é melhor) +
+  `FarolDB.recordRuns = { {n, s ≥ 60, t, c?} }` (a mais rápida de cada masmorra, máx. 60) + `FarolCharDB.recLevel =
+  { l, p = segundos jogados no nível, f = viu o nível inteiro }`. Fontes: `Timeline.Sample` → `Records.OnDay(dia)`,
+  `Runs` (Finish) → `OnRun(corrida)`, `Combat.Collect` → `OnFight(luta)` (`d` = o seu dano; dps só com `s ≥ 10`),
+  `PLAYER_MONEY`/`PLAYER_XP_UPDATE` → `OnSession` (`ns.GetSessionMoney`/`ns.GetSessionXP`), `PLAYER_LEVEL_UP` →
+  `OnLevel` (tempo somado a cada `PLAYER_XP_UPDATE` e no `PLAYER_LOGOUT`; < 60 s ou nível pulado não vale). `Offer`:
+  bater o recorde de outro dia/sessão avisa; no mesmo só atualiza; o primeiro de cada tipo nunca avisa. `Records.Seed()`
+  (ao ligar e no 1º `PLAYER_ENTERING_WORLD`) começa pelo que está salvo, sem aviso. Central: `page.records`
+  (`HomeCard` sem seção: mouse = `Records.Tooltip`, clique = `Records.PrintList`), `Hub.RecOn()`, `HomeCount` +1; na
+  clássica, com os três extras, a faixa de baixo tem três colunas. Primeiros passos: id `records` no cartão "Avisos e
+  resumos" (6 linhas por cartão: `ROW_H` 29). `/farol recordes [ligar|desligar|aviso ligar|aviso desligar|limpar]`
+  (limpar pede de novo em 10 s). Testes trocam `Records.clock`. `tests/test_records.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -880,6 +897,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Sua semana (cartão da Início, `/farol semana`) | 40 |
 | Lista de compras (seção da Central, linha no cartão Metas, `/farol compras`) | 41 |
 | Quem jogar agora (cartão da Início, `/farol quem`) | 42 |
+| Recordes pessoais (cartão da Início, `/farol recordes`, aviso de novo recorde) | 43 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

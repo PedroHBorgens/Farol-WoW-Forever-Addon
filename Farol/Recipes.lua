@@ -782,6 +782,7 @@ local planCache -- { out, at, rec, mail }
 function Recipes.Touch()
     planCache = nil; listCache = {}
     if ns.Shop and ns.Shop.Touch then ns.Shop.Touch() end -- 3.62: a lista de compras usa as mesmas leituras
+    if ns.Who and ns.Who.Touch then ns.Who.Touch() end -- 3.63: "Quem jogar agora" usa o correio e os planos
 end
 
 -- Para o Início: { {name, n, missing, pct, done} } das receitas acompanhadas (só com o registro ligado).
@@ -808,6 +809,30 @@ function Recipes.PlanStatuses()
             st.done = missing == 0
         end
         out[#out + 1] = st
+    end
+    return out
+end
+
+-- 3.63 (Quem jogar agora): planos que já têm todos os materiais na conta e quem do reino sabe fazer cada um.
+-- { {name, n, who = {nomes}} }; só com o registro ligado. Lista nova a cada chamada (o Who guarda a conta dele).
+function Recipes.ReadyPlans()
+    local out = {}
+    if not Recipes.Enabled() then return out end
+    local chars, memo = RealmChars(), {}
+    for _, p in ipairs(Plans()) do
+        local need, _, missing = Recipes.Need(p.r, p.n, memo)
+        if need and missing == 0 then
+            local who = {}
+            for _, c in ipairs(chars) do
+                for _, prof in pairs(c.info.p) do
+                    if type(prof) == "table" and type(prof.r) == "table" and prof.r[p.r] ~= nil then
+                        who[#who + 1] = c.name
+                        break
+                    end
+                end
+            end
+            out[#out + 1] = { name = Recipes.NameOf(p.r, 0), n = p.n, who = who }
+        end
     end
     return out
 end

@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -365,6 +365,8 @@ Farol/
   Recipes.lua       receitas dos personagens (3.43, desligado: receitas aprendidas de cada personagem, anotadas com a
                     janela da profissão aberta; quem sabe fazer cada item, também no Onde está o item, na Busca e no
                     tooltip opcional; seção "recipes" da Central; /farol receitas)
+  Who.lua           quem jogar agora (3.63, desligado: cartão na Início e /farol quem com o personagem que tem mais
+                    coisa esperando — correio vencendo, fabricar pronto, descanso, parado; só leitura)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -372,7 +374,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 19 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 20 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -738,6 +740,20 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   entra nos 4 `.toc`, no `ADDON_FILES` do simulador, no `FILES` do `test_globals`, nas listas do `test_hardening`,
   `test_forever_real`, `test_toc`, `test_defaults`, `test_a11y`, `test_chat`, no `Diag.MODULES` e no `git add` (o
   `tests/security.lua` confere o `.toc` contra os arquivos versionados). `tests/test_shop.lua`.
+- **Quem jogar agora (3.63, aprovado pelo dono, Who.lua):** `db.whoCard` (desligado; `Who.SetEnabled`). `Who.List()` =
+  os **outros** personagens do reino com algo esperando `{ name, level, score, reasons = { {s, text} } }` (maior
+  pontuação primeiro; `.known` = quantos anotados): correio com itens/ouro vencendo (`Mail.Letters("all")`, só com
+  `mailLog`; < 3 dias 50, < 7 dias 20), plano com todos os materiais (`Recipes.ReadyPlans()` = planos com `missing == 0`
+  + quem sabe a receita, só com `recipeLog`; 30), descanso cheio 25 / ≥ 100% 15 (`ns.CharDetails`, estimado) e parado
+  há ≥ 14 dias 5. Guardado (tabela compartilhada: só ler) até `Who.Touch()` (chamado pelo `Recipes.Touch`, que o
+  correio e o Onde está o item já chamam), outro estado dos registros ou 30 s (`Who.clock` nos testes). `Who.Rows(n)` =
+  nome + nível (`name = true`) e o motivo principal embaixo (`small`, `fit` = `Search.Fit`, "+N"). Tarefas não entram
+  (ficam no `FarolCharDB` de cada um). Central: `page.who` (`HomeCard`, clique = Personagens), `Hub.WhoOn()`,
+  `Hub.HomeCount()` = 6 + semana + quem; moderna = mais um cartão na grade; clássica = faixa de baixo dividida com
+  Personagens; com os dois extras a faixa fica só com eles (`page.chars` escondido; `page.farolStrip`). `SetHome`
+  ganhou `wrap = true` (valor comprido vai para a linha de baixo; usado pelas linhas da semana). Primeiros passos: id
+  `who` no cartão "Barra e Início" (5 linhas: a dica "mais itens em Configurações" virou o subtítulo).
+  `/farol quem [ligar|desligar]`. `tests/test_who.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -863,6 +879,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Do que preciso para fabricar (materiais na janela Receitas, "Fabricar" no Início, "Usado em") | 39 |
 | Sua semana (cartão da Início, `/farol semana`) | 40 |
 | Lista de compras (seção da Central, linha no cartão Metas, `/farol compras`) | 41 |
+| Quem jogar agora (cartão da Início, `/farol quem`) | 42 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -68,6 +68,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol linha`      | Linha do tempo: ouro da conta, de onde veio, níveis e masmorras dia a dia, até 90 dias (`ligar`/`desligar`/`limpar`, `30`/`60`/`90`) |
 | `/farol compras`    | Lista de compras: tudo o que os planos de fabricar e as metas de farm pedem, quanto você tem e o que falta (`metas` cria as metas de farm) |
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
+| `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
@@ -449,7 +450,24 @@ comparação com os 7 dias de antes, XP e níveis, missões · masmorras, tempo 
 ou, com o registro de reputações ligado, a reputação que mais subiu. Clique no cartão para abrir a Linha do tempo. Na
 Central moderna ele entra na grade de cartões; na Central clássica divide a faixa de baixo com Personagens.
 `/farol semana` mostra o mesmo resumo no chat (funciona também com as janelas soltas). Nada novo é gravado: tudo é
-contado a partir dos dias da linha do tempo.
+contado a partir dos dias da linha do tempo. Com o **Quem jogar agora** também ligado, a faixa de baixo da Central
+clássica mostra os dois cartões lado a lado e o cartão Personagens fica na página Personagens.
+
+### Quem jogar agora (desde a 3.63)
+
+**Desligado até você ligar** (`/farol quem ligar` ou o interruptor nos **Primeiros passos**). A **Início** da Central
+ganha o cartão **Quem jogar agora** com os seus **outros personagens que têm algo esperando**, o que tem mais primeiro,
+e o porquê:
+- **correio vencendo** com itens ou ouro (em até 7 dias; em até 3 conta mais) — precisa do registro do Correio;
+- **algo pronto para fabricar**: um plano "Quero fazer N" que já tem todos os materiais na conta, e quem sabe fazer —
+  precisa do registro de Receitas;
+- **descanso cheio** (150%) ou acima de 100% — estimado pelo Farol, como na página Personagens;
+- **sem jogar há 2 semanas** ou mais.
+
+O cartão mostra o nome, o nível e o motivo principal ("+1" = mais um); clique para abrir Personagens. `/farol quem`
+lista todos com todos os motivos no chat (funciona também com as janelas soltas). Com o registro do Correio ou de
+Receitas desligado, o cartão e o chat avisam. As tarefas diárias ficam gravadas só em cada personagem, então não dá para
+comparar. Nada novo é gravado: tudo é contado a partir do que o Farol já anotou, no máximo a cada 30 s.
 
 ### Lista de compras (desde a 3.62)
 

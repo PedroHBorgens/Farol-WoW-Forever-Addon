@@ -441,7 +441,12 @@ function Hub.WeekOn()
     local db = DB()
     return db ~= nil and db.weekCard == true and ns.Timeline ~= nil
 end
-function Hub.HomeCount() return Hub.WeekOn() and 7 or 6 end
+-- 3.63: e com "Quem jogar agora", mais um.
+function Hub.WhoOn()
+    local db = DB()
+    return db ~= nil and db.whoCard == true and ns.Who ~= nil
+end
+function Hub.HomeCount() return 6 + (Hub.WeekOn() and 1 or 0) + (Hub.WhoOn() and 1 or 0) end
 function Hub.HomeNeed(cols)
     local hero = cols >= 3 and 116 or 154
     return hero + Hub.GAP + math.ceil(Hub.HomeCount() / cols) * (142 + Hub.GAP) + 100
@@ -697,6 +702,7 @@ local function HomeSig(card, w, entries, sub)
         local color = type(e.color) == "table" and table.concat(e.color, ",") or tostring(e.color)
         parts[#parts + 1] = tostring(e[1]) .. "\1" .. tostring(e[2]) .. "\1" .. tostring(e.bar) .. "\1" .. color
             .. "\1" .. tostring(e.small) .. "\1" .. tostring(e.name) .. "\1" .. tostring(card.farolRows)
+            .. "\1" .. tostring(e.fit) .. "\1" .. tostring(e.wrap)
     end
     return table.concat(parts, "\2")
 end
@@ -740,6 +746,31 @@ local function SetHome(card, entries, sub)
                 if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, row.left, e[1] or "", math.max(1, w - 34 - rw)) end
             else
                 FitPair(row.left, row.right, w)
+                -- 3.63: valor comprido (e.wrap) que não cabe ao lado do rótulo vai para a linha de baixo
+                if e.wrap and (e[2] or "") ~= "" then
+                    local ok1, room = pcall(row.right.GetWidth, row.right)
+                    local ok2, rw = pcall(row.right.GetStringWidth, row.right)
+                    room = ok1 and type(room) == "number" and room == room and room or 0
+                    rw = ok2 and type(rw) == "number" and rw == rw and rw or 0
+                    if rw * 1.15 > room and ri >= (card.farolRows or HOME_ROWS) then
+                        -- sem linha sobrando: o valor fica inteiro e o rótulo termina em "..."
+                        local vw = math.max(1, math.min(math.ceil(rw * 1.15) + 4, w - 60))
+                        row.right:SetWidth(vw); row.left:SetWidth(math.max(1, w - 34 - vw))
+                        if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, row.left, e[1] or "", math.max(1, w - 34 - vw)) end
+                    elseif rw * 1.15 > room then -- folga de 15%: no jogo a fonte pode sair mais larga
+                        row.right:SetText(""); FitPair(row.left, row.right, w)
+                        y = y - 18; ri = ri + 1
+                        local nxt = card.rows[ri]
+                        nxt.left:ClearAllPoints(); nxt.left:SetPoint("TOPLEFT", 12, y)
+                        nxt.right:ClearAllPoints(); nxt.right:SetPoint("TOPRIGHT", -12, y)
+                        nxt.left:SetFontObject("GameFontHighlight")
+                        nxt.left:SetText(""); nxt.right:SetText(e[2] or "")
+                        nxt.left:Show(); nxt.right:Show()
+                        nxt.left:SetWidth(1); nxt.right:SetWidth(math.max(1, w - 24))
+                    end
+                end
+                -- 3.63: texto com nome do jogo (receita) que não cabe termina em "..." (o resto vai no chat)
+                if e.fit and ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, row.left, e[1] or "", math.max(1, w - 24)) end
             end
             y = y - 18
         end
@@ -828,6 +859,9 @@ local function BuildHome(page)
     -- baixo com Personagens e profissões.
     page.week = HomeCard(page, 0, y4, colW, h, "wk_title", "timeline")
     page.week:Hide()
+    -- 3.63: "Quem jogar agora" (só com a opção ligada), no mesmo lugar; clique abre Personagens.
+    page.who = HomeCard(page, 0, y4, colW, h, "who_title", "chars")
+    page.who:Hide()
 end
 
 -- 3.53: posições da Início. Visual de sempre = as medidas fixas de antes (3 colunas); visual novo = colunas pela
@@ -857,9 +891,10 @@ local function LayoutHome(page)
         page.xpText:SetWidth(W - 24)
         page.farolBarW = W - 24
     end
-    local week = Hub.WeekOn()
-    page.farolWeek = week
+    local week, who = Hub.WeekOn(), Hub.WhoOn()
+    page.farolWeek, page.farolWho = week, who
     if week then page.week:Show() else page.week:Hide() end
+    if who then page.who:Show() else page.who:Hide() end
     if not new then
         local colW = math.floor((W - 24) / 3)
         Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
@@ -867,13 +902,25 @@ local function LayoutHome(page)
         local x2, x3 = colW + 12, 2 * (colW + 12)
         local spots = { { 0, -116 }, { x2, -116 }, { x3, -116 }, { 0, -260 }, { x2, -260 }, { x3, -260 } }
         for i, card in ipairs(page.cards) do Place(card, spots[i][1], spots[i][2], colW, 136) end
-        if week then
-            local half = math.floor((W - 12) / 2)
-            Place(page.chars, 0, -404, half, 110)
-            Place(page.week, half + 12, -404, W - half - 12, 110)
-            page.week.farolRows = 4
-        else
+        -- faixa de baixo: Personagens e profissões + os cartões extras ligados (metade/metade ou três colunas)
+        local extra = {}
+        if week then extra[#extra + 1] = page.week end
+        if who then extra[#extra + 1] = page.who end
+        -- 3.63: com os dois ligados, três cartões não cabem lado a lado (os valores seriam cortados): ficam os dois
+        -- novos e Personagens e profissões sai da Início (os totais continuam na página Personagens).
+        local half = math.floor((W - 12) / 2)
+        page.farolStrip = #extra == 2 and 2 or #extra + 1
+        page.chars:Show()
+        if #extra == 0 then
             Place(page.chars, 0, -404, W, 84)
+        elseif #extra == 1 then
+            Place(page.chars, 0, -404, half, 110)
+            Place(extra[1], half + 12, -404, W - half - 12, 110)
+            extra[1].farolRows = 4
+        else
+            page.chars:Hide()
+            Place(extra[1], 0, -404, half, 110); extra[1].farolRows = 4
+            Place(extra[2], half + 12, -404, W - half - 12, 110); extra[2].farolRows = 4
         end
     else
         local cols, gap = Hub.HomeCols(W), Hub.GAP
@@ -884,6 +931,8 @@ local function LayoutHome(page)
         local list = {}
         for i, card in ipairs(page.cards) do list[i] = card end
         if week then list[#list + 1] = page.week; page.week.farolRows = nil end
+        if who then list[#list + 1] = page.who; page.who.farolRows = nil end
+        page.farolStrip = 1; page.chars:Show()
         local n = #list
         local rows = math.ceil(n / cols)
         local top = -(heroH + gap)
@@ -898,6 +947,7 @@ local function LayoutHome(page)
     Kit.Look(page.hero, new, "clock")
     for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
     Kit.Look(page.week, new, "timeline")
+    Kit.Look(page.who, new, "chars")
     Kit.Look(page.chars, new, "chars")
 end
 Hub.LayoutHome = LayoutHome
@@ -1138,13 +1188,18 @@ local function RefreshHome(page)
     SetHome(c[5], GearRows())
     SetHome(c[6], RemindRows())
     -- 3.61: ligar/desligar "Sua semana" muda a grade (e, na Central moderna, a altura mínima da janela)
-    if page.farolWeek ~= Hub.WeekOn() then
-        page.farolWeek = Hub.WeekOn()
+    if page.farolWeek ~= Hub.WeekOn() or page.farolWho ~= Hub.WhoOn() then
+        page.farolWeek, page.farolWho = Hub.WeekOn(), Hub.WhoOn()
         if Hub.New() then pcall(Hub.ApplySize) else pcall(LayoutHome, page) end
     end
     if page.farolWeek and ns.Timeline and ns.Timeline.WeekRows then
         local ok, rows = pcall(ns.Timeline.WeekRows)
         SetHome(page.week, ok and type(rows) == "table" and rows or {}, T("wk_sub"))
+    end
+    if page.farolWho and ns.Who and ns.Who.Rows then -- 3.63
+        local ok, rows, n = pcall(ns.Who.Rows, page.who.farolRows == 4 and 2 or 3)
+        SetHome(page.who, ok and type(rows) == "table" and rows or {},
+            ok and type(n) == "number" and n > 0 and string.format(ns.TN("who_sub", n), n) or "")
     end
     local list, total = nil, nil
     if ns.RealmCharacters then
@@ -2211,6 +2266,19 @@ local function RefreshChars(page)
             line.left:SetText(i == 1 and (ns.C.dim .. T("hub_rest_none") .. "|r") or ""); line.right:SetText("")
         end
         FitPair(line.left, line.right, page.rest:GetWidth())
+        -- 3.63: nome comprido não empurra o estado para fora: o estado fica inteiro e o nome termina em "..."
+        if c then
+            local total = page.rest:GetWidth()
+            local ok, rw = pcall(line.right.GetStringWidth, line.right)
+            rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.12) + 6 or 160
+            rw = math.max(1, math.min(rw, total - 90))
+            local lw = math.max(1, total - 34 - rw)
+            local ok2, nw = pcall(line.left.GetStringWidth, line.left)
+            if ok2 and type(nw) == "number" and nw == nw and math.ceil(nw * 1.12) + 6 > lw then
+                line.right:SetWidth(rw); line.left:SetWidth(lw)
+                if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, line.left, line.left:GetText() or "", lw) end
+            end
+        end
     end
 end
 

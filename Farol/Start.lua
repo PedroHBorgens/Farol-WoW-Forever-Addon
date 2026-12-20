@@ -30,7 +30,7 @@ local STRINGS = {
         st_turn_off    = "Desligar",
         st_g_central   = "Na Central",       st_g_central_sub = "janelas e registros",
         st_g_warn      = "Avisos e resumos", st_g_warn_sub = "na tela e no chat",
-        st_g_bar       = "Barra",            st_g_bar_sub = "o que aparece na barra",
+        st_g_bar       = "Barra e Início",   st_g_bar_sub = "mais itens em Configurações",
         st_g_general   = "Geral",            st_g_general_sub = "outras opções",
         st_combat      = "Registro de combate",      st_combat_d = "suas 50 últimas lutas",
         st_qrec        = "Missões concluídas",       st_qrec_d = "guarda o que você entrega",
@@ -67,7 +67,7 @@ local STRINGS = {
         st_turn_off    = "Turn off",
         st_g_central   = "In the hub",       st_g_central_sub = "windows and logs",
         st_g_warn      = "Warnings and summaries", st_g_warn_sub = "on screen and in chat",
-        st_g_bar       = "Bar",              st_g_bar_sub = "what the bar shows",
+        st_g_bar       = "Bar and Home",     st_g_bar_sub = "more items in Settings",
         st_g_general   = "General",          st_g_general_sub = "other options",
         st_combat      = "Combat log",               st_combat_d = "your last 50 fights",
         st_qrec        = "Completed quests",         st_qrec_d = "keeps what you turn in",
@@ -174,6 +174,9 @@ local GROUPS = {
         ItemFeature("xph", "Interface\\Icons\\Spell_Holy_HolyBolt", "xph"),
         ItemFeature("tasks", "Interface\\Icons\\INV_Scroll_03", "tasks"),
         ItemFeature("goals", "Interface\\Icons\\Ability_Hunter_SniperShot", "goals"), -- 3.43: veio da Central (5 por cartão)
+        { id = "who", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore", -- 3.63: cartão "Quem jogar agora" na Início
+          get = function() local db = DB() return db and db.whoCard == true or false end,
+          set = function(v) if Mod("Who") then Call(ns.Who.SetEnabled, v) end end },
     } },
     { key = "general", list = {
         { id = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", -- 3.38
@@ -317,7 +320,8 @@ function Start.Build(p)
             row.button:SetPoint("TOPRIGHT", -12, ry - 4)
             p.rows[#p.rows + 1] = row
         end
-        if group.key == "bar" then
+        -- 3.63: com 5 linhas a dica não cabe embaixo; ela vira o subtítulo do cartão (st_g_bar_sub)
+        if group.key == "bar" and #group.list < 5 then
             card.more = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
             card.more:SetPoint("TOPLEFT", 12, ROW_TOP - #group.list * ROW_H - 6)
             card.more:SetWidth(COL_W - 24); card.more:SetJustifyH("LEFT")

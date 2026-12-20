@@ -1379,6 +1379,29 @@ sh_side = ('<div style="width:300px"><div class="shp"><h5>Summary<small>what thi
 sh_html = '<div class="shw" style="justify-content:center;margin-top:24px">' + sh_list + sh_side + '</div>'
 page("farol-41-shopping-list", sh_html, "Shopping list: everything your plans and goals need",
      "Lista de compras: tudo o que os planos e metas pedem, quanto tem e o que falta", SHCSS)
+# 42. Quem jogar agora (3.63): cartão na Início com o personagem que tem mais coisa esperando + /farol quem no chat
+WHCSS = WKCSS + """.wc .who{color:#fff;font-weight:500}.wc .why{font-size:11.5px;color:#b5aa90;padding:0 0 5px}"""
+def whcard(entries):
+    r = "".join(f'<div class="wr"><span class="who">{n}</span><b>{lv}</b></div><div class="why">{why}</div>' for n, lv, why in entries)
+    return f'<div class="wc hl"><h5>Who to play next<small>3 waiting</small></h5>{r}</div>'
+wh_cards = ('<div class="wk">'
+    + wcard("Goals", "gold and level", [("Gold goal", "62%"), ("Level 32", "3h 10m"), ("Craft: bandage ×10", "ready")])
+    + wcard("Now", "this session", [("Gold/h", "+" + G(12, 30)), ("XP/h", "18.4k"), ("Next alarm", "in 25m")])
+    + wcard("Quests", "quest log", [("In the log", "14 / 25"), ("Ready", "3"), ("Daily reset", "5h 12m")])
+    + wcard("Tasks and resets", "daily and weekly", [("Daily", "2 / 4"), ("Weekly", "1 / 2"), ("Weekly reset", "2d 4h")])
+    + wcard("Gear and bags", "durability and space", [("Durability", "87%"), ("Free bag slots", "8 / 80"), ("Junk", G(1, 20))])
+    + whcard([("Mira", "level 25", "mail expires in 2 days +1"), ("Tomas", "level 30", "fully rested (150%) +1"),
+              ("Brin", "level 12", "can craft Linen bandage")])
+    + '</div>')
+wh_chat = ('<div class="chat"><div><span class="f">Farol:</span> Who to play next (what waits on each character):</div>'
+    '<div class="dim">&nbsp;&nbsp;Mira (level 25): mail expires in 2 days · can craft Healing tonic</div>'
+    '<div class="dim">&nbsp;&nbsp;Tomas (level 30): fully rested (150%) · not played for 20 days</div>'
+    '<div class="dim">&nbsp;&nbsp;Brin (level 12): can craft Linen bandage</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol who</div></div>')
+wh_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content:center;margin-top:26px">'
+    + wh_cards + wh_chat + '</div>')
+page("farol-42-who-to-play", wh_html, "Who to play next: the character with the most waiting",
+     "Quem jogar agora: o personagem com mais coisa esperando, e o porquê", WHCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

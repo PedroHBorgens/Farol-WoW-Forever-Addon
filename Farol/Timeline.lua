@@ -510,17 +510,18 @@ function Timeline.WeekRows()
     else vs = T("wk_same") end
     local xp = Big(W.x)
     if W.u > 0 then xp = xp .. " · " .. string.format(ns.TN("wk_levels", W.u), W.u) end
+    -- wrap (3.63): no cartão estreito, valor comprido vai para a linha de baixo em vez de ser cortado
     local rows = {
-        { T("wk_gold"), Delta(W.gold) },
-        { T("wk_vs"), vs },
-        { T("wk_xp"), xp },
-        { T("wk_qr"), W.n .. " · " .. W.r },
-        { T("wk_time"), string.format(ns.TN("wk_in_days", W.played), Dur(W.p), W.played) },
+        { T("wk_gold"), Delta(W.gold), wrap = true },
+        { T("wk_vs"), vs, wrap = true },
+        { T("wk_xp"), xp, wrap = true },
+        { T("wk_qr"), W.n .. " · " .. W.r, wrap = true },
+        { T("wk_time"), string.format(ns.TN("wk_in_days", W.played), Dur(W.p), W.played), wrap = true },
     }
     if W.rep then
         rows[#rows + 1] = { W.rep.name, string.format(T("wk_rep"), Big(W.rep.gain)), name = true, rep = true }
     elseif W.best then
-        rows[#rows + 1] = { T("wk_best"), WeekDayName(W.best.t) .. " " .. Delta(W.best.net) }
+        rows[#rows + 1] = { T("wk_best"), WeekDayName(W.best.t) .. " " .. Delta(W.best.net), wrap = true }
     end
     return rows, true
 end

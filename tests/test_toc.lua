@@ -144,7 +144,8 @@ return {
         local files = { "README.md", "README.pt-BR.md", "assets/curseforge-description.md", "assets/curseforge/make_pages.py",
                         "assets/video/youtube.py",
                         "assets/video/youtube.js", "assets/video/youtube_script.txt", "assets/video/modern.py",
-                        "assets/video/modern_script.txt", "assets/curseforge/make_newlook.py",
+                        "assets/video/modern_script.txt", "assets/video/news.py", "assets/video/news_script.txt",
+                        "assets/curseforge/make_newlook.py",
                         "assets/curseforge/make_newlook_screens.py" }
         for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua",
                                 "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
@@ -159,26 +160,28 @@ return {
             end
         end
     end },
-    { "modern hub video: every scene has narration in EN and PT, a minimum time, drawings and actions", function(T)
-        -- modern.py: cada cena de SCENES precisa estar em NARRATION_PT (legenda em português), MIN_DUR, LAYERS e ACTS;
-        -- uma cena esquecida em uma das tabelas só daria erro na hora de gravar o vídeo.
-        local src = read("assets/video/modern.py")
-        T.ok(src, "missing assets/video/modern.py")
-        src = src or ""
-        local keys = {}
-        local scenes = string.match(src, "SCENES = %[(.-)\n%]") or ""
-        for key in string.gmatch(scenes, "\n    %(\"(%l+)\",") do keys[#keys + 1] = key end
-        T.ok(#keys >= 10, "modern.py: found only " .. #keys .. " scenes")
-        for _, tbl in ipairs({ "NARRATION_PT", "MIN_DUR", "LAYERS", "ACTS" }) do
-            local body = string.match(src, tbl .. " = {(.-)\n}") or string.match(src, tbl .. " = {(.-)}") or ""
-            for _, key in ipairs(keys) do
-                T.ok(string.find(body, "\"" .. key .. "\"", 1, true), "modern.py: scene '" .. key .. "' missing in " .. tbl)
+    { "modern hub and news videos: every scene has narration in EN and PT, a minimum time, drawings and actions", function(T)
+        -- modern.py (3.59) e news.py (3.65): cada cena de SCENES precisa estar em NARRATION_PT (legenda em português),
+        -- MIN_DUR, LAYERS e ACTS; uma cena esquecida em uma das tabelas só daria erro na hora de gravar o vídeo.
+        for _, name in ipairs({ "modern", "news" }) do
+            local src = read("assets/video/" .. name .. ".py")
+            T.ok(src, "missing assets/video/" .. name .. ".py")
+            src = src or ""
+            local keys = {}
+            local scenes = string.match(src, "SCENES = %[(.-)\n%]") or ""
+            for key in string.gmatch(scenes, "\n    %(\"(%l+)\",") do keys[#keys + 1] = key end
+            T.ok(#keys >= 6, name .. ".py: found only " .. #keys .. " scenes")
+            for _, tbl in ipairs({ "NARRATION_PT", "MIN_DUR", "LAYERS", "ACTS" }) do
+                local body = string.match(src, "\n" .. tbl .. " = {(.-)\n}") or string.match(src, "\n" .. tbl .. " = {(.-)}") or ""
+                for _, key in ipairs(keys) do
+                    T.ok(string.find(body, "\"" .. key .. "\"", 1, true), name .. ".py: scene '" .. key .. "' missing in " .. tbl)
+                end
             end
+            local script = read("assets/video/" .. name .. "_script.txt") or ""
+            local paragraphs = 0
+            for _ in string.gmatch(script .. "\n\n", "(.-)\n\n") do paragraphs = paragraphs + 1 end
+            T.ok(paragraphs == #keys, name .. "_script.txt: " .. paragraphs .. " paragraphs for " .. #keys .. " scenes (run " .. name .. ".py)")
         end
-        local script = read("assets/video/modern_script.txt") or ""
-        local paragraphs = 0
-        for _ in string.gmatch(script .. "\n\n", "(.-)\n\n") do paragraphs = paragraphs + 1 end
-        T.ok(paragraphs == #keys, "modern_script.txt: " .. paragraphs .. " paragraphs for " .. #keys .. " scenes (run modern.py)")
     end },
     { "3.35: no file overwrites another file's interface text (same key in two STRINGS tables)", function(T)
         -- O registro de combate usou "cb_on"/"cb_off", que já eram das cores para daltonismo: o texto de um sumiu

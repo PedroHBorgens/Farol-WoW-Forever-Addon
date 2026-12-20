@@ -930,4 +930,7 @@ desenha o quadro). Ao mudar uma tela da Central, a cena correspondente muda junt
 Comandos no `assets/video/README.md`. **Vídeo da Central moderna (3.59, `modern.py`):** 13 cenas (~2,7 min) com a
 Central moderna e as funções da 3.36 à 3.59, telas no estilo do `make_newlook.py`, mesmo motor (`youtube.js` também
 vira interruptores e digita texto) e `FAROL_VIDEO=modern` no `youtube_audio.py`; o `test_toc` confere as tabelas de cenas.
+**Vídeo das novidades (3.65, `news.py`):** 8 cenas (~2 min) com as funções da 3.60 à 3.65 (Sua semana, Lista de
+compras, Quem jogar agora, Recordes, Checklist, medição); importa o `modern.py` (desenhos; `modern.render(nome, ...)`
+grava o HTML, só roda no `__main__`) e usa `FAROL_VIDEO=news`. Próximo vídeo de novidades: copie o `news.py`.
 `.html`/`.mp4`/prévias não são versionados.

@@ -1,0 +1,15 @@
+Farol keeps growing. Here is what is new since our modern hub video: five new features for players with several characters, and a lighter Farol.
+
+Your week is a new card on Home. It shows the last seven days: the gold you earned, compared with the week before, experience and levels, quests, dungeons, time played, and your best day. Type slash farol week to see it in the chat.
+
+The shopping list joins everything your craft plans and farm goals need into one list. For each material, it shows how many you need, how many you have across all your characters, and what is still missing. Click an item to see where it is, or turn what is missing into farm goals.
+
+Not sure which character to play? Who to play next looks at your other characters, and shows the one with the most waiting: mail about to expire, something ready to craft, a full rest bonus, or weekly tasks still to do.
+
+Personal records keeps your best day and session of gold and experience, your fastest level, the fastest run of each dungeon, and your biggest fight. When you beat one, Farol can tell you.
+
+The weekly checklist puts the tasks of all your characters in one grid: done, to do, or not used, with the time to each reset. Nothing is marked from here: you still mark each task yourself. And Home shows how many tasks are left on your other characters.
+
+And Farol got lighter. Type slash farol diag measure, and for one minute Farol measures how heavy it is, with what was open, and tells you if it is light, normal or heavy. Nothing is saved, and nothing is sent.
+
+Every new feature comes turned off: you choose what to turn on, in Getting started. Farol is free, open source, and in English and Portuguese. Get it on CurseForge, and thanks for watching!

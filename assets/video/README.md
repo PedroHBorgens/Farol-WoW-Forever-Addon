@@ -1,15 +1,17 @@
 # YouTube video / Vídeo do YouTube
 
-There are two Farol videos on YouTube: the tour of the hub (3.35, `youtube.py`) and the tour of the **modern hub**
-and everything added after it (3.59, `modern.py`, below). The 60-second promo video was removed in 3.35.
+There are three Farol videos on YouTube: the tour of the hub (3.35, `youtube.py`), the tour of the **modern hub**
+and everything added after it (3.59, `modern.py`) and **what is new from 3.60 to 3.65** (`news.py`, below). The
+60-second promo video was removed in 3.35.
 It uses the same look as the CurseForge images — drawings of the add-on's windows, not in-game footage, with the
 "Illustration · Ilustração" label — and generic names (no Blizzard characters, places or items). Requires Python 3,
 Node.js with Playwright (Chromium) and `ffmpeg`. `record.js` renders every frame of `youtube.html` with Playwright
 and pipes it to `ffmpeg` (H.264, `yuv420p`, `+faststart`); the same `t` always gives the same frame.
 When a hub screen changes in the add-on, update the CurseForge image: the video uses the same drawings.
 
-São dois vídeos do Farol no YouTube: o passeio pela Central (3.35, `youtube.py`) e o da **Central moderna** com
-tudo o que veio depois (3.59, `modern.py`, abaixo); o vídeo de 60 segundos foi retirado na 3.35. Mesmo
+São três vídeos do Farol no YouTube: o passeio pela Central (3.35, `youtube.py`), o da **Central moderna** com
+tudo o que veio depois (3.59, `modern.py`) e o das **novidades da 3.60 à 3.65** (`news.py`, abaixo); o vídeo de 60
+segundos foi retirado na 3.35. Mesmo
 estilo das imagens do CurseForge (ilustração, selo "Illustration · Ilustração", nomes genéricos). Ao mudar uma tela da
 Central, atualize a imagem do CurseForge: o vídeo usa os mesmos desenhos.
 
@@ -67,3 +69,24 @@ FAROL_VIDEO=modern python3 assets/video/youtube_audio.py subs narration.mp3   # 
 Mesmo motor e mesma voz; 13 cenas com a Central moderna e as funções da 3.36 à 3.59, desenhadas no estilo das imagens
 37/38. `FAROL_VIDEO=modern` troca o roteiro, o tempo das cenas e o nome das legendas. Um teste do `test_toc.lua` confere
 que cada cena tem narração em PT, tempo mínimo, desenho e ações, e que o `modern_script.txt` está atualizado.
+
+## What is new, 3.60–3.65 (~2 min, narrated) / Novidades da 3.60 à 3.65 (~2 min, narrado)
+
+`news.py` reuses the modern hub video: it imports `modern.py` (importing writes nothing) for the drawings and calls
+`modern.render("news", ...)`. 8 scenes: intro, Your week, Shopping list, Who to play next, Personal records, Weekly
+checklist, `/farol diag measure` and the lighter Farol, closing. The Home cards and the chat answers are enlarged
+next to each other so they can be read in the video. `FAROL_VIDEO=news` makes `youtube_audio.py` use `news.py`,
+`news_timing.json` and `farol-news.*.srt`:
+
+```
+FAROL_VIDEO=news python3 assets/video/youtube_audio.py piper en-us-ryan-high.onnx narration.mp3
+python3 assets/video/news.py                                                   # writes news.html
+PAGE=news.html node assets/video/record.js video news-silent.mp4
+FAROL_VIDEO=news python3 assets/video/youtube_audio.py mix narration.mp3 news-silent.mp4 farol-news.mp4
+FAROL_VIDEO=news python3 assets/video/youtube_audio.py subs narration.mp3     # farol-news.en.srt / .pt-BR.srt
+```
+
+Mesmo motor, mesma voz e o mesmo estilo da Central moderna; 8 cenas com Sua semana, Lista de compras, Quem jogar
+agora, Recordes pessoais, Checklist da semana e a medição (`/farol diagnostico medir`). O `news.py` importa o
+`modern.py` (importar não grava nada) e chama `modern.render("news", ...)`. O mesmo teste do `test_toc.lua` confere as
+cenas dos dois vídeos.

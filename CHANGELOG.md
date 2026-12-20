@@ -2,6 +2,23 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.65.0 — Weekly checklist
+- New (off by default): **Weekly checklist** — a hub section (Day to day group, after Tasks) and `/farol checklist`
+  with the tasks of all your characters in one grid: tasks in the rows, characters in the columns, each cell done / to
+  do / not used, daily and weekly separated with the time to each reset and "N of M" per row. `<` `>` page through
+  many characters. Switch in Getting started (22 features) and in the section header.
+- With it on, the account keeps a read-only copy of each character's tasks (name, daily/weekly, when marked), updated
+  when you mark or change a task and when you log out; validated on load (60 characters per realm, 10 tasks each).
+  Nothing is marked from the checklist. Forgetting a character removes its copy (with Undo); `clear` asks twice.
+- The Home "Tasks and resets" card shows "To do on others"; Who to play next counts weekly tasks still to do.
+- Settings › Tools: each group card is as tall as its rows.
+- PT: Novo (desligado): **Checklist da semana** — seção da Central (grupo Dia a dia, depois de Tarefas) e
+  `/farol checklist` com as tarefas de todos os personagens numa grade: feita / falta / não usa, diárias e semanais
+  separadas com o tempo até cada reset e "N de M" por linha; `<` `>` passam as páginas de personagens. Com ele ligado,
+  a conta guarda uma cópia só de leitura das tarefas de cada personagem (atualizada ao marcar/mudar e ao sair),
+  validada ao carregar; nada é marcado daqui. O cartão "Tarefas e resets" da Início mostra "Faltam nos outros" e o
+  Quem jogar agora conta as semanais que faltam. Esquecer personagem apaga a cópia (com Desfazer).
+
 ## 3.64.0 — Personal records
 - New (off by default): **Personal records** — your best gold and XP day, most quests in a day, best gold and XP
   session, fastest level (time played in the level), fastest dungeon (and the fastest run of each dungeon), most loot in

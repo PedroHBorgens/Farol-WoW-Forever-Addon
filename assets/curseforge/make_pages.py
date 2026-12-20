@@ -1431,6 +1431,36 @@ rc_html = ('<div style="display:flex;gap:22px;align-items:center;justify-content
     + rc_cards + rc_side + '</div>')
 page("farol-43-personal-records", rc_html, "Personal records: your best day, dungeon, level and fight",
      "Recordes pessoais: seu melhor dia, masmorra, nível e luta, com aviso de novo recorde", RCCSS)
+# 44. Checklist da semana (3.65): grade tarefas x personagens (feita / falta / não usa) + linha na Início + /farol checklist
+CLCSS = WHCSS + """.clg{background:#14110b;border:1px solid #5a4a26;border-radius:12px;padding:14px 16px;color:#ddd;
+font:13px 'Inter',sans-serif}.clg h5{margin:0 0 10px;color:#ffd100;font-size:16px;display:flex;justify-content:space-between}
+.clg h5 small{color:#9a907a;font-size:11.5px;font-weight:400}.clg table{border-collapse:collapse}
+.clg th{color:#ffd100;font-size:12px;font-weight:600;text-align:left;padding:3px 10px 6px 0;width:78px}
+.clg td{padding:5px 10px 5px 0;font-size:12.5px}.clg td.t{width:190px;color:#fff}.clg td.c{color:#9a907a;font-size:11.5px;text-align:right;padding-right:16px}
+.clg tr.h td{color:#ffd100;font-weight:600;padding-top:10px}.clg .ok{color:#5fd35f}.clg .no{color:#ffd23f}.clg .na{color:#6e675a}
+.clg tr.r{border-top:1px solid #2a2416}"""
+def clrow(name, done, used, cells):
+    m = {"d": '<span class="ok">✓ done</span>', "t": '<span class="no">to do</span>', "-": '<span class="na">—</span>'}
+    return (f'<tr class="r"><td class="t">{name}</td><td class="c">{done} of {used}</td>'
+            + "".join(f'<td>{m[c]}</td>' for c in cells) + '</tr>')
+cl_grid = ('<div class="clg"><h5>Weekly checklist<small>the tasks of all your characters</small></h5><table>'
+    '<tr><th></th><th></th><th>you</th><th>Mira</th><th>Tomas</th><th>Brin</th></tr>'
+    '<tr class="h"><td colspan="6">Daily · reset in 5h 12m</td></tr>'
+    + clrow("Herb run", 2, 3, "dt-d") + clrow("Fishing daily", 1, 2, "-td-") + clrow("Cooking quest", 1, 1, "--d-")
+    + '<tr class="h"><td colspan="6">Weekly · reset in 2d 4h</td></tr>'
+    + clrow("Raid night", 2, 4, "dttd") + clrow("Guild delivery", 1, 2, "d-t-") + clrow("Crafting order", 0, 1, "---t")
+    + '</table><div class="dim" style="font-size:11px;margin-top:10px;max-width:520px">Mark tasks in each character\'s Tasks section: nothing is marked from here.</div></div>')
+cl_side = ('<div style="width:300px">'
+    + '<div class="wk" style="grid-template-columns:1fr;margin-bottom:14px">'
+    + wcard("Tasks and resets", "daily and weekly", [("Daily", "2 / 3"), ("Weekly", "1 / 2"), ("To do on others", '<span style="color:#ffd23f">5</span>')])
+    + '</div><div class="chat" style="max-width:300px;box-sizing:border-box"><div><span class="f">Farol:</span> Weekly checklist (daily: reset in 5h 12m · weekly: reset in 2d 4h):</div>'
+    '<div class="dim">&nbsp;&nbsp;Mira: daily 1/2 · weekly 0/1 — to do: Raid night</div>'
+    '<div class="dim">&nbsp;&nbsp;Tomas: daily 1/1 · weekly 1/2</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol checklist</div></div></div>')
+cl_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content:center;margin-top:22px">'
+    + cl_grid + cl_side + '</div>')
+page("farol-44-weekly-checklist", cl_html, "Weekly checklist: every character's tasks in one grid",
+     "Checklist da semana: as tarefas de todos os personagens numa grade", CLCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

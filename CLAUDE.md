@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -369,6 +369,8 @@ Farol/
                     coisa esperando — correio vencendo, fabricar pronto, descanso, parado; só leitura)
   Records.lua       recordes pessoais (3.64, desligado: melhor dia/sessão de ouro e XP, nível e masmorra mais
                     rápidos, maior luta; cartão na Início, aviso opcional; /farol recordes; só lê os outros módulos)
+  Checklist.lua     checklist da semana (3.65, desligado: tarefas de todos os personagens numa grade — feita/falta/
+                    não usa; cópia só de leitura das tarefas na conta; seção "checklist" da Central; /farol checklist)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -376,7 +378,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 21 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 22 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -771,6 +773,23 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   clássica, com os três extras, a faixa de baixo tem três colunas. Primeiros passos: id `records` no cartão "Avisos e
   resumos" (6 linhas por cartão: `ROW_H` 29). `/farol recordes [ligar|desligar|aviso ligar|aviso desligar|limpar]`
   (limpar pede de novo em 10 s). Testes trocam `Records.clock`. `tests/test_records.lua`.
+- **Checklist da semana (3.65, aprovado pelo dono, Checklist.lua):** `db.checklist` (desligado; `Checklist.SetEnabled`)
+  + `FarolDB.taskChars[reino][nome] = { t, l = { {n ≤ 40 (`Tasks.CleanName`), w = true?, d? ≤ agora + 60} } }` (20
+  reinos × 60 nomes pelos mais recentes, 10 tarefas lidas por índice fixo). `Checklist.Mirror()` grava uma **cópia** das
+  `FarolCharDB.tasks` do personagem atual (nunca a mesma tabela), só com a opção: chamada pelo `Changed()` do Tasks
+  (Add/Remove/Undo/SetDone), ao ligar, no `PLAYER_ENTERING_WORLD` e no `PLAYER_LOGOUT`; reino cheio não apaga ninguém.
+  `Checklist.Grid()` = `{ chars = { {name, current, t, dd, dt, wd, wt, todo} } (você primeiro, depois A-Z, com as
+  tarefas ao vivo), daily/weekly = { {n, w, cells = {[coluna] = true|false|nil}, done, used} }, daily_s, weekly_s,
+  tasks }`; feita = `Tasks.IsDone` (exportado) com `ns.GetResetTimes`; a mesma tarefa = mesmo tipo + nome em minúsculas.
+  Guardada (compartilhada: só ler) até `Checklist.Touch()` (que também chama `Who.Touch`), outro personagem ou 30 s
+  (`Checklist.clock` nos testes). `Checklist.Others()` = (tarefas que faltam nos outros, { [nome] = semanais que faltam })
+  → linha "Faltam nos outros" no cartão Tarefas e resets da Início e motivo do `Who` (peso 10). Janela `FarolChecklist`
+  (linhas `FarolChecklistLine1..40`, cabeçalhos `FarolChecklistCol1..16` com tooltip, `Prev`/`Next` = página de
+  personagens, `Clear` = `ns.ConfirmClick`); seção `checklist` no grupo Dia a dia (`OFF_OPTION`, `HEAD_SET`,
+  `HEAD_CLEAR`, `HEAD_STATE`, ícone 16). Esquecer personagem: `Checklist.Count/Take/Put/KeepOnly` (Core) e
+  `hub_forget_tasks`. Primeiros passos: id `checklist` no cartão "Central". Configurações › Ferramentas: altura de cada
+  grupo = linhas × 36 + 32 (mín. 180) e o de baixo fica logo abaixo do de cima da mesma coluna. `/farol checklist
+  [ligar|desligar|limpar]` (abre a janela e responde no chat). `tests/test_checklist.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -898,6 +917,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Lista de compras (seção da Central, linha no cartão Metas, `/farol compras`) | 41 |
 | Quem jogar agora (cartão da Início, `/farol quem`) | 42 |
 | Recordes pessoais (cartão da Início, `/farol recordes`, aviso de novo recorde) | 43 |
+| Checklist da semana (seção da Central, `/farol checklist`, linha na Início) | 44 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

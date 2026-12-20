@@ -153,6 +153,9 @@ local GROUPS = {
         { id = "recipes", icon = "Interface\\Icons\\INV_Misc_Book_11", -- 3.43
           get = function() local db = DB() return db and db.recipeLog == true or false end,
           set = function(v) if Mod("Recipes") then Call(ns.Recipes.SetEnabled, v) end end },
+        { id = "checklist", icon = "Interface\\Icons\\INV_Misc_Note_04", -- 3.65: checklist da semana
+          get = function() local db = DB() return db and db.checklist == true or false end,
+          set = function(v) if Mod("Checklist") then Call(ns.Checklist.SetEnabled, v) end end },
     } },
     { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),

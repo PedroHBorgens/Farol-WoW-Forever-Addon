@@ -382,6 +382,7 @@ local SECTIONS = {
     { key = "mail", icon = "Interface\\Icons\\INV_Letter_02", frame = "FarolMail", open = function() ns.Mail.ToggleWindow() end }, -- 3.42
     { key = "recipes", icon = "Interface\\Icons\\INV_Misc_Book_11", frame = "FarolRecipes", open = function() ns.Recipes.ToggleWindow() end }, -- 3.43
     { key = "shop", icon = "Interface\\Icons\\INV_Misc_Bag_08", frame = "FarolShop", open = function() ns.Shop.ToggleWindow() end }, -- 3.62
+    { key = "checklist", icon = "Interface\\Icons\\INV_Misc_Note_04", frame = "FarolChecklist", open = function() ns.Checklist.ToggleWindow() end }, -- 3.65
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -397,12 +398,12 @@ Hub.NAV_GROUPS = {
     { "hub_grp_chars", { "chars", "profs", "recipes", "shop", "reps", "timeline" } },
     { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
     { "hub_grp_items", { "where", "keep", "loot", "mail" } },
-    { "hub_grp_day", { "tasks", "notes", "alarms", "warnings" } },
+    { "hub_grp_day", { "tasks", "checklist", "notes", "alarms", "warnings" } },
 }
 Hub.PINNED = "settings"
 -- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
 Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
-    recipes = "recipeLog", shop = "recipeLog", combat = "combatLog" }
+    recipes = "recipeLog", shop = "recipeLog", combat = "combatLog", checklist = "checklist" }
 local BY_KEY, BY_FRAME = {}, {}
 for _, section in ipairs(SECTIONS) do
     BY_KEY[section.key] = section
@@ -1139,6 +1140,13 @@ local function TaskRows()
     if c.dt > 0 then rows[#rows + 1] = { bar = c.dd / c.dt, color = c.dd >= c.dt and ns.C.good or ns.C.warn } end
     rows[#rows + 1] = { string.format(T("hub_row_weekly_n"), c.wd, c.wt), Countdown(c.weekly) }
     if c.wt > 0 then rows[#rows + 1] = { bar = c.wd / c.wt, color = c.wd >= c.wt and ns.C.good or ns.C.warn } end
+    -- 3.65: com o checklist da semana, o que falta nos outros personagens
+    if ns.Checklist and Call(ns.Checklist.Enabled) then
+        local others = Call(ns.Checklist.Others)
+        if type(others) == "number" and others == others and others >= 0 then
+            rows[#rows + 1] = { T("cl_others"), (others > 0 and ns.C.warn or ns.C.good) .. math.floor(others) .. "|r" }
+        end
+    end
     return rows, T("hub_tasks_sub")
 end
 
@@ -1462,7 +1470,7 @@ end
 -- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
-    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14 }
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
     if not (tex and i) then return false end
@@ -2092,6 +2100,7 @@ local function ForgetParts(info, short)
     if (info.items or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_where", info.items), info.items) end
     if (info.mail or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_mail", info.mail), info.mail) end
     if (info.recipes or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_recipes", info.recipes), info.recipes) end
+    if (info.tasks or 0) > 0 then parts[#parts + 1] = string.format(ns.TN("hub_forget_tasks", info.tasks), info.tasks) end
     return table.concat(parts, " · ")
 end
 Hub.ForgetParts = ForgetParts
@@ -2338,6 +2347,7 @@ local function TN(key, n, ...) return string.format(ns.TN and ns.TN(key, n) or T
 Hub.HEAD_SET = {
     recipes  = function(v) Mod("Recipes").SetEnabled(v) end,
     shop     = function(v) Mod("Recipes").SetEnabled(v) end, -- 3.62: a lista vem com o registro de receitas
+    checklist = function(v) Mod("Checklist").SetEnabled(v) end, -- 3.65
     mail     = function(v) Mod("Mail").SetEnabled(v) end,
     reps     = function(v) Mod("Reputation").SetEnabled(v) end,
     timeline = function(v) Mod("Timeline").SetEnabled(v) end,
@@ -2345,7 +2355,7 @@ Hub.HEAD_SET = {
     quests   = function(v) Mod("Completed").SetRecording(v) end,
 }
 -- Seções cujo botão de apagar aparece no cabeçalho (o botão é o frame.clear da janela).
-Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true }
+Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true, checklist = true }
 
 Hub.HEAD_STATE = {
     home = function() return T("hub_st_home") end,
@@ -2355,6 +2365,10 @@ Hub.HEAD_STATE = {
     recipes = function()
         local r = Len(Mod("Recipes").List("all", "")); local c = Mod("Recipes").CountChars()
         return TN("hub_st_recipes", r) .. " · " .. TN("hub_st_noted", c)
+    end,
+    checklist = function()
+        local g = Mod("Checklist").Grid()
+        return TN("hub_st_checklist", #g.chars) .. " · " .. TN("cl_missing", (Mod("Checklist").Others()))
     end,
     shop = function()
         local n, lack = Mod("Shop").Counts()

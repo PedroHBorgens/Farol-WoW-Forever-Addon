@@ -133,6 +133,24 @@ local function MailData(H)
 end
 
 -- 3.43: receitas de vários personagens (nomes compridos), muitas profissões, receitas e nomes compridos.
+-- 3.65: checklist da semana com muitos personagens de nome comprido e tarefas de nome comprido (diárias e semanais)
+local function ChecklistData(H)
+    local db = H.ns.GetDB()
+    db.checklist = true
+    local _, realm = H.ns.CurrentCharacter()
+    local tc = rawget(db, "taskChars")
+    tc[realm] = tc[realm] or {}
+    local now = os.time()
+    for k = 1, 12 do
+        local list = {}
+        for i = 1, 10 do
+            list[i] = { n = "Tarefa Com Um Nome Bem Comprido " .. i, w = i > 5 or nil, d = (i + k) % 2 == 0 and now - 60 or nil }
+        end
+        tc[realm]["Personagem Comprido Numero " .. k] = { t = now - k, l = list }
+    end
+    H.ns.Checklist.Touch()
+end
+
 local function RecipeData(H)
     local db = H.ns.GetDB()
     db.recipeLog, db.recipeTip = true, true
@@ -237,6 +255,12 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolMailFilter1); H.env.FarolMail:Hide()
         H:slash("onde"); check(H, "FarolWhere", "where with mail"); H.env.FarolWhere:Hide()
         open("compras", "FarolShop") -- desligada (vem com o registro de receitas)
+        open("checklist", "FarolChecklist") -- desligado
+        open("checklist", "FarolChecklist", function() H:slash("checklist ligar") end) -- ligado, sem tarefas
+        open("checklist", "FarolChecklist", function() ChecklistData(H) end)
+        H:slash("checklist"); H:click(H.env.FarolChecklistNext); check(H, "FarolChecklist", "checklist next page")
+        H:click(H.env.FarolChecklistClear); check(H, "FarolChecklist", "checklist clear asks")
+        H.env.FarolChecklist:Hide(); ChecklistData(H)
         open("receitas", "FarolRecipes") -- desligado
         open("receitas", "FarolRecipes", function() RecipeData(H) end)
         H:slash("receitas")
@@ -292,6 +316,7 @@ local function Scenario(T, Mock, locale)
             db.chars[rr]["Personagem Alternativo Longo"] = { gold = 1, level = 60, t = os.time() - 30 * 86400, rest = 3000, max = 2000, inn = true }
             db.chars[rr]["Segundo"] = { gold = 1, level = 9, t = os.time() - 86400, rest = 1500, max = 1000 }
             rawget(db, "mailChars")[rr] = { ["Segundo"] = { t = os.time(), l = { { x = os.time() + 5 * 3600, i = { [4306] = 1 } } } } }
+            ChecklistData(H)
             H.ns.Who.Touch()
             -- 3.64: Recordes com nome de masmorra comprido, ouro grande e luta enorme
             local Rec = H.ns.Records
@@ -312,7 +337,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "checklist", "FarolChecklist" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -391,6 +416,10 @@ local function Scenario(T, Mock, locale)
         E:slash("correio desligar")
         E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes off")
         E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop off")
+        E.ns.Hub.Select("checklist"); check(E, "FarolChecklist", "hub checklist off")
+        E:slash("checklist ligar"); E.ns.Hub.Select("checklist"); check(E, "FarolChecklist", "hub checklist empty")
+        E.ns.Hub.Select("home"); check(E, "FarolHub", "home with the checklist and nobody else")
+        E:slash("checklist desligar")
         E:slash("receitas ligar"); E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes just turned on (nothing read)")
         E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop empty")
         E:slash("receitas desligar")
@@ -439,7 +468,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" }, { "checklist", "FarolChecklist" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

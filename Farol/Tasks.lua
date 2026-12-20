@@ -183,6 +183,7 @@ local function IsDone(task, now, daily, weekly)
     local lastReset = secs and (now + secs - period) or (now - period)
     return task.d > lastReset
 end
+Tasks.IsDone = IsDone -- Checklist da semana (3.65): a mesma conta para as tarefas dos outros personagens
 
 function Tasks.Counts()
     local now, daily, weekly = Now(), Resets()
@@ -270,6 +271,7 @@ local SimpleLayout, DetailLayout -- layouts da janela (definidos abaixo)
 local DETAIL_W, DETAIL_H = 770, 500 -- tamanho na Central do Farol
 
 local function Changed()
+    if ns.Checklist and ns.Checklist.Mirror then pcall(ns.Checklist.Mirror) end -- 3.65: cópia da conta (com a opção)
     if ns.UpdateText then ns.UpdateText() end
     if RefreshWindow then RefreshWindow() end
 end

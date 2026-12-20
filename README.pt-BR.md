@@ -69,6 +69,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol compras`    | Lista de compras: tudo o que os planos de fabricar e as metas de farm pedem, quanto você tem e o que falta (`metas` cria as metas de farm) |
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
+| `/farol checklist`  | Checklist da semana: as tarefas diárias e semanais de todos os personagens numa grade (feita / falta / não usa); `ligar`/`desligar`, `limpar` apaga as cópias (pede 2 vezes) |
 | `/farol recordes`   | Recordes pessoais: seu melhor dia, sessão, nível, masmorra e luta; `ligar`/`desligar` mostra o cartão na Início da Central, `aviso ligar`/`aviso desligar` avisa ao bater um recorde, `limpar` apaga (pede 2 vezes) |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
@@ -467,8 +468,26 @@ e o porquê:
 
 O cartão mostra o nome, o nível e o motivo principal ("+1" = mais um); clique para abrir Personagens. `/farol quem`
 lista todos com todos os motivos no chat (funciona também com as janelas soltas). Com o registro do Correio ou de
-Receitas desligado, o cartão e o chat avisam. As tarefas diárias ficam gravadas só em cada personagem, então não dá para
-comparar. Nada novo é gravado: tudo é contado a partir do que o Farol já anotou, no máximo a cada 30 s.
+Receitas desligado, o cartão e o chat avisam. Com o Checklist da semana ligado, as tarefas semanais que faltam num
+personagem também contam. Nada novo é gravado: tudo é contado a partir do que o Farol já anotou, no máximo a cada 30 s.
+
+### Checklist da semana (desde a 3.65)
+
+**Desligado até você ligar** (`/farol checklist ligar`, o interruptor nos **Primeiros passos** ou o cabeçalho da
+seção). A seção **Checklist da semana** da Central (grupo Dia a dia, logo depois de Tarefas; também `/farol checklist`)
+mostra as tarefas de **todos os seus personagens** numa grade: tarefas nas linhas, personagens nas colunas (você
+primeiro), cada casa **feita**, **falta** ou **—** (aquele personagem não tem a tarefa). Diárias e semanais ficam
+separadas, cada uma com o tempo até o próximo reset, e cada linha diz "N de M" feitas. A mesma tarefa em dois
+personagens é reconhecida pelo nome. Mais personagens do que cabem: **<** e **>** passam as páginas; passe o mouse
+numa coluna ou numa linha para ver os detalhes.
+
+Você continua marcando as tarefas de cada personagem na seção **Tarefas** dele: daqui nada é marcado. Com o checklist
+ligado, o Farol guarda na conta uma **cópia só de leitura** das tarefas de cada personagem (nome, diária/semanal e
+quando foi marcada), atualizada quando você marca ou muda uma e ao sair — então o personagem aparece depois de você
+entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Tarefas. O cartão **Tarefas e resets** da
+Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
+reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
+apaga todas as cópias (pede 2 vezes).
 
 ### Recordes pessoais (desde a 3.64)
 

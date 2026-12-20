@@ -69,6 +69,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol shopping`   | Shopping list: every material your craft plans and farm goals need, what you have and what is missing (`goals` creates farm goals) |
 | `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
 | `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
+| `/farol checklist`  | Weekly checklist: every character's daily and weekly tasks in one grid (done / to do / not used); `on`/`off`, `clear` deletes the copies (asks twice) |
 | `/farol records`    | Personal records: your best day, session, level, dungeon and fight; `on`/`off` shows the card on the hub's Home, `warn on`/`warn off` tells you when you beat one, `clear` deletes them (asks twice) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
@@ -461,8 +462,24 @@ play next** card with your **other characters that have something waiting**, the
 
 The card shows the name, level and the main reason ("+1" = one more); click it to open Characters. `/farol who` lists
 everyone with every reason in chat (it also works with separate windows). With the mail or recipe log off, the card
-and the chat say so. Daily tasks are saved only on each character, so they cannot be compared. Nothing new is saved:
+and the chat say so. With the Weekly checklist on, weekly tasks still to do on a character count too. Nothing new is saved:
 it is all counted from what Farol already noted, at most every 30 s.
+
+### Weekly checklist (since 3.65)
+
+**Off until you turn it on** (`/farol checklist on`, the switch in **Getting started** or the header of the section).
+The hub section **Weekly checklist** (group Day to day, right after Tasks; also `/farol checklist`) shows the tasks of
+**all your characters** in one grid: tasks in the rows, characters in the columns (you first), each cell **done**,
+**to do** or **—** (that character does not have the task). Daily and weekly tasks are separated, each with the time to
+the next reset, and each row says "N of M" done. The same task on two characters is matched by its name. More
+characters than fit: **<** and **>** page through them; hover a column or a row for the details.
+
+You still mark each character's tasks in its own **Tasks** section: nothing is marked from here. With the checklist on,
+Farol keeps on the account a **read-only copy** of each character's tasks (name, daily/weekly and when it was marked),
+updated when you mark or change one and when you log out — so a character shows up after you log in with it once.
+Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
+"To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
+each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
 
 ### Personal records (since 3.64)
 

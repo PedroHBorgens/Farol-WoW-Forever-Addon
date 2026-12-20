@@ -23,6 +23,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Timeline** (*starts off*) — account gold, where it came from, levels and dungeons day by day, for 30, 60 or 90 days; hover a day for details.
 - **Shopping list** (*comes with the recipe log*) — every material your craft plans and farm goals need in one list: need, have (all your characters, bank and mail) and missing, where it is, who can craft it, and farm goals in one click.
 - **Your week** (*starts off*) — a Home card (and `/farol week`) with the last 7 days: gold earned against the week before, XP and levels, quests, dungeons, time played and the best day.
+- **Who to play next** (*starts off*) — a Home card (and `/farol who`) with the character that has the most waiting and why: mail about to expire, something ready to craft, full rest or weeks without playing.
 - **Professions** — a track up to your training limit, what you gained this session and the next step.
 - **Goals** — gold, level and farm goals (items to gather), with your pace and the time left.
 - **Quests** — completed quests of each character, with search and a click-to-copy Wowhead link (*the record starts off*).
@@ -92,6 +93,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Linha do tempo** (*vem desligada*) — ouro da conta, de onde veio, níveis e masmorras dia a dia, em 30, 60 ou 90 dias; passe o mouse num dia para ver os detalhes.
 - **Lista de compras** (*vem com o registro de receitas*) — tudo o que os planos de fabricar e as metas de farm pedem numa lista só: precisa, tem (todos os personagens, banco e correio) e falta, onde está, quem sabe fazer e metas de farm com um clique.
 - **Sua semana** (*vem desligada*) — cartão na Início (e `/farol semana`) com os últimos 7 dias: ouro ganho comparado com a semana anterior, XP e níveis, missões, masmorras, tempo jogado e o melhor dia.
+- **Quem jogar agora** (*vem desligado*) — cartão na Início (e `/farol quem`) com o personagem que tem mais coisa esperando e o porquê: correio vencendo, algo pronto para fabricar, descanso cheio ou semanas sem jogar.
 - **Profissões** — uma trilha até o limite do treinamento, o que subiu na sessão e o próximo passo.
 - **Metas** — metas de ouro, de nível e de farm (itens para juntar), com o seu ritmo e o tempo que falta.
 - **Missões** — missões concluídas de cada personagem, com busca e o link do Wowhead para copiar (*o registro vem desligado*).

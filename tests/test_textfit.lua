@@ -283,6 +283,23 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
         for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if not r.button.farolOn then H:click(r.button) end end
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
+        -- 3.63: "Quem jogar agora" e "Sua semana" ligados (tudo ligado acima): faixa de baixo em 3 colunas na Central
+        -- clássica, com nomes compridos, correio vencendo em horas e personagem parado; a moderna é medida mais abaixo.
+        do
+            local _, rr = H.ns.CurrentCharacter()
+            local db = H.ns.GetDB()
+            db.chars[rr] = db.chars[rr] or {}
+            db.chars[rr]["Personagem Alternativo Longo"] = { gold = 1, level = 60, t = os.time() - 30 * 86400, rest = 3000, max = 2000, inn = true }
+            db.chars[rr]["Segundo"] = { gold = 1, level = 9, t = os.time() - 86400, rest = 1500, max = 1000 }
+            rawget(db, "mailChars")[rr] = { ["Segundo"] = { t = os.time(), l = { { x = os.time() + 5 * 3600, i = { [4306] = 1 } } } } }
+            H.ns.Who.Touch()
+        end
+        T.ok(H.ns.GetDB().whoCard and H.ns.GetDB().weekCard, "both cards on")
+        local wasNew = H.ns.GetDB().hubNew == true
+        H.ns.Hub.SetLook(false); H.ns.Hub.Select("home"); H.ns.Hub.Refresh(); check(H, "FarolHub", "classic hub home with who and week")
+        T.eq(H.env.FarolHub.pages.home.farolStrip, 2); T.ok(not H.env.FarolHub.pages.home.chars:IsShown())
+        H.ns.Hub.SetLook(true); H.ns.Hub.Refresh(); check(H, "FarolHub", "modern hub home with who and week")
+        H.ns.Hub.SetLook(wasNew)
         -- 3.40: Busca na Central (muitos resultados com nomes compridos, funções com "Ligar", comandos, nada, curta)
         for _, q in ipairs({ "nome", "comprido", "missoes", "ouro", "alarme", "farm", "zzzqx", "e" }) do
             H.ns.Search.Open(q); check(H, "FarolHub", "hub search " .. q)

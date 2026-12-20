@@ -68,6 +68,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol timeline`   | Timeline: account gold, where it came from, levels and dungeons day by day, up to 90 days (`on`/`off`/`clear`, `30`/`60`/`90`) |
 | `/farol shopping`   | Shopping list: every material your craft plans and farm goals need, what you have and what is missing (`goals` creates farm goals) |
 | `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
+| `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
 | `/farol reputations` | Reputations: every faction, today's and this week's gains and days to the next standing (`/farol reputations guard`; `on`/`off`/`notice`/`tooltip`/`clear`) |
@@ -444,7 +445,23 @@ compares with the 7 days before, XP and levels, quests · dungeons, time played 
 — or, with the reputation log on, the reputation that rose the most. Click the card to open the Timeline. In the
 modern hub it joins the grid of cards; in the classic hub it shares the bottom strip with Characters. `/farol week`
 shows the same summary in chat (it also works with separate windows). Nothing new is saved: it is all counted from
-the timeline days.
+the timeline days. With **Who to play next** also on, the classic hub's bottom strip shows the two cards side by side
+and the Characters card stays on the Characters page.
+
+### Who to play next (since 3.63)
+
+**Off until you turn it on** (`/farol who on` or the switch in **Getting started**). The hub's **Home** gets a **Who to
+play next** card with your **other characters that have something waiting**, the one with the most first, and why:
+- **mail about to expire** with items or gold (within 7 days; within 3 counts more) — needs the mail log;
+- **something ready to craft**: an "I want to make N" plan that already has every material on the account, and who
+  can make it — needs the recipe log;
+- **full rest** (150%) or over 100% — estimated by Farol, like the Characters page;
+- **not played for 2 weeks** or more.
+
+The card shows the name, level and the main reason ("+1" = one more); click it to open Characters. `/farol who` lists
+everyone with every reason in chat (it also works with separate windows). With the mail or recipe log off, the card
+and the chat say so. Daily tasks are saved only on each character, so they cannot be compared. Nothing new is saved:
+it is all counted from what Farol already noted, at most every 30 s.
 
 ### Shopping list (since 3.62)
 

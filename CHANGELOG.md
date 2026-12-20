@@ -2,6 +2,23 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.63.0 — Who to play next
+- New (off by default): a **Who to play next** card on the hub's Home and `/farol who` (`/farol quem`). It lists your
+  other characters that have something waiting, the one with the most first, and why: mail with items or gold about to
+  expire (mail log), an "I want to make N" plan that already has every material and who can craft it (recipe log),
+  full or over-100% rest (estimated) and weeks without playing. Click the card to open Characters. Switch in Getting
+  started (the "Bar" card is now "Bar and Home").
+- Nothing new is saved besides the option; it is counted from what Farol already noted, at most every 30 s.
+- Classic hub: with Your week and Who to play next both on, the bottom strip shows the two cards and Characters stays
+  on its page.
+- Fixed: on a narrow Home, a long value of Your week (gold less than the week before, time played) was cut; now it goes
+  to the line below (with no line left, the label is shortened with "..."). On the Characters page a long name could push the rest status out; now the name ends in "...".
+- PT: Novo (desligado): cartão **Quem jogar agora** na Início da Central e `/farol quem`, com os outros personagens que
+  têm algo esperando e o porquê — correio vencendo, plano de fabricar com todos os materiais e quem sabe fazer,
+  descanso cheio e semanas sem jogar. Nada novo é gravado além da opção. Na Central clássica, com Sua semana e Quem
+  jogar agora ligados, a faixa de baixo mostra os dois. Corrigido: valor comprido da Sua semana cortado em cartão
+  estreito (agora vai para a linha de baixo) e nome comprido empurrando o descanso na página Personagens.
+
 ## 3.62.1 — Lighter bar and Home
 - Fixed: measured in the game with `/farol diag measure`, the bar alone made ~1.6 MB of temporary memory per minute and
   the hub resting on Home ~2.7 MB. The culprits: professions read again every second (`ReadProfessions`), the

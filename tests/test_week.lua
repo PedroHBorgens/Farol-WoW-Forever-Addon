@@ -43,8 +43,14 @@ local function rowsOf(card)
     return out
 end
 local function line(H, card, label)
-    for _, r in ipairs(rowsOf(card)) do
-        if H:text(r.left) == label then return H.strip(H:text(r.right)) end
+    local rows = rowsOf(card)
+    for i, r in ipairs(rows) do
+        if H:text(r.left) == label then
+            local value = H.strip(H:text(r.right))
+            -- 3.63: valor comprido vai para a linha de baixo (wrap)
+            if value == "" and rows[i + 1] and H:text(rows[i + 1].left) == "" then value = H.strip(H:text(rows[i + 1].right)) end
+            return value
+        end
     end
 end
 

@@ -69,6 +69,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol compras`    | Lista de compras: tudo o que os planos de fabricar e as metas de farm pedem, quanto você tem e o que falta (`metas` cria as metas de farm) |
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
+| `/farol recordes`   | Recordes pessoais: seu melhor dia, sessão, nível, masmorra e luta; `ligar`/`desligar` mostra o cartão na Início da Central, `aviso ligar`/`aviso desligar` avisa ao bater um recorde, `limpar` apaga (pede 2 vezes) |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
 | `/farol reputacoes` | Reputações: todas as facções, o que subiu hoje e na semana e em quantos dias chega ao próximo nível (`/farol reputacoes guarda`; `ligar`/`desligar`/`aviso`/`tooltip`/`limpar`) |
@@ -468,6 +469,25 @@ O cartão mostra o nome, o nível e o motivo principal ("+1" = mais um); clique 
 lista todos com todos os motivos no chat (funciona também com as janelas soltas). Com o registro do Correio ou de
 Receitas desligado, o cartão e o chat avisam. As tarefas diárias ficam gravadas só em cada personagem, então não dá para
 comparar. Nada novo é gravado: tudo é contado a partir do que o Farol já anotou, no máximo a cada 30 s.
+
+### Recordes pessoais (desde a 3.64)
+
+**Desligado até você ligar** (`/farol recordes ligar` ou o interruptor nos **Primeiros passos**). O Farol guarda o seu
+**melhor de sempre**:
+- **dia com mais ouro**, **dia com mais XP** e **dia com mais missões** — da conta inteira, precisa da Linha do tempo;
+- **sessão com mais ouro** e **sessão com mais XP** (de quando você entra até sair);
+- **nível mais rápido**: o tempo jogado num nível, só quando o Farol viu o nível inteiro (ligado antes de começá-lo);
+- **masmorra mais rápida** (e a mais rápida de **cada** masmorra) e **masmorra com mais saques**;
+- **luta com mais dano** e **maior dano por segundo** (lutas de 10 s ou mais) — precisa do Registro de combate.
+
+A **Início** da Central ganha o cartão **Recordes** com os 3 mais recentes (data, masmorra, personagem); passe o mouse
+para ver todos e clique para listá-los no chat. `/farol recordes` lista tudo no chat (funciona também com as janelas
+soltas). Com `/farol recordes aviso ligar` (desligado), a janelinha de avisos mostra **"Novo recorde"** quando você
+passa um recorde de outro dia ou de outra sessão — no mesmo dia só atualiza, e o primeiro de cada tipo nunca avisa. Ao
+ligar, os recordes começam com o que já está salvo: os dias da Linha do tempo (até 90) e as últimas masmorras e lutas
+de cada personagem. Só números, datas, o nome da masmorra e o do **seu** personagem são salvos — nunca nomes de outros
+jogadores. Na Central clássica, com Sua semana e Quem jogar agora também ligados, a faixa de baixo mostra os três
+cartões.
 
 ### Lista de compras (desde a 3.62)
 

@@ -446,7 +446,14 @@ function Hub.WhoOn()
     local db = DB()
     return db ~= nil and db.whoCard == true and ns.Who ~= nil
 end
-function Hub.HomeCount() return 6 + (Hub.WeekOn() and 1 or 0) + (Hub.WhoOn() and 1 or 0) end
+-- 3.64: e com os Recordes pessoais, mais um.
+function Hub.RecOn()
+    local db = DB()
+    return db ~= nil and db.recordLog == true and ns.Records ~= nil
+end
+function Hub.HomeCount()
+    return 6 + (Hub.WeekOn() and 1 or 0) + (Hub.WhoOn() and 1 or 0) + (Hub.RecOn() and 1 or 0)
+end
 function Hub.HomeNeed(cols)
     local hero = cols >= 3 and 116 or 154
     return hero + Hub.GAP + math.ceil(Hub.HomeCount() / cols) * (142 + Hub.GAP) + 100
@@ -862,6 +869,12 @@ local function BuildHome(page)
     -- 3.63: "Quem jogar agora" (só com a opção ligada), no mesmo lugar; clique abre Personagens.
     page.who = HomeCard(page, 0, y4, colW, h, "who_title", "chars")
     page.who:Hide()
+    -- 3.64: "Recordes" (só com a opção ligada): passar o mouse mostra todos; clique lista no chat.
+    page.records = HomeCard(page, 0, y4, colW, h, "rec_title", nil)
+    page.records:SetScript("OnClick", function() if ns.Records then pcall(ns.Records.PrintList) end end)
+    page.records:SetScript("OnEnter", function(self) if ns.Records then pcall(ns.Records.Tooltip, self) end end)
+    page.records:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    page.records:Hide()
 end
 
 -- 3.53: posições da Início. Visual de sempre = as medidas fixas de antes (3 colunas); visual novo = colunas pela
@@ -891,10 +904,11 @@ local function LayoutHome(page)
         page.xpText:SetWidth(W - 24)
         page.farolBarW = W - 24
     end
-    local week, who = Hub.WeekOn(), Hub.WhoOn()
-    page.farolWeek, page.farolWho = week, who
+    local week, who, rec = Hub.WeekOn(), Hub.WhoOn(), Hub.RecOn()
+    page.farolWeek, page.farolWho, page.farolRec = week, who, rec
     if week then page.week:Show() else page.week:Hide() end
     if who then page.who:Show() else page.who:Hide() end
+    if rec then page.records:Show() else page.records:Hide() end
     if not new then
         local colW = math.floor((W - 24) / 3)
         Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
@@ -906,10 +920,11 @@ local function LayoutHome(page)
         local extra = {}
         if week then extra[#extra + 1] = page.week end
         if who then extra[#extra + 1] = page.who end
+        if rec then extra[#extra + 1] = page.records end
         -- 3.63: com os dois ligados, três cartões não cabem lado a lado (os valores seriam cortados): ficam os dois
         -- novos e Personagens e profissões sai da Início (os totais continuam na página Personagens).
         local half = math.floor((W - 12) / 2)
-        page.farolStrip = #extra == 2 and 2 or #extra + 1
+        page.farolStrip = #extra >= 2 and #extra or #extra + 1
         page.chars:Show()
         if #extra == 0 then
             Place(page.chars, 0, -404, W, 84)
@@ -917,10 +932,17 @@ local function LayoutHome(page)
             Place(page.chars, 0, -404, half, 110)
             Place(extra[1], half + 12, -404, W - half - 12, 110)
             extra[1].farolRows = 4
-        else
+        elseif #extra == 2 then
             page.chars:Hide()
             Place(extra[1], 0, -404, half, 110); extra[1].farolRows = 4
             Place(extra[2], half + 12, -404, W - half - 12, 110); extra[2].farolRows = 4
+        else -- 3.64: os três extras em três colunas (a mesma largura dos cartões de cima)
+            page.chars:Hide()
+            local third = math.floor((W - 24) / 3)
+            for i, card in ipairs(extra) do
+                Place(card, (i - 1) * (third + 12), -404, i == 3 and W - 2 * (third + 12) or third, 110)
+                card.farolRows = 4
+            end
         end
     else
         local cols, gap = Hub.HomeCols(W), Hub.GAP
@@ -932,6 +954,7 @@ local function LayoutHome(page)
         for i, card in ipairs(page.cards) do list[i] = card end
         if week then list[#list + 1] = page.week; page.week.farolRows = nil end
         if who then list[#list + 1] = page.who; page.who.farolRows = nil end
+        if rec then list[#list + 1] = page.records; page.records.farolRows = nil end
         page.farolStrip = 1; page.chars:Show()
         local n = #list
         local rows = math.ceil(n / cols)
@@ -948,6 +971,7 @@ local function LayoutHome(page)
     for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
     Kit.Look(page.week, new, "timeline")
     Kit.Look(page.who, new, "chars")
+    Kit.Look(page.records, new, "goals")
     Kit.Look(page.chars, new, "chars")
 end
 Hub.LayoutHome = LayoutHome
@@ -1188,8 +1212,8 @@ local function RefreshHome(page)
     SetHome(c[5], GearRows())
     SetHome(c[6], RemindRows())
     -- 3.61: ligar/desligar "Sua semana" muda a grade (e, na Central moderna, a altura mínima da janela)
-    if page.farolWeek ~= Hub.WeekOn() or page.farolWho ~= Hub.WhoOn() then
-        page.farolWeek, page.farolWho = Hub.WeekOn(), Hub.WhoOn()
+    if page.farolWeek ~= Hub.WeekOn() or page.farolWho ~= Hub.WhoOn() or page.farolRec ~= Hub.RecOn() then
+        page.farolWeek, page.farolWho, page.farolRec = Hub.WeekOn(), Hub.WhoOn(), Hub.RecOn()
         if Hub.New() then pcall(Hub.ApplySize) else pcall(LayoutHome, page) end
     end
     if page.farolWeek and ns.Timeline and ns.Timeline.WeekRows then
@@ -1200,6 +1224,11 @@ local function RefreshHome(page)
         local ok, rows, n = pcall(ns.Who.Rows, page.who.farolRows == 4 and 2 or 3)
         SetHome(page.who, ok and type(rows) == "table" and rows or {},
             ok and type(n) == "number" and n > 0 and string.format(ns.TN("who_sub", n), n) or "")
+    end
+    if page.farolRec and ns.Records and ns.Records.Rows then -- 3.64
+        local ok, rows, n = pcall(ns.Records.Rows, page.records.farolRows == 4 and 2 or 3)
+        SetHome(page.records, ok and type(rows) == "table" and rows or {},
+            ok and type(n) == "number" and n > 0 and string.format(ns.TN("rec_sub", n), n) or "")
     end
     local list, total = nil, nil
     if ns.RealmCharacters then

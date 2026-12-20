@@ -85,6 +85,8 @@ local DEFAULTS = {
     timeline = false,  -- linha do tempo (Timeline.lua, 3.38): regra 8, só o jogador liga
     weekCard = false,  -- cartão "Sua semana" na Início (Timeline.lua, 3.61): regra 8, só o jogador liga
     whoCard = false,   -- cartão "Quem jogar agora" na Início (Who.lua, 3.63): regra 8, só o jogador liga
+    recordLog = false, -- recordes pessoais (Records.lua, 3.64): regra 8, só o jogador liga
+    recordWarn = false, -- aviso "novo recorde" (Records.lua, 3.64)
     itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
     repLog = false,     -- reputações (Reputation.lua, 3.41): regra 8, só o jogador liga
     repWarn = false,    -- aviso ao subir de nível de reputação (Reputation.lua, 3.41)
@@ -2706,6 +2708,8 @@ local function GetGoldRate()
 end
 ns.GetGoldRate = GetGoldRate -- usados pelas metas (Goals.lua)
 ns.GetSessionXP = function() return session.xpGained end -- XP somado na sessão (Runs.lua conta a diferença)
+ns.GetSessionMoney = GetSessionMoney -- ouro ganho na sessão (recordes, 3.64)
+ns.SessionClock = function() return session.startClock end -- quando a sessão começou (recordes, 3.64)
 ns.GetXPRate = GetXPRate
 
 -- Reputação por hora na facção acompanhada (nil antes de 1 minuto ou sem ganho).
@@ -2896,7 +2900,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -5305,6 +5309,8 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.recipeNames = ns.Recipes.SanitizeNames(type(saved) == "table" and saved.recipeNames or nil)
         db.recipeMats = ns.Recipes.SanitizeMats(type(saved) == "table" and saved.recipeMats or nil) -- materiais (3.58)
         db.craftPlans = ns.Recipes.SanitizePlans(type(saved) == "table" and saved.craftPlans or nil)
+        db.records = ns.Records.Sanitize(type(saved) == "table" and saved.records or nil) -- recordes pessoais (3.64)
+        db.recordRuns = ns.Records.SanitizeRuns(type(saved) == "table" and saved.recordRuns or nil)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa
@@ -5327,6 +5333,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         FarolCharDB.supplySeen = seen
         FarolCharDB.runs = ns.Runs.Sanitize(type(savedChar) == "table" and savedChar.runs or nil) -- masmorras
         FarolCharDB.combat = ns.Combat.Sanitize(type(savedChar) == "table" and savedChar.combat or nil) -- combates (3.35)
+        FarolCharDB.recLevel = ns.Records.SanitizeLevel(type(savedChar) == "table" and savedChar.recLevel or nil) -- 3.64
         FarolCharDB.goals = ns.Goals.Sanitize(type(savedChar) == "table" and savedChar.goals or nil) -- metas
         FarolCharDB.farm = ns.Farm.Sanitize(type(savedChar) == "table" and savedChar.farm or nil) -- metas de farm
         FarolCharDB.keepSeen = ns.Keep.SanitizeSeen(type(savedChar) == "table" and savedChar.keepSeen or nil) -- itens guardados
@@ -5404,7 +5411,7 @@ end)
 
 -- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
 Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
                            "help_version", "help_lang" }
 ns.HELP_KEYS = Profiles.HELP_KEYS
 local function ShowHelp()
@@ -5507,6 +5514,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Timeline.HandleCommand(rest)
     elseif cmd == "semana" or cmd == "week" then
         ns.Timeline.WeekCommand(rest)
+    elseif cmd == "recordes" or cmd == "records" then
+        ns.Records.Command(rest)
     elseif cmd == "quem" or cmd == "who" then
         ns.Who.Command(rest)
     elseif cmd == "onde" or cmd == "where" then

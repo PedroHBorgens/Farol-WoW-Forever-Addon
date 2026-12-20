@@ -16,7 +16,7 @@ ns.Start = Start
 
 local W = 770                       -- largura da área da Central
 local COL_W, GAP = 381, 8
-local CARD_H, ROW_H, ROW_TOP = 210, 34, -34 -- 5 linhas por cartão (3.39)
+local CARD_H, ROW_H, ROW_TOP = 210, 29, -31 -- 5 linhas por cartão (3.39); 6 desde a 3.64 (linhas de 29 px)
 local INTRO_H = 66
 
 local STRINGS = {
@@ -168,6 +168,9 @@ local GROUPS = {
         { id = "week", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", -- 3.61: cartão "Sua semana" na Início
           get = function() local db = DB() return db and db.weekCard == true or false end,
           set = function(v) if Mod("Timeline") then Call(ns.Timeline.SetWeek, v) end end },
+        { id = "records", icon = "Interface\\Icons\\INV_Misc_Trophy_03", -- 3.64: recordes pessoais
+          get = function() local db = DB() return db and db.recordLog == true or false end,
+          set = function(v) if Mod("Records") then Call(ns.Records.SetEnabled, v) end end },
     } },
     { key = "bar", list = {
         ItemFeature("goldh", "Interface\\Icons\\INV_Misc_Coin_01", "goldh"),

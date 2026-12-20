@@ -293,12 +293,17 @@ local function Scenario(T, Mock, locale)
             db.chars[rr]["Segundo"] = { gold = 1, level = 9, t = os.time() - 86400, rest = 1500, max = 1000 }
             rawget(db, "mailChars")[rr] = { ["Segundo"] = { t = os.time(), l = { { x = os.time() + 5 * 3600, i = { [4306] = 1 } } } } }
             H.ns.Who.Touch()
+            -- 3.64: Recordes com nome de masmorra comprido, ouro grande e luta enorme
+            local Rec = H.ns.Records
+            Rec.OnRun({ n = "Catacumbas do Rei Esquecido Sem Nome", s = 3 * 3600 + 59 * 60, t = os.time(), l = 99999 })
+            Rec.OnFight({ t = os.time(), s = 30, d = 987654321 })
+            Rec.Offer("dayGold", 99999999999, { d = tonumber(os.date("%Y%m%d")) })
         end
-        T.ok(H.ns.GetDB().whoCard and H.ns.GetDB().weekCard, "both cards on")
+        T.ok(H.ns.GetDB().whoCard and H.ns.GetDB().weekCard and H.ns.GetDB().recordLog, "the three cards on")
         local wasNew = H.ns.GetDB().hubNew == true
-        H.ns.Hub.SetLook(false); H.ns.Hub.Select("home"); H.ns.Hub.Refresh(); check(H, "FarolHub", "classic hub home with who and week")
-        T.eq(H.env.FarolHub.pages.home.farolStrip, 2); T.ok(not H.env.FarolHub.pages.home.chars:IsShown())
-        H.ns.Hub.SetLook(true); H.ns.Hub.Refresh(); check(H, "FarolHub", "modern hub home with who and week")
+        H.ns.Hub.SetLook(false); H.ns.Hub.Select("home"); H.ns.Hub.Refresh(); check(H, "FarolHub", "classic hub home with who, week and records")
+        T.eq(H.env.FarolHub.pages.home.farolStrip, 3); T.ok(not H.env.FarolHub.pages.home.chars:IsShown())
+        H.ns.Hub.SetLook(true); H.ns.Hub.Refresh(); check(H, "FarolHub", "modern hub home with who, week and records")
         H.ns.Hub.SetLook(wasNew)
         -- 3.40: Busca na Central (muitos resultados com nomes compridos, funções com "Ligar", comandos, nada, curta)
         for _, q in ipairs({ "nome", "comprido", "missoes", "ouro", "alarme", "farm", "zzzqx", "e" }) do

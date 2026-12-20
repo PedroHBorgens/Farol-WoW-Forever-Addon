@@ -509,6 +509,7 @@ function Combat.Collect()
             newest.r = ((pending and pending.dead) or newest.dd > 0) and "l" or "w"
         end
         if pending and pending.dead and newest.dd == 0 then newest.dd = 1 end
+        if ns.Records then pcall(ns.Records.OnFight, newest) end -- recordes (3.64)
     end
     if added and RefreshWindow then pcall(RefreshWindow) end
     return added

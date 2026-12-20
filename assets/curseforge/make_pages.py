@@ -1402,6 +1402,35 @@ wh_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content
     + wh_cards + wh_chat + '</div>')
 page("farol-42-who-to-play", wh_html, "Who to play next: the character with the most waiting",
      "Quem jogar agora: o personagem com mais coisa esperando, e o porquê", WHCSS)
+# 43. Recordes pessoais (3.64): cartão na Início com os recordes mais recentes + "Novo recorde" + /farol records no chat
+RCCSS = WHCSS + """.toast{width:300px;background:#17130d;border:1px solid #ffd100;border-radius:10px;padding:10px 12px;color:#ddd;
+box-shadow:0 0 0 3px #ffd10033;font:13px 'Inter',sans-serif;margin-bottom:14px}.toast b{color:#ffd100;display:block;margin-bottom:3px}"""
+def rccard(entries):
+    r = "".join(f'<div class="wr"><span class="who">{n}</span><b>{v}</b></div><div class="why">{d}</div>' for n, v, d in entries)
+    return f'<div class="wc hl"><h5>Records<small>9 records</small></h5>{r}</div>'
+rc_cards = ('<div class="wk">'
+    + wcard("Goals", "gold and level", [("Gold goal", "62%"), ("Level 32", "3h 10m"), ("Craft: bandage ×10", "ready")])
+    + wcard("Now", "this session", [("Gold/h", "+" + G(12, 30)), ("XP/h", "18.4k"), ("Next alarm", "in 25m")])
+    + wcard("Quests", "quest log", [("In the log", "14 / 25"), ("Ready", "3"), ("Daily reset", "5h 12m")])
+    + wcard("Tasks and resets", "daily and weekly", [("Daily", "2 / 4"), ("Weekly", "1 / 2"), ("Weekly reset", "2d 4h")])
+    + wcard("Gear and bags", "durability and space", [("Durability", "87%"), ("Free bag slots", "8 / 80"), ("Junk", G(1, 20))])
+    + rccard([("Fastest dungeon", "18m 40s", "Today 21:42 · Old Crypt · Tomas"),
+              ("Best XP day", "120.4k", "Dec 20 '26"),
+              ("Fastest level", "41m 05s", "Yesterday 20:10 · level 31 · Mira")])
+    + '</div>')
+rc_side = ('<div style="width:340px"><div class="toast"><b>New record</b>Fastest dungeon — 18m 40s</div>'
+    '<div class="chat" style="max-width:340px;box-sizing:border-box"><div><span class="f">Farol:</span> Personal records:</div>'
+    '<div class="dim">&nbsp;&nbsp;Best gold day: ' + G(48, 20) + ' (Dec 18 \'26)</div>'
+    '<div class="dim">&nbsp;&nbsp;Best XP session: 64.1k (Mira)</div>'
+    '<div class="dim">&nbsp;&nbsp;Most loot in a dungeon: 31 items</div>'
+    '<div class="dim">&nbsp;&nbsp;Highest damage per second: 412 per second</div>'
+    '<div><span class="f">Farol:</span> Fastest run of each dungeon:</div>'
+    '<div class="dim">&nbsp;&nbsp;Broken Tower: 33m 10s (Mira)</div><div class="dim">&nbsp;&nbsp;Old Crypt: 18m 40s (Tomas)</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol records</div></div></div>')
+rc_html = ('<div style="display:flex;gap:22px;align-items:center;justify-content:center;margin-top:26px">'
+    + rc_cards + rc_side + '</div>')
+page("farol-43-personal-records", rc_html, "Personal records: your best day, dungeon, level and fight",
+     "Recordes pessoais: seu melhor dia, masmorra, nível e luta, com aviso de novo recorde", RCCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

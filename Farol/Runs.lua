@@ -276,6 +276,7 @@ local function Finish(endTime)
     while #data.list > MAX_RUNS do table.remove(data.list, 1) end
     PrintSummary(run)
     if ns.Timeline then pcall(ns.Timeline.OnRun) end -- masmorras do dia (3.38)
+    if ns.Records then pcall(ns.Records.OnRun, run) end -- recordes (3.64)
     if RefreshWindow then RefreshWindow() end
 end
 

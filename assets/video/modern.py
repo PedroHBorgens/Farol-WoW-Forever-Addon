@@ -136,7 +136,7 @@ def side(on, off=OFF, col=False):
             + f'<div class="arr">{"&#9654;" if col else "&#9664;"}</div>')
 
 
-def window(on, title, sub, state, body, w=1000, h=682, scale=.8, off=OFF, col=False, search=""):
+def window(on, title, sub, state, body, w=1000, h=682, scale=.8, off=OFF, col=False, search="", ver="v3.59"):
     sbt = f'<span class="sbt" style="color:#fff">{search}</span>' if search else '<span class="sbt">Search Farol...</span>'
     return (f'<div style="position:relative;width:{int(w * scale)}px;height:{int(h * scale)}px">'
         f'<div class="win" style="width:{w}px;height:{h}px;transform:scale({scale});transform-origin:0 0">'
@@ -145,7 +145,7 @@ def window(on, title, sub, state, body, w=1000, h=682, scale=.8, off=OFF, col=Fa
         f'<div class="body"><div class="side{" c" if col else ""}">{side(on, off, col)}</div><div class="main">'
         f'<div class="head"><span class="hi">{ico(on, 18)}</span><div><b>{title}</b><small>{sub}</small></div>'
         f'<span style="margin-left:auto;display:flex;gap:8px;align-items:center">{state}</span></div>{body}</div></div>'
-        f'<div class="foot"><b>Aldric</b><span>· Level 26 · v3.59</span><span style="margin-left:auto">read-only; nothing is sent</span></div>'
+        f'<div class="foot"><b>Aldric</b><span>· Level 26 · {ver}</span><span style="margin-left:auto">read-only; nothing is sent</span></div>'
         f'<span class="grip">&#9698;</span></div></div>')
 
 
@@ -376,17 +376,6 @@ def scope(css, sid):
         out.append(f"{sels}{{{body}}}")
     return "\n".join(out)
 
-css_parts, scenes_html, js_scenes = [], [], []
-for i, (key, _, en, pt) in enumerate(SCENES):
-    layers = []
-    for j, (at, html, css) in enumerate(LAYERS[key]):
-        lid = f"L_{key}_{j}"
-        css_parts.append(scope(css, lid))
-        layers.append(f'<div class="layer" id="{lid}">{html}</div>')
-    scenes_html.append(f'<div class="scene" id="S_{key}">{"".join(layers)}</div>')
-    js_scenes.append({"key": key, "start": starts[i], "dur": durs[i], "layers": [at for at, _, _ in LAYERS[key]],
-                      "acts": ACTS[key], "en": en, "pt": pt})
-
 EXTRA = ROOT + """
 .scene{position:absolute;inset:0;opacity:0;visibility:hidden}
 .layer{position:absolute;left:0;right:0;top:48px;bottom:118px;display:flex;align-items:center;justify-content:center;opacity:0}
@@ -406,7 +395,23 @@ EXTRA = ROOT + """
 """
 CURSOR = ('<svg id="cursor" viewBox="0 0 26 34"><path d="M2 2 L2 28 L9 21 L14 32 L19 30 L14 19 L23 19 Z" fill="#fff" stroke="#000" stroke-width="2"/></svg>'
           '<div id="ring"></div>')
-html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{ns["CSS"]}{EXTRA}{chr(10).join(css_parts)}</style></head><body>
+
+
+def render(name, scenes, layers_of, acts, starts, durs, total):
+    # Monta <name>.html (as cenas, o cursor e as legendas) e <name>_script.txt (a narração, um parágrafo por cena).
+    # Também usado pelo news.py (vídeo das novidades).
+    SCENES, LAYERS, ACTS, TOTAL = scenes, layers_of, acts, total
+    css_parts, scenes_html, js_scenes = [], [], []
+    for i, (key, _, en, pt) in enumerate(SCENES):
+        layers = []
+        for j, (at, html, css) in enumerate(LAYERS[key]):
+            lid = f"L_{key}_{j}"
+            css_parts.append(scope(css, lid))
+            layers.append(f'<div class="layer" id="{lid}">{html}</div>')
+        scenes_html.append(f'<div class="scene" id="S_{key}">{"".join(layers)}</div>')
+        js_scenes.append({"key": key, "start": starts[i], "dur": durs[i], "layers": [at for at, _, _ in LAYERS[key]],
+                          "acts": ACTS[key], "en": en, "pt": pt})
+    html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{ns["CSS"]}{EXTRA}{chr(10).join(css_parts)}</style></head><body>
 <div class="stars"></div>
 <div class="brand"><img src="data:image/png;base64,{logo}">Farol</div>
 <div class="tag">Illustration · Ilustração</div>
@@ -416,6 +421,10 @@ html = f"""<!doctype html><html><head><meta charset="utf-8"><style>{ns["CSS"]}{E
 <script>const SCENES = {json.dumps(js_scenes)}; const TOTAL = {TOTAL};</script>
 <script src="youtube.js"></script>
 </body></html>"""
-open(os.path.join(OUT, "modern.html"), "w", encoding="utf-8").write(html)
-open(os.path.join(OUT, "modern_script.txt"), "w", encoding="utf-8").write("\n\n".join(sc[1] for sc in SCENES) + "\n")
-print(f"modern.html ok — {len(SCENES)} cenas, {TOTAL:.1f} s")
+    open(os.path.join(OUT, name + ".html"), "w", encoding="utf-8").write(html)
+    open(os.path.join(OUT, name + "_script.txt"), "w", encoding="utf-8").write("\n\n".join(sc[1] for sc in SCENES) + "\n")
+    print(f"{name}.html ok — {len(SCENES)} cenas, {TOTAL:.1f} s")
+
+
+if __name__ == "__main__":
+    render("modern", SCENES, LAYERS, ACTS, starts, durs, TOTAL)

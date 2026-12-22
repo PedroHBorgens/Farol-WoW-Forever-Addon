@@ -11,10 +11,12 @@
 Precisa de ffmpeg."""
 import json, os, re, subprocess, sys
 OUT = os.path.dirname(os.path.abspath(__file__))
-# FAROL_VIDEO=modern → vídeo da Central moderna (modern.py, modern_timing.json, farol-modern.*.srt); padrão = o passeio da 3.35.
+# FAROL_VIDEO=modern → vídeo da Central moderna (modern.py, modern_timing.json, farol-modern.*.srt); FAROL_VIDEO=news →
+# vídeo das novidades da 3.60–3.65 (news.py, news_timing.json, farol-news.*.srt); padrão = o passeio da 3.35.
 VIDEO = os.environ.get("FAROL_VIDEO", "youtube")
 SCRIPT, TIMING, SRT = {"youtube": ("youtube.py", "youtube_timing.json", "farol-youtube"),
-                       "modern": ("modern.py", "modern_timing.json", "farol-modern")}[VIDEO]
+                       "modern": ("modern.py", "modern_timing.json", "farol-modern"),
+                       "news": ("news.py", "news_timing.json", "farol-news")}[VIDEO]
 TIMING = os.path.join(OUT, TIMING)
 BREATH = 2.2  # segundos de respiro depois da fala em cada cena (vídeo da Central: mais ágil)
 

@@ -183,6 +183,9 @@ local GROUPS = {
         { id = "who", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore", -- 3.63: cartão "Quem jogar agora" na Início
           get = function() local db = DB() return db and db.whoCard == true or false end,
           set = function(v) if Mod("Who") then Call(ns.Who.SetEnabled, v) end end },
+        { id = "trades", icon = "Interface\\Icons\\Trade_BlackSmithing", -- 3.66: profissões da conta
+          get = function() local db = DB() return db and db.tradeLog == true or false end,
+          set = function(v) if Mod("Trades") then Call(ns.Trades.SetEnabled, v) end end },
     } },
     { key = "general", list = {
         { id = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", -- 3.38

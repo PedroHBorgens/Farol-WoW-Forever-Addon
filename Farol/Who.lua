@@ -67,7 +67,7 @@ local NEAR = 7 * 86400         -- correio: "vencendo"
 local STALE = 14 * 86400       -- personagem parado há 2 semanas
 local CHAT_MAX = 20
 -- Peso de cada motivo (o que se perde primeiro vale mais): correio que some > fabricar pronto > descanso > parado.
-local SCORE = { mailSoon = 50, mailNear = 20, craft = 30, full = 25, rest = 15, tasks = 10, stale = 5 }
+local SCORE = { mailSoon = 50, mailNear = 20, craft = 30, full = 25, rest = 15, tasks = 10, train = 10, stale = 5 }
 
 local function Clock()
     local ok, t = pcall(Who.clock or time)
@@ -165,6 +165,18 @@ local function Build(now)
             end
         end
     end
+    -- profissões que chegaram ao limite do grau (só com Profissões da conta, 3.66)
+    if On("Trades") and ns.Trades.TrainList then
+        local okT, train = pcall(ns.Trades.TrainList)
+        if okT and type(train) == "table" then
+            for name, list in pairs(train) do
+                if map[name] and type(list) == "table" and type(list[1]) == "string" then
+                    table.sort(list)
+                    Add(map, name, SCORE.train, string.format(T("tr_who"), table.concat(list, ", ")))
+                end
+            end
+        end
+    end
     for _, e in pairs(map) do
         if #e.reasons > 0 then
             table.sort(e.reasons, function(a, b)
@@ -184,11 +196,11 @@ end
 -- { {name, level, score, reasons = { {s, text} }} } da maior pontuação para a menor; .known = personagens anotados.
 function Who.List()
     local now = Clock()
-    local mail, rec, tasks = On("Mail"), On("Recipes"), On("Checklist")
+    local mail, rec, tasks, trades = On("Mail"), On("Recipes"), On("Checklist"), On("Trades")
     local c = cache
-    if c and c.mail == mail and c.rec == rec and c.tasks == tasks and now >= c.at and now - c.at < TTL then return c.list end
+    if c and c.mail == mail and c.rec == rec and c.tasks == tasks and c.trades == trades and now >= c.at and now - c.at < TTL then return c.list end
     local list = Build(now)
-    cache = { list = list, at = now, mail = mail, rec = rec, tasks = tasks }
+    cache = { list = list, at = now, mail = mail, rec = rec, tasks = tasks, trades = trades }
     return list
 end
 

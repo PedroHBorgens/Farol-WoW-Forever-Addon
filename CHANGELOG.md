@@ -2,6 +2,27 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.66.0 — Account professions
+- New (off by default): **Account professions** — a hub section (Characters group, after Professions) and
+  `/farol professions` with the professions of all your characters in one table: level / training limit, **train** when
+  a profession reached the limit of its rank and there is a rank above, **maxed**, or the points left. Switch in Getting
+  started (23 features) and in the section header.
+- **Profession goals** (up to 5): click a row (goal up to the next limit; click again removes it) or
+  `/farol professions goal <profession> [level]`; `remove <n>`. Shown in the Home Goals card with a bar; pace per hour
+  and time left from the time played with that character since the goal was created.
+- With it on, the account notes each character's professions (name, level, limit; 6 per character, 60 characters per
+  realm) when you log in, when a skill changes and when you log out; validated on load. Read only: never opens the
+  profession window. Who to play next counts professions to train; the hub search finds who has a profession.
+  Forgetting a character removes its notes and goals (with Undo); `clear` asks twice.
+- Hub sidebar: 21 px per row (one more section fits).
+- PT: Novo (desligado): **Profissões da conta** — seção da Central (grupo Personagens, depois de Profissões) e
+  `/farol profissoes` com as profissões de todos os personagens numa tabela: nível / limite, **treinar** quando chegou
+  ao limite do grau, **no máximo** ou quantos pontos faltam. **Metas de profissão** (até 5): clique numa linha ou
+  `/farol profissoes meta <profissão> [nível]`; aparecem no cartão Metas da Início com barra, ritmo e tempo estimado.
+  Com a função ligada, a conta anota as profissões de cada personagem ao entrar, quando a perícia muda e ao sair
+  (validadas ao carregar); só leitura. O Quem jogar agora conta quem precisa treinar e a Busca acha quem tem cada
+  profissão. Esquecer personagem apaga as anotações e metas (com Desfazer).
+
 ## 3.65.0 — Weekly checklist
 - New (off by default): **Weekly checklist** — a hub section (Day to day group, after Tasks) and `/farol checklist`
   with the tasks of all your characters in one grid: tasks in the rows, characters in the columns, each cell done / to

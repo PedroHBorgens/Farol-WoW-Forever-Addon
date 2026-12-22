@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -371,6 +371,8 @@ Farol/
                     rápidos, maior luta; cartão na Início, aviso opcional; /farol recordes; só lê os outros módulos)
   Checklist.lua     checklist da semana (3.65, desligado: tarefas de todos os personagens numa grade — feita/falta/
                     não usa; cópia só de leitura das tarefas na conta; seção "checklist" da Central; /farol checklist)
+  Trades.lua        profissões da conta (3.66, desligado: as profissões de todos os personagens numa tabela, "treinar"
+                    no limite do grau, até 5 metas de profissão com ritmo; seção "trades" da Central; /farol profissoes)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -378,7 +380,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 22 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 23 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -575,7 +577,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   desligadas **apagadas** (3.45) e botões de ligar/desligar mais claros, vermelho só para perigo (3.46).
 - **Lateral em grupos (3.45):** `Hub.NAV_GROUPS` (ordem na tela; `SECTIONS` não mudou de ordem porque Busca e testes
   contam com ela) com títulos `hub_grp_*` (`frame.groupHeads`: texto + filete; recolhida = só o filete) e
-  `Hub.PINNED = "settings"` no pé (`frame.pinLine`), acima do botão de recolher. Passo 22 px, botão 21, título 15
+  `Hub.PINNED = "settings"` no pé (`frame.pinLine`), acima do botão de recolher. Passo 22 px (21 desde a 3.66), botão 21 (20), título 15
   (`NAV_ROW`/`NAV_H`/`NAV_HEAD`). `Hub.OFF_OPTION` (seção → opção: timeline, questRecord, repLog, mailLog, recipeLog,
   combatLog) + `Hub.IsOff`: desligada = ícone sem cor + texto apagado + `b.tag` "off" + tooltip `hub_off_tip`; nunca a
   seção aberta; `b.farolOff` para os testes. `Hub.UpdateNav` no Refresh e 1x/s com a Central aberta. Nome/nível do
@@ -790,6 +792,24 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `hub_forget_tasks`. Primeiros passos: id `checklist` no cartão "Central". Configurações › Ferramentas: altura de cada
   grupo = linhas × 36 + 32 (mín. 180) e o de baixo fica logo abaixo do de cima da mesma coluna. `/farol checklist
   [ligar|desligar|limpar]` (abre a janela e responde no chat). `tests/test_checklist.lua`.
+- **Profissões da conta (3.66, aprovado pelo dono, Trades.lua):** `db.tradeLog` (desligado; `Trades.SetEnabled`) +
+  `FarolDB.profChars[reino][nome] = { t, p = { {n ≤ 40, s 0..m, m 1..1000} } }` (20 reinos × 60 nomes, 6 profissões lidas
+  por índice fixo, sem nome repetido) + `FarolDB.profGoals = { {r, c, n, g, s ≤ g, p = segundos jogados} }` (máx. 5, só
+  os 5 primeiros lidos, sem personagem+profissão repetido). `Trades.Mirror()` anota o personagem atual (cópia de
+  `ns.ReadProfessions`, nunca a lista do Core) só com a opção: no `PLAYER_ENTERING_WORLD`/`SKILL_LINES_CHANGED`/
+  `CHAT_MSG_SKILL` 2 s depois (`ns.Wake(…, "Trades")`, dorme em seguida) e no `PLAYER_LOGOUT`; leitura vazia ou com erro
+  não apaga. Tempo da meta: a diferença de `GetTime` entre amostras (no máx. `GAP_MAX` 1800 s) soma em `p` das metas do
+  personagem atual; ritmo só com `p ≥ 600` e ganho > 0. `Trades.Table()` = `{ chars = { {name, current, t, profs =
+  { {n, s, m, train, goal} }} } (você ao vivo primeiro, depois A-Z), train, profs }`, guardada (só ler) até
+  `Trades.Touch()` (também chama `Who.Touch`), outro personagem ou 30 s (`Trades.clock`/`gameClock` nos testes).
+  `Train(p)` = `s ≥ m` e `m < ns.PROF_FINAL`; `NextTarget(p)` = o limite atual ou o próximo grau (75/150/225/300).
+  `GoalStatuses()` → linhas no cartão Metas da Início (`hub_goal_prof`); `TrainList()` → motivo do `Who` (peso 10);
+  `Find(score)` → cartão Personagens da Busca. Janela `FarolTrades` (linhas `FarolTradesRow1..40`, clique =
+  `ToggleGoal`; `FarolTradesClear` = `ns.ConfirmClick`), seção `trades` no grupo Personagens (`OFF_OPTION`, `HEAD_SET`,
+  `HEAD_CLEAR`, `HEAD_STATE`, ícone 4). Esquecer personagem: `Trades.Count/Take/Put/KeepOnly` (o `Take` devolve
+  `{e, g}` = anotações + metas) e `hub_forget_profs`. Primeiros passos: id `trades` no cartão "Barra e Início" (6
+  linhas). Lateral da Central: passo 21 px desde a 3.66 (`NAV_ROW`; 24 seções). `/farol profissoes [ligar|desligar|
+  limpar|meta <profissão> [nível]|tirar <n>]`. `tests/test_trades.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -918,6 +938,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Quem jogar agora (cartão da Início, `/farol quem`) | 42 |
 | Recordes pessoais (cartão da Início, `/farol recordes`, aviso de novo recorde) | 43 |
 | Checklist da semana (seção da Central, `/farol checklist`, linha na Início) | 44 |
+| Profissões da conta (seção da Central, `/farol profissoes`, metas no cartão Metas) | 45 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

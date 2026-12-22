@@ -151,6 +151,26 @@ local function ChecklistData(H)
     H.ns.Checklist.Touch()
 end
 
+-- 3.66: profissões da conta com muitos personagens de nome comprido, profissões de nome comprido e metas.
+local function TradesData(H)
+    local db = H.ns.GetDB()
+    db.tradeLog = true
+    local _, realm = H.ns.CurrentCharacter()
+    local pc = rawget(db, "profChars")
+    pc[realm] = pc[realm] or {}
+    local now = os.time()
+    for k = 1, 12 do
+        pc[realm]["Personagem Comprido Numero " .. k] = { t = now - k * 86400, p = {
+            { n = "Profissão Com Um Nome Bem Comprido Mesmo", s = 300, m = 300 }, { n = "Alfaiataria", s = 150, m = 150 },
+            { n = "Primeiros Socorros", s = 87, m = 225 } } }
+    end
+    local g = rawget(db, "profGoals")
+    for i = #g, 1, -1 do g[i] = nil end
+    g[1] = { r = realm, c = "Personagem Comprido Numero 1", n = "Primeiros Socorros", g = 225, s = 80, p = 7200 }
+    g[2] = { r = realm, c = "Personagem Comprido Numero 2", n = "Alfaiataria", g = 225, s = 150, p = 0 }
+    H.ns.Trades.Touch()
+end
+
 local function RecipeData(H)
     local db = H.ns.GetDB()
     db.recipeLog, db.recipeTip = true, true
@@ -261,6 +281,11 @@ local function Scenario(T, Mock, locale)
         H:slash("checklist"); H:click(H.env.FarolChecklistNext); check(H, "FarolChecklist", "checklist next page")
         H:click(H.env.FarolChecklistClear); check(H, "FarolChecklist", "checklist clear asks")
         H.env.FarolChecklist:Hide(); ChecklistData(H)
+        open("profissoes", "FarolTrades") -- desligado
+        open("profissoes", "FarolTrades", function() H:slash("profissoes ligar") end) -- ligado, só você
+        open("profissoes", "FarolTrades", function() TradesData(H) end)
+        H:slash("profissoes"); H:click(H.env.FarolTradesClear); check(H, "FarolTrades", "trades clear asks")
+        H.env.FarolTrades:Hide(); TradesData(H)
         open("receitas", "FarolRecipes") -- desligado
         open("receitas", "FarolRecipes", function() RecipeData(H) end)
         H:slash("receitas")
@@ -337,7 +362,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "checklist", "FarolChecklist" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "checklist", "FarolChecklist" }, { "trades", "FarolTrades" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -419,6 +444,9 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("checklist"); check(E, "FarolChecklist", "hub checklist off")
         E:slash("checklist ligar"); E.ns.Hub.Select("checklist"); check(E, "FarolChecklist", "hub checklist empty")
         E.ns.Hub.Select("home"); check(E, "FarolHub", "home with the checklist and nobody else")
+        E.ns.Hub.Select("trades"); check(E, "FarolTrades", "hub trades off")
+        E:slash("profissoes ligar"); E.ns.Hub.Select("trades"); check(E, "FarolTrades", "hub trades only you")
+        E:slash("profissoes desligar")
         E:slash("checklist desligar")
         E:slash("receitas ligar"); E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes just turned on (nothing read)")
         E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop empty")
@@ -468,7 +496,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" }, { "checklist", "FarolChecklist" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" }, { "checklist", "FarolChecklist" }, { "profissoes", "FarolTrades" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

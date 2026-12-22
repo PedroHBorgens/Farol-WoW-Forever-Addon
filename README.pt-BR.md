@@ -70,6 +70,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol checklist`  | Checklist da semana: as tarefas diárias e semanais de todos os personagens numa grade (feita / falta / não usa); `ligar`/`desligar`, `limpar` apaga as cópias (pede 2 vezes) |
+| `/farol profissoes` | Profissões da conta: as profissões de todos os personagens, quem precisa treinar e até 5 metas de profissão; `ligar`/`desligar`, `meta <profissão> [nível]`, `tirar <n>`, `limpar` (pede 2 vezes) |
 | `/farol recordes`   | Recordes pessoais: seu melhor dia, sessão, nível, masmorra e luta; `ligar`/`desligar` mostra o cartão na Início da Central, `aviso ligar`/`aviso desligar` avisa ao bater um recorde, `limpar` apaga (pede 2 vezes) |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
 | `/farol receitas`   | Receitas: as receitas aprendidas de todos os personagens; com texto, quem sabe fazer (`/farol receitas bandagem`; `lista`/`ligar`/`desligar`/`tooltip`/`limpar`) |
@@ -488,6 +489,25 @@ entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Taref
 Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
+
+### Profissões da conta (desde a 3.66)
+
+**Desligado até você ligar** (`/farol profissoes ligar`, o interruptor nos **Primeiros passos** ou o cabeçalho da
+seção). A seção **Profissões da conta** da Central (grupo Personagens, logo depois de Profissões; também
+`/farol profissoes`) mostra as profissões de **todos os seus personagens** numa tabela: personagem, profissão, nível /
+limite do treinamento, situação e meta. A situação diz **treinar** quando a profissão chegou ao limite do grau (75,
+150, 225…) e ainda há grau acima — hora de ir ao instrutor —, **no máximo** no limite final, ou quantos pontos faltam.
+O **Quem jogar agora** conta as profissões para treinar.
+
+**Metas de profissão** (até 5): clique numa linha para criar uma meta até o próximo limite (clique de novo tira), ou
+`/farol profissoes meta <profissão> [nível]` para o personagem em que você está; `tirar <n>` tira a meta n. Cada meta
+aparece no cartão **Metas** da Início com uma barra; o ritmo por hora e o tempo que falta são medidos pelo tempo que você
+joga com aquele personagem desde que a meta foi criada.
+
+Com a função ligada, o Farol anota as profissões do personagem em que você está ao entrar, quando uma perícia muda e ao
+sair (nome, nível e limite, até 6 por personagem, 60 personagens por reino), validadas ao carregar. O personagem aparece
+depois de você entrar com ele uma vez. Só leitura: nunca abre a janela da profissão nem fabrica nada. Esquecer um
+personagem apaga as anotações e as metas dele (com Desfazer); `limpar` apaga tudo (pede 2 vezes).
 
 ### Recordes pessoais (desde a 3.64)
 

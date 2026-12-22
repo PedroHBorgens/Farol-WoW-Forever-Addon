@@ -387,6 +387,14 @@ local function Chars(q)
             end
         end
     end
+    -- Profissões dos personagens (3.66, Trades.lua): só com Profissões da conta ligado.
+    if ns.Trades and ns.Trades.Find then
+        local ok, found = pcall(ns.Trades.Find, function(name) return Score(name, q) end)
+        for _, r in ipairs(ok and type(found) == "table" and found or {}) do
+            out[#out + 1] = { text = r.n .. " · " .. r.char, sub = r.s .. " / " .. r.m .. (r.train and (" · " .. T("tr_train")) or ""),
+                icon = "Interface\\Icons\\Trade_BlackSmithing", score = r.score, go = Section("trades") }
+        end
+    end
     -- Facções (3.41, Reputation.lua): só com o registro de reputações ligado; o nome vem do jogo, nada é salvo.
     if ns.Reputation and ns.Reputation.Find then
         local ok, found = pcall(ns.Reputation.Find, function(name) return Score(name, q) end)

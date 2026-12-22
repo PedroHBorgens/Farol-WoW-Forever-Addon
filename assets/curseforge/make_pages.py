@@ -1461,6 +1461,30 @@ cl_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content
     + cl_grid + cl_side + '</div>')
 page("farol-44-weekly-checklist", cl_html, "Weekly checklist: every character's tasks in one grid",
      "Checklist da semana: as tarefas de todos os personagens numa grade", CLCSS)
+# 45. Profissões da conta (3.66): tabela de todos os personagens (nível / limite, treinar, meta) + metas na Início + chat
+TRCSS = CLCSS + """.clg td.p{width:170px;color:#fff}.clg td.n{width:150px;color:#e8e2d0}.clg td.lv{width:80px;color:#e8e2d0}.clg td.s{width:96px}.clg td.g{width:70px}"""
+def trrow(char, prof, lvl, state, goal):
+    st = {"t": '<span class="no">train</span>', "m": '<span class="ok">maxed</span>'}.get(state, f'<span class="na">{state}</span>')
+    return (f'<tr class="r"><td class="n">{char}</td><td class="p">{prof}</td><td class="lv">{lvl}</td><td class="s">{st}</td>'
+            f'<td class="g">{goal if goal else "<span class=na>—</span>"}</td></tr>')
+tr_grid = ('<div class="clg"><h5>Account professions<small>the professions of all your characters</small></h5><table>'
+    '<tr><th>CHARACTER</th><th>PROFESSION</th><th>LEVEL</th><th>STATUS</th><th>GOAL</th></tr>'
+    + trrow("Oren (you)", "Mining", "148 / 150", "2 to go", "to 150") + trrow("", "Herbalism", "92 / 150", "58 to go", "")
+    + trrow("Brin", "Blacksmithing", "187 / 225", "38 to go", "to 225")
+    + trrow("Mira", "Tailoring", "150 / 150", "t", "") + trrow("", "First aid", "300 / 300", "m", "")
+    + trrow("Tomas", "Cooking", "75 / 75", "t", "") + trrow("", "Fishing", "210 / 225", "15 to go", "")
+    + '</table><div class="dim" style="font-size:11px;margin-top:10px;max-width:560px">Click a row: goal up to the next limit (click again to remove it). Read only: it never opens the profession window.</div></div>')
+tr_side = ('<div style="width:300px">'
+    + '<div class="wk" style="grid-template-columns:1fr;margin-bottom:14px">'
+    + wcard("Goals", "gold, level and professions", [("Blacksmithing · Brin", "187/225"), ("Mining · Oren", "148/150"), ("Gold goal", "62%")])
+    + '</div><div class="chat" style="max-width:300px;box-sizing:border-box"><div><span class="f">Farol:</span> Profession goals:</div>'
+    '<div class="dim">&nbsp;&nbsp;1. Blacksmithing of Brin: 187/225 · 24 per hour · ~1h 35m</div>'
+    '<div class="dim">&nbsp;&nbsp;Who to play next: Mira — train Tailoring</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol professions</div></div></div>')
+tr_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content:center;margin-top:22px">'
+    + tr_grid + tr_side + '</div>')
+page("farol-45-account-professions", tr_html, "Account professions: every character, who to train",
+     "Profissões da conta: todos os personagens, quem treinar e metas de profissão", TRCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

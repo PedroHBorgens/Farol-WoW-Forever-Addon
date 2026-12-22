@@ -70,6 +70,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol week`       | Your week: the last 7 days in chat; `on`/`off` shows the card on the hub's Home |
 | `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
 | `/farol checklist`  | Weekly checklist: every character's daily and weekly tasks in one grid (done / to do / not used); `on`/`off`, `clear` deletes the copies (asks twice) |
+| `/farol professions` | Account professions: every character's professions, who needs to train and up to 5 profession goals; `on`/`off`, `goal <profession> [level]`, `remove <n>`, `clear` (asks twice) |
 | `/farol records`    | Personal records: your best day, session, level, dungeon and fight; `on`/`off` shows the card on the hub's Home, `warn on`/`warn off` tells you when you beat one, `clear` deletes them (asks twice) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
@@ -480,6 +481,25 @@ updated when you mark or change one and when you log out — so a character show
 Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
+
+### Account professions (since 3.66)
+
+**Off until you turn it on** (`/farol professions on`, the switch in **Getting started** or the header of the
+section). The hub section **Account professions** (group Characters, right after Professions; also
+`/farol professions`) shows the professions of **all your characters** in one table: character, profession, level /
+training limit, status and goal. The status says **train** when a profession reached the limit of its rank (75, 150,
+225…) and there is a rank above — time to visit a trainer —, **maxed** at the final limit, or how many points are left.
+**Who to play next** counts professions to train.
+
+**Profession goals** (up to 5): click a row to create a goal up to the next limit (click again to remove it), or
+`/farol professions goal <profession> [level]` for the character you are on; `remove <n>` removes goal n. Each goal
+shows in the Home **Goals** card with a bar; the pace per hour and the time left are measured from the time you play
+with that character since the goal was created.
+
+With it on, Farol notes the professions of the character you are on when you log in, when a skill changes and when you
+log out (name, level and limit, up to 6 per character, 60 characters per realm), validated on load. A character shows
+up after you log in with it once. Read only: it never opens the profession window or crafts anything. Forgetting a
+character removes its notes and goals (with Undo); `clear` deletes everything (asks twice).
 
 ### Personal records (since 3.64)
 

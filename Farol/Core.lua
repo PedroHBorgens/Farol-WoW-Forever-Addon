@@ -88,6 +88,7 @@ local DEFAULTS = {
     recordLog = false, -- recordes pessoais (Records.lua, 3.64): regra 8, só o jogador liga
     recordWarn = false, -- aviso "novo recorde" (Records.lua, 3.64)
     checklist = false, -- checklist da semana (Checklist.lua, 3.65): regra 8, só o jogador liga
+    tradeLog = false,  -- profissões da conta (Trades.lua, 3.66): regra 8, só o jogador liga
     itemWhereTip = false, -- linha "onde está" no tooltip do item (Where.lua, 3.39)
     repLog = false,     -- reputações (Reputation.lua, 3.41): regra 8, só o jogador liga
     repWarn = false,    -- aviso ao subir de nível de reputação (Reputation.lua, 3.41)
@@ -2048,6 +2049,7 @@ local function ForgetCharacters(target)
         if ns.Mail then ns.Mail.KeepOnly(realm, name) end -- e do correio (3.42)
         if ns.Recipes then ns.Recipes.KeepOnly(realm, name) end -- e as receitas (3.43)
         if ns.Checklist then ns.Checklist.KeepOnly(realm, name) end -- e as tarefas copiadas (3.65)
+        if ns.Trades then ns.Trades.KeepOnly(realm, name) end -- e as profissões anotadas (3.66)
         local count = 0
         local own = rawget(db, "profiles").chars[realm] or {}
         for charName in pairs(chars) do
@@ -2092,7 +2094,8 @@ function Profiles.ForgetInfo(target)
              items = ns.Where and ns.Where.Count and ns.Where.Count(realm, charName) or 0,
              mail = ns.Mail and ns.Mail.Count and ns.Mail.Count(realm, charName) or 0,
              recipes = ns.Recipes and ns.Recipes.Count and ns.Recipes.Count(realm, charName) or 0,
-             tasks = ns.Checklist and ns.Checklist.Count and ns.Checklist.Count(realm, charName) or 0 }
+             tasks = ns.Checklist and ns.Checklist.Count and ns.Checklist.Count(realm, charName) or 0,
+             profs = ns.Trades and ns.Trades.Count and ns.Trades.Count(realm, charName) or 0 }
 end
 function Profiles.ForgetOne(target)
     local info = Profiles.ForgetInfo(target)
@@ -2107,6 +2110,7 @@ function Profiles.ForgetOne(target)
     if ns.Mail and ns.Mail.Take then saved.mail = ns.Mail.Take(realm, charName) end -- 3.42
     if ns.Recipes and ns.Recipes.Take then saved.recipes = ns.Recipes.Take(realm, charName) end -- 3.43
     if ns.Checklist and ns.Checklist.Take then saved.tasks = ns.Checklist.Take(realm, charName) end -- 3.65
+    if ns.Trades and ns.Trades.Take then saved.trades = ns.Trades.Take(realm, charName) end -- 3.66
     Profiles.forgotten = saved -- só na sessão (as tabelas tiradas dos dados salvos, nunca compartilhadas)
     Print(string.format(T("gold_forgot"), (string.gsub(charName, "|", "||"))))
     if ns.UpdateText then ns.UpdateText() end
@@ -2128,6 +2132,7 @@ function Profiles.UndoForget()
     if saved.mail and ns.Mail and ns.Mail.Put then ns.Mail.Put(saved.realm, saved.name, saved.mail) end
     if saved.recipes and ns.Recipes and ns.Recipes.Put then ns.Recipes.Put(saved.realm, saved.name, saved.recipes) end
     if saved.tasks and ns.Checklist and ns.Checklist.Put then ns.Checklist.Put(saved.realm, saved.name, saved.tasks) end
+    if saved.trades and ns.Trades and ns.Trades.Put then ns.Trades.Put(saved.realm, saved.name, saved.trades) end
     Print(string.format(T("gold_unforgot"), (string.gsub(saved.name, "|", "||"))))
     if ns.UpdateText then ns.UpdateText() end
     return true
@@ -2905,7 +2910,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -5322,6 +5327,8 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.records = ns.Records.Sanitize(type(saved) == "table" and saved.records or nil) -- recordes pessoais (3.64)
         db.recordRuns = ns.Records.SanitizeRuns(type(saved) == "table" and saved.recordRuns or nil)
         db.taskChars = ns.Checklist.Sanitize(type(saved) == "table" and saved.taskChars or nil) -- checklist (3.65)
+        db.profChars = ns.Trades.Sanitize(type(saved) == "table" and saved.profChars or nil) -- profissões da conta (3.66)
+        db.profGoals = ns.Trades.SanitizeGoals(type(saved) == "table" and saved.profGoals or nil)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa
@@ -5422,7 +5429,7 @@ end)
 
 -- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
 Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_checklist", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_checklist", "help_trades", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
                            "help_version", "help_lang" }
 ns.HELP_KEYS = Profiles.HELP_KEYS
 local function ShowHelp()
@@ -5529,6 +5536,8 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Records.Command(rest)
     elseif cmd == "checklist" or cmd == "grade" then
         ns.Checklist.Command(rest)
+    elseif cmd == "profissoes" or cmd == "profissao" or cmd == "professions" or cmd == "profs" then
+        ns.Trades.Command(rest)
     elseif cmd == "quem" or cmd == "who" then
         ns.Who.Command(rest)
     elseif cmd == "onde" or cmd == "where" then

@@ -517,7 +517,7 @@ return {
         for _, group in ipairs(H.ns.Hub.NAV_GROUPS) do
             for _, key in ipairs(group[2]) do
                 local b = H.env["FarolHubNav" .. key]; local y = b._y
-                if last then T.ok(y <= last - 22, key .. " below the one before") end
+                if last then T.ok(y <= last - 21, key .. " below the one before") end
                 last = y; n = n + 1
             end
         end
@@ -730,7 +730,7 @@ return {
         -- uma linha por seção da lateral (fora Início, Primeiros passos e Configurações)
         local n = 0
         for _ in pairs(rows) do n = n + 1 end
-        T.eq(n, 19); T.eq(rows.home, nil); T.eq(rows.settings, nil)
+        T.eq(n, 20); T.eq(rows.home, nil); T.eq(rows.settings, nil)
         T.eq(H:text(rows.warnings.name), "Histórico de avisos"); T.eq(H:text(rows.chars.name), "Personagens")
         T.ok(rows.tasks.icon._texture ~= nil or rows.tasks.icon.GetTexture ~= nil)
         -- estado de agora (o mesmo do cabeçalho) e funções desligadas apagadas

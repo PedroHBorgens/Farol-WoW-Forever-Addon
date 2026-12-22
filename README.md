@@ -71,6 +71,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
 | `/farol checklist`  | Weekly checklist: every character's daily and weekly tasks in one grid (done / to do / not used); `on`/`off`, `clear` deletes the copies (asks twice) |
 | `/farol professions` | Account professions: every character's professions, who needs to train and up to 5 profession goals; `on`/`off`, `goal <profession> [level]`, `remove <n>`, `clear` (asks twice) |
+| `/farol export`     | Copy settings: your bars, warnings, alarms and options as a text code to copy (`/farol import` opens the box to paste a code, with a preview and Undo) |
 | `/farol records`    | Personal records: your best day, session, level, dungeon and fight; `on`/`off` shows the card on the hub's Home, `warn on`/`warn off` tells you when you beat one, `clear` deletes them (asks twice) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
 | `/farol where`      | Where is the item: search an item in the bags, bank and equipped gear of all your characters (`/farol where wool`; `tooltip`/`clear`) |
@@ -481,6 +482,23 @@ updated when you mark or change one and when you log out — so a character show
 Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
+
+### Copy settings (since 3.67)
+
+Take your Farol settings to **another computer** or to **a friend**: **Settings > General > Copy settings...** (or
+`/farol export`) shows a **text code** in a box — click it, press Ctrl+A and Ctrl+C, and paste it wherever you want.
+Choose what goes in the code: **Bars** (items, order and look of bars 1–3), **Warnings**, **Alarms** and **General
+options** (language, clock, summaries, quick buttons, colorblind colors...).
+
+To bring them in, open the **Import** tab (or `/farol import`) and paste the code with Ctrl+V. Farol first shows **what
+will change** ("bar 1 with 12 items", "Warnings: 9 of 16 on", "Alarms: 2"); nothing changes until you click
+**Apply**, and **Undo** brings back what you had (this session). You can untick the parts you don't want.
+
+**Settings only:** the code never has characters, gold, names, notes, loot, mail or recipes, and the **position of the
+bars stays yours** (another screen, another place). Importing never runs code: Farol reads the code itself, with
+limits of size and depth, and everything goes through the same checks as the saved data — a bad value goes back to the
+default and an unknown key is dropped. A cut, changed or newer code just says "invalid code". Farol never sends the
+code anywhere: copying and pasting is always you (the game doesn't let addons use the clipboard).
 
 ### Account professions (since 3.66)
 

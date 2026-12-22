@@ -7,7 +7,8 @@
 local WINDOWS = { { "onde", "FarolWhere" }, { "receitas", "FarolRecipes" }, { "concluidas", "FarolCompleted" },
     { "notas", "FarolNotes" }, { "tarefa", "FarolTasks" }, { "guardar", "FarolKeep" }, { "meta", "FarolGoals" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" },
-    { "linha", "FarolTimeline" }, { "combate", "FarolCombat" }, { "masmorra", "FarolRuns" }, { "menu", "FarolOptions" } }
+    { "linha", "FarolTimeline" }, { "combate", "FarolCombat" }, { "masmorra", "FarolRuns" }, { "menu", "FarolOptions" },
+    { "exportar", "FarolShare" }, { "importar", "FarolShare" } }
 
 local function Within(f, win)
     local p = f

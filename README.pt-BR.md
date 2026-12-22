@@ -70,6 +70,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol checklist`  | Checklist da semana: as tarefas diárias e semanais de todos os personagens numa grade (feita / falta / não usa); `ligar`/`desligar`, `limpar` apaga as cópias (pede 2 vezes) |
+| `/farol exportar`   | Copiar configurações: suas barras, avisos, alarmes e opções num código de texto para copiar (`/farol importar` abre a caixa para colar um código, com prévia e Desfazer) |
 | `/farol profissoes` | Profissões da conta: as profissões de todos os personagens, quem precisa treinar e até 5 metas de profissão; `ligar`/`desligar`, `meta <profissão> [nível]`, `tirar <n>`, `limpar` (pede 2 vezes) |
 | `/farol recordes`   | Recordes pessoais: seu melhor dia, sessão, nível, masmorra e luta; `ligar`/`desligar` mostra o cartão na Início da Central, `aviso ligar`/`aviso desligar` avisa ao bater um recorde, `limpar` apaga (pede 2 vezes) |
 | `/farol correio`    | Correio: cartas com itens ou ouro de todos os personagens e quando expiram (`lista`/`ligar`/`desligar`/`aviso`/`limpar`) |
@@ -489,6 +490,24 @@ entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Taref
 Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
+
+### Copiar configurações (desde a 3.67)
+
+Leve suas configurações do Farol para **outro computador** ou para **um amigo**: **Configurações > Geral > Copiar
+configurações...** (ou `/farol exportar`) mostra um **código de texto** numa caixa — clique nela, aperte Ctrl+A e
+Ctrl+C e cole onde quiser. Escolha o que vai no código: **Barras** (itens, ordem e aparência das barras 1–3),
+**Avisos**, **Alarmes** e **Opções gerais** (idioma, relógio, resumos, botões rápidos, cores para daltonismo...).
+
+Para trazer, abra a aba **Importar** (ou `/farol importar`) e cole o código com Ctrl+V. O Farol mostra antes **o que
+vai mudar** ("barra 1 com 12 itens", "Avisos: 9 de 16 ligados", "Alarmes: 2"); nada muda até você clicar em
+**Aplicar**, e o **Desfazer** volta como estava (nesta sessão). Dá para desmarcar as partes que você não quer.
+
+**Só configurações:** o código nunca leva personagens, ouro, nomes, anotações, saques, correio ou receitas, e a
+**posição das barras continua a sua** (outra tela, outro lugar). Importar nunca executa código: o próprio Farol lê o
+código, com limite de tamanho e de profundidade, e tudo passa pela mesma validação dos dados salvos — valor ruim volta
+ao padrão e chave desconhecida é descartada. Código cortado, alterado ou de versão mais nova só diz "código inválido".
+O Farol não envia o código para lugar nenhum: copiar e colar é sempre você (o jogo não deixa addons usarem a área de
+transferência).
 
 ### Profissões da conta (desde a 3.66)
 

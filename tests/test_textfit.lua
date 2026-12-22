@@ -286,6 +286,15 @@ local function Scenario(T, Mock, locale)
         open("profissoes", "FarolTrades", function() TradesData(H) end)
         H:slash("profissoes"); H:click(H.env.FarolTradesClear); check(H, "FarolTrades", "trades clear asks")
         H.env.FarolTrades:Hide(); TradesData(H)
+        -- 3.67: Copiar configurações (exportar; importar com prévia, aplicado com Desfazer, código inválido)
+        open("exportar", "FarolShare")
+        H:slash("importar"); check(H, "FarolShare", "share import empty")
+        local sbox = H.env.FarolShareBox
+        sbox:SetText(H.ns.Share.ExportCode() or ""); sbox._scripts.OnTextChanged(sbox, true); check(H, "FarolShare", "share import preview")
+        H:click(H.env.FarolShareApply); check(H, "FarolShare", "share applied")
+        sbox:SetText("FAROL1:{}!0"); sbox._scripts.OnTextChanged(sbox, true); check(H, "FarolShare", "share invalid")
+        sbox:SetText("FAROL9:{}!00000000"); sbox._scripts.OnTextChanged(sbox, true); check(H, "FarolShare", "share newer")
+        H.env.FarolShare:Hide()
         open("receitas", "FarolRecipes") -- desligado
         open("receitas", "FarolRecipes", function() RecipeData(H) end)
         H:slash("receitas")
@@ -496,7 +505,7 @@ local SCREENS = { { 835, 668 }, { 1024, 768 }, { 1365, 768 }, { 1229, 768 }, { 2
 local WINDOWS = { { "menu", "FarolOptions" }, { "aparencia", "FarolAppearance" }, { "ordem", "FarolOrder" },
     { "alarme", "FarolAlarms" }, { "saque", "FarolLoot" }, { "meta", "FarolGoals" }, { "tarefa", "FarolTasks" },
     { "masmorra", "FarolRuns" }, { "combate", "FarolCombat" }, { "notas", "FarolNotes" }, { "guardar", "FarolKeep" }, { "concluidas", "FarolCompleted" },
-    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" }, { "checklist", "FarolChecklist" }, { "profissoes", "FarolTrades" } }
+    { "linha", "FarolTimeline" }, { "onde", "FarolWhere" }, { "reputacoes", "FarolRep" }, { "correio", "FarolMail" }, { "receitas", "FarolRecipes" }, { "compras", "FarolShop" }, { "checklist", "FarolChecklist" }, { "profissoes", "FarolTrades" }, { "exportar", "FarolShare" } }
 local function Screens(T, Mock, locale)
     local bad = {}
     for _, screen in ipairs(SCREENS) do

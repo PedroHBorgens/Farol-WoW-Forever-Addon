@@ -2,6 +2,22 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.67.0 — Copy settings
+- New: **Copy settings** — Settings > General > "Copy settings..." (also a card in the hub's General tab) and
+  `/farol export` / `/farol import`. Export shows your settings as a text code to copy (Ctrl+A, Ctrl+C); choose the
+  parts: bars (items, order and look of bars 1–3), warnings, alarms and general options. Import shows first what will
+  change; nothing changes until **Apply**, and **Undo** brings back what you had (this session).
+- Settings only: no characters, gold, names, notes, loot, mail or recipes; the position of the bars and the width of
+  the warnings window stay yours. Farol reads the code itself (never runs it), with limits of size (16,000 letters),
+  depth, keys and text, plus a checksum; everything goes through the same checks as the saved data. Cut, changed or
+  newer codes say "invalid code". Nothing is sent: copying and pasting is always you.
+- PT: Novo: **Copiar configurações** — Configurações > Geral > "Copiar configurações..." (também um cartão na aba
+  Geral da Central) e `/farol exportar` / `/farol importar`. Exportar mostra suas configurações num código de texto
+  para copiar (Ctrl+A, Ctrl+C); escolha as partes: barras, avisos, alarmes e opções gerais. Importar mostra antes o que
+  vai mudar; nada muda até **Aplicar**, e o **Desfazer** volta como estava (nesta sessão). Só configurações: nada de
+  personagens, ouro, nomes ou anotações; a posição das barras continua a sua. O Farol lê o código sem executar, com
+  limites e soma de conferência, e tudo passa pela validação de sempre. Nada é enviado.
+
 ## 3.66.0 — Account professions
 - New (off by default): **Account professions** — a hub section (Characters group, after Professions) and
   `/farol professions` with the professions of all your characters in one table: level / training limit, **train** when

@@ -1604,6 +1604,7 @@ Warnings.SetEnabled = function(key, value) if DEFAULTS[key] ~= nil and type(DEFA
 -- "também em lutas" ficam como estão.
 local TOGGLE_KEYS = { "durab", "bags", "ammo", "reag", "talents", "ranks", "prof", "restFull", "goals",
                       "questFull", "questReady", "questLevel", "hearthReady", "tasks", "pause", "water" }
+Warnings.TOGGLE_KEYS = TOGGLE_KEYS -- Copiar configurações (3.67): "N de 16 ligados" na prévia
 function Warnings.SetAll(recommended)
     for _, key in ipairs(TOGGLE_KEYS) do
         local value = recommended and DEFAULTS[key] or false

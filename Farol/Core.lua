@@ -2910,7 +2910,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4403,6 +4403,9 @@ local function BuildControls(parent, top)
         return items
     end)
     set.copy:SetPoint("TOPLEFT", 274, -366)
+    -- 3.67: Copiar configurações (exportar/importar num código; janela do Share.lua)
+    set.share = CreateButton(page, 180, function() if ns.Share then ns.Share.Toggle() end end)
+    set.share:SetPoint("TOPLEFT", 452, -366)
     -- Restaurar e apagar: separado do resto, com fundo avermelhado; "Esquecer" é a ação de perigo.
     set.restoreHeader = Profiles.Section(page, -404, 84, true)
     set.reset = CreateButton(page, 170, function() ResetPosition() end)
@@ -4554,6 +4557,7 @@ RefreshOptions = function()
         end
         set.reset:SetText(T("opt_reset"))
         set.sessionReset:SetText(T("opt_session_reset"))
+        set.share:SetText(T("cp_button"))
         set.appearance:SetText(T("opt_appearance"))
         set.order:SetText(T("opt_order"))
         for _, button in ipairs(set.tools) do
@@ -4724,7 +4728,7 @@ end
 -- As opções são as mesmas (mesmas funções); o menu de sempre e o painel do jogo não mudam.
 Profiles.GEN_DESC = { "hub", "hubSearch", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
     "colorblind", "serverTime", "goldTotal", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
-    "forget" }
+    "forget", "share" }
 
 function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
     -- 3.57: na Central moderna larga, "Barra e relógio" e "Restaurar e apagar" vão para a 3ª (e a 4ª) coluna.
@@ -4750,6 +4754,14 @@ function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
     Card(page, "access", 8, -268, 372, 102, T("opt_sec_access"))
     Put(set.minimap, 18, -294); Put(set.minimapLock, 18, -318); Put(set.colorblind, 18, -342)
     set.colorblind.label:SetWidth(320); set.colorblind.label:SetJustifyH("LEFT")
+    -- 3.67: Copiar configurações (exportar/importar num código)
+    if not set.shareHint then
+        set.shareHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+        set.shareHint:SetJustifyH("LEFT")
+    end
+    Card(page, "share", 8, -378, 372, 66, T("cp_card"))
+    set.share:SetText(T("cp_button")); set.share:SetWidth(180); Put(set.share, 20, -404)
+    set.shareHint:SetText(T("cp_card_hint")); set.shareHint:SetWidth(166); Put(set.shareHint, 206, -408)
     -- Direita: Idioma (o que o Auto escolheu), Perfil, Barra e relógio, Restaurar e apagar
     local lang = CurrentLang() == "pt" and "Português" or "English"
     Card(page, "lang", 390, -2, 372, 60, T("opt_lang"), string.format(T("gen_lang_auto"), lang))
@@ -4795,7 +4807,7 @@ function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
         set.genDesc[key]:SetText(T("gen_line_" .. key)); set.genDesc[key]:SetWidth(168); Put(set.genDesc[key], 582, y - 2)
     end
     set.forgetHint:Hide()
-    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset }) do skin(button, "normal") end
+    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset, set.share }) do skin(button, "normal") end
     -- "Esquecer" é a única ação de perigo: vermelho com o ⚠ da pele (o texto vai sem o ícone e sem cor própria)
     if not set.forget.confirmAt then set.forget:SetText(T("opt_forget")) end
     skin(set.forget, "danger")
@@ -5216,6 +5228,124 @@ function Profiles.Undo()
     Print(T("pfl_undone"))
 end
 
+-- 3.67: Copiar configurações (Share.lua). O código leva SÓ configurações (barras, avisos, alarmes e algumas opções
+-- gerais); ler e aplicar fica aqui porque a validação de sempre (SanitizeDB, CleanBar, Sanitize dos módulos) mora no
+-- Core. A posição das barras e a largura da janela de avisos continuam as do jogador (outra tela, outro lugar).
+Profiles.SHARE_GENERAL = { "lang", "serverTime", "summary", "goldTotal", "tooltipFull", "runSummary", "colorblind",
+    "snoozeMinutes", "warnButton", "lootButton", "notesButton", "keepMerchant", "keepReady", "keepTooltip",
+    "itemWhereTip", "repTip", "recipeTip" }
+Profiles.SHARE_KEEP = { point = true, relPoint = true, x = true, y = true }
+
+function Profiles.ShareCopy(value, depth)
+    depth = depth or 0
+    if type(value) ~= "table" then return value end
+    if depth > 6 then return nil end
+    local copy = {}
+    for k, v in pairs(value) do copy[k] = Profiles.ShareCopy(v, depth + 1) end
+    return copy
+end
+
+-- O que vai no código: cópias (nunca as tabelas salvas), sem posição das barras nem largura da janela de avisos.
+function Profiles.ShareCollect()
+    local bars = {}
+    for n = 1, Profiles.MAX_BARS do
+        local src, bar = Profiles.Data(n), {}
+        for _, key in ipairs(Profiles.BAR_KEYS) do
+            if not Profiles.SHARE_KEEP[key] then bar[key] = Profiles.ShareCopy(src[key]) end
+        end
+        bars[n] = bar
+    end
+    local warnings = Profiles.ShareCopy(db.warnings) or {}
+    warnings.popupW = nil
+    local general = {}
+    for _, key in ipairs(Profiles.SHARE_GENERAL) do general[key] = db[key] end
+    return { bars = bars, warnings = warnings, alarms = Profiles.ShareCopy(db.alarms) or {}, general = general }
+end
+
+-- Valida o que veio de um código (já lido pelo Share.lua, sem executar nada) com a validação de sempre.
+-- Só as partes presentes; valor ruim volta ao padrão; chave desconhecida some. nil = nada aproveitável.
+function Profiles.ShareClean(raw)
+    if type(raw) ~= "table" then return nil end
+    local clean = {}
+    if type(raw.bars) == "table" then
+        clean.bars = {}
+        for n = 1, Profiles.MAX_BARS do
+            local src, own = raw.bars[n], Profiles.Data(n)
+            if type(src) == "table" then
+                local bar = {}
+                for _, key in ipairs(Profiles.BAR_KEYS) do
+                    if Profiles.SHARE_KEEP[key] then bar[key] = own[key] else bar[key] = src[key] end
+                end
+                clean.bars[n] = Profiles.CleanBar(bar, n)
+            else
+                clean.bars[n] = Profiles.CleanBar(own, n) -- barra que não veio: fica a sua
+            end
+        end
+    end
+    if type(raw.warnings) == "table" and ns.Warnings then
+        clean.warnings = ns.Warnings.Sanitize(raw.warnings)
+        clean.warnings.popupW = db.warnings and db.warnings.popupW or 0
+    end
+    if type(raw.alarms) == "table" and ns.Alarm then clean.alarms = ns.Alarm.Sanitize(raw.alarms) end
+    if type(raw.general) == "table" then
+        local src, any = {}, false
+        for _, key in ipairs(Profiles.SHARE_GENERAL) do
+            if raw.general[key] ~= nil then src[key] = raw.general[key]; any = true end
+        end
+        if any then
+            local checked = SanitizeDB(src)
+            clean.general = {}
+            for _, key in ipairs(Profiles.SHARE_GENERAL) do
+                if src[key] ~= nil then clean.general[key] = checked[key] end
+            end
+        end
+    end
+    if next(clean) == nil then return nil end
+    return clean
+end
+
+-- Aplica as partes escolhidas (parts = { bars = true, ... }) e devolve a cópia de antes (para o Desfazer, só na
+-- sessão) e o que foi aplicado. Tudo passa de novo pela validação; nenhuma tabela é compartilhada.
+function Profiles.ShareApply(data, parts)
+    if type(data) ~= "table" or type(parts) ~= "table" then return nil, {} end
+    local backup = { bars = Profiles.CopyBars(Profiles.active), warnings = Profiles.ShareCopy(db.warnings),
+        alarms = Profiles.ShareCopy(db.alarms), general = {} }
+    for _, key in ipairs(Profiles.SHARE_GENERAL) do backup.general[key] = db[key] end
+    local done = {}
+    if parts.bars and type(data.bars) == "table" then
+        for n = 1, Profiles.MAX_BARS do Profiles.active[n] = Profiles.CleanBar(data.bars[n], n) end
+        done.bars = true
+    end
+    if parts.warnings and type(data.warnings) == "table" and ns.Warnings then
+        db.warnings = ns.Warnings.Sanitize(data.warnings); done.warnings = true
+    end
+    if parts.alarms and type(data.alarms) == "table" and ns.Alarm then
+        db.alarms = ns.Alarm.Sanitize(data.alarms); done.alarms = true
+    end
+    if parts.general and type(data.general) == "table" then
+        local src = {}
+        for _, key in ipairs(Profiles.SHARE_GENERAL) do src[key] = data.general[key] end
+        local checked = SanitizeDB(src)
+        for _, key in ipairs(Profiles.SHARE_GENERAL) do
+            if data.general[key] ~= nil then db[key] = checked[key] end
+        end
+        Profiles.ApplyPalette()
+        for _, key in ipairs({ "keepTooltip", "itemWhereTip", "recipeTip" }) do
+            if db[key] and ns.Keep and ns.Keep.HookTooltip then pcall(ns.Keep.HookTooltip) end
+        end
+        done.general = true
+    end
+    if next(done) == nil then return nil, done end
+    Profiles.Refresh()
+    SetLang(db.lang) -- texto da barra, menu, Central, alarmes, saques e avisos refeitos
+    for _, mod in ipairs({ "Warnings", "Loot", "Notes" }) do
+        if ns[mod] and ns[mod].UpdateButton then pcall(ns[mod].UpdateButton) end
+    end
+    return backup, done
+end
+ns.ShareCore = { Collect = Profiles.ShareCollect, Clean = Profiles.ShareClean, Apply = Profiles.ShareApply,
+    GENERAL = Profiles.SHARE_GENERAL }
+
 -- /farol perfil [conta|personagem|copiar Nome|desfazer]
 Profiles.WORDS = { conta = "account", account = "account", personagem = "char", character = "char", char = "char",
                    copiar = "copy", copy = "copy", desfazer = "undo", undo = "undo" }
@@ -5429,7 +5559,7 @@ end)
 
 -- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
 Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
-                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_checklist", "help_trades", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search",
+                           "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_checklist", "help_trades", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search", "help_share",
                            "help_version", "help_lang" }
 ns.HELP_KEYS = Profiles.HELP_KEYS
 local function ShowHelp()
@@ -5538,6 +5668,10 @@ SlashCmdList["FAROL"] = function(msg)
         ns.Checklist.Command(rest)
     elseif cmd == "profissoes" or cmd == "profissao" or cmd == "professions" or cmd == "profs" then
         ns.Trades.Command(rest)
+    elseif cmd == "exportar" or cmd == "export" or cmd == "compartilhar" or cmd == "share" then
+        ns.Share.Command("export")
+    elseif cmd == "importar" or cmd == "import" then
+        ns.Share.Command("import")
     elseif cmd == "quem" or cmd == "who" then
         ns.Who.Command(rest)
     elseif cmd == "onde" or cmd == "where" then

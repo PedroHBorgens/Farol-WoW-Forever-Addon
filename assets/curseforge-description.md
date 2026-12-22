@@ -25,6 +25,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Your week** (*starts off*) — a Home card (and `/farol week`) with the last 7 days: gold earned against the week before, XP and levels, quests, dungeons, time played and the best day.
 - **Who to play next** (*starts off*) — a Home card (and `/farol who`) with the character that has the most waiting and why: mail about to expire, something ready to craft, full rest or weeks without playing.
 - **Weekly checklist** (*starts off*) — every character's daily and weekly tasks in one grid (done, to do, not used), with the time to each reset, in the hub and in `/farol checklist`.
+- **Copy settings** — export your bars, warnings, alarms and options as a text code and import them on another computer, with a preview and Undo (settings only: no characters, gold or notes; the code is never run). Settings > General or `/farol export`.
 - **Account professions** (*starts off*) — every character's professions in one table, who needs to train and up to 5 profession goals with a pace, in the hub and in `/farol professions`.
 - **Personal records** (*starts off*) — your best gold and XP day and session, fastest level, fastest dungeon (each one), most loot and your biggest fight, on a Home card and in `/farol records`, with an optional "new record" notice.
 - **Professions** — a track up to your training limit, what you gained this session and the next step.
@@ -98,6 +99,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Sua semana** (*vem desligada*) — cartão na Início (e `/farol semana`) com os últimos 7 dias: ouro ganho comparado com a semana anterior, XP e níveis, missões, masmorras, tempo jogado e o melhor dia.
 - **Quem jogar agora** (*vem desligado*) — cartão na Início (e `/farol quem`) com o personagem que tem mais coisa esperando e o porquê: correio vencendo, algo pronto para fabricar, descanso cheio ou semanas sem jogar.
 - **Checklist da semana** (*vem desligado*) — as tarefas diárias e semanais de todos os personagens numa grade (feita, falta, não usa), com o tempo até cada reset, na Central e em `/farol checklist`.
+- **Copiar configurações** — exporte barras, avisos, alarmes e opções num código de texto e importe em outro computador, com prévia e Desfazer (só configurações: nada de personagens, ouro ou anotações; o código nunca é executado). Configurações > Geral ou `/farol exportar`.
 - **Profissões da conta** (*vem desligado*) — as profissões de todos os personagens numa tabela, quem precisa treinar e até 5 metas de profissão com ritmo, na Central e em `/farol profissoes`.
 - **Recordes pessoais** (*vem desligado*) — seu dia e sessão com mais ouro e XP, nível mais rápido, masmorra mais rápida (cada uma), mais saques e sua maior luta, num cartão da Início e em `/farol recordes`, com aviso opcional de "novo recorde".
 - **Profissões** — uma trilha até o limite do treinamento, o que subiu na sessão e o próximo passo.

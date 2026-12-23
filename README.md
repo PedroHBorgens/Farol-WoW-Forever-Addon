@@ -495,6 +495,16 @@ title has a **"?"**: hover it for what the screen shows, where the data comes fr
 Prefer every section in the side bar? **Settings > General > Full side bar** (or `/farol hub sidebar all`; `compact`
 goes back).
 
+### Home your way (since 3.70)
+
+Home cards with **nothing to show** (no goals yet; no dungeon and no alarm) become **slim**: one line with what to do,
+two per spot, after the cards that have something — the space goes to what you use. A card comes back to full size by
+itself as soon as it has something. **Edit Home** (top right of the session card) shows a switch on each card to
+**show or hide** it and arrows to **change the order**; Characters and professions can be hidden too. Nothing is
+deleted: a hidden card only leaves the screen. **Back to default** undoes it all, and the **Full-size empty cards**
+switch brings back the old Home. Also `/farol hub home edit|default|full|slim`. Saved: the hidden cards and the order
+(validated on load).
+
 ### Where the gold goes (since 3.68, starts off)
 
 The other half of "where the gold comes from": the **Spending** section of the hub (Characters group) and

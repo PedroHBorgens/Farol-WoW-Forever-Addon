@@ -70,7 +70,7 @@ return {
     end },
 
     { "3.53 the window really changes size: 3, 4 or 2 columns, never squeezed, collapsing gives the cards more room", function(T, Mock)
-        local H = Login(Mock, { hubNew = true })
+        local H = Login(Mock, { hubNew = true, homeFull = true }) -- 3.70: a grade dos 6 cartões inteiros
         H:slash("central")
         local hub, home, Hub = H.env.FarolHub, H.env.FarolHub.pages.home, H.ns.Hub
         T.eq(hub:GetWidth(), 1000); T.eq(hub:GetHeight(), 682)

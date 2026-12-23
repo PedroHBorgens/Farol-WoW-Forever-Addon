@@ -345,7 +345,8 @@ return {
     end },
 
     { "3.34: Home in cards: goals, now (run or next alarm), value of ready quests (off until turned on), tasks, gear, reminders", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
+        -- 3.70: cartões vazios inteiros (o fino tem o próprio teste em test_home)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false, homeFull = true })
         H.env.GetInstanceInfo = function() return "Cripta Antiga", H.instanceType end
         H:slash("central")
         local home = H.env.FarolHub.pages.home

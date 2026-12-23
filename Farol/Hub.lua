@@ -47,6 +47,22 @@ local STRINGS = {
         hub_grp_chars = "Personagens", hub_grp_progress = "Progresso", hub_grp_items = "Itens", hub_grp_day = "Dia a dia",
         hub_tag_off   = "off",
         hub_tag_new   = "nova",
+        hub_edit      = "Editar Início",
+        hub_edit_done = "Pronto",
+        hub_edit_reset = "Voltar ao padrão",
+        hub_edit_full = "Cartões vazios inteiros",
+        hub_edit_full_tip = "Ligado: cartão sem nada para mostrar fica do tamanho normal. Desligado: fica fino, depois dos outros.",
+        hub_edit_hint = "Interruptor = mostrar ou esconder o cartão; setas = mudar a ordem. Nada é apagado.",
+        hub_edit_show = "Mostrar este cartão na Início",
+        hub_edit_shown = "Na Início",
+        hub_edit_hidden = "Escondido",
+        hub_edit_move = "mudar a ordem",
+        hub_thin_goals = "Clique para criar uma meta.",
+        hub_thin_now = "Sem masmorra nem alarme agora.",
+        hub_home_on   = "Início: os cartões vazios ficam finos.",
+        hub_home_full = "Início: os cartões vazios ficam inteiros.",
+        hub_home_reset = "Início: cartões, ordem e tamanho voltaram ao padrão.",
+        news_home     = "Início do seu jeito: \"Editar Início\" esconde cartões e muda a ordem; cartões vazios ficam finos (Editar Início › Cartões vazios inteiros volta ao de antes)",
         news_easy     = "Central mais fácil: as funções desligadas saem da lateral e ficam no \"+ Mais funções\" (a página Funções, antiga Primeiros passos); um \"?\" ao lado do título de cada seção explica a tela. Quer como era? Configurações › Geral › Lateral completa",
         hub_more      = "+ Mais funções (%d)",
         hub_more_tip  = "Funções desligadas não aparecem na lateral. Clique para ver todas e ligar a que quiser.",
@@ -186,7 +202,7 @@ local STRINGS = {
         hub_profs_empty = "Nenhuma profissão encontrada.",
         hub_on        = "Central do Farol ligada: as janelas do Farol abrem dentro dela. /farol central off volta às janelas soltas.",
         hub_off       = "janelas soltas: cada janela do Farol abre sozinha.",
-        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off || /farol central lateral todas||ligadas",
+        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off || /farol central lateral todas||ligadas || /farol central inicio editar||padrao||cheios||finos",
         hub_nav_all   = "Lateral completa: todas as seções aparecem na lateral.",
         hub_nav_compact = "Lateral enxuta: as funções desligadas ficam no \"+ Mais funções\".",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
@@ -237,6 +253,22 @@ local STRINGS = {
         hub_grp_chars = "Characters", hub_grp_progress = "Progress", hub_grp_items = "Items", hub_grp_day = "Day to day",
         hub_tag_off   = "off",
         hub_tag_new   = "new",
+        hub_edit      = "Edit Home",
+        hub_edit_done = "Done",
+        hub_edit_reset = "Back to default",
+        hub_edit_full = "Full-size empty cards",
+        hub_edit_full_tip = "On: a card with nothing to show keeps its normal size. Off: it becomes slim, after the others.",
+        hub_edit_hint = "Switch = show or hide the card; arrows = change the order. Nothing is deleted.",
+        hub_edit_show = "Show this card on Home",
+        hub_edit_shown = "On Home",
+        hub_edit_hidden = "Hidden",
+        hub_edit_move = "change the order",
+        hub_thin_goals = "Click to create a goal.",
+        hub_thin_now = "No dungeon or alarm right now.",
+        hub_home_on   = "Home: empty cards are slim.",
+        hub_home_full = "Home: empty cards are full size.",
+        hub_home_reset = "Home: cards, order and size are back to default.",
+        news_home     = "Home your way: \"Edit Home\" hides cards and changes their order; empty cards are slim (Edit Home > Full-size empty cards brings back the old way)",
         news_easy     = "Easier hub: features that are off leave the side bar and wait in \"+ More features\" (the Features page, formerly Getting started); a \"?\" next to each section title explains the screen. Prefer it as before? Settings > General > Full side bar",
         hub_more      = "+ More features (%d)",
         hub_more_tip  = "Features that are off don't show in the side bar. Click to see them all and turn on the ones you want.",
@@ -376,7 +408,7 @@ local STRINGS = {
         hub_profs_empty = "No professions found.",
         hub_on        = "Farol hub on: Farol windows open inside it. /farol hub off goes back to separate windows.",
         hub_off       = "separate windows: each Farol window opens on its own.",
-        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off || /farol hub sidebar all||compact",
+        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off || /farol hub sidebar all||compact || /farol hub home edit||default||full||slim",
         hub_nav_all   = "Full side bar: every section shows in the side bar.",
         hub_nav_compact = "Compact side bar: features that are off stay in \"+ More features\".",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
@@ -525,6 +557,73 @@ end
 function Hub.HomeNeed(cols)
     local hero = cols >= 3 and 116 or 154
     return hero + Hub.GAP + math.ceil(Hub.HomeCount() / cols) * (142 + Hub.GAP) + 100
+end
+-- Início do seu jeito (3.70, aprovado pelo dono): ordem e cartões escondidos (FarolDB.homeCards, validado) e cartões
+-- vazios finos (vale para todos; db.homeFull = "cartões vazios inteiros" volta ao de antes). Nada é apagado.
+Hub.HOME_KEYS = { "goals", "now", "quests", "tasks", "gear", "remind" }
+Hub.HOME_HIDE = { goals = true, now = true, quests = true, tasks = true, gear = true, remind = true, chars = true }
+function Hub.SanitizeHome(saved)
+    local out = { hide = {}, order = {} }
+    if type(saved) ~= "table" then saved = {} end
+    if type(saved.hide) == "table" then
+        for key in pairs(Hub.HOME_HIDE) do if saved.hide[key] == true then out.hide[key] = true end end
+    end
+    local seen, order = {}, type(saved.order) == "table" and saved.order or {}
+    for i = 1, #Hub.HOME_KEYS do -- índice fixo: no máximo 6, sem repetir, só chaves conhecidas
+        local key = order[i]
+        if type(key) == "string" and Hub.HOME_HIDE[key] and key ~= "chars" and not seen[key] then
+            seen[key] = true; out.order[#out.order + 1] = key
+        end
+    end
+    for _, key in ipairs(Hub.HOME_KEYS) do if not seen[key] then out.order[#out.order + 1] = key end end
+    return out
+end
+function Hub.HomeCfg()
+    local db = DB()
+    if not db then return Hub.SanitizeHome(nil) end
+    if type(db.homeCards) ~= "table" or type(db.homeCards.hide) ~= "table" or type(db.homeCards.order) ~= "table" then
+        db.homeCards = Hub.SanitizeHome(db.homeCards)
+    end
+    return db.homeCards
+end
+function Hub.HomeHidden(key) return Hub.HomeCfg().hide[key] == true end
+function Hub.HomeFull() local db = DB() return db ~= nil and db.homeFull == true end
+Hub.homeEdit = false -- só na sessão
+function Hub.HomeChanged()
+    local frame = Hub.Frame and Hub.Frame()
+    local page = frame and frame.pages and frame.pages.home
+    if not page then return end
+    page.farolEmptySig = nil
+    for _, card in ipairs(page.cards or {}) do card.farolHomeSig = nil end
+    pcall(Hub.LayoutHome, page)
+    if page:IsShown() and Hub.RefreshHome then pcall(Hub.RefreshHome, page) end
+end
+function Hub.SetHomeEdit(value) Hub.homeEdit = value and true or false; Hub.HomeChanged() end
+function Hub.SetHomeHidden(key, value)
+    if not Hub.HOME_HIDE[key] then return end
+    Hub.HomeCfg().hide[key] = value and true or nil
+    Hub.HomeChanged()
+end
+function Hub.MoveHome(key, dir)
+    local order = Hub.HomeCfg().order
+    for i, k in ipairs(order) do
+        if k == key then
+            local j = i + (dir < 0 and -1 or 1)
+            if j >= 1 and j <= #order then order[i], order[j] = order[j], order[i] end
+            break
+        end
+    end
+    Hub.HomeChanged()
+end
+function Hub.ResetHome()
+    local db = DB()
+    if db then db.homeCards = Hub.SanitizeHome(nil); db.homeFull = false end
+    Hub.HomeChanged()
+end
+function Hub.SetHomeFull(value)
+    local db = DB()
+    if db then db.homeFull = value and true or false end
+    Hub.HomeChanged()
 end
 function Hub.Zoom(cw, ch)
     if type(cw) ~= "number" or type(ch) ~= "number" or cw ~= cw or ch ~= ch or cw <= 0 or ch <= 0 then return 1 end
@@ -703,7 +802,7 @@ local function Card(parent, x, y, w, h, titleKey, section, rows, leftW)
         card.rows[i] = row
     end
     card.section = section
-    card:SetScript("OnClick", function(self) if self.section then Hub.Select(self.section) end end)
+    card:SetScript("OnClick", function(self) if self.section and not self.farolEditing then Hub.Select(self.section) end end)
     card:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     return card
 end
@@ -884,6 +983,7 @@ local function Call(fn, ...)
 end
 
 local XP_COLOR = { 0.45, 0.3, 1 }
+local function Kit0Toggle(...) return Hub.Kit.Toggle(...) end
 
 local function BuildHome(page)
     local W = WIDTH - SIDE_W - 24
@@ -929,7 +1029,24 @@ local function BuildHome(page)
         HomeCard(page, x2, y3, colW, h, "hub_card_gear", nil),
         HomeCard(page, x3, y3, colW, h, "hub_card_remind", "warnings"),
     }
+    for i, card in ipairs(page.cards) do card.farolKey = Hub.HOME_KEYS[i] end
     page.chars = Card(page, 0, y4, W, 84, "hub_card_chars", "chars", 3, 240)
+    page.chars.farolKey = "chars"
+    -- 3.70: "Editar Início" (canto do cartão da sessão) e, no modo de edição, os controles no lugar dos números
+    page.editBtn = CreateFrame("Button", "FarolHubHomeEdit", page.hero, "UIPanelButtonTemplate")
+    page.editBtn:SetSize(130, 22); page.editBtn:SetPoint("TOPRIGHT", -10, -6)
+    page.editBtn:SetScript("OnClick", function() Hub.SetHomeEdit(not Hub.homeEdit) end)
+    page.editReset = CreateFrame("Button", "FarolHubHomeReset", page.hero, "UIPanelButtonTemplate")
+    page.editReset:SetSize(160, 22); page.editReset:SetPoint("TOPLEFT", 12, -36)
+    page.editReset:SetScript("OnClick", function() Hub.ResetHome() end)
+    page.editFull = Kit0Toggle(page.hero, "FarolHubHomeFull", function(value) Hub.SetHomeFull(value) end)
+    page.editFull:SetPoint("TOPLEFT", 186, -36)
+    page.editFull.state:Hide(); page.editFull:SetWidth(48)
+    page.editFullLabel = page.hero:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    page.editFullLabel:SetPoint("LEFT", page.editFull, "RIGHT", 8, 0); page.editFullLabel:SetJustifyH("LEFT")
+    page.editHint = ns.Dim(page.hero:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    page.editHint:SetPoint("TOPLEFT", 12, -66); page.editHint:SetJustifyH("LEFT")
+    for _, w in ipairs({ page.editReset, page.editFull, page.editFullLabel, page.editHint }) do w:Hide() end
     -- 3.61: "Sua semana" (só com a opção ligada): na Central moderna entra na grade; na clássica divide a faixa de
     -- baixo com Personagens e profissões.
     page.week = HomeCard(page, 0, y4, colW, h, "wk_title", "timeline")
@@ -952,6 +1069,85 @@ local HOME_ICONS = { "goals", "runs", "quests", "tasks", "keep", "warnings" }
 local function Place(card, x, y, w, h)
     card:ClearAllPoints(); card:SetPoint("TOPLEFT", x, y); card:SetSize(w, h); card.farolW = w
 end
+-- 3.70: os 6 cartões na ordem escolhida, separados em cheios e finos (vazios); escondidos somem (no modo de edição
+-- aparecem todos, inteiros, para escolher).
+local function HomeSplit(page)
+    local cfg, byKey, full, thin = Hub.HomeCfg(), {}, {}, {}
+    for _, card in ipairs(page.cards) do byKey[card.farolKey] = card end
+    local edit, empty = Hub.homeEdit, page.farolEmpty or {}
+    for _, key in ipairs(cfg.order) do
+        local card = byKey[key]
+        if card then
+            card.farolThin = nil
+            if edit then card:Show(); full[#full + 1] = card
+            elseif cfg.hide[key] then card:Hide()
+            elseif empty[key] and not Hub.HomeFull() then card:Show(); card.farolThin = true; thin[#thin + 1] = card
+            else card:Show(); full[#full + 1] = card end
+        end
+    end
+    return full, thin
+end
+
+local function HomeEditLayout(page)
+    local Kit, edit = Hub.Kit, Hub.homeEdit
+    page.editBtn:SetText(T(edit and "hub_edit_done" or "hub_edit"))
+    Kit.Skin(page.editBtn, edit and "primary" or "normal")
+    for _, st in ipairs(page.stats) do if edit then st.label:Hide(); st.value:Hide() else st.label:Show(); st.value:Show() end end
+    for _, t in ipairs({ page.xpBack, page.xpText }) do if edit then t:Hide() else t:Show() end end
+    if edit then page.xpFill:Hide(); page.xpRest:Hide() end
+    for _, w in ipairs({ page.editReset, page.editFull, page.editFullLabel, page.editHint }) do
+        if edit then w:Show() else w:Hide() end
+    end
+    if edit then
+        page.editReset:SetText(T("hub_edit_reset")); Kit.Skin(page.editReset, "normal")
+        page.editFull:SetOn(Hub.HomeFull()); page.editFull.farolTip = T("hub_edit_full_tip")
+        page.editFullLabel:SetText(T("hub_edit_full"))
+        page.editHint:SetText(T("hub_edit_hint")); page.editHint:SetWidth(math.max(1, (page.farolBarW or 700)))
+    end
+    local cards = {}
+    for _, card in ipairs(page.cards) do cards[#cards + 1] = card end
+    cards[#cards + 1] = page.chars
+    for _, card in ipairs(cards) do
+        local key = card.farolKey
+        if edit and not card.edit then
+            local e = {}
+            e.toggle = Kit.Toggle(card, nil, function(value) Hub.SetHomeHidden(key, not value) end)
+            e.toggle.state:Hide() -- o rótulo ao lado já diz "Na Início"/"Escondido"
+            e.toggle:SetWidth(48)
+            e.label = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); e.label:SetJustifyH("LEFT")
+            if key ~= "chars" then
+                e.left = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.left:SetSize(26, 22); e.left:SetText("<")
+                e.left:SetScript("OnClick", function() Hub.MoveHome(key, -1) end)
+                e.right = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.right:SetSize(26, 22); e.right:SetText(">")
+                e.right:SetScript("OnClick", function() Hub.MoveHome(key, 1) end)
+                e.move = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")); e.move:SetJustifyH("LEFT")
+            end
+            card.edit = e
+        end
+        local e = card.edit
+        if e then
+            local top = (card.farolTop or -32) - 6
+            local hidden = Hub.HomeHidden(key)
+            e.toggle:ClearAllPoints(); e.toggle:SetPoint("TOPLEFT", 4, top)
+            e.toggle:SetOn(not hidden); e.toggle.farolTip = T("hub_edit_show")
+            e.label:ClearAllPoints(); e.label:SetPoint("LEFT", e.toggle, "RIGHT", 8, 0)
+            e.label:SetText(T(hidden and "hub_edit_hidden" or "hub_edit_shown"))
+            local parts = { e.toggle, e.label, e.left, e.right, e.move }
+            for _, w in ipairs(parts) do if edit then w:Show() else w:Hide() end end
+            if e.left then
+                e.left:ClearAllPoints(); e.left:SetPoint("TOPLEFT", 12, top - 32)
+                e.right:ClearAllPoints(); e.right:SetPoint("LEFT", e.left, "RIGHT", 6, 0)
+                e.move:ClearAllPoints(); e.move:SetPoint("LEFT", e.right, "RIGHT", 8, 0); e.move:SetText(T("hub_edit_move"))
+                Kit.Skin(e.left, "normal"); Kit.Skin(e.right, "normal")
+            end
+            card:SetAlpha((edit and hidden) and 0.55 or 1)
+        else
+            card:SetAlpha(1)
+        end
+        card.farolEditing = edit
+    end
+end
+
 local function LayoutHome(page)
     local Kit = Hub.Kit
     local new = Hub.New()
@@ -983,7 +1179,13 @@ local function LayoutHome(page)
         Fill(page.xpBack, 0.12, 0.12, 0.12, 1)
         local x2, x3 = colW + 12, 2 * (colW + 12)
         local spots = { { 0, -116 }, { x2, -116 }, { x3, -116 }, { 0, -260 }, { x2, -260 }, { x3, -260 } }
-        for i, card in ipairs(page.cards) do Place(card, spots[i][1], spots[i][2], colW, 136) end
+        -- 3.70: na ordem escolhida; cartões vazios finos, dois por lugar, depois dos cheios
+        local full, thin = HomeSplit(page)
+        for i, card in ipairs(full) do Place(card, spots[i][1], spots[i][2], colW, 136) end
+        for i, card in ipairs(thin) do
+            local spot = spots[#full + math.ceil(i / 2)]
+            Place(card, spot[1], spot[2] - ((i - 1) % 2) * 74, colW, 62)
+        end
         -- faixa de baixo: Personagens e profissões + os cartões extras ligados (metade/metade ou três colunas)
         local extra = {}
         if week then extra[#extra + 1] = page.week end
@@ -994,7 +1196,14 @@ local function LayoutHome(page)
         local half = math.floor((W - 12) / 2)
         page.farolStrip = #extra >= 2 and #extra or #extra + 1
         page.chars:Show()
-        if #extra == 0 then
+        local charsOff = Hub.HomeHidden("chars") and not Hub.homeEdit -- 3.70: Personagens escondido
+        if charsOff then page.chars:Hide() end
+        if charsOff and #extra == 1 then
+            page.farolStrip = 1
+            Place(extra[1], 0, -404, W, 110); extra[1].farolRows = 4
+        elseif charsOff and #extra == 0 then
+            page.farolStrip = 0
+        elseif #extra == 0 then
             Place(page.chars, 0, -404, W, 84)
         elseif #extra == 1 then
             Place(page.chars, 0, -404, half, 110)
@@ -1019,22 +1228,34 @@ local function LayoutHome(page)
         Place(page.hero, 0, 0, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
         Fill(page.xpBack, 0.17, 0.145, 0.105, 1)
         local list = {}
-        for i, card in ipairs(page.cards) do list[i] = card end
+        local full, thin = HomeSplit(page)
+        for i, card in ipairs(full) do list[i] = card end
         if week then list[#list + 1] = page.week; page.week.farolRows = nil end
         if who then list[#list + 1] = page.who; page.who.farolRows = nil end
         if rec then list[#list + 1] = page.records; page.records.farolRows = nil end
         page.farolStrip = 1; page.chars:Show()
+        -- 3.70: cartões vazios finos, dois por lugar da grade (um em cima do outro), depois dos cheios
+        for i = 1, #thin, 2 do list[#list + 1] = { farolPair = { thin[i], thin[i + 1] } } end
         local n = #list
         local rows = math.ceil(n / cols)
         local top = -(heroH + gap)
+        local half = math.floor((142 - gap) / 2)
         for i, card in ipairs(list) do
             local row, col = math.floor((i - 1) / cols), (i - 1) % cols
             local inRow = row == rows - 1 and (n - (rows - 1) * cols) or cols
             local w = math.floor((W - (inRow - 1) * gap) / inRow)
-            Place(card, col * (w + gap), top - row * (142 + gap), w, 142)
+            local x, y = col * (w + gap), top - row * (142 + gap)
+            local pair = card.farolPair
+            if not pair then Place(card, x, y, w, 142)
+            else
+                Place(pair[1], x, y, w, half)
+                if pair[2] then Place(pair[2], x, y - half - gap, w, half) end
+            end
         end
         Place(page.chars, 0, top - rows * (142 + gap), W, 100)
+        if Hub.HomeHidden("chars") and not Hub.homeEdit then page.chars:Hide() end
     end
+    HomeEditLayout(page)
     Kit.Look(page.hero, new, "clock")
     for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
     Kit.Look(page.week, new, "timeline")
@@ -1151,7 +1372,7 @@ local function GoalsRows()
             end
         end
     end
-    if #rows == 0 then return { { Dimmed("hub_goals_empty"), "" }, { Dimmed("hub_goals_click"), "" } }, nil end
+    if #rows == 0 then return { { Dimmed("hub_goals_empty"), "" }, { Dimmed("hub_goals_click"), "" } }, nil, true end
     return rows, T("hub_goals_sub")
 end
 
@@ -1172,7 +1393,7 @@ local function NowRows(card)
         return rows, nil
     end
     card.section = "runs"
-    return { { Dimmed("hub_now_out"), "" }, { Dimmed("hub_now_none"), "" } }, nil
+    return { { Dimmed("hub_now_out"), "" }, { Dimmed("hub_now_none"), "" } }, nil, true
 end
 
 local function QuestRows()
@@ -1268,6 +1489,14 @@ local function RemindRows()
     return rows
 end
 
+local function ClearHome(card)
+    card.farolHomeSig = nil
+    card.title:SetText(T(card.titleKey)); card.sub:SetText("")
+    FitPair(card.title, card.sub, (card.farolW or card:GetWidth()) - (card.farolPad or 0))
+    for _, row in ipairs(card.rows) do row.left:Hide(); row.right:Hide() end
+    for i = 1, HOME_BARS do Hub.Kit.SetBar(Hub.Kit.Bar(card, "home" .. i), 12, -32, (card.farolW or 200) - 24, 0, false) end
+end
+
 local function RefreshHome(page)
     page.hero.title:SetText(string.format(T("hub_session_t"), Value("playtime")))
     local stats = { { "hub_gold", Value("session") }, { "hub_goldh", Value("goldh") }, { "hub_xp", Value("xp") }, { "hub_xph", Value("xph") } }
@@ -1295,12 +1524,31 @@ local function RefreshHome(page)
         page.xpFill:Hide(); page.xpRest:Hide(); page.xpText:SetText("")
     end
     local c = page.cards
-    SetHome(c[1], GoalsRows())
-    SetHome(c[2], NowRows(c[2]))
-    SetHome(c[3], QuestRows())
-    SetHome(c[4], TaskRows())
-    SetHome(c[5], GearRows())
-    SetHome(c[6], RemindRows())
+    -- 3.70: cartão sem nada para mostrar (sem metas; sem masmorra nem alarme) fica fino, depois dos cheios
+    local data = { goals = { GoalsRows() }, now = { NowRows(c[2]) }, quests = { QuestRows() }, tasks = { TaskRows() },
+        gear = { GearRows() }, remind = { RemindRows() } }
+    local empty, sig = {}, {}
+    for _, key in ipairs(Hub.HOME_KEYS) do
+        if data[key][3] then empty[key] = true; sig[#sig + 1] = key end
+    end
+    sig = table.concat(sig, ",")
+    if page.farolEmptySig ~= sig then
+        page.farolEmptySig, page.farolEmpty = sig, empty
+        pcall(LayoutHome, page)
+    end
+    for _, card in ipairs(c) do
+        local key = card.farolKey
+        if Hub.homeEdit then
+            ClearHome(card); card.line:Show()
+        elseif card.farolThin then
+            card.line:Hide()
+            SetHome(card, { { Dimmed("hub_thin_" .. key), "", small = true } }, nil)
+        else
+            card.line:Show()
+            SetHome(card, data[key][1], data[key][2])
+        end
+    end
+    if Hub.homeEdit then page.xpFill:Hide(); page.xpRest:Hide() end
     -- 3.61: ligar/desligar "Sua semana" muda a grade (e, na Central moderna, a altura mínima da janela)
     if page.farolWeek ~= Hub.WeekOn() or page.farolWho ~= Hub.WhoOn() or page.farolRec ~= Hub.RecOn() then
         page.farolWeek, page.farolWho, page.farolRec = Hub.WeekOn(), Hub.WhoOn(), Hub.RecOn()
@@ -1335,12 +1583,18 @@ local function RefreshHome(page)
             end
         end
     end
+    if Hub.homeEdit then
+        for _, row in ipairs(page.chars.rows) do row.left:Hide(); row.right:Hide() end
+        page.chars.title:SetText(T(page.chars.titleKey))
+        return
+    end
     SetRows(page.chars, {
         { T("hub_row_gold"), total and ns.FormatMoney and ns.FormatMoney(total) or T("hub_none") },
         { T("hub_row_count"), list and tostring(#list) or T("hub_none") },
         { T("hub_profs"), #profs > 0 and table.concat(profs, " · ") or T("hub_none") },
     })
 end
+Hub.RefreshHome = RefreshHome
 
 ---------------------------------------------------------------------------
 -- Kit de estilo do modo detalhado (3.28): cartão com título e "subtítulo" à direita, trilha de progresso com marcas.
@@ -3490,6 +3744,17 @@ function Hub.HandleCommand(rest)
         if value == nil then Print(T("hub_look_usage")) return end
         Hub.SetLook(value)
         if value and not Hub.Enabled() then Hub.SetEnabled(true) elseif Hub.Enabled() and not (hub and hub:IsShown()) then Hub.Open("home") end
+        return
+    end
+    if word == "inicio" or word == "home" then -- 3.70: Início do seu jeito
+        local arg = string.lower(string.match(rest or "", "^%s*%a+%s+(%a+)") or "")
+        if arg == "padrao" or arg == "default" then Hub.ResetHome(); Print(T("hub_home_reset"))
+        elseif arg == "cheios" or arg == "full" then Hub.SetHomeFull(true); Print(T("hub_home_full"))
+        elseif arg == "finos" or arg == "slim" then Hub.SetHomeFull(false); Print(T("hub_home_on"))
+        else
+            if Hub.Enabled() then Hub.Open("home") else Hub.SetEnabled(true); Hub.Select("home") end
+            Hub.SetHomeEdit(true)
+        end
         return
     end
     if word == "lateral" or word == "sidebar" then -- 3.69: lateral completa / enxuta

@@ -27,7 +27,8 @@ end
 
 local function setup(Mock, opts, extra)
     local H = Mock.new(opts or { locale = "ptBR" })
-    local saved = { items = { fps = true }, timeline = true, hub = true, hubNew = true, startPending = false }
+    -- 3.70: cartões vazios inteiros, para a grade da Início ficar como antes (o fino tem o próprio teste)
+    local saved = { items = { fps = true }, timeline = true, hub = true, hubNew = true, startPending = false, homeFull = true }
     for k, v in pairs(extra or {}) do saved[k] = v end
     H:login(saved)
     H.ns.Timeline.clock = function() return NOW end

@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.70.0 — Home your way
+- **Slim empty cards** (approved by the owner, for everyone): a Home card with nothing to show (no goals yet; no
+  dungeon and no alarm) becomes a slim line with what to do, two per spot, after the cards that have something. It
+  comes back to full size by itself. Prefer the old Home: **Edit Home > Full-size empty cards** or
+  `/farol hub home full` (`slim` goes back).
+- **Edit Home** (top right of the session card): a switch on each card to show or hide it, arrows to change the order
+  (Characters and professions can be hidden), **Back to default**. Nothing is deleted; only the card leaves the screen.
+  Works in the classic and the modern hub. `/farol hub home edit|default`.
+- Saved: `homeCards = { hide, order }` (only the known cards, each once) and `homeFull` (boolean), validated on load.
+- PT: **Cartões vazios finos** (aprovado pelo dono, para todos): cartão da Início sem nada para mostrar (sem metas; sem
+  masmorra nem alarme) vira uma linha fina com o que fazer, dois por lugar, depois dos que têm conteúdo, e volta sozinho
+  quando tiver algo. **Editar Início** (canto do cartão da sessão): interruptor para mostrar/esconder cada cartão, setas
+  para mudar a ordem, **Voltar ao padrão** e **Cartões vazios inteiros** (a Início de antes). Nada é apagado.
+  `/farol central inicio editar|padrao|cheios|finos`.
+
 ## 3.69.0 — Easier hub
 - **Compact side bar** (approved by the owner, for everyone): the sections of features that are off (timeline,
   completed quests, reputations, mail, recipes, shopping list, combat, checklist, account professions, spending) leave

@@ -858,6 +858,21 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `FarolHubHeadHelp` ("?") logo depois do título (o título fica com a largura do texto) e tooltip `hub_help_<seção>`
   (todas as seções + `search`; seção nova precisa do texto, `tests/test_easy.lua` confere). Testes da lateral de antes
   fazem login com `hubAllNav = true`. Cartões vazios da Início: `hub_goals_click`/`hub_tasks_click`.
+- **Início do seu jeito (3.70, aprovado pelo dono: cartões finos para todos):** `FarolDB.homeCards = { hide = {[chave] =
+  true}, order = {6 chaves} }` (`Hub.SanitizeHome`: só `Hub.HOME_HIDE` — os 6 cartões + `chars` —, ordem lida por índice
+  fixo, sem repetir, as que faltam no fim) + `db.homeFull` (boolean, desligado = cartões vazios finos). Cada cartão tem
+  `card.farolKey` (`Hub.HOME_KEYS`); `RefreshHome` calcula as linhas de todos antes de desenhar — `GoalsRows`/`NowRows`
+  devolvem um 3º valor `true` quando vazios — e, se o conjunto de vazios mudar (`page.farolEmptySig`), chama o
+  `LayoutHome`. `HomeSplit(page)` = cheios e finos na ordem escolhida (escondidos somem; no modo de edição todos
+  inteiros); fino = `card.farolThin`, dois por lugar da grade (clássica 62 px, moderna 66), depois dos cheios e dos
+  cartões extras; nunca aumenta a altura da Início. Texto do fino: `hub_thin_<chave>` (cartão novo que pode ficar vazio
+  precisa do texto). "Editar Início" (`FarolHubHomeEdit` no canto do cartão da sessão; `Hub.homeEdit` só na sessão):
+  esconde os números da sessão e mostra `FarolHubHomeReset` (`Hub.ResetHome`) e `FarolHubHomeFull` (`Hub.SetHomeFull`);
+  em cada cartão `card.edit` = interruptor (`Hub.SetHomeHidden`; o texto "On/Off" do interruptor fica escondido porque o
+  cartão é um Button e o checker acusaria sobreposição) + rótulo + setas `<`/`>` (`Hub.MoveHome`; Personagens só
+  mostra/esconde); clicar no cartão não navega (`farolEditing`). Tudo passa por `Hub.HomeChanged`. Comando
+  `/farol central inicio [editar|padrao|cheios|finos]` (EN `hub home edit|default|full|slim`). `tests/test_home.lua`;
+  testes antigos que esperam o cartão vazio inteiro fazem login com `homeFull = true`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -990,6 +1005,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Copiar configurações (janela Exportar/Importar, botão em Configurações › Geral) | 46 |
 | Para onde vai o ouro (seção Gastos da Central, `/farol gastos`, linha no tooltip do ouro) | 47 |
 | Central mais fácil (lateral enxuta, "+ Mais funções", marca "nova", "?" das seções) | 48 |
+| Início do seu jeito (cartões vazios finos, Editar Início) | 49 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

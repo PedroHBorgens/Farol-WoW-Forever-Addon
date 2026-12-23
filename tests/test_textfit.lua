@@ -455,7 +455,12 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("home"); check(E, "FarolHub", "empty home")
         E.ns.Hub.SetLook(true)
         for _, w in ipairs({ 760, 1000, 1300 }) do E.ns.Hub.SetSize(w, 682); check(E, "FarolHub", "new look empty home " .. w) end
-        E.ns.Hub.SetSize(1000, 682); E.ns.Hub.SetLook(false)
+        -- 3.70: Editar Início (interruptores e setas nos cartões, "Voltar ao padrão" e o interruptor dos cartões vazios)
+        E.ns.Hub.SetHomeEdit(true)
+        for _, w in ipairs({ 760, 1000, 1300 }) do E.ns.Hub.SetSize(w, 682); check(E, "FarolHub", "new look edit home " .. w) end
+        E.ns.Hub.SetSize(1000, 682); E.ns.Hub.SetLook(false); check(E, "FarolHub", "classic edit home")
+        E.ns.Hub.SetHomeEdit(false); E.ns.Hub.SetHomeFull(true); check(E, "FarolHub", "classic empty home, full-size cards")
+        E.ns.Hub.SetHomeFull(false)
         E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
         E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
         E:slash("linha desligar")

@@ -1595,6 +1595,54 @@ ez_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content
     + ez_full + ez_new + ez_help + '</div>')
 page("farol-48-easier-hub", ez_html, "Easier hub: a short side bar, every feature one click away",
      "Central mais fácil: lateral curta, todas as funções a um clique", EZCSS)
+# 49 (3.70): Início do seu jeito — cartões vazios finos e "Editar Início"
+HMCSS = SPCSS + """.hm{width:372px;background:#0d0b08;border:1px solid #5a4a26;border-radius:8px;padding:10px}
+.hm h6{margin:0 0 8px;font-size:12px;color:#ffd100;display:flex;justify-content:space-between;align-items:center}
+.hm h6 .eb{font-size:10px;color:#1a1408;background:#e8c25a;border-radius:4px;padding:2px 8px}
+.hm h6 .ebn{font-size:10px;color:#e8d9b0;background:#2a2114;border:1px solid #6a5426;border-radius:4px;padding:1px 8px}
+.hm .gr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hm .c{background:#1c160c;border:1px solid #7a6230;border-radius:6px;padding:6px 8px;min-height:74px;font-size:10.5px;color:#fff}
+.hm .c b{display:block;color:#ffd100;font-size:11.5px;border-bottom:1px solid #3a2f18;padding-bottom:3px;margin-bottom:4px}
+.hm .c .d{color:#8c8572}.hm .c .l{display:flex;justify-content:space-between}
+.hm .thin{min-height:0;padding:4px 8px}.hm .thin b{border:0;margin:0;padding:0;display:inline}.hm .pair{display:flex;flex-direction:column;gap:6px}
+.hm .c.hid{opacity:.5}.hm .tg{display:inline-block;width:26px;height:13px;border-radius:7px;background:#d9b04a;vertical-align:middle;position:relative;margin-right:5px}
+.hm .tg:after{content:"";position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:5px;background:#fff6dc}
+.hm .tg.off{background:#2a2114;border:1px solid #6a5426}.hm .tg.off:after{left:2px;right:auto;background:#7c7363}
+.hm .ar{display:inline-block;font-size:10px;color:#e8d9b0;border:1px solid #6a5426;border-radius:3px;padding:0 5px;margin-right:3px}"""
+def hmcard(title, lines, cls=""):
+    body = "".join(f'<div class="l"><span>{a}</span><span>{b}</span></div>' for a, b in lines)
+    return f'<div class="c {cls}"><b>{title}</b>{body}</div>'
+def hmthin(title, text):
+    return f'<div class="c thin"><b>{title}</b> <span class="d">· {text}</span></div>'
+hm_before = ('<div class="hm"><h6>Home before <span class="ebn">Edit Home</span></h6><div class="gr">'
+    + hmcard("Goals", [('<span class="d">No goals yet.</span>', ""), ('<span class="d">Click here to create one.</span>', "")])
+    + hmcard("Now", [('<span class="d">Outside dungeons or raids</span>', ""), ('<span class="d">No alarm on</span>', "")])
+    + hmcard("Quests", [("Quest log", "14/25"), ("Ready", "3"), ("Value of ready", "5350 XP")])
+    + hmcard("Tasks and resets", [("Dailies", "2/4"), ("Weeklies", "1/2"), ("Daily reset", "6h 12m")])
+    + hmcard("Gear and bags", [("Durability", "84%"), ("Bags", "31/48"), ("Junk", "1g 20s")])
+    + hmcard("Warnings and reminders", [("Last warning", "Today 21:42"), ("Notes to do", "2"), ("Kept items", "4")])
+    + '</div></div>')
+hm_after = ('<div class="hm"><h6>Home now <span class="ebn">Edit Home</span></h6><div class="gr">'
+    + hmcard("Quests", [("Quest log", "14/25"), ("Ready", "3"), ("Value of ready", "5350 XP")])
+    + hmcard("Tasks and resets", [("Dailies", "2/4"), ("Weeklies", "1/2"), ("Daily reset", "6h 12m")])
+    + hmcard("Gear and bags", [("Durability", "84%"), ("Bags", "31/48"), ("Junk", "1g 20s")])
+    + hmcard("Warnings and reminders", [("Last warning", "Today 21:42"), ("Notes to do", "2"), ("Kept items", "4")])
+    + '<div class="pair">' + hmthin("Goals", "Click to create a goal.") + hmthin("Now", "No dungeon or alarm right now.") + '</div>'
+    + '</div></div>')
+def hmedit(title, on=True, arrows=True):
+    sw = f'<span class="tg{"" if on else " off"}"></span>{"On Home" if on else "Hidden"}'
+    ar = '<div style="margin-top:6px"><span class="ar">&lt;</span><span class="ar">&gt;</span> <span class="d">change the order</span></div>' if arrows else ""
+    return f'<div class="c{"" if on else " hid"}"><b>{title}</b>{sw}{ar}</div>'
+hm_edit = ('<div class="hm"><h6>Edit Home <span class="eb">Done</span></h6>'
+    '<div style="font-size:10.5px;color:#e8d9b0;margin:-2px 0 8px"><span class="ar">Back to default</span> '
+    '<span class="tg off"></span>Full-size empty cards</div><div class="gr">'
+    + hmedit("Quests") + hmedit("Tasks and resets") + hmedit("Gear and bags", False) + hmedit("Warnings and reminders")
+    + hmedit("Goals") + hmedit("Now") + '</div>'
+    '<div class="d" style="font-size:10px;margin-top:6px">Switch = show or hide the card; arrows = change the order. Nothing is deleted.</div></div>')
+hm_html = ('<div style="display:flex;gap:18px;align-items:flex-start;justify-content:center;margin-top:-10px">'
+    + hm_before + hm_after + hm_edit + '</div>')
+page("farol-49-home-your-way", hm_html, "Home your way: empty cards get slim, you choose and order the cards",
+     "Início do seu jeito: cartões vazios ficam finos, você escolhe e ordena os cartões", HMCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -502,6 +502,16 @@ com a marca **"nova"** por 3 dias ou até você abrir. O título de cada seção
 a tela mostra, de onde vêm os dados e se é estimativa. Prefere todas as seções na lateral? **Configurações › Geral ›
 Lateral completa** (ou `/farol central lateral todas`; `ligadas` volta).
 
+### Início do seu jeito (desde a 3.70)
+
+Cartões da Início **sem nada para mostrar** (sem metas; sem masmorra nem alarme) ficam **finos**: uma linha com o que
+fazer, dois por lugar, depois dos cartões que têm conteúdo — o espaço vai para o que você usa. O cartão volta ao
+tamanho normal sozinho assim que tiver algo. **Editar Início** (no canto do cartão da sessão) mostra em cada cartão um
+interruptor para **mostrar ou esconder** e setas para **mudar a ordem**; Personagens e profissões também pode ser
+escondido. Nada é apagado: o cartão escondido só sai da tela. **Voltar ao padrão** desfaz tudo, e o interruptor
+**Cartões vazios inteiros** traz a Início de antes. Também `/farol central inicio editar|padrao|cheios|finos`. Fica
+salvo: os cartões escondidos e a ordem (validados ao carregar).
+
 ### Para onde vai o ouro (desde a 3.68, vem desligado)
 
 A outra metade do "de onde vem o ouro": a seção **Gastos** da Central (grupo Personagens) e o `/farol gastos` separam

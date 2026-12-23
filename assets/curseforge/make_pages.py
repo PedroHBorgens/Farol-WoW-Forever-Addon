@@ -1551,6 +1551,50 @@ sp_html = ('<div style="display:flex;gap:22px;align-items:center;justify-content
     + sp_grid + sp_side + '</div>')
 page("farol-47-where-the-gold-goes", sp_html, "Where the gold goes: spending by kind, an estimate",
      "Para onde vai o ouro: gastos por categoria, uma estimativa", SPCSS)
+# 48. Central mais fácil (3.69): lateral completa x lateral enxuta com "+ Mais funções", marca "nova" e o "?"
+EZCSS = SPCSS + """.ezs{width:220px;background:#0d0b08;border:1px solid #5a4a26;border-radius:8px;padding:8px 0 8px}
+.ezs h6{margin:0 0 6px;padding:0 14px;font-size:12px;color:#ffd100;letter-spacing:.5px}
+.ezs .g{font-size:10px;color:#b08a4a;padding:3px 16px 1px;border-bottom:1px solid #3a2f18;margin:0 12px 3px}
+.ezs .r{font-size:11.5px;color:#fff;padding:1px 16px 1px 22px;display:flex;justify-content:space-between}
+.ezs .r.off{color:#8c8572}.ezs .r .t{font-size:10px;color:#9a9a9a}.ezs .r .n{font-size:10px;color:#ffd100}
+.ezs .r.cur{background:#3a2a10;border-left:3px solid #ffd100;padding-left:19px;color:#ffd100}
+.ezs .more{font-size:12px;color:#d9bf80;padding:7px 16px 3px 22px;margin-top:6px;border-top:1px solid #3a2f18}
+.ezh{width:330px}.ezh .hd{background:#1c160c;border:1px solid #c9a34a;border-radius:6px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.ezh .hd b{color:#ffd100;font-size:14px}.ezh .q{display:inline-block;width:16px;height:16px;border-radius:8px;background:#4a3a1c;color:#ffd100;
+font-size:11px;text-align:center;line-height:16px;margin-left:6px}.ezh .st{font-size:11px;color:#bdb6a4}
+.ezlbl{font-size:12px;color:#bdb6a4;text-align:center;margin-bottom:6px}"""
+def ezside(title, groups, more=None):
+    h = f'<div class="ezs"><h6>{title}</h6>'
+    for g, rows in groups:
+        if g: h += f'<div class="g">{g}</div>'
+        for r in rows:
+            name, cls, tag = (r + ("", ""))[:3] if isinstance(r, tuple) else (r, "", "")
+            t = f'<span class="{"n" if tag == "new" else "t"}">{tag}</span>' if tag else ""
+            h += f'<div class="r {cls}"><span>{name}</span>{t}</div>'
+    if more: h += f'<div class="more">{more}</div>'
+    return h + '</div>'
+OFF = lambda n: (n, "off", "off")
+ez_full = ezside("Full side bar (before)", [
+    (None, ["Home", "Getting started"]),
+    ("CHARACTERS", ["Characters", "Professions", OFF("Account professions"), OFF("Recipes"), OFF("Shopping list"), OFF("Reputations"), OFF("Timeline"), OFF("Spending")]),
+    ("PROGRESS", ["Goals", OFF("Completed quests"), "Dungeons", OFF("Combat")]),
+    ("ITEMS", ["Where is the item", "Kept items", "Loot", OFF("Mail")]),
+    ("DAY TO DAY", ["Tasks", OFF("Checklist"), "Notes", "Alarms", "Warnings"])])
+ez_new = ezside("Compact side bar (now)", [
+    (None, [("Home", "cur", ""), "Features"]),
+    ("CHARACTERS", ["Characters", "Professions", ("Spending", "", "new")]),
+    ("PROGRESS", ["Goals", "Dungeons"]),
+    ("ITEMS", ["Where is the item", "Kept items", "Loot"]),
+    ("DAY TO DAY", ["Tasks", "Notes", "Alarms", "Warnings"])], "+ More features (9)")
+ez_help = ('<div class="ezh"><div class="hd"><span><b>Spending</b><span class="q">?</span><br><span class="st">this session: 6g 50s spent (estimate)</span></span></div>'
+    '<div class="tipq"><b>Spending</b>Where your gold went, by kind of spending. It\'s an estimate: Farol looks at which game window was open when your gold went down.</div>'
+    '<div class="tipq"><b>+ More features (9)</b><span class="dim">Timeline · Completed quests · Reputations · Mail · Recipes · Shopping list · Combat · Checklist · Account professions</span><br>'
+    'Features that are off don\'t show in the side bar. Click to see them all and turn on the ones you want.</div>'
+    '<div class="tipq"><b>Prefer it as before?</b>Settings › General › <span style="color:#fff">Full side bar</span></div></div>')
+ez_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content:center;margin-top:-10px">'
+    + ez_full + ez_new + ez_help + '</div>')
+page("farol-48-easier-hub", ez_html, "Easier hub: a short side bar, every feature one click away",
+     "Central mais fácil: lateral curta, todas as funções a um clique", EZCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -83,7 +83,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol chat Nome`  | Em qual janela de chat o Farol escreve (ex.: uma aba "Farol"); `/farol chat principal` volta ao padrão |
 | `/farol origem on\|off` | Mostra de onde vem o XP e o ouro da sessão (missões, monstros, saque, comerciante) |
 | `/farol diagnostico` | Mostra no seu próprio chat como o jogo respondeu (personagem, reino, ouro, último logout, eventos); só leitura |
-| `/farol central`    | Central do Farol: todas as janelas num painel com barra lateral; `off` = janelas soltas; `passos` = Primeiros passos; `tamanho 70-130` = tamanho da Central; `visual on/off` = Central moderna / clássica |
+| `/farol central`    | Central do Farol: todas as janelas num painel com barra lateral; `off` = janelas soltas; `funcoes` (ou `passos`) = Funções; `lateral todas|ligadas` = lateral completa ou enxuta; `tamanho 70-130` = tamanho da Central; `visual on/off` = Central moderna / clássica |
 | `/farol guardar`    | Itens guardados para depois: motivo, quando ficam úteis, lembretes (`[item]: motivo`, `lista`, `tirar N`, `desfazer`) |
 | `/farol notas`      | Bloco de notas da conta: até 10 anotações com caixinha de concluída (`nova Título`, `lista`, `desfazer`) |
 | `/farol tarefa`     | Lista de tarefas diárias e semanais (zera sozinha; `/farol tarefa add Nome`) |
@@ -434,7 +434,7 @@ monstros mantêm o nome). `/farol combate limpar` apaga as lutas guardadas (na j
 ## Linha do tempo (desde a 3.38)
 
 **Desligada até você ligar** (`/farol linha ligar`, **Ligar registro** na seção **Linha do tempo** da Central ou nos
-Primeiros passos, ou **Linha do tempo...** na aba Ferramentas). O Farol passa a guardar **um resumo por dia**, só
+Funções, ou **Linha do tempo...** na aba Ferramentas). O Farol passa a guardar **um resumo por dia**, só
 números, até **90 dias**:
 
 - **Ouro da conta** no fim do dia (todos os seus personagens), o saldo do dia, o melhor dia e o mais caro, e a média
@@ -449,7 +449,7 @@ gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Ap
 
 ### Sua semana (desde a 3.61)
 
-**Desligado até você ligar** (`/farol semana ligar` ou o interruptor nos **Primeiros passos**; liga também a linha do
+**Desligado até você ligar** (`/farol semana ligar` ou o interruptor nos **Funções**; liga também a linha do
 tempo, de onde ele lê). A **Início** da Central ganha o cartão **Sua semana** com os **últimos 7 dias**: ouro ganho e a
 comparação com os 7 dias de antes, XP e níveis, missões · masmorras, tempo jogado e em quantos dias, e o melhor dia —
 ou, com o registro de reputações ligado, a reputação que mais subiu. Clique no cartão para abrir a Linha do tempo. Na
@@ -460,7 +460,7 @@ clássica mostra os dois cartões lado a lado e o cartão Personagens fica na p�
 
 ### Quem jogar agora (desde a 3.63)
 
-**Desligado até você ligar** (`/farol quem ligar` ou o interruptor nos **Primeiros passos**). A **Início** da Central
+**Desligado até você ligar** (`/farol quem ligar` ou o interruptor nos **Funções**). A **Início** da Central
 ganha o cartão **Quem jogar agora** com os seus **outros personagens que têm algo esperando**, o que tem mais primeiro,
 e o porquê:
 - **correio vencendo** com itens ou ouro (em até 7 dias; em até 3 conta mais) — precisa do registro do Correio;
@@ -476,7 +476,7 @@ personagem também contam. Nada novo é gravado: tudo é contado a partir do que
 
 ### Checklist da semana (desde a 3.65)
 
-**Desligado até você ligar** (`/farol checklist ligar`, o interruptor nos **Primeiros passos** ou o cabeçalho da
+**Desligado até você ligar** (`/farol checklist ligar`, o interruptor nos **Funções** ou o cabeçalho da
 seção). A seção **Checklist da semana** da Central (grupo Dia a dia, logo depois de Tarefas; também `/farol checklist`)
 mostra as tarefas de **todos os seus personagens** numa grade: tarefas nas linhas, personagens nas colunas (você
 primeiro), cada casa **feita**, **falta** ou **—** (aquele personagem não tem a tarefa). Diárias e semanais ficam
@@ -491,6 +491,16 @@ entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Taref
 Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
+
+### Central mais fácil (desde a 3.69)
+
+O Farol tem muitas funções, então a Central deixa a **lateral curta**: as seções das funções **desligadas** não
+aparecem nela. Elas ficam num botão só, **"+ Mais funções (N)"**, no fim da lateral, que mostra a lista e abre a página
+**Funções** (a antiga Primeiros passos) — o lugar para descobrir e ligar funções. Instalação nova vê 13 seções em vez
+de 23. A seção aberta nunca some, e a Busca e os comandos continuam levando a todas. Ao ligar uma função, a seção volta
+com a marca **"nova"** por 3 dias ou até você abrir. O título de cada seção tem um **"?"**: passe o mouse para ver o que
+a tela mostra, de onde vêm os dados e se é estimativa. Prefere todas as seções na lateral? **Configurações › Geral ›
+Lateral completa** (ou `/farol central lateral todas`; `ligadas` volta).
 
 ### Para onde vai o ouro (desde a 3.68, vem desligado)
 
@@ -507,7 +517,7 @@ fechar o mapa; vendas e lances devolvidos do leilão chegam pelo correio e conta
 A janela diz isso ("Por que estimativa?" e cada linha explicam ao passar o mouse), e o tooltip e o chat também.
 
 Só leitura: o Farol nunca compra, conserta, voa, envia carta nem dá lance. Salvo: só números por dia (até 30 dias),
-nenhum nome de item, NPC ou destinatário; a sessão fica só na memória. Ligue nos Primeiros passos ou no cabeçalho da
+nenhum nome de item, NPC ou destinatário; a sessão fica só na memória. Ligue nos Funções ou no cabeçalho da
 seção; `/farol gastos limpar` apaga os dias (pede 2 vezes).
 
 ### Copiar configurações (desde a 3.67)
@@ -530,7 +540,7 @@ transferência).
 
 ### Profissões da conta (desde a 3.66)
 
-**Desligado até você ligar** (`/farol profissoes ligar`, o interruptor nos **Primeiros passos** ou o cabeçalho da
+**Desligado até você ligar** (`/farol profissoes ligar`, o interruptor nos **Funções** ou o cabeçalho da
 seção). A seção **Profissões da conta** da Central (grupo Personagens, logo depois de Profissões; também
 `/farol profissoes`) mostra as profissões de **todos os seus personagens** numa tabela: personagem, profissão, nível /
 limite do treinamento, situação e meta. A situação diz **treinar** quando a profissão chegou ao limite do grau (75,
@@ -549,7 +559,7 @@ personagem apaga as anotações e as metas dele (com Desfazer); `limpar` apaga t
 
 ### Recordes pessoais (desde a 3.64)
 
-**Desligado até você ligar** (`/farol recordes ligar` ou o interruptor nos **Primeiros passos**). O Farol guarda o seu
+**Desligado até você ligar** (`/farol recordes ligar` ou o interruptor nos **Funções**). O Farol guarda o seu
 **melhor de sempre**:
 - **dia com mais ouro**, **dia com mais XP** e **dia com mais missões** — da conta inteira, precisa da Linha do tempo;
 - **sessão com mais ouro** e **sessão com mais XP** (de quando você entra até sair);
@@ -600,7 +610,7 @@ personagem também esquece o que foi anotado dele.
 
 ## Reputações (desde a 3.41)
 
-**Desligado** até você ligar (`/farol reputacoes ligar`, Primeiros passos ou o botão da janela). Todas as facções do
+**Desligado** até você ligar (`/farol reputacoes ligar`, Funções ou o botão da janela). Todas as facções do
 painel de reputação do personagem numa lista:
 
 - Cada facção com o nível (Odiado … Exaltado), uma barra de progresso na cor do nível (hostil / neutro / amigável), o
@@ -620,7 +630,7 @@ e não há pedido ao servidor.
 
 ## Receitas (desde a 3.43)
 
-**Desligado** até você ligar (`/farol receitas ligar`, Primeiros passos ou o botão da janela). O jogo só mostra a um
+**Desligado** até você ligar (`/farol receitas ligar`, Funções ou o botão da janela). O jogo só mostra a um
 addon as receitas da profissão que está com a janela aberta, então o Farol **anota**, quando você abre a janela de uma
 profissão, as receitas que aquele personagem **já aprendeu** (e a perícia) — e mostra as de todos os seus personagens
 numa lista só:
@@ -647,7 +657,7 @@ antes) apaga tudo, e esquecer um personagem também esquece as receitas dele.
 
 ## Correio (desde a 3.42)
 
-**Desligado** até você ligar (`/farol correio ligar`, Primeiros passos ou o botão da janela). O jogo só mostra a um
+**Desligado** até você ligar (`/farol correio ligar`, Funções ou o botão da janela). O jogo só mostra a um
 addon o correio do personagem que você está jogando, e só com a caixa aberta, então o Farol **anota**, quando você abre
 a caixa de correio, cada carta que tem **itens ou ouro** e quando ela **expira** — e mostra as cartas de todos os seus
 personagens numa lista só:
@@ -730,10 +740,10 @@ Uma **instalação nova** começa na Central moderna. Quem já usava o Farol con
 Central, voltar às janelas soltas pede um 2º clique (3.44).
 
 - Uma **caixa de busca** no topo (3.40, ligada): veja [Busca na Central](#busca-na-central-desde-a-340).
-- Barra lateral com todas as seções: Início · Primeiros passos · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
+- Barra lateral com todas as seções: Início · Funções · Personagens · Linha do tempo · Metas · Missões · Profissões · Tarefas ·
   Anotações · Guardados · Onde está o item · Reputações · Correio · Receitas · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
-- **Primeiros passos** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
+- **Funções** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
   lembretes dos guardados, correio, receitas), avisos (pausa, beber água, munição e reagentes, missões prontas),
   barra (ouro por hora, XP por hora, tarefas, metas de ouro e nível) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
@@ -792,13 +802,13 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
 - **Recolher o menu (3.44):** o botão de seta embaixo da barra lateral deixa só os ícones (passe o mouse para ver o
   nome) e a Central fica mais estreita; os dados continuam do mesmo tamanho. Quer os dados maiores? Recolha e arraste a
   alça ◢: mesmo espaço, texto maior. O Farol lembra a sua escolha (aberta para quem atualiza).
-- **Barra lateral em grupos (3.45):** Início e Primeiros passos no alto, depois **Personagens** (personagens,
+- **Barra lateral em grupos (3.45):** Início e Funções no alto, depois **Personagens** (personagens,
   profissões, receitas, reputações, linha do tempo), **Progresso** (metas, missões, masmorras, combate), **Itens** (onde
   está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos); **Configurações** fica
   no pé. Função desligada aparece apagada, com "off": continua abrindo (com o botão Ligar) e nada liga sozinho. O nome e
   o nível do personagem foram para a linha de baixo, ao lado da versão.
 - **Botões mais claros (3.46):** dentro da Central, ligar ou desligar uma função é um **interruptor** (dourado com a
-  bolinha à direita = ligado; escuro = desligado) nos Primeiros passos e nas seções com registro (receitas, correio,
+  bolinha à direita = ligado; escuro = desligado) nos Funções e nas seções com registro (receitas, correio,
   reputações, linha do tempo, combate); os outros botões são bronze, o principal com borda dourada, e só **apagar** é
   vermelho com ⚠. As caixinhas das Configurações ficam como estavam; as janelas soltas continuam com os botões do jogo.
 - **Cabeçalho das seções (3.47):** toda seção da Central começa com a mesma faixa: ícone, nome e uma linha de estado
@@ -834,8 +844,8 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   em 2, 3 ou 4 colunas e, desde a 3.56, as outras telas usam o espaço sem zoom: listas (Saques, Onde está o item,
   Missões, Masmorras, Combates, Correio, Receitas, Avisos) mostram mais linhas, cartões (Profissões, Personagens,
   Tarefas, Metas, Guardados) alargam ou vão para mais colunas e a caixa das anotações alarga — a letra fica no tamanho
-  escolhido nos botões − / +. Desde a 3.57 Configurações, Primeiros passos e Busca também usam o espaço: os cartões
-  de cada aba das Configurações vão para até 4 colunas (ou mais grupos de itens lado a lado), Primeiros passos mostra
+  escolhido nos botões − / +. Desde a 3.57 Configurações, Funções e Busca também usam o espaço: os cartões
+  de cada aba das Configurações vão para até 4 colunas (ou mais grupos de itens lado a lado), Funções mostra
   os 4 cartões lado a lado, a Busca vai para 3 colunas e mostra até 10 resultados por cartão, e Tarefas põe o lembrete
   numa 3ª coluna. Recolher a
   lateral mantém o tamanho da janela e alarga os cartões. Desligar volta à Central clássica.

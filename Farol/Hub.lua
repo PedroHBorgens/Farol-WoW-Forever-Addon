@@ -46,6 +46,36 @@ local STRINGS = {
         hub_collapse  = "Recolher o menu (só os ícones)",
         hub_grp_chars = "Personagens", hub_grp_progress = "Progresso", hub_grp_items = "Itens", hub_grp_day = "Dia a dia",
         hub_tag_off   = "off",
+        hub_tag_new   = "nova",
+        news_easy     = "Central mais fácil: as funções desligadas saem da lateral e ficam no \"+ Mais funções\" (a página Funções, antiga Primeiros passos); um \"?\" ao lado do título de cada seção explica a tela. Quer como era? Configurações › Geral › Lateral completa",
+        hub_more      = "+ Mais funções (%d)",
+        hub_more_tip  = "Funções desligadas não aparecem na lateral. Clique para ver todas e ligar a que quiser.",
+        hub_help      = "O que é esta tela?",
+        hub_help_home = "O resumo de agora: a sessão, suas metas, missões, tarefas, equipamento e avisos. Clique num cartão para abrir a seção dele.",
+        hub_help_start = "Todas as funções que vêm desligadas, num lugar só. Ligue ou desligue com um clique; ao ligar, a seção aparece na lateral.",
+        hub_help_chars = "Ouro, nível, descanso e instâncias dos seus personagens neste reino. Cada um é anotado quando você entra com ele; o descanso dos outros é uma estimativa.",
+        hub_help_timeline = "Um resumo por dia (até 90 dias): ouro da conta, de onde veio, níveis, masmorras e tempo jogado. Só conta os dias em que você jogou com o registro ligado.",
+        hub_help_goals = "Metas de ouro, de nível e de itens, com quanto falta e uma estimativa pelo seu ritmo da sessão.",
+        hub_help_quests = "As missões que você entregou com o registro ligado. Clique numa linha para copiar o link dela.",
+        hub_help_profs = "As profissões deste personagem, o ganho na sessão e o limite do grau atual.",
+        hub_help_tasks = "Suas tarefas do dia e da semana. Elas voltam a valer sozinhas no reset do jogo.",
+        hub_help_notes = "Um bloco de notas da conta: até 10 anotações, para todos os personagens.",
+        hub_help_keep = "Itens que você guardou para depois, com o motivo. O Farol lembra no comerciante e quando você já pode usar.",
+        hub_help_where = "Em que personagem está cada item: bolsas, banco e o que está vestido. O banco só é anotado quando você abre o banco.",
+        hub_help_reps = "Suas reputações, quanto subiu por dia e quando chega o próximo nível (uma estimativa pela média dos dias com ganho).",
+        hub_help_mail = "Cartas com itens ou ouro de todos os personagens e quando expiram. Anotado só quando você abre a caixa de correio.",
+        hub_help_recipes = "As receitas aprendidas de cada personagem e quem sabe fazer cada item. Anotado quando você abre a janela da profissão.",
+        hub_help_shop = "O que falta para os seus planos de fabricar e metas de itens, somando o que todos os personagens têm.",
+        hub_help_checklist = "As tarefas de todos os personagens numa grade. Cada um é atualizado quando você entra com ele.",
+        hub_help_trades = "As profissões de todos os personagens numa tabela, quem precisa treinar e metas de profissão com ritmo.",
+        hub_help_spend = "Para onde foi o seu ouro, por tipo de gasto. É uma estimativa: o Farol olha qual janela do jogo estava aberta quando o ouro diminuiu.",
+        hub_help_runs = "Suas masmorras e raides: tempo, XP, ouro e saques de cada corrida (as 10 últimas).",
+        hub_help_combat = "Suas últimas 50 lutas, lidas do medidor de dano do próprio jogo depois de cada luta.",
+        hub_help_loot = "Os últimos itens que você saqueou, com filtros por qualidade.",
+        hub_help_alarms = "Alarmes pela hora do servidor, com soneca.",
+        hub_help_warnings = "O histórico dos avisos que o Farol mostrou (durabilidade, bolsas, talentos...).",
+        hub_help_settings = "Barra, avisos, ferramentas e opções gerais. Tudo pode ser desfeito.",
+        hub_help_search = "Resultados da busca: seções, opções, itens, missões, personagens e comandos. Clique para ir até o lugar.",
         hub_st_home = "a sessão de agora, metas, missões e avisos",
         hub_st_start = "%d de %d funções ligadas",
         hub_st_chars = "%d personagens neste reino", hub_st_chars_1 = "%d personagem neste reino",
@@ -87,13 +117,13 @@ local STRINGS = {
         hub_card_tasks = "Tarefas e resets",
         hub_card_gear = "Equipamento e bolsas",
         hub_card_goals = "Metas", hub_goals_sub = "ritmo desta sessão", hub_goal_gold = "Ouro %s", hub_goal_level = "Nível %d",
-        hub_goal_done = "alcançada", hub_goals_empty = "Nenhuma meta ainda.",
+        hub_goal_done = "alcançada", hub_goals_empty = "Nenhuma meta ainda.", hub_goals_click = "Clique aqui para criar uma.",
         hub_card_now  = "Agora", hub_now_run = "%s · desde %s", hub_row_xp = "XP", hub_row_goldr = "Ouro", hub_row_loot = "Saques",
         hub_now_alarm = "Próximo alarme", hub_now_out = "fora de masmorra ou raide", hub_now_none = "nenhum alarme ligado", hub_row_rings = "Toca",
         hub_quests_sub = "diário %d/%d", hub_row_ready = "Prontas para entregar", hub_row_value = "Valor das prontas",
         hub_value_up  = "sobe para o nível %d", hub_value_short = "nível %d: faltam %s XP",
         hub_value_off = "ligue em Menu > Avisos", hub_tasks_sub = "até o reset",
-        hub_row_daily_n = "Diárias %d/%d", hub_row_weekly_n = "Semanais %d/%d", hub_tasks_empty = "Nenhuma tarefa ainda.",
+        hub_row_daily_n = "Diárias %d/%d", hub_row_weekly_n = "Semanais %d/%d", hub_tasks_empty = "Nenhuma tarefa ainda.", hub_tasks_click = "Clique aqui para criar uma.",
         hub_bags_used = "%d/%d ocupados", hub_card_remind = "Avisos e lembretes", hub_row_notes2 = "Anotações pendentes",
         hub_row_keep2 = "Itens guardados", hub_xp_next = " · próximo nível em ~%s",
         hub_card_chars = "Personagens e profissões",
@@ -156,7 +186,9 @@ local STRINGS = {
         hub_profs_empty = "Nenhuma profissão encontrada.",
         hub_on        = "Central do Farol ligada: as janelas do Farol abrem dentro dela. /farol central off volta às janelas soltas.",
         hub_off       = "janelas soltas: cada janela do Farol abre sozinha.",
-        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off",
+        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off || /farol central lateral todas||ligadas",
+        hub_nav_all   = "Lateral completa: todas as seções aparecem na lateral.",
+        hub_nav_compact = "Lateral enxuta: as funções desligadas ficam no \"+ Mais funções\".",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
         hub_look      = "Central moderna",
         hub_look_tip  = "Cantos arredondados, ícones novos e botões, interruptores e caixas de texto próprios em todas as telas. A alça no canto de baixo muda o tamanho da janela. Desligado = Central clássica.",
@@ -204,6 +236,36 @@ local STRINGS = {
         hub_collapse  = "Collapse the menu (icons only)",
         hub_grp_chars = "Characters", hub_grp_progress = "Progress", hub_grp_items = "Items", hub_grp_day = "Day to day",
         hub_tag_off   = "off",
+        hub_tag_new   = "new",
+        news_easy     = "Easier hub: features that are off leave the side bar and wait in \"+ More features\" (the Features page, formerly Getting started); a \"?\" next to each section title explains the screen. Prefer it as before? Settings > General > Full side bar",
+        hub_more      = "+ More features (%d)",
+        hub_more_tip  = "Features that are off don't show in the side bar. Click to see them all and turn on the ones you want.",
+        hub_help      = "What is this screen?",
+        hub_help_home = "Right now at a glance: the session, your goals, quests, tasks, gear and warnings. Click a card to open its section.",
+        hub_help_start = "Every feature that starts off, in one place. Turn each on or off with one click; once on, its section shows in the side bar.",
+        hub_help_chars = "Gold, level, rest and lockouts of your characters on this realm. Each is noted when you log in with it; the others' rest is an estimate.",
+        hub_help_timeline = "One summary per day (up to 90 days): account gold, where it came from, levels, dungeons and time played. Only days you played with it on count.",
+        hub_help_goals = "Gold, level and item goals, with how much is left and an estimate from this session's pace.",
+        hub_help_quests = "The quests you turned in with the log on. Click a row to copy its link.",
+        hub_help_profs = "This character's professions, this session's gain and the current rank's cap.",
+        hub_help_tasks = "Your daily and weekly tasks. They come back on their own at the game's reset.",
+        hub_help_notes = "An account-wide notepad: up to 10 notes, for every character.",
+        hub_help_keep = "Items you kept for later, with the reason. Farol reminds you at vendors and when you can use them.",
+        hub_help_where = "Which character has each item: bags, bank and what they wear. The bank is only noted when you open it.",
+        hub_help_reps = "Your reputations, how much they went up per day and when the next level comes (an estimate from the average of days with gains).",
+        hub_help_mail = "Letters with items or gold on every character and when they expire. Only noted when you open the mailbox.",
+        hub_help_recipes = "Each character's learned recipes and who can make each item. Noted when you open the profession window.",
+        hub_help_shop = "What's missing for your crafting plans and item goals, adding up what every character has.",
+        hub_help_checklist = "Every character's tasks in one grid. Each one is updated when you log in with it.",
+        hub_help_trades = "Every character's professions in one table, who needs training and profession goals with a pace.",
+        hub_help_spend = "Where your gold went, by kind of spending. It's an estimate: Farol looks at which game window was open when your gold went down.",
+        hub_help_runs = "Your dungeons and raids: time, XP, gold and loot of each run (the last 10).",
+        hub_help_combat = "Your last 50 fights, read from the game's own damage meter after each fight.",
+        hub_help_loot = "The last items you looted, with quality filters.",
+        hub_help_alarms = "Alarms by server time, with snooze.",
+        hub_help_warnings = "The history of warnings Farol showed (durability, bags, talents...).",
+        hub_help_settings = "Bar, warnings, tools and general options. Everything can be undone.",
+        hub_help_search = "Search results: sections, options, items, quests, characters and commands. Click to go there.",
         hub_st_home = "this session, goals, quests and warnings",
         hub_st_start = "%d of %d features on",
         hub_st_chars = "%d characters on this realm", hub_st_chars_1 = "%d character on this realm",
@@ -245,13 +307,13 @@ local STRINGS = {
         hub_card_tasks = "Tasks and resets",
         hub_card_gear = "Gear and bags",
         hub_card_goals = "Goals", hub_goals_sub = "pace of this session", hub_goal_gold = "Gold %s", hub_goal_level = "Level %d",
-        hub_goal_done = "reached", hub_goals_empty = "No goals yet.",
+        hub_goal_done = "reached", hub_goals_empty = "No goals yet.", hub_goals_click = "Click here to create one.",
         hub_card_now  = "Now", hub_now_run = "%s · since %s", hub_row_xp = "XP", hub_row_goldr = "Gold", hub_row_loot = "Loot",
         hub_now_alarm = "Next alarm", hub_now_out = "not in a dungeon or raid", hub_now_none = "no alarm on", hub_row_rings = "Rings",
         hub_quests_sub = "log %d/%d", hub_row_ready = "Ready to turn in", hub_row_value = "Value of ready ones",
         hub_value_up  = "reaches level %d", hub_value_short = "level %d: %s XP short",
         hub_value_off = "turn on in Menu > Warnings", hub_tasks_sub = "until reset",
-        hub_row_daily_n = "Daily %d/%d", hub_row_weekly_n = "Weekly %d/%d", hub_tasks_empty = "No tasks yet.",
+        hub_row_daily_n = "Daily %d/%d", hub_row_weekly_n = "Weekly %d/%d", hub_tasks_empty = "No tasks yet.", hub_tasks_click = "Click here to create one.",
         hub_bags_used = "%d/%d used", hub_card_remind = "Warnings and reminders", hub_row_notes2 = "Pending notes",
         hub_row_keep2 = "Kept items", hub_xp_next = " · next level in ~%s",
         hub_card_chars = "Characters and professions",
@@ -314,7 +376,9 @@ local STRINGS = {
         hub_profs_empty = "No professions found.",
         hub_on        = "Farol hub on: Farol windows open inside it. /farol hub off goes back to separate windows.",
         hub_off       = "separate windows: each Farol window opens on its own.",
-        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off",
+        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off || /farol hub sidebar all||compact",
+        hub_nav_all   = "Full side bar: every section shows in the side bar.",
+        hub_nav_compact = "Compact side bar: features that are off stay in \"+ More features\".",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
         hub_look      = "Modern hub",
         hub_look_tip  = "Rounded corners, new icons and its own buttons, switches and text boxes on every screen. The handle in the bottom corner changes the window size. Off = classic hub.",
@@ -1087,7 +1151,7 @@ local function GoalsRows()
             end
         end
     end
-    if #rows == 0 then return { { Dimmed("hub_goals_empty"), "" } }, nil end
+    if #rows == 0 then return { { Dimmed("hub_goals_empty"), "" }, { Dimmed("hub_goals_click"), "" } }, nil end
     return rows, T("hub_goals_sub")
 end
 
@@ -1151,7 +1215,9 @@ local function TaskRows()
     local c = ns.Tasks and Call(ns.Tasks.SplitCounts)
     if type(c) ~= "table" then return { { T("hub_row_tasks"), Value("tasks") } }, nil end
     local rows = {}
-    if c.dt + c.wt == 0 then rows[#rows + 1] = { Dimmed("hub_tasks_empty"), "" } end
+    if c.dt + c.wt == 0 then
+        rows[#rows + 1] = { Dimmed("hub_tasks_empty"), "" }; rows[#rows + 1] = { Dimmed("hub_tasks_click"), "" }
+    end
     rows[#rows + 1] = { string.format(T("hub_row_daily_n"), c.dd, c.dt), Countdown(c.daily) }
     if c.dt > 0 then rows[#rows + 1] = { bar = c.dd / c.dt, color = c.dd >= c.dt and ns.C.good or ns.C.warn } end
     rows[#rows + 1] = { string.format(T("hub_row_weekly_n"), c.wd, c.wt), Countdown(c.weekly) }
@@ -2494,6 +2560,21 @@ function Hub.BuildHead(frame)
     end
     h.bigger = SizeButton("FarolHubTextBigger", "+", 0.1)
     h.smaller = SizeButton("FarolHubTextSmaller", "-", -0.1)
+    -- 3.69: "?" ao lado do título = o que a tela mostra e de onde vêm os dados (só no tooltip, sem ocupar espaço).
+    h.help = CreateFrame("Button", "FarolHubHeadHelp", h)
+    h.help:SetSize(16, 16); h.help:SetPoint("LEFT", h.title, "RIGHT", 6, 0)
+    h.help.text = h.help:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    h.help.text:SetPoint("CENTER", 0, 0); h.help.text:SetText("?")
+    h.help.ring = h.help:CreateTexture(nil, "BACKGROUND"); h.help.ring:SetAllPoints()
+    Fill(h.help.ring, 0.3, 0.23, 0.11, 0.9)
+    h.help:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    h.help:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:AddLine(T("hub_" .. tostring(current)), 1, 0.82, 0)
+        GameTooltip:AddLine(T("hub_help_" .. tostring(current)), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    h.help:SetScript("OnLeave", function() GameTooltip:Hide() end)
     frame.head = h
 end
 
@@ -2558,7 +2639,7 @@ function Hub.UpdateHead(frame, tick)
         local pct = string.format(T("hub_text"), math.floor(Hub.Scale() * 100 + 0.5))
         h.textSize:SetText(pct)
         local hw = h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)
-        local free = hw - 40 - 16 - math.max(TextWidth(h.title, 80), TextWidth(h.state, 160))
+        local free = hw - 40 - 16 - math.max(TextWidth(h.title, 80) + 22, TextWidth(h.state, 160))
         local lw, tw = TextWidth(h.lookLabel, 160) + 6, TextWidth(h.textSize, 70) + 6
         local base, buttons = 8 + 70 + 14, new and (24 + 6 + 24 + 10) or 0
         local showLabel = base + lw + buttons + (new and tw or 0) <= free
@@ -2580,7 +2661,9 @@ function Hub.UpdateHead(frame, tick)
         h.look:Hide(); h.lookLabel:Hide(); h.bigger:Hide(); h.smaller:Hide(); h.textSize:Hide()
     end
     local w = (h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)) - 40 - right - 16
-    h.title:SetWidth(w); h.state:SetWidth(w)
+    -- 3.69: o título fica só com a largura dele e o "?" logo depois
+    h.title:SetWidth(math.max(20, math.min(TextWidth(h.title, w), w - 22))); h.state:SetWidth(w)
+    h.help:Show()
 end
 
 local function CreateHub()
@@ -2663,6 +2746,26 @@ local function CreateHub()
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         frame.nav[section.key] = b
     end
+    -- 3.69: "+ Mais funções (N)" = as seções desligadas que saíram da lateral; abre a página Funções.
+    frame.more = CreateFrame("Button", "FarolHubMore", frame)
+    frame.more:SetSize(SIDE_W - 28, NAV_H)
+    frame.more:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    frame.more.icon = frame.more:CreateTexture(nil, "ARTWORK")
+    frame.more.icon:SetSize(16, 16); frame.more.icon:SetPoint("LEFT", 8, 0)
+    frame.more.icon:SetTexture("Interface\\PaperDollInfoFrame\\Character-Plus")
+    frame.more.text = frame.more:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    frame.more.text:SetPoint("LEFT", frame.more.icon, "RIGHT", 10, 0)
+    frame.more:SetScript("OnClick", function() Hub.Select("start") end)
+    frame.more:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local list = Hub.HiddenList()
+        GameTooltip:AddLine(string.format(T("hub_more"), #list), 1, 1, 1)
+        for _, key in ipairs(list) do GameTooltip:AddLine(T("hub_" .. key), 0.75, 0.75, 0.75) end
+        GameTooltip:AddLine(T("hub_more_tip"), 1, 0.82, 0, true)
+        GameTooltip:Show()
+    end)
+    frame.more:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    frame.more:Hide()
     -- Títulos dos grupos (3.45): texto pequeno + filete; recolhida, só o filete.
     frame.groupHeads = {}
     for i, group in ipairs(Hub.NAV_GROUPS) do
@@ -2836,6 +2939,7 @@ function Hub.Select(key)
     if not section or not hub then return end
     if docked and (not section.frame or docked:GetName() ~= section.frame) then Release(docked, true) end
     current = key
+    Hub.ClearNew(key) -- 3.69: abriu a seção nova = a marca "nova" some
     if section.frame then
         local frame = _G[section.frame]
         switching = true
@@ -2883,27 +2987,7 @@ function Hub.ApplySide(frame)
         b.icon:ClearAllPoints()
         if col then b.icon:SetPoint("CENTER", 0, 0); b.text:Hide() else b.icon:SetPoint("LEFT", 8, 0); b.text:Show() end
     end
-    -- Grupos (3.45): de cima para baixo; Configurações presa no pé, acima do botão de recolher.
-    local y = -(TOP_H + 8)
-    for i, group in ipairs(Hub.NAV_GROUPS) do
-        local head = frame.groupHeads[i]
-        if head then
-            head.text:ClearAllPoints(); head.line:ClearAllPoints()
-            if col then
-                head.text:Hide()
-                head.line:SetPoint("TOPLEFT", 18, y - 7); head.line:SetWidth(side - 36)
-            else
-                head.text:Show(); head.text:SetPoint("TOPLEFT", 24, y - 1)
-                head.line:SetPoint("TOPLEFT", 24, y - 13); head.line:SetWidth(SIDE_W - 50)
-            end
-            y = y - NAV_HEAD
-        end
-        for _, key in ipairs(group[2]) do
-            local b = frame.nav[key]
-            b:ClearAllPoints(); b:SetPoint("TOPLEFT", 20, y)
-            y = y - NAV_ROW
-        end
-    end
+    -- Grupos (3.45): de cima para baixo (Hub.LayoutNav, chamado pelo UpdateNav); Configurações presa no pé.
     local pin = frame.nav[Hub.PINNED]
     pin:ClearAllPoints(); pin:SetPoint("BOTTOMLEFT", 20, FOOT_H + 38)
     frame.pinLine:ClearAllPoints(); frame.pinLine:SetPoint("BOTTOMLEFT", 18, FOOT_H + 63); frame.pinLine:SetWidth(side - 36)
@@ -3100,6 +3184,112 @@ function Hub.SetSize(w, h)
     return true
 end
 
+-- Lateral enxuta (3.69, aprovado pelo dono: vale para todos, com a opção "Lateral completa" = db.hubAllNav): as
+-- seções de funções desligadas saem da lateral e ficam no botão "+ Mais funções (N)", que abre a página Funções.
+-- A seção aberta nunca some. Nada é apagado: Busca, comandos e a página Funções continuam levando a todas.
+function Hub.Compact()
+    local db = DB()
+    return db ~= nil and db.hubAllNav ~= true
+end
+function Hub.Hidden(key)
+    return Hub.Compact() and key ~= current and Hub.IsOff(key)
+end
+function Hub.HiddenList()
+    local list = {}
+    for _, group in ipairs(Hub.NAV_GROUPS) do
+        for _, key in ipairs(group[2]) do if Hub.Hidden(key) then list[#list + 1] = key end end
+    end
+    return list
+end
+function Hub.SetAllNav(value)
+    local db = DB()
+    if not db then return end
+    db.hubAllNav = value and true or false
+    if hub then pcall(Hub.UpdateNav, hub, true) end
+    if ns.RefreshOptions then pcall(ns.RefreshOptions) end
+end
+
+-- "nova" (3.69): uma seção que estava desligada nesta sessão e foi ligada ganha a marca por 3 dias ou até ser aberta.
+-- FarolDB.navNew = { [seção] = time() } (só chaves de OFF_OPTION; validado no carregamento).
+Hub.NEW_DAYS = 3
+local function Now() local ok, t = pcall(time) return ok and type(t) == "number" and t or nil end
+function Hub.SanitizeNew(saved)
+    local out, now = {}, Now()
+    if type(saved) ~= "table" or not now then return out end
+    for key in pairs(Hub.OFF_OPTION) do
+        local t = saved[key]
+        if type(t) == "number" and t == t and t > now - Hub.NEW_DAYS * 86400 and t <= now + 60 then out[key] = math.floor(t) end
+    end
+    return out
+end
+function Hub.IsNew(key)
+    local db, now = DB(), Now()
+    local t = db and type(db.navNew) == "table" and db.navNew[key]
+    return type(t) == "number" and now ~= nil and now - t < Hub.NEW_DAYS * 86400 and not Hub.IsOff(key)
+end
+local seenOff = {} -- seções vistas desligadas nesta sessão (só na memória)
+local function TrackNew()
+    local db, now = DB(), Now()
+    if not (db and now) then return end
+    for key in pairs(Hub.OFF_OPTION) do
+        local off = Hub.IsOff(key)
+        if off then seenOff[key] = true
+        elseif seenOff[key] then
+            seenOff[key] = nil
+            if type(db.navNew) ~= "table" then db.navNew = {} end
+            if key ~= current then db.navNew[key] = now end
+        end
+    end
+end
+function Hub.ClearNew(key)
+    local db = DB()
+    if db and type(db.navNew) == "table" then db.navNew[key] = nil end
+end
+
+function Hub.LayoutNav(frame)
+    local col = Hub.Collapsed()
+    local side = col and SIDE_C or SIDE_W
+    local y = -(TOP_H + 8)
+    for i, group in ipairs(Hub.NAV_GROUPS) do
+        local head, shown = frame.groupHeads[i], false
+        for _, key in ipairs(group[2]) do if not Hub.Hidden(key) then shown = true end end
+        if head then
+            head.text:ClearAllPoints(); head.line:ClearAllPoints()
+            if not shown then
+                head.text:Hide(); head.line:Hide()
+            elseif col then
+                head.text:Hide(); head.line:Show()
+                head.line:SetPoint("TOPLEFT", 18, y - 7); head.line:SetWidth(side - 36)
+            else
+                head.text:Show(); head.line:Show(); head.text:SetPoint("TOPLEFT", 24, y - 1)
+                head.line:SetPoint("TOPLEFT", 24, y - 13); head.line:SetWidth(SIDE_W - 50)
+            end
+            if shown then y = y - NAV_HEAD end
+        end
+        for _, key in ipairs(group[2]) do
+            local b = frame.nav[key]
+            b:ClearAllPoints()
+            if Hub.Hidden(key) then b:Hide()
+            else b:Show(); b:SetPoint("TOPLEFT", 20, y); y = y - NAV_ROW end
+        end
+    end
+    local more, n = frame.more, #Hub.HiddenList()
+    if more then
+        more:ClearAllPoints()
+        if n > 0 then
+            more:SetSize(col and (side - 24) or (SIDE_W - 28), NAV_H)
+            more:SetPoint("TOPLEFT", 20, y - 6)
+            more.icon:ClearAllPoints()
+            if col then more.icon:SetPoint("CENTER", 0, 0); more.text:Hide()
+            else more.icon:SetPoint("LEFT", 8, 0); more.text:Show() end
+            more.text:SetText(string.format(T("hub_more"), n))
+            more:Show()
+        else
+            more:Hide()
+        end
+    end
+end
+
 -- Estado de cada botão da lateral (3.45): aberta (dourada), desligada (apagada + "off") ou normal. Roda no Refresh e
 -- uma vez por segundo com a Central aberta (uma função ligada em outro lugar aparece sem precisar reabrir).
 function Hub.UpdateNav(frame, force)
@@ -3107,11 +3297,16 @@ function Hub.UpdateNav(frame, force)
     if not (frame and frame.nav) then return end
     local col = Hub.Collapsed()
     -- 3.59: só redesenha a lateral quando algo dela mudou (seção aberta, recolhida, visual, idioma ou uma desligada)
-    local sig = { tostring(current), tostring(col), tostring(Hub.New()), tostring(frame.farolLook), T("hub_home") }
-    for _, section in ipairs(SECTIONS) do sig[#sig + 1] = Hub.IsOff(section.key) and "1" or "0" end
+    TrackNew()
+    local sig = { tostring(current), tostring(col), tostring(Hub.New()), tostring(frame.farolLook), T("hub_home"),
+        tostring(Hub.Compact()) }
+    for _, section in ipairs(SECTIONS) do
+        sig[#sig + 1] = (Hub.IsOff(section.key) and "1" or "0") .. (Hub.IsNew(section.key) and "n" or "")
+    end
     sig = table.concat(sig, ":")
     if not force and frame.farolNavSig == sig then return end
     frame.farolNavSig = sig
+    Hub.LayoutNav(frame)
     for _, section in ipairs(SECTIONS) do
         local b = frame.nav[section.key]
         local on, off = section.key == current, Hub.IsOff(section.key)
@@ -3137,8 +3332,21 @@ function Hub.UpdateNav(frame, force)
             b.icon:SetAlpha(off and 0.6 or 1)
         end
         b.farolOff = off
-        b.tag:SetText(T("hub_tag_off"))
-        if off and not col then b.tag:Show() else b.tag:Hide() end
+        local new = not off and Hub.IsNew(section.key) -- 3.69: ligada há pouco
+        b.farolNew = new
+        b.tag:SetText(new and T("hub_tag_new") or T("hub_tag_off"))
+        if new then b.tag:SetTextColor(1, 0.82, 0) else b.tag:SetTextColor(0.75, 0.75, 0.75) end
+        if (off or new) and not col then b.tag:Show() else b.tag:Hide() end
+    end
+    if frame.more then
+        if Hub.New() then
+            Kit.Icon(frame.more.icon, "start"); frame.more.icon:SetSize(16, 16)
+            Tint(frame.more.icon, 0.72, 0.61, 0.37, 1)
+        elseif frame.farolLook then
+            frame.more.icon:SetTexture("Interface\\PaperDollInfoFrame\\Character-Plus"); frame.more.icon:SetTexCoord(0, 1, 0, 1)
+            frame.more.icon:SetSize(16, 16); Tint(frame.more.icon, 1, 1, 1, 1)
+        end
+        frame.more.text:SetTextColor(0.85, 0.75, 0.5)
     end
     for _, head in pairs(frame.groupHeads or {}) do head.text:SetText(T(head.key)) end
 end
@@ -3284,7 +3492,15 @@ function Hub.HandleCommand(rest)
         if value and not Hub.Enabled() then Hub.SetEnabled(true) elseif Hub.Enabled() and not (hub and hub:IsShown()) then Hub.Open("home") end
         return
     end
-    if word == "passos" or word == "start" then
+    if word == "lateral" or word == "sidebar" then -- 3.69: lateral completa / enxuta
+        local arg = string.lower(string.match(rest or "", "^%s*%a+%s+(%a+)") or "")
+        if arg == "todas" or arg == "all" or arg == "on" then Hub.SetAllNav(true)
+        elseif arg == "ligadas" or arg == "compact" or arg == "off" then Hub.SetAllNav(false)
+        else Hub.SetAllNav(not (DB() and DB().hubAllNav == true)) end
+        Print(T(DB() and DB().hubAllNav == true and "hub_nav_all" or "hub_nav_compact"))
+        return
+    end
+    if word == "passos" or word == "start" or word == "funcoes" or word == "features" then
         if Hub.Enabled() then Hub.Open("start") else Hub.SetEnabled(true); Hub.Select("start") end
         return
     end

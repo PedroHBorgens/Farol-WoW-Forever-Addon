@@ -21,8 +21,8 @@ local INTRO_H = 66
 
 local STRINGS = {
     pt = {
-        hub_start      = "Primeiros passos",
-        st_intro       = "Quase tudo vem desligado: você escolhe o que ligar. Dá para mudar depois em Configurações.",
+        hub_start      = "Funções",
+        st_intro       = "Quase tudo vem desligado: você escolhe o que ligar. Ao ligar, a seção aparece na lateral.",
         st_count       = "%d de %d ligadas",
         st_on          = "ligado",
         st_off         = "desligado",
@@ -58,8 +58,8 @@ local STRINGS = {
         news_start     = "Primeiros passos: página nova da Central com as funções que vêm desligadas, para ligar com um clique (/farol central passos)",
     },
     en = {
-        hub_start      = "Getting started",
-        st_intro       = "Almost everything starts off: you choose what to turn on. Change it later in Settings.",
+        hub_start      = "Features",
+        st_intro       = "Almost everything starts off: you choose what to turn on. Once on, it shows in the side bar.",
         st_count       = "%d of %d on",
         st_on          = "on",
         st_off         = "off",

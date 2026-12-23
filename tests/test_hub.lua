@@ -309,9 +309,11 @@ return {
     { "3.31.2: Home tasks card shows the daily and weekly reset on their own lines; labels fit their text", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true }); H:slash("central")
         local card = H.env.FarolHub.pages.home.cards[4]
-        T.eq(H:text(card.rows[2].left), "Diárias 0/0"); T.eq(H:text(card.rows[3].left), "Semanais 0/0")
-        T.ok(H:text(card.rows[2].right) ~= "" and H:text(card.rows[2].right) ~= "--", "daily countdown shown")
-        local row = card.rows[2]
+        -- 3.69: vazio, a linha de baixo diz o que fazer
+        T.has(H:text(card.rows[1].left), "Nenhuma tarefa ainda."); T.has(H:text(card.rows[2].left), "Clique aqui para criar uma.")
+        T.eq(H:text(card.rows[3].left), "Diárias 0/0"); T.eq(H:text(card.rows[4].left), "Semanais 0/0")
+        T.ok(H:text(card.rows[3].right) ~= "" and H:text(card.rows[3].right) ~= "--", "daily countdown shown")
+        local row = card.rows[3]
         T.ok(row.left:GetWidth() + row.right:GetWidth() + 34 <= card:GetWidth() + 0.5, "label + value fit the card")
         T.ok(row.left:GetWidth() >= 150, "the label gets the width of its text (simulator: 150)")
     end },
@@ -507,7 +509,8 @@ return {
     end },
 
     { "3.45: side bar in groups, settings pinned at the bottom, features that are off dimmed with 'off'", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true })
+        -- 3.69: com a "Lateral completa" (hubAllNav) a lateral é a de sempre, com as desligadas apagadas
+        local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, hubAllNav = true })
         H:slash("central"); local hub = H.env.FarolHub
         local heads = {}
         for _, head in pairs(hub.groupHeads) do heads[#heads + 1] = H:text(head.text) end

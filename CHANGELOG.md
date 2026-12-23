@@ -2,6 +2,26 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.69.0 — Easier hub
+- **Compact side bar** (approved by the owner, for everyone): the sections of features that are off (timeline,
+  completed quests, reputations, mail, recipes, shopping list, combat, checklist, account professions, spending) leave
+  the hub's side bar. A single **"+ More features (N)"** button lists them and opens the Features page. A fresh install
+  sees 13 sections instead of 23. The section you have open never hides, and Search, commands and the Features page
+  still reach everything. Turning a feature on brings its section back with a **"new"** mark for 3 days or until you
+  open it. Prefer it as before? **Settings > General > Full side bar** or `/farol hub sidebar all|compact`.
+- **Getting started is now "Features"**: the one place to discover and turn on features (`/farol hub features`; `start`
+  still works).
+- **"?" next to every section title**: two or three sentences on what the screen shows, where the data comes from and
+  whether it is an estimate (tooltip only, no space taken).
+- Empty Home cards (goals, tasks) say what to do: "Click here to create one."
+- Saved: `hubAllNav` (boolean) and `navNew` (section → time, only known sections, the last 3 days), validated on load.
+- PT: **Lateral enxuta** (aprovada pelo dono, para todos): as seções das funções desligadas saem da lateral da Central e
+  ficam num botão só, **"+ Mais funções (N)"**, que abre a página Funções (a antiga Primeiros passos). Instalação nova vê
+  13 seções em vez de 23; a seção aberta nunca some; Busca, comandos e a página Funções levam a todas. Ao ligar uma
+  função, a seção volta com a marca **"nova"** por 3 dias ou até ser aberta. Quer como era? **Configurações › Geral ›
+  Lateral completa** ou `/farol central lateral todas|ligadas`. Um **"?"** ao lado do título de cada seção explica a tela.
+  Cartões vazios da Início dizem o que fazer ("Clique aqui para criar uma").
+
 ## 3.68.0 — Where the gold goes
 - New (off by default): **Where the gold goes** — a hub section "Spending" (Characters group) and `/farol spending`
   with your spending by kind: repairs, vendor purchases, training, flights, mail, auction house and other, for the

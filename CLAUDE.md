@@ -385,7 +385,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 24 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Funções (3.36 Primeiros passos; nome novo na 3.69): página da Central com as 24 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -846,6 +846,18 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `HEAD_SET`, `HEAD_CLEAR`, `HEAD_STATE` = `Spend.HeadState`, ícone 22); Primeiros passos: id `spend` no cartão
   "Geral" (6 linhas). Nunca compra/conserta/voa/envia/dá lance. `/farol gastos [ligar|desligar|limpar]`.
   `tests/test_spend.lua`.
+- **Central mais fácil (3.69, aprovado pelo dono: vale para todos):** lateral enxuta — `Hub.Hidden(key)` = `Hub.Compact()`
+  (`db.hubAllNav ~= true`) e `Hub.IsOff(key)` e não é a seção aberta; `Hub.LayoutNav(frame)` (chamado pelo `UpdateNav`
+  quando a assinatura muda; a assinatura inclui `Compact` e as marcas) esconde as desligadas, some com o título do
+  grupo sem seções e põe `FarolHubMore` ("+ Mais funções (N)", `Hub.HiddenList()` no tooltip) no fim, que abre a página
+  `start` (agora "Funções"/"Features"; `/farol central funcoes`, `passos` continua). Opção "Lateral completa"
+  (`set.hubAllNav`, criada só no `DetailGeneral` da Central, fora da contagem de caixinhas, x 200 do cartão `ghub`;
+  `Hub.SetAllNav`; `/farol central lateral todas|ligadas`). Marca "nova": `FarolDB.navNew = { [seção] = time() }` (só
+  chaves de `OFF_OPTION`, últimos 3 dias, `Hub.SanitizeNew`), gravada quando uma seção vista desligada nesta sessão é
+  ligada (`TrackNew`, memória `seenOff`), apagada ao abrir a seção (`Hub.ClearNew` no `Select`); `b.farolNew`. Cabeçalho:
+  `FarolHubHeadHelp` ("?") logo depois do título (o título fica com a largura do texto) e tooltip `hub_help_<seção>`
+  (todas as seções + `search`; seção nova precisa do texto, `tests/test_easy.lua` confere). Testes da lateral de antes
+  fazem login com `hubAllNav = true`. Cartões vazios da Início: `hub_goals_click`/`hub_tasks_click`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -977,6 +989,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Profissões da conta (seção da Central, `/farol profissoes`, metas no cartão Metas) | 45 |
 | Copiar configurações (janela Exportar/Importar, botão em Configurações › Geral) | 46 |
 | Para onde vai o ouro (seção Gastos da Central, `/farol gastos`, linha no tooltip do ouro) | 47 |
+| Central mais fácil (lateral enxuta, "+ Mais funções", marca "nova", "?" das seções) | 48 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

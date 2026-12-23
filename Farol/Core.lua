@@ -98,6 +98,7 @@ local DEFAULTS = {
     mailWarn = false,   -- aviso no login de cartas expirando (Mail.lua, 3.42)
     recipeLog = false,  -- receitas dos personagens (Recipes.lua, 3.43): regra 8, só o jogador liga
     recipeTip = false,  -- quem sabe fazer, no tooltip do item (Recipes.lua, 3.43)
+    hubAllNav = false,    -- 3.69: lateral completa (false = lateral enxuta, as desligadas no "+ Mais funções"; aprovado pelo dono)
     hubCollapsed = false, -- Central com a barra lateral recolhida, só os ícones (Hub.lua, 3.44): lembra a escolha
     hubSearch = true,   -- caixa de busca da Central (Search.lua, 3.40): ligada por padrão, aprovado pelo dono
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
@@ -481,6 +482,8 @@ local STRINGS = {
         gen_info_hub = "As opções desta aba valem para todas as barras.",
         gen_desc_hub = "Central: as janelas do Farol abrem aqui dentro, em cartões. Desligado = janelas soltas: cada uma abre sozinha.",
         gen_desc_hubSearch = "Busca na Central: a caixa no topo procura seções, opções, itens, missões e comandos.",
+        gen_desc_hubAllNav = "Lateral completa: mostra na lateral também as seções das funções desligadas. Desmarcado, elas ficam no \"+ Mais funções\".",
+        opt_hub_allnav = "Lateral completa",
         gen_desc_summary = "Resumo ao entrar: ouro, XP, reputação e saques da última sessão, no chat.",
         gen_desc_sources = "Separa o XP e o ouro em missões, monstros, saques e comerciante nos tooltips e no resumo.",
         gen_desc_chat = "Em qual aba do chat o Farol escreve. O Farol nunca cria nem muda abas.",
@@ -888,6 +891,8 @@ local STRINGS = {
         gen_info_hub = "The options in this tab apply to all bars.",
         gen_desc_hub = "Hub: Farol windows open in here, in cards. Off = separate windows: each one opens on its own.",
         gen_desc_hubSearch = "Hub search: the box at the top finds sections, options, items, quests and commands.",
+        gen_desc_hubAllNav = "Full side bar: also shows the sections of features that are off. Unchecked, they stay in \"+ More features\".",
+        opt_hub_allnav = "Full side bar",
         gen_desc_summary = "Summary on login: gold, XP, reputation and loot of the last session, in the chat.",
         gen_desc_sources = "Splits XP and gold into quests, monsters, loot and vendor in the tooltips and the summary.",
         gen_desc_chat = "Which chat tab Farol writes to. Farol never creates or changes tabs.",
@@ -2911,7 +2916,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4728,7 +4733,7 @@ end
 -- Aba Geral da Central (3.51, aprovado pelo dono): um assunto por cartão, perfil em dois botões que dizem o que
 -- muda, o que o "Auto" escolheu, uma linha do que cada botão de "Restaurar e apagar" faz e a dica do rodapé.
 -- As opções são as mesmas (mesmas funções); o menu de sempre e o painel do jogo não mudam.
-Profiles.GEN_DESC = { "hub", "hubSearch", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
+Profiles.GEN_DESC = { "hub", "hubSearch", "hubAllNav", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
     "colorblind", "serverTime", "goldTotal", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
     "forget", "share" }
 
@@ -4742,6 +4747,10 @@ function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
     -- Esquerda: Central do Farol, Mensagens no chat (com o "Resumo agora"), Minimapa e acessibilidade
     Card(page, "ghub", 8, -2, 372, 78, T("gen_card_hub"), T("gen_card_hub_sub"))
     Put(set.hub, 18, -28); Put(set.hubSearch, 18, -52)
+    -- 3.69: "Lateral completa" (só na Central: as janelas soltas não têm lateral); criada aqui, fora da contagem
+    if not set.hubAllNav then set.hubAllNav = CreateCheck(page, 0, 0, function(value) ns.Hub.SetAllNav(value) end) end
+    Put(set.hubAllNav, 200, -52)
+    set.hubAllNav.label:SetText(T("opt_hub_allnav")); set.hubAllNav:SetChecked(db.hubAllNav == true)
     if not set.summaryNow then
         set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
         set.summaryHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
@@ -5462,6 +5471,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
         db.profChars = ns.Trades.Sanitize(type(saved) == "table" and saved.profChars or nil) -- profissões da conta (3.66)
         db.profGoals = ns.Trades.SanitizeGoals(type(saved) == "table" and saved.profGoals or nil)
         db.spendDays = ns.Spend.Sanitize(type(saved) == "table" and saved.spendDays or nil) -- gastos (3.68)
+        db.navNew = ns.Hub.SanitizeNew(type(saved) == "table" and saved.navNew or nil) -- marca "nova" da lateral (3.69)
         local extra = {} -- barras 2 e 3, validadas do mesmo jeito
         for n = 2, Profiles.MAX_BARS do extra[n] = Profiles.SanitizeBar(FarolDB, n) end
         db.minimap = ns.MinimapButton.Sanitize(type(saved) == "table" and saved.minimap or nil) -- botão do minimapa

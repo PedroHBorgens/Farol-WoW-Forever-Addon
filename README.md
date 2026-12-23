@@ -83,7 +83,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol chat Name`  | Which chat window Farol writes to (e.g. a tab named "Farol"); `/farol chat main` goes back |
 | `/farol source on\|off` | Show where the session's XP and gold come from (quests, monsters, loot, merchant) |
 | `/farol diag`       | Shows in your own chat how the game answered (character, realm, gold, last logout, events); read-only |
-| `/farol hub`        | Farol hub: every window in one panel with a side bar; `off` = separate windows; `start` = Getting started; `size 70-130` = hub size; `visual on/off` = modern / classic hub |
+| `/farol hub`        | Farol hub: every window in one panel with a side bar; `off` = separate windows; `features` (or `start`) = Features; `sidebar all|compact` = full or compact side bar; `size 70-130` = hub size; `visual on/off` = modern / classic hub |
 | `/farol keep`       | Items kept for later: reason, when they become useful, reminders (`[item]: reason`, `list`, `remove N`, `undo`) |
 | `/farol notes`      | Account notepad: up to 10 notes with a done checkbox (`new Title`, `list`, `undo`) |
 | `/farol task`       | Daily and weekly task list (resets on its own; `/farol task add Name`) |
@@ -444,7 +444,7 @@ saved while it is off; turning it off keeps what was saved, and **Clear history*
 
 ### Your week (since 3.61)
 
-**Off until you turn it on** (`/farol week on` or the switch in **Getting started**; it also turns the timeline on,
+**Off until you turn it on** (`/farol week on` or the switch in **Features**; it also turns the timeline on,
 since it reads from it). The hub's **Home** gets a **Your week** card with the **last 7 days**: gold earned and how it
 compares with the 7 days before, XP and levels, quests · dungeons, time played and in how many days, and the best day
 — or, with the reputation log on, the reputation that rose the most. Click the card to open the Timeline. In the
@@ -455,7 +455,7 @@ and the Characters card stays on the Characters page.
 
 ### Who to play next (since 3.63)
 
-**Off until you turn it on** (`/farol who on` or the switch in **Getting started**). The hub's **Home** gets a **Who to
+**Off until you turn it on** (`/farol who on` or the switch in **Features**). The hub's **Home** gets a **Who to
 play next** card with your **other characters that have something waiting**, the one with the most first, and why:
 - **mail about to expire** with items or gold (within 7 days; within 3 counts more) — needs the mail log;
 - **something ready to craft**: an "I want to make N" plan that already has every material on the account, and who
@@ -470,7 +470,7 @@ it is all counted from what Farol already noted, at most every 30 s.
 
 ### Weekly checklist (since 3.65)
 
-**Off until you turn it on** (`/farol checklist on`, the switch in **Getting started** or the header of the section).
+**Off until you turn it on** (`/farol checklist on`, the switch in **Features** or the header of the section).
 The hub section **Weekly checklist** (group Day to day, right after Tasks; also `/farol checklist`) shows the tasks of
 **all your characters** in one grid: tasks in the rows, characters in the columns (you first), each cell **done**,
 **to do** or **—** (that character does not have the task). Daily and weekly tasks are separated, each with the time to
@@ -483,6 +483,17 @@ updated when you mark or change one and when you log out — so a character show
 Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
+
+### Easier hub (since 3.69)
+
+Farol has many features, so the hub keeps the **side bar short**: sections of features that are **off** don't show in
+it. They wait in a single **"+ More features (N)"** button at the end of the side bar, which lists them and opens the
+**Features** page (formerly Getting started) — the one place to discover and turn on features. A fresh install sees 13
+sections instead of 23. The section you have open never hides, and Search and commands still reach everything. When
+you turn a feature on, its section comes back with a **"new"** mark for 3 days or until you open it. Every section
+title has a **"?"**: hover it for what the screen shows, where the data comes from and whether it is an estimate.
+Prefer every section in the side bar? **Settings > General > Full side bar** (or `/farol hub sidebar all`; `compact`
+goes back).
 
 ### Where the gold goes (since 3.68, starts off)
 
@@ -499,7 +510,7 @@ auction sales and returned bids arrive by mail and count as gains; anything else
 ("Why an estimate?" and every row explain it on hover), and so do the tooltip and the chat.
 
 Read only: Farol never buys, repairs, flies, sends mail or bids. Saved: only numbers per day (up to 30 days), no item,
-NPC or recipient names; the session stays in memory. Turn it on in Getting started or in the section header;
+NPC or recipient names; the session stays in memory. Turn it on in Features or in the section header;
 `/farol spending clear` deletes the days (asks twice).
 
 ### Copy settings (since 3.67)
@@ -521,7 +532,7 @@ code anywhere: copying and pasting is always you (the game doesn't let addons us
 
 ### Account professions (since 3.66)
 
-**Off until you turn it on** (`/farol professions on`, the switch in **Getting started** or the header of the
+**Off until you turn it on** (`/farol professions on`, the switch in **Features** or the header of the
 section). The hub section **Account professions** (group Characters, right after Professions; also
 `/farol professions`) shows the professions of **all your characters** in one table: character, profession, level /
 training limit, status and goal. The status says **train** when a profession reached the limit of its rank (75, 150,
@@ -540,7 +551,7 @@ character removes its notes and goals (with Undo); `clear` deletes everything (a
 
 ### Personal records (since 3.64)
 
-**Off until you turn it on** (`/farol records on` or the switch in **Getting started**). Farol keeps your **best
+**Off until you turn it on** (`/farol records on` or the switch in **Features**). Farol keeps your **best
 ever**:
 - **best gold day**, **best XP day** and **most quests in a day** — for the whole account, needs the Timeline;
 - **best gold session** and **best XP session** (from logging in to logging out);
@@ -589,7 +600,7 @@ forgetting a character also forgets what was noted from it.
 
 ## Reputations (since 3.41)
 
-**Off** until you turn it on (`/farol reputations on`, Getting started or the button in the window). Every faction of
+**Off** until you turn it on (`/farol reputations on`, Features or the button in the window). Every faction of
 your character's reputation panel in one list:
 
 - Each faction with its standing (Hated … Exalted), a progress bar colored by standing (hostile / neutral / friendly),
@@ -609,7 +620,7 @@ collapsed). Nothing is sent and there are no requests to the server.
 
 ## Mail (since 3.42)
 
-**Off** until you turn it on (`/farol mail on`, Getting started or the button in the window). The game only shows an
+**Off** until you turn it on (`/farol mail on`, Features or the button in the window). The game only shows an
 add-on the mail of the character you are playing, and only with the mailbox open, so Farol **notes**, when you open the
 mailbox, each letter that has **items or gold** and when it **expires** — and shows the letters of all your
 characters in one list:
@@ -630,7 +641,7 @@ it all, and forgetting a character also forgets its mail.
 
 ## Recipes (since 3.43)
 
-**Off** until you turn it on (`/farol recipes on`, Getting started or the button in the window). The game only shows
+**Off** until you turn it on (`/farol recipes on`, Features or the button in the window). The game only shows
 an add-on the recipes of the profession whose window you have open, so Farol **notes**, when you open a profession
 window, the recipes that character has **already learned** (and the skill) — and shows the recipes of all your
 characters in one list:
@@ -717,9 +728,9 @@ A **new install** starts in the modern hub. If you already used Farol, nothing c
 hub, going back to separate windows asks for a second click (3.44).
 
 - A **search box** at the top (3.40, on): see [Hub search](#hub-search-since-340).
-- A side bar with every section: Home · Getting started · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
+- A side bar with every section: Home · Features · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
   Kept items · Where is the item · Reputations · Mail · Recipes · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
-- **Getting started** (3.36): the features that start off, in one place, each with what it does, whether it is on or
+- **Features** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, kept item reminders,
   mail, recipes), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP per hour,
   tasks, gold and level goals) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
@@ -776,13 +787,13 @@ hub, going back to separate windows asks for a second click (3.44).
 - **Collapse the menu (3.44):** the arrow button under the side bar leaves only the icons (hover one to see its name)
   and the hub gets narrower; the data keeps its size. Want the data bigger? Collapse and drag the ◢ grip: same space,
   bigger text. Farol remembers your choice (expanded for whoever updates).
-- **Side bar in groups (3.45):** Home and Getting started on top, then **Characters** (characters, professions,
+- **Side bar in groups (3.45):** Home and Features on top, then **Characters** (characters, professions,
   recipes, reputations, timeline), **Progress** (goals, quests, dungeons, combat), **Items** (where is the item, kept
   items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings); **Settings** stays at the bottom. A feature
   that is off shows dimmed with "off": it still opens (with its Turn on button) and nothing turns on by itself. Your
   character's name and level moved to the bottom line, next to the version.
 - **Clearer buttons (3.46):** inside the hub, turning a feature on or off is a **switch** (gold with the knob on the
-  right = on; dark = off) in Getting started and in the sections that record (recipes, mail, reputations, timeline,
+  right = on; dark = off) in Features and in the sections that record (recipes, mail, reputations, timeline,
   combat); other buttons are bronze, the main one with a gold border, and only **deleting** is red with ⚠. Checkboxes
   in Settings stay as they were; separate windows keep the game's buttons.
 - **Section header (3.47):** every hub section starts with the same strip: icon, name and one line of state
@@ -814,8 +825,8 @@ hub, going back to separate windows asks for a second click (3.44).
   columns and, since 3.56, the other screens use the space without zooming: lists (Loot, Where is the item, Quests,
   Dungeons, Combat, Mail, Recipes, Warnings) show more rows, cards (Professions, Characters, Tasks, Goals, Kept items)
   widen or go into more columns and the note box widens — the text keeps the size you chose with the − / + buttons.
-  Since 3.57 Settings, Getting started and Search use the space too: the cards of each Settings tab go into up to 4
-  columns (or more item groups side by side), Getting started shows its 4 cards side by side, Search goes into 3
+  Since 3.57 Settings, Features and Search use the space too: the cards of each Settings tab go into up to 4
+  columns (or more item groups side by side), Features shows its 4 cards side by side, Search goes into 3
   columns and shows up to 10 results per card, and Tasks puts the reminder in a 3rd column. Collapsing the
   sidebar keeps the window size and widens the cards. Turning it off goes back to the classic hub.
 - The bar itself does not change in either style. Read-only; nothing is sent.

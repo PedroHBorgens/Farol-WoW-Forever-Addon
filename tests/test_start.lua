@@ -19,7 +19,7 @@ return {
         T.ok(page(H):IsShown()); T.ok(not H.env.FarolHub.pages.home:IsShown())
         T.eq(db.startPending, false, "only once")
         T.eq((H.ns.Start.Count()), before, "opening the page turns nothing on")
-        T.eq(H:text(page(H).intro.title), "Primeiros passos")
+        T.eq(H:text(page(H).intro.title), "Funções")
         T.has(H:text(page(H).introText), "vem desligado")
         H.env.FarolHub:Hide(); H:slash("central"); T.ok(H.env.FarolHubNavhome.mark:IsShown(), "next time: Home")
         -- salvo como false: no próximo login não abre de novo
@@ -121,7 +121,7 @@ return {
     { "English texts and a module that fails does not break the page", function(T, Mock)
         local H = Mock.new({ locale = "enUS" }); H:login({ hub = true, items = { fps = true } })
         H:slash("hub start")
-        T.eq(H:text(page(H).intro.title), "Getting started"); T.eq(H:text(H.env.FarolHubNavstart.text), "Getting started")
+        T.eq(H:text(page(H).intro.title), "Features"); T.eq(H:text(H.env.FarolHubNavstart.text), "Features")
         T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(row(H, "combat").button.farolOn, false)
         T.eq(H:text(page(H).rec), "Turn on the recommended"); T.has(H:text(page(H).count), " of 24 on")
         H.ns.Combat.SetEnabled = function() error("boom") end

@@ -71,6 +71,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol who`        | Who to play next: which character has the most waiting (mail about to expire, full rest, a ready craft); `on`/`off` shows the card on the hub's Home |
 | `/farol checklist`  | Weekly checklist: every character's daily and weekly tasks in one grid (done / to do / not used); `on`/`off`, `clear` deletes the copies (asks twice) |
 | `/farol professions` | Account professions: every character's professions, who needs to train and up to 5 profession goals; `on`/`off`, `goal <profession> [level]`, `remove <n>`, `clear` (asks twice) |
+| `/farol spending`   | Where the gold goes: your spending by kind (repairs, purchases, training, flights, mail, auction house, other) for the session, today, 7 and 30 days — an estimate; `on`/`off`, `clear` (asks twice) |
 | `/farol export`     | Copy settings: your bars, warnings, alarms and options as a text code to copy (`/farol import` opens the box to paste a code, with a preview and Undo) |
 | `/farol records`    | Personal records: your best day, session, level, dungeon and fight; `on`/`off` shows the card on the hub's Home, `warn on`/`warn off` tells you when you beat one, `clear` deletes them (asks twice) |
 | `/farol search`     | Hub search: search everything in Farol and go straight there (`/farol search wool`; `on`/`off`) |
@@ -482,6 +483,24 @@ updated when you mark or change one and when you log out — so a character show
 Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
+
+### Where the gold goes (since 3.68, starts off)
+
+The other half of "where the gold comes from": the **Spending** section of the hub (Characters group) and
+`/farol spending` split what you spent into **Repairs**, **Vendor purchases**, **Training**, **Flights**, **Mail**,
+**Auction house** and **Other**, for the **session**, **today** and the last **7** and **30 days**, with what you
+gained and the **balance**. A bar shows each kind's share of the 30 days. With it on, the gold tooltip shows "Spent
+this session (estimate)" and the kind you spent most on, and the Your week card gets a Spending line.
+
+**It is an estimate, not an exact count:** the game does not say why gold was spent, so Farol looks at **which game
+window was open** when your gold went down (vendor, trainer, flight map, mailbox, auction house). Repairs and vendor
+purchases are told apart by the repair cost before and after; a flight counts up to 2 seconds after the map closes;
+auction sales and returned bids arrive by mail and count as gains; anything else goes to Other. The window says so
+("Why an estimate?" and every row explain it on hover), and so do the tooltip and the chat.
+
+Read only: Farol never buys, repairs, flies, sends mail or bids. Saved: only numbers per day (up to 30 days), no item,
+NPC or recipient names; the session stays in memory. Turn it on in Getting started or in the section header;
+`/farol spending clear` deletes the days (asks twice).
 
 ### Copy settings (since 3.67)
 

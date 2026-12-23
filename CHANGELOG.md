@@ -2,6 +2,25 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.68.0 — Where the gold goes
+- New (off by default): **Where the gold goes** — a hub section "Spending" (Characters group) and `/farol spending`
+  with your spending by kind: repairs, vendor purchases, training, flights, mail, auction house and other, for the
+  session, today, the last 7 and 30 days, plus gained and balance; a bar per kind with its share of the 30 days.
+  Switch in Getting started (24 features) and in the section header; `clear` asks twice.
+- **It is an estimate**: the game does not say why gold was spent, so Farol looks at which game window was open when
+  your gold went down (vendor, trainer, flight map, mailbox, auction house). Repairs and purchases are told apart by the
+  repair cost before and after; a flight counts up to 2 s after the map closes; auction sales and returned bids arrive
+  by mail as gains; the rest is Other. Said in the window ("Why an estimate?" and every row on hover), the gold tooltip
+  and the chat.
+- With it on, the gold tooltip shows "Spent this session (estimate)" and the top kind, and the Your week card gets a
+  Spending line. Saved: numbers per day only (30 days), validated on load; no item, NPC or recipient names. Read only:
+  never buys, repairs, flies, mails or bids. The hub sidebar step is 20 px (25 sections).
+- PT: Novo (vem desligado): **Para onde vai o ouro** — seção "Gastos" na Central (grupo Personagens) e `/farol gastos`
+  com seus gastos por categoria: consertos, compras no comerciante, treinamento, voos, correio, casa de leilões e
+  outros, na sessão, hoje e em 7 e 30 dias, com o ganho e o saldo. **É uma estimativa**: o jogo não diz o motivo de cada
+  gasto, então o Farol olha qual janela estava aberta; isso aparece na janela ("Por que estimativa?" e cada linha ao
+  passar o mouse), no tooltip do ouro e no chat. Salva só números por dia (30 dias); só leitura.
+
 ## 3.67.0 — Copy settings
 - New: **Copy settings** — Settings > General > "Copy settings..." (also a card in the hub's General tab) and
   `/farol export` / `/farol import`. Export shows your settings as a text code to copy (Ctrl+A, Ctrl+C); choose the

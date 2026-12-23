@@ -70,6 +70,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol semana`     | Sua semana: os últimos 7 dias no chat; `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol quem`       | Quem jogar agora: qual personagem tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar); `ligar`/`desligar` mostra o cartão na Início da Central |
 | `/farol checklist`  | Checklist da semana: as tarefas diárias e semanais de todos os personagens numa grade (feita / falta / não usa); `ligar`/`desligar`, `limpar` apaga as cópias (pede 2 vezes) |
+| `/farol gastos`     | Para onde vai o ouro: seus gastos por categoria (consertos, compras, treinamento, voos, correio, leilão, outros) na sessão, hoje, em 7 e 30 dias — uma estimativa; `ligar`/`desligar`, `limpar` (pede 2 vezes) |
 | `/farol exportar`   | Copiar configurações: suas barras, avisos, alarmes e opções num código de texto para copiar (`/farol importar` abre a caixa para colar um código, com prévia e Desfazer) |
 | `/farol profissoes` | Profissões da conta: as profissões de todos os personagens, quem precisa treinar e até 5 metas de profissão; `ligar`/`desligar`, `meta <profissão> [nível]`, `tirar <n>`, `limpar` (pede 2 vezes) |
 | `/farol recordes`   | Recordes pessoais: seu melhor dia, sessão, nível, masmorra e luta; `ligar`/`desligar` mostra o cartão na Início da Central, `aviso ligar`/`aviso desligar` avisa ao bater um recorde, `limpar` apaga (pede 2 vezes) |
@@ -490,6 +491,24 @@ entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Taref
 Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
+
+### Para onde vai o ouro (desde a 3.68, vem desligado)
+
+A outra metade do "de onde vem o ouro": a seção **Gastos** da Central (grupo Personagens) e o `/farol gastos` separam
+o que você gastou em **Consertos**, **Compras no comerciante**, **Treinamento**, **Voos**, **Correio**, **Casa de
+leilões** e **Outros**, na **sessão**, **hoje** e nos últimos **7** e **30 dias**, com o que você ganhou e o
+**saldo**. Uma barra mostra a parte de cada gasto nos 30 dias. Ligado, o tooltip do ouro mostra "Gastos nesta sessão
+(estimativa)" e onde você mais gastou, e o cartão Sua semana ganha a linha Gastos.
+
+**É uma estimativa, não uma conta exata:** o jogo não diz o motivo de cada gasto, então o Farol olha **qual janela do
+jogo estava aberta** quando o ouro diminuiu (comerciante, instrutor, mapa de voo, correio, casa de leilões). Conserto
+e compra no comerciante são separados pelo custo de conserto antes e depois; o voo conta até 2 segundos depois de
+fechar o mapa; vendas e lances devolvidos do leilão chegam pelo correio e contam como ganho; o resto vai para Outros.
+A janela diz isso ("Por que estimativa?" e cada linha explicam ao passar o mouse), e o tooltip e o chat também.
+
+Só leitura: o Farol nunca compra, conserta, voa, envia carta nem dá lance. Salvo: só números por dia (até 30 dias),
+nenhum nome de item, NPC ou destinatário; a sessão fica só na memória. Ligue nos Primeiros passos ou no cabeçalho da
+seção; `/farol gastos limpar` apaga os dias (pede 2 vezes).
 
 ### Copiar configurações (desde a 3.67)
 

@@ -194,6 +194,9 @@ local GROUPS = {
         { id = "sources", icon = "Interface\\Icons\\INV_Misc_Coin_02",
           get = function() local db = DB() return db and db.sources == true or false end,
           set = function(v) if Mod("Sources") then Call(ns.Sources.SetEnabled, v) end end },
+        { id = "spend", icon = "Interface\\Icons\\INV_Misc_Coin_04", -- 3.68: para onde vai o ouro (estimativa)
+          get = function() local db = DB() return db and db.spendLog == true or false end,
+          set = function(v) if Mod("Spend") then Call(ns.Spend.SetEnabled, v) end end },
         { id = "summary", icon = "Interface\\Icons\\INV_Letter_15",
           get = function() local db = DB() return db and db.summary == true or false end,
           set = function(v) Call(ns.SetSummary, v) end },

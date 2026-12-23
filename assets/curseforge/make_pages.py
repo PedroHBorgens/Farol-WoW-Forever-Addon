@@ -1512,6 +1512,45 @@ cp_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content
     + cp_export + cp_import + '</div>')
 page("farol-46-copy-settings", cp_html, "Copy settings: export a code, import with a preview",
      "Copiar configurações: exporte num código e importe com prévia e Desfazer", CPCSS)
+# 47. Para onde vai o ouro (3.68): tabela de gastos por categoria e período (estimativa) + tooltip do ouro + chat
+SPCSS = CLCSS + """.clg td.c1{width:190px;color:#fff;text-align:left}.clg td.v{width:92px;text-align:right;color:#e8e2d0}
+.clg th.v{text-align:right}.spbar{height:5px;background:#2a2416;border-radius:3px;margin-top:3px;width:160px}
+.spbar i{display:block;height:5px;background:#ffd100;border-radius:3px}.clg tr.tot td{border-top:1px solid #5a4a26}
+.why{text-align:right;font-size:12px;margin:-4px 0 4px}.why span{color:#ffd100;border-bottom:1px dotted #ffd100}
+.tipq{background:#0c0a06;border:1px solid #5a4a26;border-radius:6px;padding:9px 11px;font-size:11.5px;color:#d8d0bc;margin-top:12px}
+.tipq b{color:#ffd100;display:block;margin-bottom:4px}"""
+def sprow(name, pct, vals, cls="r"):
+    bar = f'<div class="spbar"><i style="width:{pct}%"></i></div>' if pct is not None else ""
+    return (f'<tr class="{cls}"><td class="c1">{name}{bar}</td>' + "".join(f'<td class="v">{v}</td>' for v in vals) + '</tr>')
+G = lambda g, s: f'{g}<span style="color:#ffd700">g</span> {s}<span style="color:#c7c7cf">s</span>'
+DASH = '<span class="na">—</span>'
+sp_grid = ('<div class="clg" style="width:640px"><h5>Where the gold goes<small>an estimate from the spending Farol saw</small></h5>'
+    '<div class="why"><span>Why an estimate?</span></div><table>'
+    '<tr><th>SPENDING</th><th class="v">SESSION</th><th class="v">TODAY</th><th class="v">7 DAYS</th><th class="v">30 DAYS</th></tr>'
+    + sprow("Repairs", 34, [G(4, 20), G(6, 85), G(31, 40), G(118, 5)])
+    + sprow("Vendor purchases", 18, [G(1, 5), G(2, 10), G(14, 70), G(62, 30)])
+    + sprow("Training", 22, [DASH, DASH, G(25, 0), G(75, 0)])
+    + sprow("Flights", 9, [G(0, 85), G(1, 70), G(8, 45), G(30, 60)])
+    + sprow("Mail", 1, [DASH, G(0, 30), G(1, 20), G(3, 90)])
+    + sprow("Auction house", 13, [DASH, DASH, G(12, 0), G(45, 0)])
+    + sprow("Other", 3, [G(0, 40), G(0, 40), G(3, 10), G(9, 75)])
+    + sprow("Total spent", None, [G(6, 50), G(11, 35), G(95, 85), G(344, 60)], "r tot")
+    + sprow("Gained", None, [G(38, 10), G(52, 75), G(310, 0), G(1204, 15)])
+    + sprow("Balance", None, ['<span class="ok">+</span>' + G(31, 60), '<span class="ok">+</span>' + G(41, 40),
+        '<span class="ok">+</span>' + G(214, 15), '<span class="ok">+</span>' + G(859, 55)])
+    + '</table><div class="dim" style="font-size:11px;margin-top:10px;max-width:600px">The values are an estimate: hover "Why an estimate?" or a row to learn more. Bars = each kind\'s share of the 30 days.</div></div>')
+sp_side = ('<div style="width:300px">'
+    + '<div class="tipq"><b>Why this is an estimate</b>The game does not say why gold was spent: Farol looks at which game window was open when your gold went down. '
+    'A flight counts up to 2 s after the map closes; auction sales and returned bids arrive by mail as gains; the rest is Other.</div>'
+    + '<div class="tipq"><b>Gold tooltip</b>Spent this session (estimate) &nbsp; ' + G(6, 50) + '<br>&nbsp;&nbsp;most on Repairs &nbsp; ' + G(4, 20)
+    + '<br><span class="dim">Estimate: Farol guesses each spending from the window open at the time.</span></div>'
+    + '<div class="chat" style="max-width:300px;box-sizing:border-box;margin-top:12px"><div><span class="f">Farol:</span> Where the gold goes (estimate):</div>'
+    '<div class="dim">&nbsp;&nbsp;Repairs — session 4g 20s · today 6g 85s · 7 days 31g 40s · 30 days 118g 5s</div>'
+    '<div style="margin-top:6px;color:#8fd">/farol spending</div></div></div>')
+sp_html = ('<div style="display:flex;gap:22px;align-items:center;justify-content:center;margin-top:18px">'
+    + sp_grid + sp_side + '</div>')
+page("farol-47-where-the-gold-goes", sp_html, "Where the gold goes: spending by kind, an estimate",
+     "Para onde vai o ouro: gastos por categoria, uma estimativa", SPCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

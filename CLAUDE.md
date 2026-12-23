@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Share, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -373,6 +373,9 @@ Farol/
                     não usa; cópia só de leitura das tarefas na conta; seção "checklist" da Central; /farol checklist)
   Trades.lua        profissões da conta (3.66, desligado: as profissões de todos os personagens numa tabela, "treinar"
                     no limite do grau, até 5 metas de profissão com ritmo; seção "trades" da Central; /farol profissoes)
+  Spend.lua         para onde vai o ouro (3.68, desligado: gastos por categoria pela janela do jogo aberta — consertos,
+                    compras, treinamento, voos, correio, leilão, outros —, sessão/hoje/7/30 dias; uma ESTIMATIVA, dita
+                    na janela, no tooltip e no chat; seção "spend" da Central; /farol gastos)
   Share.lua         copiar configurações (3.67: exportar/importar barras, avisos, alarmes e opções num código de texto,
                     com prévia, Aplicar e Desfazer; leitor próprio que nunca executa nada; /farol exportar|importar)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
@@ -382,7 +385,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Primeiros passos (3.36): página da Central com as 23 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Primeiros passos (3.36): página da Central com as 24 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
@@ -810,7 +813,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `ToggleGoal`; `FarolTradesClear` = `ns.ConfirmClick`), seção `trades` no grupo Personagens (`OFF_OPTION`, `HEAD_SET`,
   `HEAD_CLEAR`, `HEAD_STATE`, ícone 4). Esquecer personagem: `Trades.Count/Take/Put/KeepOnly` (o `Take` devolve
   `{e, g}` = anotações + metas) e `hub_forget_profs`. Primeiros passos: id `trades` no cartão "Barra e Início" (6
-  linhas). Lateral da Central: passo 21 px desde a 3.66 (`NAV_ROW`; 24 seções). `/farol profissoes [ligar|desligar|
+  linhas). Lateral da Central: passo 21 px desde a 3.66 (`NAV_ROW`; 24 seções; 20 px e botão 19 desde a 3.68, 25 seções). `/farol profissoes [ligar|desligar|
   limpar|meta <profissão> [nível]|tirar <n>]`. `tests/test_trades.lua`.
 - **Copiar configurações (3.67, aprovado pelo dono, Share.lua):** sem opção (só age quando o jogador pede; nada novo
   gravado). Código `FAROL1:` + corpo + `!` + soma (8 hex, estilo Adler); corpo = `t`/`f`, `n<número>;`,
@@ -826,6 +829,23 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `FarolShareExport`/`Import`, `FarolSharePart1..4`, caixa `FarolShareBox` (exportar = só leitura: o que digitar volta
   ao código), `FarolShareApply`/`Undo`. Botão `set.share` no menu (aba Geral, seção Perfil) e cartão "share" na aba
   Geral da Central. Textos `cp_*` (`sh_` é da Lista de compras). `Warnings.TOGGLE_KEYS` exportado. `tests/test_share.lua`.
+- **Para onde vai o ouro (3.68, aprovado pelo dono, Spend.lua):** `db.spendLog` (desligado; `Spend.SetEnabled`) +
+  `FarolDB.spendDays = { {k = AAAAMMDD, g, r, b, t, f, m, a, o} }` (cobre, 0..1e12, máx. 30 dias crescentes sem repetir;
+  `Spend.Sanitize` com `ns.KeepLast`); a sessão fica só na memória. Categorias (`Spend.CATS`): r consertos, b compras no
+  comerciante, t treinamento, f voos, m correio, a leilão, o outros; g = ganhou (saldo = g − gasto). Leitura: o ouro por
+  `ns.Money()` a cada `PLAYER_MONEY`; diminuiu → categoria pela janela aberta (`AUCTION_HOUSE_SHOW/CLOSED` > `MAIL_SHOW/
+  CLOSED` > `TRAINER_SHOW/CLOSED` > `TAXIMAP_OPENED/CLOSED` + 2 s > `MERCHANT_SHOW/CLOSED` > outros). Comerciante:
+  conserto se `GetRepairAllCost()` (só leitura, em `pcall`) caiu pelo menos metade do gasto; se a
+  `UPDATE_INVENTORY_DURABILITY` chega até 1 s depois e o custo caiu, `Move("b", "r")`. Antes de trocar o estado de
+  uma janela lê o ouro (o que mudou antes não é dela). **É uma estimativa** (pedido do dono: deixar claro): botão
+  `FarolSpendWhy` ("Por que estimativa?") e cada linha (`FarolSpendRow1..10`) com tooltip `gs_tip_1..5`, "(estimativa)"
+  no tooltip do ouro (`Spend.TipGold`, chamado pelo `TIP.gold`) e `gs_chat_note` no chat. `Spend.Totals()` = { session,
+  today, week, month } com os campos + `spent`/`net`, guardado (só ler) até `Spend.Touch`, outro dia ou 30 s
+  (`Spend.clock`/`gameClock` nos testes). `Spend.WeekRow()` → linha "Gastos" logo depois do ouro no `Timeline.WeekRows`
+  (no cartão a última linha pode sair; o chat mostra tudo). Seção `spend` no grupo Personagens (`OFF_OPTION`,
+  `HEAD_SET`, `HEAD_CLEAR`, `HEAD_STATE` = `Spend.HeadState`, ícone 22); Primeiros passos: id `spend` no cartão
+  "Geral" (6 linhas). Nunca compra/conserta/voa/envia/dá lance. `/farol gastos [ligar|desligar|limpar]`.
+  `tests/test_spend.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -956,6 +976,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Checklist da semana (seção da Central, `/farol checklist`, linha na Início) | 44 |
 | Profissões da conta (seção da Central, `/farol profissoes`, metas no cartão Metas) | 45 |
 | Copiar configurações (janela Exportar/Importar, botão em Configurações › Geral) | 46 |
+| Para onde vai o ouro (seção Gastos da Central, `/farol gastos`, linha no tooltip do ouro) | 47 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

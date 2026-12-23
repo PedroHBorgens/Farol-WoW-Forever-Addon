@@ -4,7 +4,7 @@
 ## Notes-ptBR: Barra de informações personalizável: FPS, latência, coordenadas, zona, durabilidade, bolsas, ouro, XP, horário e mais para WoW Forever. Gratuito, código aberto, não afiliado à Blizzard.
 ## Author: PedroHBorgens
 ## IconTexture: Interface\AddOns\Farol\Media\Farol
-## Version: 3.67.0
+## Version: 3.68.0
 ## AddonCompartmentFunc: Farol_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Farol_OnAddonCompartmentEnter
 ## AddonCompartmentFuncOnLeave: Farol_OnAddonCompartmentLeave
@@ -38,6 +38,7 @@ Who.lua
 Records.lua
 Checklist.lua
 Trades.lua
+Spend.lua
 Share.lua
 Search.lua
 Diag.lua

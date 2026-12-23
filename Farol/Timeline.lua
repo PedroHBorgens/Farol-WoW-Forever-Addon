@@ -519,6 +519,9 @@ function Timeline.WeekRows()
         { T("wk_qr"), W.n .. " · " .. W.r, wrap = true },
         { T("wk_time"), string.format(ns.TN("wk_in_days", W.played), Dur(W.p), W.played), wrap = true },
     }
+    -- 3.68: gastos da semana (estimativa) logo depois do ouro; no cartão a última linha pode sair (o chat mostra tudo)
+    local spend = ns.Spend and ns.Spend.WeekRow and select(2, pcall(ns.Spend.WeekRow))
+    if type(spend) == "table" then table.insert(rows, 2, spend) end
     if W.rep then
         rows[#rows + 1] = { W.rep.name, string.format(T("wk_rep"), Big(W.rep.gain)), name = true, rep = true }
     elseif W.best then

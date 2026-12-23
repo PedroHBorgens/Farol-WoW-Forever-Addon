@@ -17,7 +17,7 @@ ns.Hub = Hub
 local WIDTH, HEIGHT = 1000, 682 -- 3.47: +42 px para o cabeçalho das seções (a área dos dados não mudou)
 local SIDE_W = 206
 local SIDE_C = 52 -- barra lateral recolhida (3.44): só os ícones
-local NAV_H, NAV_ROW, NAV_HEAD = 20, 21, 15 -- botão da lateral, passo entre botões e título de grupo (3.45; 21 px desde a 3.66)
+local NAV_H, NAV_ROW, NAV_HEAD = 19, 20, 15 -- botão da lateral, passo entre botões e título de grupo (3.45; 20 px desde a 3.68)
 local TOP_H, FOOT_H = 52, 34
 local HEAD_H = 42 -- cabeçalho padrão das seções (3.47): faixa de 34 px + 8 de espaço
 local CONTENT_H = HEIGHT - TOP_H - FOOT_H - 16 - HEAD_H
@@ -384,6 +384,7 @@ local SECTIONS = {
     { key = "shop", icon = "Interface\\Icons\\INV_Misc_Bag_08", frame = "FarolShop", open = function() ns.Shop.ToggleWindow() end }, -- 3.62
     { key = "checklist", icon = "Interface\\Icons\\INV_Misc_Note_04", frame = "FarolChecklist", open = function() ns.Checklist.ToggleWindow() end }, -- 3.65
     { key = "trades", icon = "Interface\\Icons\\Trade_BlackSmithing", frame = "FarolTrades", open = function() ns.Trades.ToggleWindow() end }, -- 3.66
+    { key = "spend", icon = "Interface\\Icons\\INV_Misc_Coin_04", frame = "FarolSpend", open = function() ns.Spend.ToggleWindow() end }, -- 3.68
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -396,7 +397,7 @@ Hub.SECTIONS = SECTIONS
 -- (SECTIONS continua na ordem de sempre: a Busca e os testes contam com ela.)
 Hub.NAV_GROUPS = {
     { false, { "home", "start" } },
-    { "hub_grp_chars", { "chars", "profs", "trades", "recipes", "shop", "reps", "timeline" } },
+    { "hub_grp_chars", { "chars", "profs", "trades", "recipes", "shop", "reps", "timeline", "spend" } },
     { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
     { "hub_grp_items", { "where", "keep", "loot", "mail" } },
     { "hub_grp_day", { "tasks", "checklist", "notes", "alarms", "warnings" } },
@@ -405,7 +406,7 @@ Hub.PINNED = "settings"
 -- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
 Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
     recipes = "recipeLog", shop = "recipeLog", combat = "combatLog", checklist = "checklist",
-    trades = "tradeLog" }
+    trades = "tradeLog", spend = "spendLog" }
 local BY_KEY, BY_FRAME = {}, {}
 for _, section in ipairs(SECTIONS) do
     BY_KEY[section.key] = section
@@ -1485,7 +1486,7 @@ end
 -- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
-    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4 }
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
     if not (tex and i) then return false end
@@ -2365,6 +2366,7 @@ Hub.HEAD_SET = {
     shop     = function(v) Mod("Recipes").SetEnabled(v) end, -- 3.62: a lista vem com o registro de receitas
     checklist = function(v) Mod("Checklist").SetEnabled(v) end, -- 3.65
     trades   = function(v) Mod("Trades").SetEnabled(v) end, -- 3.66
+    spend    = function(v) Mod("Spend").SetEnabled(v) end, -- 3.68
     mail     = function(v) Mod("Mail").SetEnabled(v) end,
     reps     = function(v) Mod("Reputation").SetEnabled(v) end,
     timeline = function(v) Mod("Timeline").SetEnabled(v) end,
@@ -2372,7 +2374,7 @@ Hub.HEAD_SET = {
     quests   = function(v) Mod("Completed").SetRecording(v) end,
 }
 -- Seções cujo botão de apagar aparece no cabeçalho (o botão é o frame.clear da janela).
-Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true, checklist = true, trades = true }
+Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true, checklist = true, trades = true, spend = true }
 
 Hub.HEAD_STATE = {
     home = function() return T("hub_st_home") end,
@@ -2383,6 +2385,7 @@ Hub.HEAD_STATE = {
         local r = Len(Mod("Recipes").List("all", "")); local c = Mod("Recipes").CountChars()
         return TN("hub_st_recipes", r) .. " · " .. TN("hub_st_noted", c)
     end,
+    spend = function() return Mod("Spend").HeadState() end, -- 3.68
     trades = function() -- 3.66
         local d = Mod("Trades").Table()
         return TN("hub_st_trades", #d.chars) .. " · " .. TN("tr_missing", d.train)

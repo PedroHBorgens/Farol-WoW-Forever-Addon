@@ -1485,6 +1485,33 @@ tr_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content
     + tr_grid + tr_side + '</div>')
 page("farol-45-account-professions", tr_html, "Account professions: every character, who to train",
      "Profissões da conta: todos os personagens, quem treinar e metas de profissão", TRCSS)
+# 46. Copiar configurações (3.67): Exportar (código + partes) e Importar (prévia, Aplicar, Desfazer)
+CPCSS = CLCSS + """.cpw{width:520px}.cpw .tabs{display:flex;gap:8px;margin-bottom:10px}.cpw .tab{padding:5px 18px;border:1px solid #5a4a26;
+border-radius:7px;color:#ddd;font-size:12.5px}.cpw .tab.on{background:#ffd100;color:#1a1408;border-color:#ffd100;font-weight:600}
+.cpw .parts{display:flex;gap:16px;margin:4px 0 10px;font-size:12.5px;color:#e8e2d0}.cpw .parts i{color:#5fd35f;font-style:normal;margin-right:5px}
+.cpw .cbx{display:block;width:auto;box-sizing:border-box;background:#0c0a06;border:1px solid #ffd100;border-radius:6px;padding:7px 9px;font:12px monospace;color:#cfc6b0;
+white-space:nowrap;overflow:hidden}.cpw .lbl{font-size:12px;color:#ddd;margin-bottom:5px}.cpw .st{font-size:11.5px;margin:7px 0}
+.cpw .pv div{font-size:12.5px;color:#e8e2d0;margin:4px 0}.cpw .btns{display:flex;gap:10px;margin-top:12px}.cpw .b{padding:5px 22px;
+border-radius:7px;border:1px solid #5a4a26;font-size:12.5px;color:#ddd}.cpw .b.p{background:#ffd100;color:#1a1408;font-weight:600;border-color:#ffd100}"""
+cp_export = ('<div class="clg cpw"><h5>Copy settings<small>to another computer or to a friend</small></h5>'
+    '<div class="tabs"><span class="tab on">Export</span><span class="tab">Import</span></div>'
+    '<div class="parts"><span><i>✓</i>Bars</span><span><i>✓</i>Warnings</span><span><i>✓</i>Alarms</span><span><i>✓</i>General options</span></div>'
+    '<div class="lbl">Code: click the box and use Ctrl+A and Ctrl+C to copy.</div>'
+    '<div class="cbx">FAROL1:{s6:alarms{n1;{s7:enabledts1:hn7;s5:labels5:Raids1:mn30;s6:serverf}}s4:bars{n1;{s6:bgAlphan0.7;...</div>'
+    '<div class="st dim">2,184 letters · settings only: no character, gold or note goes along.</div></div>')
+cp_import = ('<div class="clg cpw"><h5>Copy settings<small>preview first, then Apply</small></h5>'
+    '<div class="tabs"><span class="tab">Export</span><span class="tab on">Import</span></div>'
+    '<div class="lbl">Paste the code here (Ctrl+V):</div>'
+    '<div class="cbx">FAROL1:{s6:alarms{n1;{s7:enabledts1:hn7;s5:labels5:Raids1:mn30;...!3fa20b71</div>'
+    '<div class="st" style="color:#5fd35f">Valid code. Check what will change:</div><div class="pv">'
+    '<div>Bars: bar 1 with 12 items · bar 2 with 4 items · bar 3 hidden (your position stays)</div>'
+    '<div>Warnings: 9 of 16 on</div><div>Alarms: 2 (07:30, 21:15)</div>'
+    '<div>General options: 17 (language: automatic; colorblind colors: no)</div></div>'
+    '<div class="btns"><span class="b p">Apply</span><span class="b">Undo</span></div></div>')
+cp_html = ('<div style="display:flex;gap:26px;align-items:center;justify-content:center;margin-top:22px">'
+    + cp_export + cp_import + '</div>')
+page("farol-46-copy-settings", cp_html, "Copy settings: export a code, import with a preview",
+     "Copiar configurações: exporte num código e importe com prévia e Desfazer", CPCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

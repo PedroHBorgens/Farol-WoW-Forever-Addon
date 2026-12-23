@@ -76,7 +76,7 @@ return {
 
     { "status colors come only from the palette (so the colorblind option reaches every module)", function(T)
         for _, file in ipairs({ "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "Tasks.lua", "Notes.lua", "Goals.lua",
-                                "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+                                "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Share.lua", "Search.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local f = io.open("Farol/" .. file, "r"); local code = f:read("*a"); f:close()
             for _, literal in ipairs({ "|cff40ff40", "|cff00ff00", "|cffffff3a", "|cffff4040", "|cffff3333", "|cffff6666", "|cff888888" }) do
                 T.ok(not code:find(literal, 1, true), file .. " uses " .. literal .. " (use ns.C.good/warn/bad/dim)")

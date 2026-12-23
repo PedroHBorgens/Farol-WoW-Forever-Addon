@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Share, Search, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -373,6 +373,8 @@ Farol/
                     não usa; cópia só de leitura das tarefas na conta; seção "checklist" da Central; /farol checklist)
   Trades.lua        profissões da conta (3.66, desligado: as profissões de todos os personagens numa tabela, "treinar"
                     no limite do grau, até 5 metas de profissão com ritmo; seção "trades" da Central; /farol profissoes)
+  Share.lua         copiar configurações (3.67: exportar/importar barras, avisos, alarmes e opções num código de texto,
+                    com prévia, Aplicar e Desfazer; leitor próprio que nunca executa nada; /farol exportar|importar)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -810,6 +812,20 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `{e, g}` = anotações + metas) e `hub_forget_profs`. Primeiros passos: id `trades` no cartão "Barra e Início" (6
   linhas). Lateral da Central: passo 21 px desde a 3.66 (`NAV_ROW`; 24 seções). `/farol profissoes [ligar|desligar|
   limpar|meta <profissão> [nível]|tirar <n>]`. `tests/test_trades.lua`.
+- **Copiar configurações (3.67, aprovado pelo dono, Share.lua):** sem opção (só age quando o jogador pede; nada novo
+  gravado). Código `FAROL1:` + corpo + `!` + soma (8 hex, estilo Adler); corpo = `t`/`f`, `n<número>;`,
+  `s<tamanho>:<bytes>` (≤ 200 bytes, sem `|`/controle), `{ chave valor ... }` (chave = texto ou inteiro 1..100, sem
+  repetir); limites `MAX_CODE` 16000 letras, profundidade 5, 3000 valores, 200 chaves por tabela; chaves em ordem fixa
+  (mesmo dado = mesmo código). Leitor próprio (`Share.Decode`, em `pcall`; **nunca** `loadstring`), versão maior =
+  `cp_newer`, o resto = `cp_invalid`/`cp_too_long`/`cp_empty_code`. O Core monta e aplica (`ns.ShareCore = { Collect,
+  Clean, Apply }` = `Profiles.ShareCollect/ShareClean/ShareApply`): partes `bars` (campos de `BAR_KEYS` menos
+  `SHARE_KEEP` = posição, das barras ativas; `CleanBar`), `warnings` (`Warnings.Sanitize`; `popupW` fica o do
+  jogador), `alarms` (`Alarm.Sanitize`) e `general` (`Profiles.SHARE_GENERAL`, por `SanitizeDB`; sem Central/estilo
+  nem registros). `ShareApply` devolve a cópia de antes (`Share.backup`, só na sessão; Desfazer = `ShareApply` dela) e
+  refaz tudo (`Profiles.Refresh` + `SetLang`). Janela `FarolShare` (solta, também com a Central): abas
+  `FarolShareExport`/`Import`, `FarolSharePart1..4`, caixa `FarolShareBox` (exportar = só leitura: o que digitar volta
+  ao código), `FarolShareApply`/`Undo`. Botão `set.share` no menu (aba Geral, seção Perfil) e cartão "share" na aba
+  Geral da Central. Textos `cp_*` (`sh_` é da Lista de compras). `Warnings.TOGGLE_KEYS` exportado. `tests/test_share.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -939,6 +955,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Recordes pessoais (cartão da Início, `/farol recordes`, aviso de novo recorde) | 43 |
 | Checklist da semana (seção da Central, `/farol checklist`, linha na Início) | 44 |
 | Profissões da conta (seção da Central, `/farol profissoes`, metas no cartão Metas) | 45 |
+| Copiar configurações (janela Exportar/Importar, botão em Configurações › Geral) | 46 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

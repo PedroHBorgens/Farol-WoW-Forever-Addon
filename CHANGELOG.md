@@ -2,6 +2,19 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.76.0 — The bar takes you there
+- **Left-click an item on the bar** to open the screen that explains it: quests, professions, reputation, goals, tasks,
+  notes, kept items, dungeons, alarms (clock), where is the item (bags, junk) and characters (gold; Spending or the
+  Timeline if you use them). Durability, ammo and Hearthstone open their warning. Click again to close.
+- The item's tooltip says where the click goes. Items without a screen of their own (FPS, latency, zone...) have no click.
+- In combat nothing opens. Dragging the bar and right-clicking work as before; a section that is off opens without
+  turning on. With separate windows it opens the item's window, when it has one.
+- On for everyone (approved by the owner); turn it off in **Settings › General**: "Clicking an item opens its screen".
+- PT: **clique com o botão esquerdo num item da barra** para abrir a tela que explica aquele número; clique de novo para
+  fechar. O tooltip diz para onde o clique leva. Em combate nada abre; arrastar e o clique direito continuam iguais, e
+  nenhuma função é ligada. Vem ligado para todos; desligue em **Configurações › Geral**: "Clicar num item abre a tela
+  dele".
+
 ## 3.75.0 — Your warnings
 - **Settings › Warnings** in the hub opens on **Warnings on**: only the warnings that are on, with the number to edit
   right there and an X to turn it off (approved by the owner, for everyone). **Undo** brings it back with the same limits.

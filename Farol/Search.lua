@@ -190,7 +190,7 @@ local function OpenTab(tab)
     if set and set.tab ~= tab and ns.OpenOptions then ns.OpenOptions(tab) end
 end
 
-local GENERAL_OPTS = { "opt_summary", "opt_servertime", "opt_goldtotal", "opt_minimap", "opt_minimap_lock",
+local GENERAL_OPTS = { "opt_summary", "opt_servertime", "opt_goldtotal", "opt_barclick", "opt_minimap", "opt_minimap_lock",
     "opt_colorblind", "opt_sources", "opt_hub", "opt_hubsearch", "opt_chat", "opt_lang", "opt_profile", "opt_forget",
     "opt_reset", "opt_session_reset", "opt_app_more" }
 local WARN_KEYS = { "durab", "bags", "talents", "ranks", "prof", "restFull", "ammo", "reag", "pause", "water", "tasks",

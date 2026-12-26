@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -339,6 +339,7 @@ Farol/
   Order.lua         ordem dos itens na barra
   MyBar.lua         Sua barra (3.74): lista dos itens ligados, adicionar item e ver todos, na aba Itens da barra da Central
   MyWarnings.lua    Seus avisos (3.75): lista dos avisos ligados, exemplo, adicionar aviso e ver todos, na aba Avisos da Central
+  BarClick.lua      A barra leva ao lugar (3.76, ligado para todos): clique esquerdo num item abre a tela dele
   Tasks.lua         lista de tarefas diárias/semanais (janela, item "tasks" da barra, tooltip, /farol tarefa)
   Notes.lua         bloco de notas da conta (até 10 anotações: título + texto + concluída; janela, item "notes",
                     tooltip, /farol notas; apagar com confirmação e Desfazer)
@@ -929,6 +930,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   apaga); os limites nunca mudam. `Example(aviso)` → `Warnings.Example(texto, tipo)`: o caminho do "Testar aviso" (chave
   "test", fora do histórico), com `entry.kind` para o ícone. `Focus(aviso)` = destino da Busca; `FromBar(item)` = destino
   das engrenagens. Testes da tela de sempre clicam em `FarolMyWarnAll`. `tests/test_mywarnings.lua`.
+- **A barra leva ao lugar (3.76, aprovado pelo dono: ligado para todos; BarClick.lua):** `db.barClick` (lista
+  `ON_GENERAL` do `test_defaults.lua`). `BarClick.SECTION[item]` = seção da Central, `BarClick.WARNING[item]` = aviso;
+  item novo na barra com tela própria entra num dos dois. `Target(item)` resolve o ouro (Gastos > Linha do tempo >
+  Personagens, conforme o que está ligado) e, com janelas soltas, devolve `nil` se a tela é só da Central. O clique é
+  apertar e soltar no mesmo item sem arrastar (`Down`/`Drag`/`Up`, chamados pelo `AttachHover`: o jogo manda
+  `OnMouseUp` também depois de arrastar). Em combate (ou sem resposta do jogo) nada abre nem aparece no tooltip. Só abre
+  telas, nunca liga nada. Com `startPending`, o clique não gasta a 1ª abertura (página Funções). A caixinha
+  `set.barClick` agora é a **última** do `BuildControls`. `tests/test_barclick.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1067,6 +1076,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | O que você quer do Farol? (objetivos e prévia na página Funções; também 28) | 52 |
 | Sua barra (aba Itens da barra da Central: lista, Adicionar item; também 25) | 53 |
 | Seus avisos (aba Avisos da Central: lista, Ver exemplo, Adicionar aviso; também 25) | 54 |
+| A barra leva ao lugar (clique num item da barra, linha no tooltip) | 55 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

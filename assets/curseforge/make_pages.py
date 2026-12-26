@@ -864,7 +864,7 @@ _g51l = (card51("Farol hub", "this look", ck51(1, "Hub (off: separate windows)")
 _g51r = (card51("Language", "Auto = game language (English)", '<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>')
   + card51("Profile", "which bars this character uses", '<div style="display:flex;gap:8px;align-items:center"><span class="k6n pri">Account</span><span class="k6n">This character</span></div>'
       '<div style="display:flex;align-items:center;gap:8px"><div class="st51" style="flex:1">the bars are the same on all your characters</div><span class="k6n">Copy from... ▾</span></div>')
-  + card51("Bar and clock", "", ck51(0, "Server time") + ck51(0, "Gold of all characters on the bar") + gl51("Appearance...", "scale, background, text size, format"))
+  + card51("Bar and clock", "", ck51(0, "Server time") + ck51(0, "Gold of all characters on the bar") + ck51(1, "Clicking an item opens its screen") + gl51("Appearance...", "scale, background, text size, format"))
   + card51("⚠ Restore and delete", "asks for a 2nd click", gl51("Reset position", "puts the bar back in the middle of the screen") + gl51("Reset session", "starts gold and XP per hour again")
       + gl51("⚠ Forget characters", "the others · one by one: hub &gt; Characters", "k6d"), "red"))
 set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + f'<div class="g2"><div>{_g51l}</div><div>{_g51r}</div></div>'
@@ -1750,6 +1750,21 @@ mw_add = ('<div class="hm mb"><h6><span>Add warning</span><span class="bt p">&lt
     ("🪙", "XP and gold of the ready ones", "On the bar and the Quests tooltip", 0), ("⭐", "Ready quests that level you up", "When turning them in levels you up", 1))) + '</div></div></div>')
 page("farol-54-your-warnings", '<div style="display:flex;gap:22px;align-items:flex-start;justify-content:center;margin-top:-20px">' + mw_list + mw_add + '</div>',
      "Your warnings: only what you use, with examples", "Seus avisos: só os que você usa, com exemplos", HCSS + TCSS + SCSS + STCSS + MWCSS)
+# 55 (3.76): a barra leva ao lugar (clique num item da barra)
+BCCSS = MWCSS + """.bc{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-6px}.bc .bar{display:flex;gap:20px;background:rgba(0,0,0,.75);border:1px solid #666;border-radius:6px;padding:9px 18px;color:#fff;font-size:15px}
+.bc .bar .on{outline:2px solid #e8c25a;outline-offset:5px;border-radius:3px}.bc .two{display:flex;gap:26px;align-items:flex-start}
+.bc .tp{width:290px;background:rgba(8,8,24,.94);border:1px solid #888;border-radius:5px;padding:10px 13px;color:#fff;font-size:13px;line-height:1.6}.bc .tp b{color:#33ccff}.bc .tp .g{color:#a5a5a5;font-size:12px}.bc .tp .c{color:#ffd100;font-weight:bold}
+.bc .tp div{display:flex;justify-content:space-between}.bc .ar{align-self:center;color:#ffd100;font-size:34px}.bc .to{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}"""
+bc_to = "".join(f'<div class="r"><i>{i}</i><em>{a}</em><span class="d" style="text-align:right">{b}</span></div>' for i, a, b in (
+    ("💰", "Gold", "Characters"), ("📜", "Quests", "Quests"), ("⚒️", "Professions", "Professions"), ("🎖️", "Reputation", "Reputations"),
+    ("🎯", "Goals, farm", "Goals"), ("📋", "Tasks", "Tasks"), ("🕐", "Clock", "Alarms"), ("👜", "Bags, junk", "Where is the item"),
+    ("🛡️", "Durability", "its warning"), ("🪨", "Hearthstone", "its warning")))
+bc_html = ('<div class="bc"><div class="bar"><span>🖥️ 60 fps</span><span>🛡️ 84%</span><span class="on">💰 318g 40s</span><span>🎯 72%</span><span>📋 2/5</span><span>🕐 21:42</span></div>'
+    '<div class="two"><div class="tp"><b>Farol</b><div><span>Gold</span><span>318g 40s</span></div><div><span>This session</span><span>+24g 10s</span></div><div><span>All characters</span><span>1204g 85s</span></div>'
+    '<br><span class="c">Click: open Characters.</span><br><span class="g">Hold Shift to see all information.<br>Drag to move.<br>Right-click: options.</span></div><div class="ar">➜</div>'
+    f'<div class="hm mb" style="width:600px"><h6><span>One click on the bar opens...</span></h6><div class="to">{bc_to}</div></div></div></div>')
+page("farol-55-bar-click", bc_html, "Click an item on the bar to open its screen",
+     "Clique num item da barra para abrir a tela dele", HCSS + TCSS + SCSS + STCSS + BCCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

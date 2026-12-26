@@ -933,6 +933,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `OnMouseUp` também depois de arrastar). Em combate (ou sem resposta do jogo) nada abre nem aparece no tooltip. Só abre
   telas, nunca liga nada. Com `startPending`, o clique não gasta a 1ª abertura (página Funções). A caixinha
   `set.barClick` agora é a **última** do `BuildControls`. `tests/test_barclick.lua`.
+- **Telas irmãs juntas (3.78, aprovado pelo dono: para todos; Hub.lua):** `Hub.FAMILY[líder] = { seções }` (`profs`,
+  `tasks`, `timeline`) = um botão na lateral (a chave líder) e abas `FarolHubTab1..4` (`FarolHubTabs`, `Hub.UpdateTabs`)
+  entre o cabeçalho e os dados. **As chaves das seções não mudaram**: quem abre uma tela continua com `Hub.Select(chave)`
+  / `Hub.Open`, e `Hub.Current()` devolve a seção real; `Hub.Leader(chave)` = o botão dela. Só as líderes têm
+  `FarolHubNav<chave>` e entram em `NAV_GROUPS` (19 no total, com Configurações). `Hub.NavOff(líder)` = todas as abas
+  desligadas (é o que esconde/apaga na lateral; `Hub.IsOff` continua por seção); "nova" = qualquer aba nova. Nomes:
+  `hub_nav_<chave>`, `hub_tab_<chave>`, `hub_short_<chave>` (janela estreita), senão `hub_<chave>`. Última aba só na
+  sessão (`Hub.LastTab`; na 1ª vez, a 1ª ligada). A faixa (`TABS_H` 26) sai da área dos dados: `Hub.PlaceContent` (no
+  `Select` e no `ApplySize`) ajusta o `frame.content`, `Hub.TabsH()` diz a altura; a janela não muda de tamanho. O
+  `layout_check` agora entende página com `SetScale` < 1. Tela nova do mesmo assunto = mais uma chave na família, não um
+  botão novo. `tests/test_families.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1073,6 +1084,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Seus avisos (aba Avisos da Central: lista, Ver exemplo, Adicionar aviso; também 25) | 54 |
 | A barra leva ao lugar (clique num item da barra, linha no tooltip) | 55 |
 | Configurações mais simples (aba Geral da Central por assunto; também 25) | 56 |
+| Telas irmãs juntas (abas de Profissões, Tarefas e Ouro e progresso na Central) | 57 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

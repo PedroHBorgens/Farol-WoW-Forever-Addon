@@ -846,7 +846,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   nome) e a Central fica mais estreita; os dados continuam do mesmo tamanho. Quer os dados maiores? Recolha e arraste a
   alça ◢: mesmo espaço, texto maior. O Farol lembra a sua escolha (aberta para quem atualiza).
 - **Barra lateral em grupos (3.45):** Início e Funções no alto, depois **Personagens** (personagens,
-  profissões, receitas, reputações, linha do tempo), **Progresso** (metas, missões, masmorras, combate), **Itens** (onde
+  profissões, reputações, ouro e progresso), **Progresso** (metas, missões, masmorras, combate), **Itens** (onde
   está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos); **Configurações** fica
   no pé. Função desligada aparece apagada, com "off": continua abrindo (com o botão Ligar) e nada liga sozinho. O nome e
   o nível do personagem foram para a linha de baixo, ao lado da versão.
@@ -892,6 +892,11 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   um segundo clique. A Busca abre no assunto certo. A aba **Ferramentas** saiu da Central, porque a lateral e o "+ Mais
   funções" já levam a todas as seções; o menu das janelas soltas continua com ela. Nenhuma opção foi retirada e nada muda
   de valor ao atualizar.
+- **Telas irmãs juntas (3.78):** telas do mesmo assunto dividem um botão na lateral, com abas no alto: **Profissões**
+  (Este personagem · Todos os personagens · Receitas · Lista de compras), **Tarefas** (Este personagem · Todos os
+  personagens) e **Ouro e progresso** (Linha do tempo · Gastos). Aba apagada = função desligada: clique para ler o que ela
+  faz e ligar ali mesmo. O botão abre a última aba usada na sessão; Busca, comandos, a barra e os cartões da Início vão
+  direto à aba certa. Nada foi retirado.
 - **Central moderna (3.53–3.57; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
   `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua na Central clássica
   até ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais

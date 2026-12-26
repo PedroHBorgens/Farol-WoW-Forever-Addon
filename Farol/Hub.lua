@@ -21,6 +21,7 @@ local NAV_H, NAV_ROW, NAV_HEAD = 19, 20, 15 -- botão da lateral, passo entre bo
 local TOP_H, FOOT_H = 52, 34
 local HEAD_H = 42 -- cabeçalho padrão das seções (3.47): faixa de 34 px + 8 de espaço
 local CONTENT_H = HEIGHT - TOP_H - FOOT_H - 16 - HEAD_H
+local TABS_H = 26 -- 3.78: faixa de abas das telas irmãs (botões de 20 px + 6 de espaço)
 
 ---------------------------------------------------------------------------
 -- Textos / Strings
@@ -33,6 +34,11 @@ local STRINGS = {
         hub_chars     = "Personagens",
         hub_goals     = "Metas",
         hub_quests    = "Missões",
+        hub_nav_timeline = "Ouro e progresso",
+        hub_tab_profs = "Este personagem", hub_tab_trades = "Todos os personagens",
+        hub_tab_tasks = "Este personagem", hub_tab_checklist = "Todos os personagens",
+        hub_short_profs = "Este", hub_short_trades = "Todos", -- abas em janela estreita (o tooltip tem o nome inteiro)
+        news_families = "Telas irmãs juntas na Central: Profissões, Tarefas e Ouro e progresso agora têm abas, e a lateral ficou menor",
         hub_profs     = "Profissões",
         hub_tasks     = "Tarefas",
         hub_notes     = "Anotações",
@@ -244,6 +250,11 @@ local STRINGS = {
         hub_chars     = "Characters",
         hub_goals     = "Goals",
         hub_quests    = "Quests",
+        hub_nav_timeline = "Gold and progress",
+        hub_tab_profs = "This character", hub_tab_trades = "All characters",
+        hub_tab_tasks = "This character", hub_tab_checklist = "All characters",
+        hub_short_profs = "This", hub_short_trades = "All",
+        news_families = "Sister screens together in the hub: Professions, Tasks and Gold and progress now have tabs, and the side bar is shorter",
         hub_profs     = "Professions",
         hub_tasks     = "Tasks",
         hub_notes     = "Notes",
@@ -503,12 +514,26 @@ Hub.SECTIONS = SECTIONS
 -- (SECTIONS continua na ordem de sempre: a Busca e os testes contam com ela.)
 Hub.NAV_GROUPS = {
     { false, { "home", "start" } },
-    { "hub_grp_chars", { "chars", "profs", "trades", "recipes", "shop", "reps", "timeline", "spend" } },
+    { "hub_grp_chars", { "chars", "profs", "reps", "timeline" } },
     { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
     { "hub_grp_items", { "where", "keep", "loot", "mail" } },
-    { "hub_grp_day", { "tasks", "checklist", "notes", "alarms", "warnings" } },
+    { "hub_grp_day", { "tasks", "notes", "alarms", "warnings" } },
 }
 Hub.PINNED = "settings"
+-- Telas irmãs (3.78, aprovado pelo dono): um botão na lateral (a 1ª chave) e uma aba por seção no alto da tela. As
+-- chaves das seções não mudaram: Busca, comandos, clique na barra e cartões continuam abrindo direto na aba certa.
+-- O nome do botão é hub_nav_<chave> (se existir) ou hub_<chave>; o da aba, hub_tab_<chave> ou hub_<chave>.
+Hub.FAMILY = { profs = { "profs", "trades", "recipes", "shop" }, tasks = { "tasks", "checklist" },
+    timeline = { "timeline", "spend" } }
+local LEADER = {}
+for leader, list in pairs(Hub.FAMILY) do for _, key in ipairs(list) do LEADER[key] = leader end end
+function Hub.Leader(key) return LEADER[key] or key end
+local function Named(prefix, key)
+    local strings = ns.STRINGS.en
+    return T(strings[prefix .. key] and prefix .. key or "hub_" .. key)
+end
+function Hub.NavName(key) return Named("hub_nav_", key) end
+function Hub.TabName(key) return Named("hub_tab_", key) end
 -- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
 Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
     recipes = "recipeLog", shop = "recipeLog", combat = "combatLog", checklist = "checklist",
@@ -522,6 +547,12 @@ end
 function Hub.IsOff(key)
     local option, db = Hub.OFF_OPTION[key], DB()
     return option ~= nil and db ~= nil and db[option] ~= true
+end
+
+-- O botão da lateral só conta como desligado (ou novo) pelas abas dele: desligado = todas desligadas.
+function Hub.NavOff(key)
+    for _, tab in ipairs(Hub.FAMILY[key] or { key }) do if not Hub.IsOff(tab) then return false end end
+    return true
 end
 
 function Hub.Enabled()
@@ -676,6 +707,9 @@ local docked         -- janela encaixada agora
 local current = "home"
 local switching = false
 
+-- Altura da faixa de abas na seção aberta (0 = seção sem telas irmãs).
+function Hub.TabsH() return LEADER[current] and TABS_H or 0 end
+
 -- 3.56: no visual novo a janela encaixada não cresce com zoom: ganha o espaço da área dos dados (letra no tamanho de
 -- "Letra N%") e se reorganiza. Só diminui (escala < 1) quando a área é menor que o tamanho de sempre da janela.
 -- Devolve largura, altura e escala; fora do visual novo, nil (a janela fica como sempre).
@@ -696,7 +730,7 @@ end
 local function FitScale(frame)
     if frame.farolDetail and frame.farolArea then return frame.farolArea[3] end
     local w, h = frame:GetWidth() or 0, frame:GetHeight() or 0
-    local cw, ch = BASE_W, CONTENT_H
+    local cw, ch = BASE_W, CONTENT_H - Hub.TabsH()
     if w <= 0 or h <= 0 then return 1 end
     local fit = math.min(1, cw / w, ch / h)
     -- 3.53: no visual novo a área dos dados pode ser maior ou menor; a janela de sempre acompanha com zoom.
@@ -2909,6 +2943,83 @@ function Hub.UpdateHead(frame, tick)
     h.help:Show()
 end
 
+-- Abas das telas irmãs (3.78): entre o cabeçalho e os dados, só nas seções de Hub.FAMILY.
+function Hub.BuildTabs(frame)
+    local bar = CreateFrame("Frame", "FarolHubTabs", frame)
+    bar:SetSize(WIDTH - SIDE_W - 24, 20); bar:Hide()
+    bar.tabs = {}
+    for i = 1, 4 do
+        local b = CreateFrame("Button", "FarolHubTab" .. i, bar, "UIPanelButtonTemplate")
+        b:SetSize(120, 20)
+        b:SetScript("OnClick", function(self) Hub.Select(self.key) end)
+        b:SetScript("OnEnter", function(self)
+            local off = Hub.IsOff(self.key)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+            GameTooltip:AddLine(T("hub_" .. self.key) .. (off and (" · " .. T("hub_tag_off")) or ""), 1, 0.82, 0)
+            GameTooltip:AddLine(T("hub_help_" .. self.key), 1, 1, 1, true)
+            if off then GameTooltip:AddLine(T("hub_off_tip"), 0.75, 0.75, 0.75, true) end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        bar.tabs[i] = b
+    end
+    frame.tabs = bar
+end
+
+function Hub.UpdateTabs(frame)
+    local bar = frame and frame.tabs
+    if not bar then return end
+    local list = Hub.FAMILY[LEADER[current] or ""]
+    if not list then bar:Hide() return end
+    local room = Num(bar:GetWidth(), 1, 1e5) or BASE_W
+    -- Largura de cada aba pelo texto; sem espaço, sai a marca "nova" (continua na lateral) e depois entram nomes curtos
+    for pass = 1, 3 do
+        local x = 0
+        for i, b in ipairs(bar.tabs) do
+            local key = list[i]
+            b.key = key
+            if key then
+                local on, off = key == current, Hub.IsOff(key)
+                local text = pass == 3 and Named("hub_short_", key) or Hub.TabName(key)
+                if pass == 1 and not on and Hub.IsNew(key) then text = text .. " · " .. T("hub_tag_new") end
+                b.farolOff = off and not on
+                b:SetText(b.farolOff and (ns.C.dim .. text .. "|r") or text)
+                b:SetWidth(TextWidth(b:GetFontString() or b, 110) + 14)
+                b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, 0)
+                x = x + b:GetWidth() + 6
+                Kit.Skin(b, on and "primary" or "normal"); b:Show()
+            else
+                b:Hide()
+            end
+        end
+        if x - 6 <= room then break end
+    end
+    bar:Show()
+end
+
+-- Posição da área dos dados: abaixo do cabeçalho e, nas telas irmãs, abaixo das abas (a janela não muda de tamanho).
+function Hub.PlaceContent(frame)
+    local side = Hub.Collapsed() and SIDE_C or SIDE_W
+    local w, h = Hub.Size()
+    local cw, ch = w - side - 24, h - TOP_H - FOOT_H - 16 - HEAD_H
+    local top = -TOP_H - 8 - HEAD_H
+    frame.content:ClearAllPoints(); frame.content:SetPoint("TOPLEFT", side + 12, top - Hub.TabsH())
+    frame.content:SetSize(cw, ch - Hub.TabsH())
+    frame.tabs:ClearAllPoints(); frame.tabs:SetPoint("TOPLEFT", side + 12, top); frame.tabs:SetWidth(cw)
+    Hub.UpdateTabs(frame)
+    return cw, ch
+end
+
+-- Aba que o botão da lateral abre: a última usada nesta sessão; senão, a 1ª que está ligada.
+local lastTab = {}
+function Hub.LastTab(key)
+    local list = Hub.FAMILY[key]
+    if not list then return key end
+    if lastTab[key] then return lastTab[key] end
+    for _, tab in ipairs(list) do if not Hub.IsOff(tab) then return tab end end
+    return key
+end
+
 local function CreateHub()
     local frame = CreateFrame("Frame", "FarolHub", UIParent, ns.backdropTemplate)
     frame:SetSize(WIDTH, HEIGHT)
@@ -2957,7 +3068,7 @@ local function CreateHub()
     frame.sideBack:SetSize(SIDE_W - 12, HEIGHT - TOP_H - FOOT_H - 8)
     Fill(frame.sideBack, 0.05, 0.045, 0.035, 0.95)
     frame.nav = {}
-    for _, section in ipairs(SECTIONS) do
+    for _, section in ipairs(SECTIONS) do if Hub.Leader(section.key) == section.key then
         local b = CreateFrame("Button", "FarolHubNav" .. section.key, frame)
         b:SetSize(SIDE_W - 28, NAV_H) -- posição pelos grupos (3.45): Hub.ApplySide
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
@@ -2977,18 +3088,18 @@ local function CreateHub()
         b.tag = ns.Dim(b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")) -- "off" (3.45)
         b.tag:SetPoint("RIGHT", -6, 0)
         b.key = section.key
-        b:SetScript("OnClick", function(self) Hub.Select(self.key) end)
+        b:SetScript("OnClick", function(self) Hub.Select(Hub.LastTab(self.key)) end)
         b:SetScript("OnEnter", function(self) -- recolhida (3.44) ou desligada (3.45): nome e o que fazer
-            local off = Hub.IsOff(self.key)
+            local off = Hub.NavOff(self.key)
             if not (Hub.Collapsed() or off) then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine(T("hub_" .. self.key) .. (off and (" · " .. T("hub_tag_off")) or ""), 1, 1, 1)
+            GameTooltip:AddLine(Hub.NavName(self.key) .. (off and (" · " .. T("hub_tag_off")) or ""), 1, 1, 1)
             if off then GameTooltip:AddLine(T("hub_off_tip"), 0.75, 0.75, 0.75, true) end
             GameTooltip:Show()
         end)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         frame.nav[section.key] = b
-    end
+    end end
     -- 3.69: "+ Mais funções (N)" = as seções desligadas que saíram da lateral; abre a página Funções.
     frame.more = CreateFrame("Button", "FarolHubMore", frame)
     frame.more:SetSize(SIDE_W - 28, NAV_H)
@@ -3003,7 +3114,7 @@ local function CreateHub()
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local list = Hub.HiddenList()
         GameTooltip:AddLine(string.format(T("hub_more"), #list), 1, 1, 1)
-        for _, key in ipairs(list) do GameTooltip:AddLine(T("hub_" .. key), 0.75, 0.75, 0.75) end
+        for _, key in ipairs(list) do GameTooltip:AddLine(Hub.NavName(key), 0.75, 0.75, 0.75) end
         GameTooltip:AddLine(T("hub_more_tip"), 1, 0.82, 0, true)
         GameTooltip:Show()
     end)
@@ -3047,6 +3158,7 @@ local function CreateHub()
     frame.content:SetPoint("TOPLEFT", SIDE_W + 12, -TOP_H - 8 - HEAD_H)
     frame.content:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
     Hub.BuildHead(frame)
+    Hub.BuildTabs(frame)
     frame.pages = {}
     frame.pages.home = CreateFrame("Frame", nil, frame.content)
     frame.pages.home:SetPoint("TOPLEFT", 0, 0)
@@ -3182,6 +3294,7 @@ function Hub.Select(key)
     if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
         if docked then Release(docked, true) end
         current = key
+        Hub.PlaceContent(hub)
         Hub.Refresh()
         return
     end
@@ -3189,6 +3302,8 @@ function Hub.Select(key)
     if not section or not hub then return end
     if docked and (not section.frame or docked:GetName() ~= section.frame) then Release(docked, true) end
     current = key
+    if LEADER[key] then lastTab[LEADER[key]] = key end
+    Hub.PlaceContent(hub) -- 3.78: antes de encaixar a janela, que lê o tamanho da área
     Hub.ClearNew(key) -- 3.69: abriu a seção nova = a marca "nova" some
     if section.frame then
         local frame = _G[section.frame]
@@ -3231,8 +3346,7 @@ function Hub.ApplySide(frame)
     end
     frame.sideBack:SetSize(side - 12, HEIGHT - TOP_H - FOOT_H - 8)
     local width = col and (side - 24) or (SIDE_W - 28)
-    for _, section in ipairs(SECTIONS) do
-        local b = frame.nav[section.key]
+    for _, b in pairs(frame.nav) do
         b:SetSize(width, NAV_H)
         b.icon:ClearAllPoints()
         if col then b.icon:SetPoint("CENTER", 0, 0); b.text:Hide() else b.icon:SetPoint("LEFT", 8, 0); b.text:Show() end
@@ -3248,8 +3362,6 @@ function Hub.ApplySide(frame)
     local arrow = col and "Interface\\Buttons\\UI-SpellbookIcon-NextPage-" or "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-"
     frame.collapse:SetNormalTexture(arrow .. "Up")
     frame.collapse:SetPushedTexture(arrow .. "Down")
-    frame.content:ClearAllPoints()
-    frame.content:SetPoint("TOPLEFT", side + 12, -TOP_H - 8 - HEAD_H)
     if frame.head then frame.head:ClearAllPoints(); frame.head:SetPoint("TOPLEFT", side + 12, -TOP_H - 8) end
     Hub.ApplySize(frame)
 end
@@ -3277,7 +3389,7 @@ function Hub.ApplySize(frame)
     local side = Hub.Collapsed() and SIDE_C or SIDE_W
     local w, h = Hub.Size()
     frame:SetSize(w, h)
-    local cw, ch = w - side - 24, h - TOP_H - FOOT_H - 16 - HEAD_H
+    local cw, ch = Hub.PlaceContent(frame)
     -- Moldura: no visual novo as faixas encostam na borda arredondada (3 px); no de sempre, dentro da moldura do jogo.
     local i = new and 3 or 12
     frame.topBack:ClearAllPoints(); frame.topBack:SetPoint("TOPLEFT", i, -i); frame.topBack:SetPoint("TOPRIGHT", -i, -i)
@@ -3286,7 +3398,6 @@ function Hub.ApplySize(frame)
     frame.footBack:SetHeight(FOOT_H - (new and 3 or 8))
     frame.sideBack:ClearAllPoints(); frame.sideBack:SetPoint("TOPLEFT", i, -TOP_H)
     frame.sideBack:SetSize(side - i, h - TOP_H - FOOT_H - (new and 0 or 8))
-    frame.content:SetSize(cw, ch)
     if frame.head then frame.head:SetSize(cw, HEAD_H - 8) end
     local zoom = new and Hub.Zoom(cw, ch) or 1
     for key, page in pairs(frame.pages or {}) do
@@ -3299,10 +3410,11 @@ function Hub.ApplySize(frame)
             if page:IsShown() then pcall(RefreshHome, page) end -- as linhas medem a largura nova dos cartões
         elseif new and (key == "chars" or key == "profs") then
             -- 3.56: sem zoom para cima: a página ganha o espaço e se reorganiza (só diminui se a área for menor)
-            local sc = math.min(1, cw / BASE_W, ch / CONTENT_H)
+            local ph = key == "profs" and ch - TABS_H or ch -- 3.78: Profissões tem as abas em cima
+            local sc = math.min(1, cw / BASE_W, ph / CONTENT_H)
             if page.SetScale then page:SetScale(sc) end
             page:SetPoint("TOPLEFT", 0, 0)
-            page:SetSize(math.floor(cw / sc), math.floor(ch / sc))
+            page:SetSize(math.floor(cw / sc), math.floor(ph / sc))
             pcall(key == "chars" and LayoutChars or LayoutProfs, page, math.floor(cw / sc))
             if page:IsShown() then pcall(key == "chars" and RefreshChars or RefreshProfs, page) end
         elseif new and (key == "start" or key == "search" or key == "cmds") then
@@ -3320,8 +3432,13 @@ function Hub.ApplySize(frame)
             end
         else
             page:SetSize(BASE_W, CONTENT_H)
-            if page.SetScale then page:SetScale(zoom) end
-            page:SetPoint("TOPLEFT", 0, 0)
+            if key == "profs" then -- 3.78: cabe abaixo das abas (um pouco menor)
+                if page.SetScale then page:SetScale((CONTENT_H - TABS_H) / CONTENT_H) end
+                page:SetPoint("TOPLEFT", 0, 0)
+            else
+                if page.SetScale then page:SetScale(zoom) end
+                page:SetPoint("TOPLEFT", 0, 0)
+            end
             if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W)
             elseif key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, BASE_W)
             elseif key == "cmds" then pcall(ns.Help.Layout, page, BASE_W)
@@ -3444,7 +3561,7 @@ function Hub.Compact()
     return db ~= nil and db.hubAllNav ~= true
 end
 function Hub.Hidden(key)
-    return Hub.Compact() and key ~= current and Hub.IsOff(key)
+    return Hub.Compact() and key ~= Hub.Leader(current) and Hub.NavOff(key)
 end
 function Hub.HiddenList()
     local list = {}
@@ -3559,10 +3676,11 @@ function Hub.UpdateNav(frame, force)
     if not force and frame.farolNavSig == sig then return end
     frame.farolNavSig = sig
     Hub.LayoutNav(frame)
-    for _, section in ipairs(SECTIONS) do
+    Hub.UpdateTabs(frame)
+    for _, section in ipairs(SECTIONS) do if frame.nav[section.key] then
         local b = frame.nav[section.key]
-        local on, off = section.key == current, Hub.IsOff(section.key)
-        b.text:SetText(T("hub_" .. section.key))
+        local on, off = section.key == Hub.Leader(current), Hub.NavOff(section.key)
+        b.text:SetText(Hub.NavName(section.key))
         if on then b.mark:Show(); b.edge:Show() else b.mark:Hide(); b.edge:Hide() end
         b.text:SetFontObject(on and "GameFontNormal" or "GameFontHighlight")
         off = off and not on -- a seção aberta nunca fica apagada (ela já mostra o "Ligar")
@@ -3584,12 +3702,13 @@ function Hub.UpdateNav(frame, force)
             b.icon:SetAlpha(off and 0.6 or 1)
         end
         b.farolOff = off
-        local new = not off and Hub.IsNew(section.key) -- 3.69: ligada há pouco
+        local new = false -- 3.69: ligada há pouco (3.78: qualquer aba dela)
+        for _, tab in ipairs(Hub.FAMILY[section.key] or { section.key }) do new = new or not off and Hub.IsNew(tab) end
         b.farolNew = new
         b.tag:SetText(new and T("hub_tag_new") or T("hub_tag_off"))
         if new then b.tag:SetTextColor(1, 0.82, 0) else b.tag:SetTextColor(0.75, 0.75, 0.75) end
         if (off or new) and not col then b.tag:Show() else b.tag:Hide() end
-    end
+    end end
     if frame.more then
         if Hub.New() then
             Kit.Icon(frame.more.icon, "start"); frame.more.icon:SetSize(16, 16)

@@ -174,14 +174,15 @@ return {
         local H = setup(Mock, nil, { hub = true, hubNew = true, startPending = false, recipeLog = false })
         local Hub = H.ns.Hub
         H:slash("central"); H:update(1)
-        T.ok(H.env.FarolHubNavshop, "the sidebar has the section")
-        T.ok(H.env.FarolHubNavshop.farolOff, "dimmed while the recipe log is off")
-        Hub.Select("shop"); H:update(1)
+        Hub.Select("profs"); H:update(1) -- 3.78: aba de Profissões
+        local tab = H.env.FarolHubTab4
+        T.eq(tab.key, "shop"); T.ok(tab.farolOff, "dimmed while the recipe log is off")
+        H:click(tab); H:update(1)
         T.eq(H.env.FarolShop:GetParent(), H.env.FarolHubContent)
         T.eq(H:text(H.env.FarolHubHead.title), "Lista de compras")
         H:slash("receitas ligar"); open(H); holdings(H); plans(H)
         Hub.Refresh(); H:update(6)
-        T.ok(not H.env.FarolHubNavshop.farolOff)
+        T.ok(not tab.farolOff)
         T.eq(H:text(H.env.FarolHubHead.state), "3 itens · faltam 3")
         Hub.Select("home"); H:update(1)
         local found

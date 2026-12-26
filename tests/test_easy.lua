@@ -6,13 +6,13 @@ return {
         H:slash("central"); local hub = H.env.FarolHub
         T.eq(H.env.FarolDB.hubAllNav, false, "compact by default (approved by the owner, for everyone)")
         local hidden = H.ns.Hub.HiddenList()
-        T.eq(#hidden, 10, "the 10 sections of features that start off")
+        T.eq(#hidden, 5, "the 5 side bar entries whose features all start off")
         for _, key in ipairs(hidden) do T.ok(not H.env["FarolHubNav" .. key]:IsShown(), key .. " hidden") end
         for _, key in ipairs({ "home", "start", "chars", "where", "tasks", "notes", "settings" }) do
             T.ok(H.env["FarolHubNav" .. key]:IsShown(), key .. " stays")
         end
         local more = H.env.FarolHubMore
-        T.ok(more:IsShown()); T.eq(H:text(more.text), "+ Mais funções (10)")
+        T.ok(more:IsShown()); T.eq(H:text(more.text), "+ Mais funções (5)")
         -- nada sobreposto: cada botão visível abaixo do anterior, o "+ Mais" depois do último
         local last
         for _, group in ipairs(H.ns.Hub.NAV_GROUPS) do
@@ -24,12 +24,12 @@ return {
         T.ok(more._y < last, "more below the last section")
         H.env.GameTooltip.lines = {}; more._scripts.OnEnter(more)
         local tip = H.strip(table.concat(H.env.GameTooltip.lines, " "))
-        T.has(tip, "Correio"); T.has(tip, "Gastos"); T.has(tip, "não aparecem na lateral")
+        T.has(tip, "Correio"); T.has(tip, "Ouro e progresso"); T.has(tip, "não aparecem na lateral")
         H:click(more); T.eq(H.ns.Hub.Current(), "start", "opens the Features page")
         T.eq(H:text(H.env.FarolHubNavstart.text), "Funções")
         -- uma desligada aberta pela Busca/comando aparece enquanto está aberta
         H:slash("correio"); T.eq(H.ns.Hub.Current(), "mail"); T.ok(H.env.FarolHubNavmail:IsShown(), "the open section never hides")
-        T.eq(H:text(more.text), "+ Mais funções (9)")
+        T.eq(H:text(more.text), "+ Mais funções (4)")
         T.eq(H.env.FarolDB.mailLog, false, "rule 8: opening never turns it on")
         H:click(H.env.FarolHubNavhome); T.ok(not H.env.FarolHubNavmail:IsShown())
         -- grupo sem nenhuma seção visível some (nenhum aqui: todos têm seções que ficam)
@@ -42,13 +42,13 @@ return {
     { "turning a feature on brings its section back with a 'new' mark for 3 days or until opened", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, startPending = false })
         H:slash("central"); H:update(1)
-        T.ok(not H.env.FarolHubNavspend:IsShown())
+        T.ok(not H.env.FarolHubNavtimeline:IsShown())
         H:slash("gastos ligar"); H:click(H.env.FarolHubNavhome); H:update(1)
-        local b = H.env.FarolHubNavspend
-        T.ok(b:IsShown(), "on: back in the side bar"); T.eq(H:text(H.env.FarolHubMore.text), "+ Mais funções (9)")
+        local b = H.env.FarolHubNavtimeline -- 3.78: Gastos é uma aba de "Ouro e progresso"
+        T.ok(b:IsShown(), "on: back in the side bar"); T.eq(H:text(H.env.FarolHubMore.text), "+ Mais funções (4)")
         T.eq(b.farolNew, true); T.ok(b.tag:IsShown()); T.eq(H:text(b.tag), "nova")
         T.eq(type(H.env.FarolDB.navNew.spend), "number")
-        H:click(b); T.eq(H.env.FarolDB.navNew.spend, nil, "opened: the mark goes away")
+        H:click(b); T.eq(H.ns.Hub.Current(), "spend"); T.eq(H.env.FarolDB.navNew.spend, nil, "opened: the mark goes away")
         H:click(H.env.FarolHubNavhome); T.ok(not b.tag:IsShown())
         -- dados salvos: só seções conhecidas, números válidos e recentes
         local now = os.time()
@@ -74,7 +74,7 @@ return {
         H:slash("central lateral todas"); T.eq(H.env.FarolDB.hubAllNav, true); T.ok(set.hubAllNav:GetChecked())
         local E = Mock.new({ locale = "enUS" }):login({ items = { fps = true }, hub = true, startPending = false })
         E:slash("hub sidebar all"); T.eq(E.env.FarolDB.hubAllNav, true); T.has(E.strip(table.concat(E.msgs, " ")), "Full side bar")
-        E:slash("hub sidebar compact"); E:slash("hub"); T.eq(E:text(E.env.FarolHubMore.text), "+ More features (10)")
+        E:slash("hub sidebar compact"); E:slash("hub"); T.eq(E:text(E.env.FarolHubMore.text), "+ More features (5)")
     end },
 
     { "'?' next to every section title explains the screen, in PT and EN", function(T, Mock)
@@ -83,7 +83,7 @@ return {
             H:slash(loc == "ptBR" and "central" or "hub")
             local help = H.env.FarolHubHeadHelp
             for _, section in ipairs(H.ns.Hub.SECTIONS) do
-                H:click(H.env["FarolHubNav" .. section.key])
+                H.ns.Hub.Select(section.key)
                 T.ok(help:IsShown(), section.key)
                 local text = H.ns.T("hub_help_" .. section.key)
                 T.ok(text ~= "hub_help_" .. section.key and #text > 30, "help text for " .. section.key)
@@ -91,7 +91,7 @@ return {
                 T.has(table.concat(H.env.GameTooltip.lines, " "), text)
             end
             T.ok(H.ns.T("hub_help_search") ~= "hub_help_search")
-            H:click(H.env.FarolHubNavspend)
+            H.ns.Hub.Select("spend")
             H.env.GameTooltip.lines = {}; help._scripts.OnEnter(help)
             T.has(table.concat(H.env.GameTooltip.lines, " "), loc == "ptBR" and "estimativa" or "estimate")
         end

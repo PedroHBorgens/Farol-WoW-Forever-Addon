@@ -471,14 +471,14 @@ return {
         local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true })
         H:slash("central"); local hub = H.env.FarolHub
         local wide, cw = hub:GetWidth(), hub.content:GetWidth()
-        T.ok(H.env.FarolHubNavrecipes.text:IsShown(), "names shown")
+        T.ok(H.env.FarolHubNavmail.text:IsShown(), "names shown")
         H.env.GameTooltip.shown = false; H.env.FarolHubNavnotes._scripts.OnEnter(H.env.FarolHubNavnotes); T.ok(not H.env.GameTooltip:IsShown(), "no tooltip while expanded (a section that is on)")
         H:click(H.env.FarolHubCollapse)
-        T.eq(H.env.FarolDB.hubCollapsed, true); T.ok(not H.env.FarolHubNavrecipes.text:IsShown(), "icons only")
-        T.ok(H.env.FarolHubNavrecipes.icon:IsShown()); T.ok(hub.who:IsShown(), "character name stays in the footer (3.45)")
+        T.eq(H.env.FarolDB.hubCollapsed, true); T.ok(not H.env.FarolHubNavmail.text:IsShown(), "icons only")
+        T.ok(H.env.FarolHubNavmail.icon:IsShown()); T.ok(hub.who:IsShown(), "character name stays in the footer (3.45)")
         T.eq(hub:GetWidth(), wide - 154, "the hub gets narrower"); T.eq(hub.content:GetWidth(), cw, "data area keeps its size")
-        H.env.GameTooltip.lines = {}; H.env.FarolHubNavrecipes._scripts.OnEnter(H.env.FarolHubNavrecipes)
-        T.ok(H.env.GameTooltip:IsShown()); T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Receitas")
+        H.env.GameTooltip.lines = {}; H.env.FarolHubNavmail._scripts.OnEnter(H.env.FarolHubNavmail)
+        T.ok(H.env.GameTooltip:IsShown()); T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Correio")
         H:click(H.env.FarolHubNavnotes); T.eq(H.env.FarolNotes:GetParent(), H.env.FarolHubContent, "sections still open while collapsed")
         H:slash("central"); H:slash("central")
         T.ok(not H.env.FarolHubNavhome.text:IsShown(), "stays collapsed when reopened")
@@ -524,7 +524,7 @@ return {
                 last = y; n = n + 1
             end
         end
-        T.eq(n + 1, #H.ns.Hub.SECTIONS, "every section in a group, plus the pinned one")
+        T.eq(n + 1, 19, "3.78: sister screens share a button, plus the pinned one")
         T.eq(H.env.FarolHubNavsettings._anchorPoint, "BOTTOMLEFT", "settings pinned at the bottom")
         -- desligadas: apagadas, com "off", clicáveis e com tooltip
         local mail = H.env.FarolHubNavmail
@@ -539,11 +539,11 @@ return {
         T.ok(not mail.tag:IsShown(), "the open section is never dimmed")
         H:slash("correio ligar"); H:update(1)
         H:click(H.env.FarolHubNavhome); T.ok(not mail.tag:IsShown(), "turned on: no longer dimmed"); T.eq(mail.farolOff, false)
-        T.ok(H.env.FarolHubNavrecipes.tag:IsShown())
+        T.ok(H.env.FarolHubNavreps.tag:IsShown())
         -- recolhida: títulos viram filetes, sem "off" (o cinza fica)
         H:click(H.env.FarolHubCollapse)
         for _, head in pairs(hub.groupHeads) do T.ok(not head.text:IsShown()); T.ok(head.line:IsShown()) end
-        T.ok(not H.env.FarolHubNavrecipes.tag:IsShown()); T.eq(H.env.FarolHubNavrecipes.farolOff, true)
+        T.ok(not H.env.FarolHubNavreps.tag:IsShown()); T.eq(H.env.FarolHubNavreps.farolOff, true)
         -- nome e nível no rodapé
         T.ok(hub.who:IsShown()); T.has(H:text(hub.whoInfo), "Nível")
         local E = Mock.new({ locale = "enUS" }):login({ items = { fps = true }, hub = true })
@@ -580,7 +580,7 @@ return {
                         { "reps", "repLog", "FarolRep" }, { "timeline", "timeline", "FarolTimeline" } }
         for _, c in ipairs(cases) do
             H.env.FarolDB[c[2]] = true
-            H:click(H.env["FarolHubNav" .. c[1]]); H:update(1)
+            H.ns.Hub.Select(c[1]); H:update(1)
             local w = H.env[c[3]]
             T.ok(w and w.farolInHub, c[1] .. " docked")
             T.ok(head.switch:IsShown(), c[1] .. " header switch"); T.eq(head.switch.farolOn, true)
@@ -610,7 +610,7 @@ return {
         -- todas as seções: título, estado, nada quebra; interruptor só nas com registro
         for _, section in ipairs(H.ns.Hub.SECTIONS) do
             H.ns.Hub.Select(section.key); H:update(1)
-            T.eq(H:text(head.title), H:text(H.env["FarolHubNav" .. section.key].text), section.key .. " title")
+            T.eq(H:text(head.title), H.ns.T("hub_" .. section.key), section.key .. " title")
             T.ok(H:text(head.state) ~= "", section.key .. " state")
             T.eq(head.switch:IsShown(), H.ns.Hub.OFF_OPTION[section.key] ~= nil, section.key .. " switch only with recording")
         end

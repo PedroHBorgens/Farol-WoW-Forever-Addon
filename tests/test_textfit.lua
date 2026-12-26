@@ -276,6 +276,11 @@ local function Scenario(T, Mock, locale)
         local function check(H, name, title)
             LC.Check(H, name)
             for _, p in ipairs(Real(LC.Take())) do bad[#bad + 1] = title .. " → " .. p end
+            local tabs = H.env.FarolHubTabs -- 3.78: abas das telas irmãs, em toda seção aberta
+            if tabs and tabs:IsShown() and H.env.FarolHub:IsShown() then
+                LC.Check(H, "FarolHubTabs", { height = 30 })
+                for _, p in ipairs(Real(LC.Take())) do bad[#bad + 1] = title .. " (abas) → " .. p end
+            end
         end
         local H = Mock.new({ locale = locale })
         H.items[4306] = { "Tecido de Seda", 1, 150 }; H.itemCounts[4306] = 12
@@ -480,6 +485,11 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.SetLook(true); H.ns.Hub.Select("home")
         for _, size in ipairs({ { 1000, 682 }, { 760, 600 }, { 900, 700 }, { 1100, 700 }, { 1300, 760 }, { 1800, 1200 } }) do
             H.ns.Hub.SetSize(size[1], size[2]); check(H, "FarolHub", "new look home " .. size[1] .. "x" .. size[2])
+            for _, key in ipairs({ "profs", "tasks", "timeline" }) do -- 3.78: abas em toda largura
+                H.ns.Hub.Select(key); LC.Check(H, "FarolHubTabs", { height = 30 })
+                for _, p in ipairs(Real(LC.Take())) do bad[#bad + 1] = "tabs " .. key .. " " .. size[1] .. " → " .. p end
+            end
+            H.ns.Hub.Select("home")
         end
         H:click(H.env.FarolHubCollapse)
         for _, size in ipairs({ { 760, 600 }, { 1000, 682 }, { 1300, 760 } }) do

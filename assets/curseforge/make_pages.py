@@ -982,9 +982,9 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div><b>W
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.68).replace("Getting started", "Features").replace("5 of 18 features on", "5 features on") # 3.69: nome novo
 navs = _navs
-page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
+page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:2px">{st_html}</div>',
      "Features: turn on what you want, one click each", "Funções: ligue o que quiser, um clique em cada",
-     HCSS + TCSS + SCSS + STCSS)
+     HCSS + TCSS + SCSS + STCSS + ".hub{height:772px!important}")
 # 29. Forget a character (3.37): red X on the row, confirmation in the card, Undo
 FGCSS = """.ct{display:grid;grid-template-columns:1.4fr .4fr 1fr 1fr 1.1fr 1.2fr 24px;gap:6px;align-items:center;padding:5px 8px;font-size:12.5px;border-bottom:1px solid #ffffff10}
 .ct.h{color:#ffb347;font-weight:bold;font-size:10.5px;letter-spacing:1px}.ct.odd{background:#ffffff08}

@@ -101,6 +101,7 @@ local DEFAULTS = {
     homeFull = false,     -- 3.70: cartões vazios da Início inteiros (false = finos, aprovado pelo dono para todos)
     hubAllNav = false,    -- 3.69: lateral completa (false = lateral enxuta, as desligadas no "+ Mais funções"; aprovado pelo dono)
     hubCollapsed = false, -- Central com a barra lateral recolhida, só os ícones (Hub.lua, 3.44): lembra a escolha
+    barClick = true,    -- clicar num item da barra abre a tela dele (BarClick.lua, 3.76): ligado, aprovado pelo dono para todos
     hubSearch = true,   -- caixa de busca da Central (Search.lua, 3.40): ligada por padrão, aprovado pelo dono
     startPending = false, -- Primeiros passos (Start.lua, 3.36): abrir a página 1x na 1ª Central de uma instalação nova
     questShowOld = false, -- janela de missões concluídas: mostrar também as de antes do registro (só o ID)
@@ -2915,7 +2916,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3312,9 +3313,12 @@ local function AttachHover(cell, owner, n)
             if handler then handler(owner, ...) end
         end
     end
-    hover:SetScript("OnDragStart", forward("OnDragStart"))
+    -- 3.76: clique esquerdo abre a tela do item (BarClick.lua); arrastar não conta como clique.
+    local drag, up = forward("OnDragStart"), forward("OnMouseUp")
+    hover:SetScript("OnMouseDown", function(_, button) ns.BarClick.Down(cell.farolKey, button) end)
+    hover:SetScript("OnDragStart", function(...) ns.BarClick.Drag(); drag(...) end)
     hover:SetScript("OnDragStop", forward("OnDragStop"))
-    hover:SetScript("OnMouseUp", forward("OnMouseUp"))
+    hover:SetScript("OnMouseUp", function(self, button) up(self, button); ns.BarClick.Up(cell.farolKey, button) end)
     hover:SetScript("OnEnter", function()
         if ns.ShowTooltip then Profiles.With(n, ns.ShowTooltip, owner, cell.farolKey) end
     end)
@@ -3850,6 +3854,8 @@ local function FillTooltip(key, full)
         for _, section in ipairs(TIP_SECTIONS[key] or {}) do pcall(TIP[section]) end
     end
     GameTooltip:AddLine(" ")
+    local click = key and ns.BarClick and ns.BarClick.TipLine(key) -- 3.76
+    if click then GameTooltip:AddLine(click, 1, 0.82, 0) end
     if not full then GameTooltip:AddLine(T("tt_shift_full"), 0.6, 0.6, 0.6) end
     GameTooltip:AddLine(db.locked and T("tt_locked") or T("tt_drag"), 0.6, 0.6, 0.6)
     local itemsOn, itemsTotal = ItemCounts()
@@ -4493,6 +4499,7 @@ local function BuildControls(parent, top)
     -- 3.40: Busca na Central (aba Geral, ao lado do estilo detalhado). Criada por último: os testes contam as
     -- caixinhas por posição.
     set.hubSearch = CreateCheck(set.pages.general, 330, -104, function(value) ns.Search.SetEnabled(value) end)
+    set.barClick = CreateCheck(set.pages.general, 352, -204, function(value) ns.BarClick.SetEnabled(value) end) -- 3.76
 
     Profiles.SelectTab(set, "bar")
     controlSets[#controlSets + 1] = set
@@ -4559,6 +4566,8 @@ RefreshOptions = function()
         set.hub:SetChecked(db.hub)
         set.hubSearch.label:SetText(T("opt_hubsearch"))
         set.hubSearch:SetChecked(db.hubSearch)
+        set.barClick.label:SetText(T("opt_barclick"))
+        set.barClick:SetChecked(db.barClick)
         set.sources:SetChecked(db.sources)
         set.chatLabel:SetText(T("opt_chat"))
         set.chat:SetText(Profiles.ChatLabel())
@@ -4745,7 +4754,7 @@ end
 -- muda, o que o "Auto" escolheu, uma linha do que cada botão de "Restaurar e apagar" faz e a dica do rodapé.
 -- As opções são as mesmas (mesmas funções); o menu de sempre e o painel do jogo não mudam.
 Profiles.GEN_DESC = { "hub", "hubSearch", "hubAllNav", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
-    "colorblind", "serverTime", "goldTotal", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
+    "colorblind", "serverTime", "goldTotal", "barClick", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
     "forget", "share" }
 
 function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
@@ -4807,12 +4816,12 @@ function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
     Put(set.pflStatus, 404, -126)
     Put(set.copy, 618, -122)
     if W >= 1152 then ox, oy = 382, 170 end -- 3ª coluna, no alto
-    Card(page, "barclock", 390, -172, 372, 108, T("opt_sec_bar"))
-    Put(set.serverTime, 400, -198); Put(set.goldTotal, 400, -222)
-    set.appearanceAll:SetWidth(140); Put(set.appearanceAll, 402, -252)
+    Card(page, "barclock", 390, -172, 372, 132, T("opt_sec_bar"))
+    Put(set.serverTime, 400, -198); Put(set.goldTotal, 400, -222); Put(set.barClick, 400, -246)
+    set.appearanceAll:SetWidth(140); Put(set.appearanceAll, 402, -276)
     set.appearanceHint:SetText(T("gen_app_hub")); set.appearanceHint:SetWidth(196)
-    if W >= 1534 then ox, oy = 764, 286 elseif W >= 1152 then ox, oy = 382, 172 end -- 4ª coluna ou embaixo da 3ª
-    local restore = Card(page, "restore", 390, -288, 372, 128, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r",
+    if W >= 1534 then ox, oy = 764, 310 elseif W >= 1152 then ox, oy = 382, 172 end -- 4ª coluna ou embaixo da 3ª
+    local restore = Card(page, "restore", 390, -312, 372, 128, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r",
         T("gen_restore_sub"))
     Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
     for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
@@ -4824,7 +4833,7 @@ function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
         end
     end
     for i, key in ipairs({ "reset", "sessionReset", "forget" }) do
-        local y = -314 - (i - 1) * 32
+        local y = -338 - (i - 1) * 32
         set[key]:SetWidth(172); Put(set[key], 402, y)
         set.genDesc[key]:SetText(T("gen_line_" .. key)); set.genDesc[key]:SetWidth(168); Put(set.genDesc[key], 582, y - 2)
     end
@@ -5254,7 +5263,7 @@ end
 -- gerais); ler e aplicar fica aqui porque a validação de sempre (SanitizeDB, CleanBar, Sanitize dos módulos) mora no
 -- Core. A posição das barras e a largura da janela de avisos continuam as do jogador (outra tela, outro lugar).
 Profiles.SHARE_GENERAL = { "lang", "serverTime", "summary", "goldTotal", "tooltipFull", "runSummary", "colorblind",
-    "snoozeMinutes", "warnButton", "lootButton", "notesButton", "keepMerchant", "keepReady", "keepTooltip",
+    "barClick", "snoozeMinutes", "warnButton", "lootButton", "notesButton", "keepMerchant", "keepReady", "keepTooltip",
     "itemWhereTip", "repTip", "recipeTip" }
 Profiles.SHARE_KEEP = { point = true, relPoint = true, x = true, y = true }
 

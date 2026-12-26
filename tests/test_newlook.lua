@@ -384,7 +384,7 @@ return {
         Hub.SetSize(1000, 682)
         Hub.Select("settings")
         T.eq(P.grp4.bg._y, -240, "usual size: 3 columns"); T.eq(P.foot.bg._y, -452)
-        T.eq(WP.wchar.bg._y, -252); T.eq(TP.tgrp3.bg._y, -330); T.eq(set.pages.general.farolPanels.restore.bg._y, -288)
+        T.eq(WP.wchar.bg._y, -252); T.eq(TP.tgrp3.bg._y, -330); T.eq(set.pages.general.farolPanels.restore.bg._y, -312)
         Hub.Select("start"); T.ok(start.groups[3]._y ~= start.groups[1]._y, "first steps back to 2 columns")
         T.eq(search.cols, 2)
         Hub.Select("tasks"); T.eq(H.env.FarolTasks.farolThree, false)

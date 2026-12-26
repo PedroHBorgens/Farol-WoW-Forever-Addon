@@ -852,6 +852,12 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **The bar takes you there (3.76):** left-click an item on the bar to open the screen that explains it: gold opens
+  Characters (or Spending or the Timeline, if you use them), goals open Goals, the clock opens Alarms, bags open Where is
+  the item, durability, ammo and Hearthstone open their warning. Click again to close. The tooltip says where the click
+  goes; items without a screen (FPS, latency...) have no click. It only opens Farol's screens: nothing happens in the
+  game, nothing turns on, and in combat nothing opens. Dragging and right-clicking work as before. On for everyone; turn
+  it off in Settings › General ("Clicking an item opens its screen").
 - **Your warnings (3.75):** in the hub, the Warnings tab opens on a short list with **only the warnings that are on**,
   with the number to edit right there, **See example** (the real popup, marked as an example and kept out of the
   history) and an X to turn it off, with **Undo**. **+ Add warning** lists the ones that are off, by group, and says when

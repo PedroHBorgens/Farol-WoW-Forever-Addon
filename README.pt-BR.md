@@ -870,6 +870,12 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **A barra leva ao lugar (3.76):** clique com o botão esquerdo num item da barra para abrir a tela que explica aquele
+  número: o ouro abre Personagens (ou Gastos ou a Linha do tempo, se você usa), as metas abrem Metas, o relógio abre
+  Alarmes, as bolsas abrem Onde está o item, e durabilidade, munição e Pedra de Regresso abrem o aviso delas. Clique de
+  novo para fechar. O tooltip diz para onde o clique leva; itens sem tela própria (FPS, latência...) não têm clique. Só
+  abre telas do Farol: nada acontece no jogo, nada é ligado e, em combate, nada abre. Arrastar e o clique direito
+  continuam iguais. Vem ligado para todos; desligue em Configurações › Geral ("Clicar num item abre a tela dele").
 - **Seus avisos (3.75):** na Central, a aba Avisos abre numa lista curta, **só com os avisos ligados**, com o número
   para mudar ali mesmo, **Ver exemplo** (a janelinha de verdade, marcada como exemplo e fora do histórico) e um X para
   desligar, com **Desfazer**. **+ Adicionar aviso** traz os desligados, por grupo, e diz quando cada um aparece. **Ver

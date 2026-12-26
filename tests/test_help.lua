@@ -86,7 +86,7 @@ return {
             local p = H.env.FarolHub.pages.cmds
             T.ok(p:IsShown() and not H.env.FarolHub.pages.start:IsShown())
             T.eq(H.env.FarolHub.nav.cmds, nil, "no new section in the side bar")
-            T.eq(H:text(H.env.FarolHub.head.title), "Comandos"); T.has(H:text(H.env.FarolHub.head.state), "54 comandos em 6 assuntos")
+            T.eq(H:text(H.env.FarolHub.head.title), "Comandos"); T.has(H:text(H.env.FarolHub.head.state), "55 comandos em 6 assuntos")
             T.eq(H:text(p.rows[1].cmd), "/farol")
             H:click(H.env.FarolHelpTab4)
             T.has(H:text(p.rows[1].cmd), "/farol onde"); T.has(H:text(p.rows[1].desc), "onde está o item")

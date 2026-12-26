@@ -22,7 +22,7 @@ local INTRO_H = 66
 local STRINGS = {
     pt = {
         hub_start      = "Funções",
-        st_intro       = "Quase tudo vem desligado: você escolhe o que ligar. Ao ligar, a seção aparece na lateral.",
+        st_intro       = "Quase tudo vem desligado: você escolhe.",
         st_count       = "%d de %d ligadas",
         st_on          = "ligado",
         st_off         = "desligado",
@@ -47,19 +47,54 @@ local STRINGS = {
         st_summary     = "Resumo ao entrar",         st_summary_d = "como foi a última sessão",
         st_colorblind  = "Cores para daltonismo",    st_colorblind_d = "azul, amarelo e laranja",
         st_bar_more    = "Mais itens e pacotes prontos em Configurações.",
-        st_recommended = "Ligar o recomendado",
-        st_rec_tip     = "Liga: ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar.",
         st_settings    = "Ir para Configurações",
         st_undo        = "Desfazer",
-        st_rec_done_1  = "Ligada %d função recomendada.",
-        st_rec_done    = "Ligadas %d funções recomendadas.",
-        st_rec_none    = "As recomendadas já estão ligadas.",
         st_undone      = "Desfeito: as funções voltaram como estavam.",
+        go_title       = "O que você quer do Farol?",
+        go_level       = "Subir de nível",      go_level_d = "Acompanhe o ritmo do XP e não esqueça missões prontas.",
+        go_gold        = "Juntar ouro",         go_gold_d = "Veja quanto entra, de onde vem e para onde vai.",
+        go_chars       = "Vários personagens",  go_chars_d = "Saiba o que cada personagem tem e o que falta fazer.",
+        go_fight       = "Masmorras e lutas",   go_fight_d = "Reveja suas lutas e entre com tudo em dia.",
+        go_basic       = "Só o básico",         go_basic_d = "Um bom começo para qualquer jeito de jogar.",
+        go_btn_tip     = "Mostra o que será ligado. Nada liga antes de você confirmar.",
+        go_already     = "já ligada",
+        go_apply       = "Ligar %d funções",    go_apply_1 = "Ligar %d função",
+        go_back        = "Voltar",
+        go_note        = "Só liga: nada que você já usa é desligado. Dá para desfazer.",
+        go_all_on      = "Tudo deste objetivo já está ligado.",
+        go_none        = "Escolha pelo menos uma função.",
+        go_done        = "%s: %d funções ligadas (%s).",  go_done_1 = "%s: %d função ligada (%s).",
+        go_done_all    = "%s: tudo já está ligado.",
+        go_undo_hint   = "Para voltar: /farol objetivo desfazer",
+        go_nothing     = "não há objetivo para desfazer.",
+        go_list        = "o que você quer do Farol? Digite /farol objetivo e uma destas palavras:",
+        go_w_level = "nivel", go_w_gold = "ouro", go_w_chars = "personagens", go_w_fight = "masmorras", go_w_basic = "basico",
+        go_why_xph      = "Na barra: quanto XP você ganha por hora e quanto falta para o nível.",
+        go_why_qready   = "Um aviso na cidade quando há missões prontas para entregar.",
+        go_why_qrec     = "Guarda as missões que você entrega, com busca pelo nome.",
+        go_why_summary  = "Ao entrar no jogo, conta no chat como foi a última sessão.",
+        go_why_goldh    = "Na barra: quanto ouro você ganha por hora nesta sessão.",
+        go_why_sources  = "Separa o que veio de missões, monstros, saques e comerciante.",
+        go_why_spend    = "Estima seus gastos com consertos, compras, voos e outros.",
+        go_why_timeline = "Um resumo por dia: ouro, níveis e masmorras, por até 90 dias.",
+        go_why_week     = "Um cartão na Início com os últimos 7 dias. Usa a Linha do tempo.",
+        go_why_mail     = "Lembra as cartas de cada personagem e quando elas expiram.",
+        go_why_recipes  = "Mostra quem sabe fazer cada item e quais materiais faltam.",
+        go_why_trades   = "As profissões de todos os personagens numa tabela só.",
+        go_why_checklist = "As tarefas do dia e da semana de todos, numa grade.",
+        go_why_who      = "Um cartão na Início com o personagem que tem mais coisa esperando.",
+        go_why_combat   = "Suas 50 últimas lutas: dano, habilidades e quem acertou você.",
+        go_why_supply   = "Avisa quando a munição ou os reagentes estão acabando.",
+        go_why_records  = "Guarda seus melhores dias, masmorras e lutas.",
+        go_why_reps     = "Quanto você ganhou com cada facção e quando chega o próximo nível.",
+        go_why_tasks    = "Na barra: sua lista de tarefas, que zera sozinha no reset.",
+        help_focus     = "  /farol objetivo [nivel||ouro||personagens||masmorras||basico||desfazer] - liga as funções para o seu jeito de jogar",
+        news_focus     = "O que você quer do Farol? A página Funções agora tem objetivos (subir de nível, juntar ouro, vários personagens, masmorras e lutas): veja o que será ligado, escolha e confirme (também /farol objetivo)",
         news_start     = "Primeiros passos: página nova da Central com as funções que vêm desligadas, para ligar com um clique (/farol central passos)",
     },
     en = {
         hub_start      = "Features",
-        st_intro       = "Almost everything starts off: you choose what to turn on. Once on, it shows in the side bar.",
+        st_intro       = "Almost everything starts off: you choose.",
         st_count       = "%d of %d on",
         st_on          = "on",
         st_off         = "off",
@@ -84,14 +119,49 @@ local STRINGS = {
         st_summary     = "Summary when you log in",  st_summary_d = "how your last session went",
         st_colorblind  = "Colorblind colors",        st_colorblind_d = "blue, yellow and orange",
         st_bar_more    = "More items and ready-made packs in Settings.",
-        st_recommended = "Turn on the recommended",
-        st_rec_tip     = "Turns on: gold per hour, XP per hour, tasks, quests ready and the login summary.",
         st_settings    = "Go to Settings",
         st_undo        = "Undo",
-        st_rec_done_1  = "Turned on %d recommended feature.",
-        st_rec_done    = "Turned on %d recommended features.",
-        st_rec_none    = "The recommended features are already on.",
         st_undone      = "Undone: the features are back as they were.",
+        go_title       = "What do you want from Farol?",
+        go_level       = "Level up",            go_level_d = "Follow your XP pace and never forget a ready quest.",
+        go_gold        = "Make gold",           go_gold_d = "See how much comes in, from where, and where it goes.",
+        go_chars       = "Many characters",     go_chars_d = "Know what each character has and still has to do.",
+        go_fight       = "Dungeons, fights",    go_fight_d = "Look back at your fights and go in prepared.",
+        go_basic       = "Just the basics",     go_basic_d = "A good start for any way of playing.",
+        go_btn_tip     = "Shows what will be turned on. Nothing changes until you confirm.",
+        go_already     = "already on",
+        go_apply       = "Turn on %d features", go_apply_1 = "Turn on %d feature",
+        go_back        = "Back",
+        go_note        = "It only turns things on: nothing you use is turned off. You can undo.",
+        go_all_on      = "Everything for this one is already on.",
+        go_none        = "Choose at least one feature.",
+        go_done        = "%s: %d features turned on (%s).",  go_done_1 = "%s: %d feature turned on (%s).",
+        go_done_all    = "%s: everything is already on.",
+        go_undo_hint   = "To go back: /farol focus undo",
+        go_nothing     = "there is nothing to undo.",
+        go_list        = "what do you want from Farol? Type /farol focus and one of these words:",
+        go_w_level = "level", go_w_gold = "gold", go_w_chars = "characters", go_w_fight = "dungeons", go_w_basic = "basic",
+        go_why_xph      = "On the bar: how much XP you gain per hour and what is left to level.",
+        go_why_qready   = "A warning in town when you have quests ready to turn in.",
+        go_why_qrec     = "Keeps the quests you turn in, with a search by name.",
+        go_why_summary  = "When you log in, tells you in chat how the last session went.",
+        go_why_goldh    = "On the bar: how much gold you make per hour this session.",
+        go_why_sources  = "Splits what came from quests, monsters, loot and vendors.",
+        go_why_spend    = "Estimates what you spend on repairs, purchases, flights and more.",
+        go_why_timeline = "One summary per day: gold, levels and dungeons, for up to 90 days.",
+        go_why_week     = "A Home card with your last 7 days. Uses the Timeline.",
+        go_why_mail     = "Remembers each character's letters and when they expire.",
+        go_why_recipes  = "Shows who can make each item and which materials are missing.",
+        go_why_trades   = "The professions of all your characters in one table.",
+        go_why_checklist = "Everyone's daily and weekly tasks in one grid.",
+        go_why_who      = "A Home card with the character that has the most waiting.",
+        go_why_combat   = "Your last 50 fights: damage, abilities and who hit you.",
+        go_why_supply   = "Warns you when ammo or reagents are running low.",
+        go_why_records  = "Keeps your best days, dungeons and fights.",
+        go_why_reps     = "How much you gained with each faction and when the next level comes.",
+        go_why_tasks    = "On the bar: your task list, which resets on its own.",
+        help_focus     = "  /farol focus [level||gold||characters||dungeons||basic||undo] - turns on the features for your way of playing",
+        news_focus     = "What do you want from Farol? The Features page now has goals (level up, make gold, many characters, dungeons and fights): see what will be turned on, choose and confirm (also /farol focus)",
         news_start     = "Getting started: a new hub page with the features that start off, to turn on with one click (/farol hub start)",
     },
 }
@@ -166,6 +236,14 @@ local GROUPS = {
               if not Mod("Warnings") then return end
               if Warn("ammo") ~= v then Call(ns.Warnings.SetEnabled, "ammo", v) end
               if Warn("reag") ~= v then Call(ns.Warnings.SetEnabled, "reag", v) end
+          end,
+          -- 3.73: são dois avisos; o Desfazer devolve cada um como estava (um deles podia já estar ligado)
+          save = function() return { ammo = Warn("ammo"), reag = Warn("reag") } end,
+          load = function(old)
+              if not Mod("Warnings") then return end
+              for _, key in ipairs({ "ammo", "reag" }) do
+                  if Warn(key) ~= old[key] then Call(ns.Warnings.SetEnabled, key, old[key]) end
+              end
           end },
         WarnFeature("qready", "Interface\\Icons\\INV_Misc_Note_01", "questReady"),
         { id = "week", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", -- 3.61: cartão "Sua semana" na Início
@@ -212,8 +290,22 @@ Start.GROUPS = GROUPS
 local BY_ID = {}
 for _, group in ipairs(GROUPS) do for _, f in ipairs(group.list) do BY_ID[f.id] = f end end
 
--- "Ligar o recomendado" (aprovado pelo dono na prévia da 3.36): só liga, nunca desliga nada.
-Start.RECOMMENDED = { "goldh", "xph", "tasks", "qready", "summary" }
+-- Objetivos (3.73, aprovado pelo dono): o jeito de jogar escolhe as funções. Só ligam, nunca desligam nada, e só
+-- depois da prévia confirmada. "basic" é o antigo "Ligar o recomendado" (3.36).
+Start.GOALS = {
+    { key = "level", list = { "xph", "qready", "qrec", "summary" } },
+    { key = "gold", list = { "goldh", "sources", "spend", "timeline", "week" } },
+    { key = "chars", list = { "mail", "recipes", "trades", "checklist", "who" } },
+    { key = "fight", list = { "combat", "supply", "records", "reps" } },
+    { key = "basic", list = { "goldh", "xph", "tasks", "qready", "summary" } },
+}
+local GOAL = {}
+for _, goal in ipairs(Start.GOALS) do GOAL[goal.key] = goal end
+-- Palavras do /farol objetivo (PT e EN)
+Start.GOAL_WORDS = { nivel = "level", level = "level", upar = "level", upando = "level", leveling = "level",
+    ouro = "gold", gold = "gold", personagens = "chars", characters = "chars", alts = "chars",
+    masmorras = "fight", masmorra = "fight", lutas = "fight", dungeons = "fight", dungeon = "fight", fights = "fight",
+    basico = "basic", basic = "basic", basics = "basic", desfazer = "undo", undo = "undo" }
 
 local function State(f)
     local ok, on = pcall(f.get)
@@ -237,7 +329,7 @@ function Start.Count()
 end
 
 local page        -- a página (criada pela Central)
-local undo        -- { [id] = estado antes } do último "Ligar o recomendado" (só na sessão)
+local undo        -- { [id] = estado antes } do último objetivo aplicado (só na sessão)
 
 local function Changed()
     if ns.RefreshOptions then pcall(ns.RefreshOptions) end
@@ -252,34 +344,68 @@ function Start.Toggle(id)
     Changed()
 end
 
-function Start.Recommended()
-    local before, n = {}, 0
-    for _, id in ipairs(Start.RECOMMENDED) do
-        local f = BY_ID[id]
-        if f and not State(f) then
-            before[id] = false
-            Call(f.set, true)
-            n = n + 1
+-- Liga as funções do objetivo que estão desligadas; skip = { [id] = true } (as desmarcadas na prévia).
+-- Devolve quantas ligou. Uma função pode ligar outra (Sua semana liga a Linha do tempo): compara tudo antes e depois.
+function Start.Apply(key, skip)
+    local goal = GOAL[key]
+    if not goal then return 0 end
+    local before = {}
+    for id, f in pairs(BY_ID) do before[id] = { on = State(f), old = f.save and f.save() or nil } end
+    for _, id in ipairs(goal.list) do
+        if not before[id].on and not (skip and skip[id]) then Call(BY_ID[id].set, true) end
+    end
+    local changed, names = {}, {}
+    for _, group in ipairs(GROUPS) do
+        for _, f in ipairs(group.list) do
+            if State(f) and not before[f.id].on then
+                changed[f.id] = before[f.id]
+                names[#names + 1] = T("st_" .. f.id)
+            end
         end
     end
-    if n == 0 then ns.Print(T("st_rec_none")) undo = nil
+    if #names == 0 then
+        ns.Print(string.format(T("go_done_all"), T("go_" .. key)))
     else
-        undo = before
-        ns.Print(string.format(ns.TN and ns.TN("st_rec_done", n) or T("st_rec_done"), n))
+        undo = changed
+        ns.Print(string.format(ns.TN("go_done", #names), T("go_" .. key), #names, table.concat(names, ", ")))
+        ns.Print(T("go_undo_hint"))
     end
     Changed()
+    return #names
 end
 
 function Start.Undo()
-    if not undo then return end
+    if not undo then return false end
     local saved = undo
     undo = nil
-    for id, value in pairs(saved) do
+    for id, was in pairs(saved) do
         local f = BY_ID[id]
-        if f and State(f) ~= value then Call(f.set, value) end
+        if f and State(f) then -- o que o jogador já desligou por conta própria fica como está
+            if f.load and was.old then Call(f.load, was.old) else Call(f.set, false) end
+        end
     end
     ns.Print(T("st_undone"))
     Changed()
+    return true
+end
+
+-- /farol objetivo [palavra]
+function Start.GoalCommand(rest)
+    local word = string.match(rest or "", "^%s*(%S*)") or ""
+    word = ns.Search and ns.Search.Fold and ns.Search.Fold(word) or string.lower(word)
+    local key = Start.GOAL_WORDS[word]
+    if key == "undo" then
+        if not Start.Undo() then ns.Print(T("go_nothing")) end
+    elseif key then
+        Start.Apply(key)
+    else
+        ns.Print(T("go_list"))
+        for _, goal in ipairs(Start.GOALS) do
+            local names = {}
+            for _, id in ipairs(goal.list) do names[#names + 1] = T("st_" .. id) end
+            ns.Print("  " .. T("go_w_" .. goal.key) .. " - " .. table.concat(names, ", "))
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -297,10 +423,19 @@ function Start.Build(p)
     page = p
     local Kit = ns.Hub.Kit
     p.intro = Kit.Card(p, 0, 0, W, INTRO_H)
-    p.introText = p.intro:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    p.introText:SetPoint("TOPLEFT", 12, -32)
-    p.introText:SetWidth(W - 24); p.introText:SetJustifyH("LEFT")
-    if p.introText.SetWordWrap then p.introText:SetWordWrap(false) end
+    p.goals = {}
+    for i, goal in ipairs(Start.GOALS) do
+        local b = Button(p.intro, "FarolStartGoal_" .. goal.key, 144, function() Start.Pick(goal.key) end)
+        b:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(T("go_" .. goal.key .. "_d"), 1, 0.82, 0, true)
+            GameTooltip:AddLine(T("go_btn_tip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b.key = goal.key
+        p.goals[i] = b
+    end
     p.bar = Kit.Bar(p.intro, "progress")
     p.count = ns.Dim(p.intro:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     p.count:SetPoint("TOPRIGHT", -12, -12); p.count:SetJustifyH("RIGHT")
@@ -340,13 +475,6 @@ function Start.Build(p)
         end
         p.groups[gi] = card
     end
-    p.rec = Button(p, "FarolStartRecommended", 190, function() Start.Recommended() end)
-    p.rec:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine(T("st_rec_tip"), 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    p.rec:SetScript("OnLeave", function() GameTooltip:Hide() end)
     p.settings = Button(p, "FarolStartSettings", 170, function() if ns.Hub then ns.Hub.Select("settings") end end)
     -- 3.72: todos os comandos por assunto (página da Central fora da lateral)
     p.cmds = Button(p, "FarolStartCommands", 130, function() if ns.Hub then ns.Hub.Select("cmds") end end)
@@ -358,8 +486,102 @@ function Start.Build(p)
     p.cmds:SetScript("OnLeave", function() GameTooltip:Hide() end)
     Kit.Skin(p.cmds, "normal")
     p.undo = Button(p, "FarolStartUndo", 110, function() Start.Undo() end)
-    Kit.Skin(p.rec, "primary"); Kit.Skin(p.settings, "normal"); Kit.Skin(p.undo, "normal")
+    Kit.Skin(p.settings, "normal"); Kit.Skin(p.undo, "normal")
+    p.introText = ns.Dim(p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    p.introText:SetPoint("LEFT", p.cmds, "RIGHT", 12, 0); p.introText:SetJustifyH("LEFT")
+    Start.BuildPick(p)
+    p:SetScript("OnHide", function() p.pick = nil end) -- outra seção = fecha a prévia
     Start.Layout(p, W)
+end
+
+-- Prévia do objetivo (3.73): ocupa o lugar dos 4 cartões até confirmar ou voltar. Nada liga antes do "Ligar N".
+local PICK_ROW, PICK_TOP, PICK_MAX = 56, -64, 5
+function Start.BuildPick(p)
+    local Kit = ns.Hub.Kit
+    local c = Kit.Card(p, 0, -(INTRO_H + GAP), W, 2 * CARD_H + GAP)
+    p.preview = c
+    c.about = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    c.about:SetPoint("TOPLEFT", 12, -38); c.about:SetJustifyH("LEFT")
+    c.rows = {}
+    for i = 1, PICK_MAX do
+        local y = PICK_TOP - (i - 1) * PICK_ROW
+        local row = {}
+        row.icon = c:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(32, 32); row.icon:SetPoint("TOPLEFT", 16, y - 6); row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        row.name = c:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        row.name:SetPoint("TOPLEFT", 60, y - 6); row.name:SetJustifyH("LEFT")
+        row.why = ns.Dim(c:CreateFontString(nil, "OVERLAY", "GameFontHighlight"))
+        row.why:SetPoint("TOPLEFT", 60, y - 25); row.why:SetJustifyH("LEFT")
+        if row.name.SetWordWrap then row.name:SetWordWrap(false); row.why:SetWordWrap(false) end
+        row.already = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.already:SetPoint("TOPRIGHT", -16, y - 14); row.already:SetJustifyH("RIGHT")
+        row.button = Kit.Toggle(c, "FarolStartPick" .. i, function(value)
+            if not p.pick or not row.id then return end
+            p.pick.skip[row.id] = not value or nil
+            Start.Refresh(p)
+        end)
+        row.button:SetPoint("TOPRIGHT", -16, y - 12)
+        c.rows[i] = row
+    end
+    c.apply = Button(c, "FarolStartPickApply", 180, function()
+        local pick = p.pick
+        if not pick then return end
+        p.pick = nil
+        if Start.Apply(pick.key, pick.skip) == 0 then Start.Refresh(p) end
+    end)
+    c.apply:SetPoint("BOTTOMLEFT", 16, 14)
+    c.back = Button(c, "FarolStartPickBack", 110, function() p.pick = nil; Start.Refresh(p) end)
+    Kit.Skin(c.apply, "primary"); Kit.Skin(c.back, "normal")
+    c.note = ns.Dim(c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+    c.note:SetPoint("LEFT", c.back, "RIGHT", 12, 0); c.note:SetJustifyH("LEFT")
+    c:Hide()
+end
+
+-- Abre a prévia do objetivo; clicar de novo no mesmo fecha.
+function Start.Pick(key)
+    if not page or not GOAL[key] then return end
+    if page.pick and page.pick.key == key then page.pick = nil else page.pick = { key = key, skip = {} } end
+    Start.Refresh(page)
+end
+
+local function RefreshPick(p)
+    local c, pick = p.preview, p.pick
+    local open = pick ~= nil
+    for _, card in ipairs(p.groups) do if open then card:Hide() else card:Show() end end
+    for _, x in ipairs({ p.settings, p.cmds, p.introText }) do if open then x:Hide() else x:Show() end end
+    if not open then c:Hide() return end
+    c:Show()
+    local goal, n, on = GOAL[pick.key], 0, 0
+    c.title:SetText(T("go_" .. pick.key)); c.about:SetText(T("go_" .. pick.key .. "_d"))
+    for i, row in ipairs(c.rows) do
+        local id = goal.list[i]
+        local f = id and BY_ID[id]
+        row.id = id
+        for _, x in ipairs({ row.icon, row.name, row.why }) do if f then x:Show() else x:Hide() end end
+        row.button:Hide(); row.already:Hide()
+        if f then
+            row.icon:SetTexture(f.icon)
+            row.name:SetText(T("st_" .. id)); row.why:SetText(T("go_why_" .. id))
+            if State(f) then
+                on = on + 1
+                row.already:SetText(ns.C.good .. T("go_already") .. "|r"); row.already:Show()
+            else
+                local want = not pick.skip[id]
+                if want then n = n + 1 end
+                row.button.farolTip = T("st_" .. id); row.button:SetOn(want); row.button:Show()
+            end
+        end
+    end
+    c.sub:SetText(string.format(T("st_count"), on, #goal.list))
+    c.back:ClearAllPoints()
+    if n > 0 then
+        c.apply:SetText(string.format(ns.TN("go_apply", n), n)); c.apply:Show()
+        c.back:SetPoint("LEFT", c.apply, "RIGHT", 8, 0)
+    else
+        c.apply:Hide(); c.back:SetPoint("BOTTOMLEFT", 16, 14)
+    end
+    c.back:SetText(T("go_back"))
+    c.note:SetText(T(n > 0 and "go_note" or on == #goal.list and "go_all_on" or "go_none"))
 end
 
 -- 3.57: na Central moderna a página ganha a área inteira. Com espaço para 4 cartões de 381 px, os 4 ficam lado a
@@ -374,7 +596,12 @@ function Start.Layout(p, w)
     local cols = w >= 4 * COL_W + 3 * GAP and 4 or 2
     local cw = math.floor((w - (cols - 1) * GAP) / cols)
     local Kit = ns.Hub.Kit
-    p.intro:SetWidth(w); p.introText:SetWidth(w - 24)
+    p.intro:SetWidth(w); p.preview:SetWidth(w)
+    for _, row in ipairs(p.preview.rows) do row.name:SetWidth(w - 60 - 120); row.why:SetWidth(w - 60 - 120) end
+    local gw = math.floor((w - 24 - (#p.goals - 1) * 6) / #p.goals)
+    for i, b in ipairs(p.goals) do
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", 12 + (i - 1) * (gw + 6), -31); b:SetWidth(gw)
+    end
     for gi, card in ipairs(p.groups) do
         local x = ((gi - 1) % cols) * (cw + GAP)
         local y = -(INTRO_H + GAP) - math.floor((gi - 1) / cols) * (CARD_H + GAP)
@@ -384,12 +611,11 @@ function Start.Layout(p, w)
     for _, row in ipairs(p.rows) do row.name:SetWidth(cw - 42 - 100); row.desc:SetWidth(cw - 42 - 100) end
     local lines = math.ceil(#p.groups / cols)
     local fy = -(INTRO_H + GAP) - lines * (CARD_H + GAP) - 2
-    p.rec:ClearAllPoints(); p.rec:SetPoint("TOPLEFT", 0, fy)
-    p.settings:ClearAllPoints(); p.settings:SetPoint("TOPLEFT", 198, fy)
-    p.cmds:ClearAllPoints(); p.cmds:SetPoint("TOPLEFT", 376, fy)
+    p.settings:ClearAllPoints(); p.settings:SetPoint("TOPLEFT", 0, fy)
+    p.cmds:ClearAllPoints(); p.cmds:SetPoint("TOPLEFT", 178, fy)
     p.undo:ClearAllPoints(); p.undo:SetPoint("TOPLEFT", w - 110, fy)
     if ns.Hub.New and ns.Hub.New() then
-        pcall(Kit.Look, p.intro, true)
+        pcall(Kit.Look, p.intro, true); pcall(Kit.Look, p.preview, true)
         for _, card in ipairs(p.groups) do pcall(Kit.Look, card, true) end
     end
 end
@@ -398,12 +624,12 @@ function Start.Refresh(p)
     p = p or page
     if not p then return end
     local Kit = ns.Hub.Kit
-    p.intro.title:SetText(T("hub_start"))
+    p.intro.title:SetText(T("go_title"))
     p.introText:SetText(T("st_intro"))
     local on, total = Start.Count()
     p.count:SetText(string.format(T("st_count"), on, total))
     local r, g, b = Kit.ColorOf(ns.C.good)
-    Kit.SetBar(p.bar, 12, -52, (p.W or W) - 24, total > 0 and on / total or 0, true, r, g, b)
+    Kit.SetBar(p.bar, 12, -57, (p.W or W) - 24, total > 0 and on / total or 0, true, r, g, b)
     for gi, group in ipairs(GROUPS) do
         local card = p.groups[gi]
         card.title:SetText(T("st_g_" .. group.key))
@@ -422,11 +648,15 @@ function Start.Refresh(p)
         row.button.farolTip = T("st_" .. f.id)
         if state then row.name:SetTextColor(1, 0.82, 0) else row.name:SetTextColor(0.92, 0.9, 0.84) end
     end
-    p.rec:SetText(T("st_recommended"))
+    for _, b in ipairs(p.goals) do
+        b:SetText(T("go_" .. b.key))
+        Kit.Skin(b, p.pick and p.pick.key == b.key and "primary" or "normal")
+    end
     p.settings:SetText(T("st_settings"))
     p.cmds:SetText(T("hp_btn"))
     p.undo:SetText(T("st_undo"))
-    if undo then p.undo:Show() else p.undo:Hide() end
+    if undo and not p.pick then p.undo:Show() else p.undo:Hide() end
+    RefreshPick(p)
 end
 
 -- Abre sozinha só uma vez, na primeira abertura da Central de uma instalação nova (startPending, Core).

@@ -357,7 +357,17 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolHubNavchars); check(H, "FarolHub", "hub chars")
         -- 3.36: Primeiros passos com tudo desligado, com o recomendado ligado (e o Desfazer) e com tudo ligado
         H:click(H.env.FarolHubNavstart); check(H, "FarolHub", "hub start")
-        H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
+        for _, look in ipairs({ true, false }) do -- 3.73: prévia de cada objetivo nas duas Centrais; o básico aplicado
+            H.ns.Hub.SetLook(look); H.ns.Hub.Select("start")
+            for _, goal in ipairs({ "level", "gold", "chars", "fight", "basic" }) do
+                H:click(H.env["FarolStartGoal_" .. goal]); check(H, "FarolHub", "hub start goal " .. goal)
+            end
+            H:click(H.env.FarolStartPickBack)
+        end
+        H:click(H.env.FarolStartGoal_basic)
+        if H.env.FarolStartPickApply:IsShown() then H:click(H.env.FarolStartPickApply) end
+        check(H, "FarolHub", "hub start basics on")
+        H:click(H.env.FarolStartGoal_basic); check(H, "FarolHub", "hub start goal already on"); H:click(H.env.FarolStartPickBack)
         for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if not r.button.farolOn then H:click(r.button) end end
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
         for _, look in ipairs({ false, true }) do -- 3.72: página Comandos, os 6 assuntos nas duas Centrais

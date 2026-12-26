@@ -573,7 +573,7 @@ return {
         -- Primeiros passos: interruptores e botões de pele
         H:slash("central passos")
         local st = H.env.FarolHub.pages.start
-        T.eq(st.rec.farolSkin, "primary"); T.eq(st.settings.farolSkin, "normal"); T.eq(st.undo.farolSkin, "normal")
+        T.eq(H.env.FarolStartPickApply.farolSkin, "primary"); T.eq(st.goals[1].farolSkin, "normal"); T.eq(st.settings.farolSkin, "normal"); T.eq(st.undo.farolSkin, "normal")
         for _, r in ipairs(st.rows) do T.ok(r.button.SetOn, r.f.id .. " is a switch") end
         -- seções com registro (3.47): interruptor e apagar vermelho no cabeçalho; a janela esconde os dela
         local head = H.env.FarolHubHead

@@ -19,7 +19,7 @@ return {
         T.ok(page(H):IsShown()); T.ok(not H.env.FarolHub.pages.home:IsShown())
         T.eq(db.startPending, false, "only once")
         T.eq((H.ns.Start.Count()), before, "opening the page turns nothing on")
-        T.eq(H:text(page(H).intro.title), "Funções")
+        T.eq(H:text(H.env.FarolHub.head.title), "Funções")
         T.has(H:text(page(H).introText), "vem desligado")
         H.env.FarolHub:Hide(); H:slash("central"); T.ok(H.env.FarolHubNavhome.mark:IsShown(), "next time: Home")
         -- salvo como false: no próximo login não abre de novo
@@ -90,40 +90,96 @@ return {
         T.has(H:text(page(H).count), "de 24 ligadas")
     end },
 
-    { "turn on the recommended: only turns things on, says how many, Undo puts them back", function(T, Mock)
+    { "3.73 goals: preview first, choose, turn on, Undo puts back only what it turned on", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, items = { fps = true }, summary = false })
         H:slash("central passos")
-        local db = H.ns.GetDB()
-        db.combatLog = false
-        T.ok(not page(H).undo:IsShown(), "no Undo before")
-        H:click(page(H).rec)
-        T.eq(db.items.goldh, true); T.eq(db.items.xph, true); T.eq(db.items.tasks, true)
+        local db, p, c = H.ns.GetDB(), page(H), page(H).preview
+        T.eq(#p.goals, 5); T.eq(H:text(p.intro.title), "O que você quer do Farol?")
+        T.ok(not p.undo:IsShown() and not c:IsShown())
+        H:click(H.env.FarolStartGoal_basic)
+        T.ok(c:IsShown() and not p.groups[1]:IsShown(), "the preview takes the cards' place")
+        T.eq(db.items.goldh, false, "the preview turns nothing on")
+        T.eq(H:text(c.rows[1].name), "Ouro por hora"); T.has(H:text(c.rows[1].why), "ouro você ganha por hora")
+        T.eq(H:text(c.apply), "Ligar 5 funções")
+        H:click(c.rows[2].button); T.eq(H:text(c.apply), "Ligar 4 funções"); H:click(c.rows[2].button) -- desmarca e volta
+        H:click(c.apply)
+        T.ok(not c:IsShown() and p.groups[1]:IsShown())
+        for _, id in ipairs({ "goldh", "xph", "tasks" }) do T.eq(db.items[id], true) end
         T.eq(db.warnings.questReady, true); T.eq(db.summary, true)
         T.eq(db.combatLog, false, "the rest stays off"); T.eq(db.warnings.pause, false)
-        T.has(chat(H), "Ligadas 5 funções recomendadas.")
-        T.ok(page(H).undo:IsShown(), "Undo shown")
-        H:click(page(H).undo)
-        T.eq(db.items.goldh, false); T.eq(db.items.xph, false); T.eq(db.items.tasks, false)
+        T.has(chat(H), "Só o básico: 5 funções ligadas (")
+        T.ok(p.undo:IsShown()); H:click(p.undo)
+        for _, id in ipairs({ "goldh", "xph", "tasks" }) do T.eq(db.items[id], false) end
         T.eq(db.warnings.questReady, false); T.eq(db.summary, false)
-        T.ok(not page(H).undo:IsShown()); T.has(H:lastMsg(), "Desfeito")
-        -- só uma faltando: singular; nenhuma faltando: avisa e não mostra o Desfazer
-        H:click(page(H).rec); H:click(row(H, "xph").button)
-        H:click(page(H).rec); T.has(H:lastMsg(), "Ligada 1 função recomendada.")
-        H:click(page(H).rec); T.has(H:lastMsg(), "já estão ligadas"); T.ok(not page(H).undo:IsShown())
-        -- desfazer não desliga o que o jogador ligou depois por conta própria
-        H:click(row(H, "goldh").button) -- desliga
-        H:click(page(H).rec); H:click(row(H, "pause").button); H:click(page(H).undo)
-        T.eq(db.items.goldh, false); T.eq(db.warnings.pause, true, "kept the player's own choice")
-        -- Ir para Configurações
-        H:click(page(H).settings); T.ok(H.env.FarolHubNavsettings.mark:IsShown())
+        T.ok(not p.undo:IsShown()); T.has(H:lastMsg(), "Desfeito")
+        -- já ligada: sem interruptor, não entra na conta nem no Desfazer
+        H:click(row(H, "goldh").button); H:click(H.env.FarolStartGoal_basic)
+        T.ok(not c.rows[1].button:IsShown()); T.has(H:text(c.rows[1].already), "já ligada")
+        T.eq(H:text(c.sub), "1 de 5 ligadas"); T.eq(H:text(c.apply), "Ligar 4 funções")
+        for i = 3, 5 do H:click(c.rows[i].button) end
+        T.eq(H:text(c.apply), "Ligar 1 função"); H:click(c.rows[2].button)
+        T.ok(not c.apply:IsShown()); T.eq(H:text(c.note), "Escolha pelo menos uma função.")
+        H:click(c.rows[2].button); H:click(c.apply)
+        T.eq(db.items.xph, true); T.eq(db.items.tasks, false, "unchecked stays off")
+        H:click(row(H, "pause").button); H:click(p.undo)
+        T.eq(db.items.goldh, true, "it was on before"); T.eq(db.items.xph, false); T.eq(db.warnings.pause, true, "the player's own choice")
+        -- clicar de novo no objetivo ou trocar de seção fecha a prévia
+        H:click(H.env.FarolStartGoal_gold); T.ok(c:IsShown()); H:click(H.env.FarolStartGoal_gold); T.ok(not c:IsShown())
+        H:click(H.env.FarolStartGoal_gold); H.ns.Hub.Select("home"); H.ns.Hub.Select("start"); T.ok(not c:IsShown())
+        H:click(p.settings); T.ok(H.env.FarolHubNavsettings.mark:IsShown())
+    end },
+
+    { "3.73 every goal: known features, texts in PT and EN, adds up and undoes to the state before", function(T, Mock)
+        for _, loc in ipairs({ "ptBR", "enUS" }) do
+            local H = Mock.new({ locale = loc }); H:login({ hub = true, items = { fps = true } })
+            H:slash("central passos")
+            local Start = H.ns.Start
+            local function states()
+                local out = {}
+                for _, g in ipairs(Start.GROUPS) do for _, f in ipairs(g.list) do out[#out + 1] = f.id .. "=" .. tostring(f.get()) end end
+                return table.concat(out, ",")
+            end
+            for _, goal in ipairs(Start.GOALS) do
+                for _, k in ipairs({ "go_" .. goal.key, "go_" .. goal.key .. "_d", "go_w_" .. goal.key }) do T.ok(H.ns.T(k) ~= k, k) end
+                T.eq(Start.GOAL_WORDS[H.ns.T("go_w_" .. goal.key)], goal.key)
+                T.ok(#goal.list <= 5)
+                local before = states()
+                T.ok(Start.Apply(goal.key) >= 1, goal.key)
+                for _, id in ipairs(goal.list) do
+                    T.ok(Start.IsOn(id), goal.key .. " " .. id); T.ok(H.ns.T("go_why_" .. id) ~= "go_why_" .. id, id)
+                end
+                T.ok(Start.Undo()); T.eq(states(), before, goal.key .. ": undo"); T.ok(not Start.Undo())
+            end
+            Start.Apply("gold"); Start.Apply("level"); T.ok(Start.IsOn("spend") and Start.IsOn("qrec"), "goals add up")
+        end
+    end },
+
+    { "3.73 Undo with two parts and with a feature that turns on another; the command", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = false, items = { fps = true } })
+        local db, Start = H.ns.GetDB(), H.ns.Start
+        H.ns.Warnings.SetEnabled("ammo", true); H.ns.Warnings.SetEnabled("reag", false)
+        Start.Apply("fight"); T.ok(db.warnings.ammo and db.warnings.reag)
+        Start.Undo(); T.eq(db.warnings.ammo, true, "was on before"); T.eq(db.warnings.reag, false)
+        -- "Sua semana" liga a Linha do tempo mesmo desmarcada: entra na mensagem e no Desfazer
+        Start.Apply("gold", { timeline = true }); T.eq(db.timeline, true); T.has(chat(H), "Linha do tempo")
+        Start.Undo(); T.eq(db.timeline, false); T.eq(db.weekCard, false)
+        H.msgs = {}; H:slash("objetivo"); T.eq(#H.msgs, 6); T.has(chat(H), "masmorras - "); T.eq(db.goldh, nil)
+        T.eq(db.items.goldh, false, "the list turns nothing on")
+        H:slash("objetivo Ouro"); T.eq(db.spendLog, true); T.has(chat(H), "/farol objetivo desfazer")
+        H.msgs = {}; H:slash("objetivo ouro"); T.has(chat(H), "tudo já está ligado")
+        H:slash("objetivo desfazer"); T.eq(db.spendLog, false, "an empty apply keeps the previous undo")
+        H:slash("objetivo desfazer"); T.has(H:lastMsg(), "não há objetivo para desfazer")
+        H:slash("objetivo nível"); T.eq(db.questRecord, true, "accents"); H:slash("focus undo"); T.eq(db.questRecord, false)
+        for _, s in ipairs({ "objetivo |cff", "objetivo %s", "objetivo " .. string.rep("é", 300) }) do H:slash(s) end
+        T.eq((Start.Apply("nope")), 0); T.eq((Start.Apply(nil)), 0)
     end },
 
     { "English texts and a module that fails does not break the page", function(T, Mock)
         local H = Mock.new({ locale = "enUS" }); H:login({ hub = true, items = { fps = true } })
         H:slash("hub start")
-        T.eq(H:text(page(H).intro.title), "Features"); T.eq(H:text(H.env.FarolHubNavstart.text), "Features")
+        T.eq(H:text(H.env.FarolHub.head.title), "Features"); T.eq(H:text(H.env.FarolHubNavstart.text), "Features")
         T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(row(H, "combat").button.farolOn, false)
-        T.eq(H:text(page(H).rec), "Turn on the recommended"); T.has(H:text(page(H).count), " of 24 on")
+        T.eq(H:text(H.env.FarolStartGoal_basic), "Just the basics"); T.has(H:text(page(H).count), " of 24 on")
         H.ns.Combat.SetEnabled = function() error("boom") end
         H:click(row(H, "combat").button) -- não quebra
         T.eq(row(H, "combat").button.farolOn, false)
@@ -146,7 +202,7 @@ return {
         -- clique duplo rápido: liga e desliga, sem erro
         H:click(row(H, "combat").button); H:click(row(H, "combat").button); T.eq(db.combatLog, false)
         -- desfazer duas vezes: a segunda não faz nada
-        H:click(page(H).rec); H:click(page(H).undo); T.ok(pcall(H.ns.Start.Undo)); T.eq(db.items.goldh, false)
+        H.ns.Start.Apply("basic"); H:click(page(H).undo); T.ok(pcall(H.ns.Start.Undo)); T.eq(db.items.goldh, false)
         -- a contagem nunca passa do total, mesmo com leitura que dá erro
         H.ns.Start.GROUPS[1].list[1].get = function() error("bloqueado") end
         local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 24)

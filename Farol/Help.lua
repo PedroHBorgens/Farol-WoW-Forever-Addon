@@ -77,7 +77,7 @@ local T, Print = ns.T, ns.Print
 -- Assuntos: os mesmos grupos da lateral da Central, mais Barra e Geral. Cada comando da ajuda em um só (teste confere).
 Help.GROUPS = {
     { key = "bar", list = { "help_toggle", "help_items", "help_show", "help_hide", "help_pack", "help_order",
-        "help_appearance", "help_bars", "help_lock", "help_reset", "help_minimap" } },
+        "help_appearance", "help_bars", "help_lock", "help_reset", "help_minimap", "help_colors" } },
     { key = "chars", list = { "help_gold", "help_who", "help_week", "help_trades", "help_recipes", "help_shop",
         "help_rep", "help_timeline", "help_spend", "help_sources" } },
     { key = "progress", list = { "help_goals", "help_farm", "help_qdone", "help_runs", "help_locks", "help_combat",
@@ -85,8 +85,8 @@ Help.GROUPS = {
     { key = "items", list = { "help_where", "help_keep", "help_loot", "help_mail" } },
     { key = "day", list = { "help_tasks", "help_checklist", "help_notes", "help_alarm", "help_alarm2", "help_alarm3",
         "help_warn", "help_history" } },
-    { key = "general", list = { "help_hub", "help_menu", "help_search", "help_help", "help_profile", "help_share",
-        "help_colors", "help_chat", "help_lang", "help_news", "help_diag", "help_version" } },
+    { key = "general", list = { "help_hub", "help_menu", "help_focus", "help_search", "help_help", "help_profile", "help_share",
+        "help_chat", "help_lang", "help_news", "help_diag", "help_version" } },
 }
 Help.MAIN = { "help_hub", "help_menu", "help_toggle", "help_lock", "help_search" }
 local TOPICS = { barra = "bar", bar = "bar", personagens = "chars", personagem = "chars", characters = "chars",

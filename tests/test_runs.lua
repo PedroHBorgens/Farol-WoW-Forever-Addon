@@ -122,6 +122,6 @@ return {
         H:slash("dungeon summary off"); T.eq(H.env.FarolDB.runSummary, false); H:slash("dungeon summary on")
         H.instanceName = nil; enter(H, "raid"); tick(H, 61); leave(H); tick(H, 1)
         T.has(all(H), "left Instance (raid): 1m")
-        H:slash("help"); T.has(all(H), "/farol dungeon")
+        H:slash("help all"); T.has(all(H), "/farol dungeon")
     end },
 }

@@ -209,7 +209,7 @@ local STRINGS = {
         hub_profs_empty = "Nenhuma profissão encontrada.",
         hub_on        = "Central do Farol ligada: as janelas do Farol abrem dentro dela. /farol central off volta às janelas soltas.",
         hub_off       = "janelas soltas: cada janela do Farol abre sozinha.",
-        hub_usage     = "uso: /farol central || /farol central on||off || /farol central passos || /farol central tamanho 70-130 || /farol central visual on||off || /farol central lateral todas||ligadas || /farol central inicio editar||padrao||cheios||finos",
+        hub_usage     = "uso: /farol central || /farol central on||off || /farol central funcoes || /farol central comandos || /farol central tamanho 70-130 || /farol central visual on||off || /farol central lateral todas||ligadas || /farol central inicio editar||padrao||cheios||finos",
         hub_nav_all   = "Lateral completa: todas as seções aparecem na lateral.",
         hub_nav_compact = "Lateral enxuta: as funções desligadas ficam no \"+ Mais funções\".",
         hub_size_tip  = "Arraste para aumentar ou diminuir a Central (agora: %d%%). Duplo clique volta a 100%%.",
@@ -422,7 +422,7 @@ local STRINGS = {
         hub_profs_empty = "No professions found.",
         hub_on        = "Farol hub on: Farol windows open inside it. /farol hub off goes back to separate windows.",
         hub_off       = "separate windows: each Farol window opens on its own.",
-        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub start || /farol hub size 70-130 || /farol hub visual on||off || /farol hub sidebar all||compact || /farol hub home edit||default||full||slim",
+        hub_usage     = "usage: /farol hub || /farol hub on||off || /farol hub features || /farol hub commands || /farol hub size 70-130 || /farol hub visual on||off || /farol hub sidebar all||compact || /farol hub home edit||default||full||slim",
         hub_nav_all   = "Full side bar: every section shows in the side bar.",
         hub_nav_compact = "Compact side bar: features that are off stay in \"+ More features\".",
         hub_size_tip  = "Drag to make the hub bigger or smaller (now: %d%%). Double-click goes back to 100%%.",
@@ -1797,7 +1797,8 @@ end
 -- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
-    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22 }
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22,
+    cmds = 17 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
     if not (tex and i) then return false end
@@ -2688,6 +2689,7 @@ Hub.HEAD_SET = {
 Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true, checklist = true, trades = true, spend = true }
 
 Hub.HEAD_STATE = {
+    cmds = function() return string.format(T("hub_st_cmds"), Mod("Help").Count()) end, -- 3.72
     home = function() return T("hub_st_home") end,
     start = function() local on, total = Mod("Start").Count(); return string.format(T("hub_st_start"), on, total) end,
     chars = function() local n = Len(ns.CharDetails and ns.CharDetails()); return TN("hub_st_chars", n) end,
@@ -3074,6 +3076,12 @@ local function CreateHub()
         frame.pages.start:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
         ns.Start.Build(frame.pages.start)
     end
+    if ns.Help then -- 3.72: página Comandos (fora da lateral; abre pela página Funções)
+        frame.pages.cmds = CreateFrame("Frame", nil, frame.content)
+        frame.pages.cmds:SetPoint("TOPLEFT", 0, 0)
+        frame.pages.cmds:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
+        ns.Help.Build(frame.pages.cmds)
+    end
 
     -- Rodapé.
     frame.footBack = frame:CreateTexture(nil, "BORDER")
@@ -3167,6 +3175,7 @@ function Hub.Refresh()
     elseif current == "chars" then pcall(RefreshChars, hub.pages.chars)
     elseif current == "profs" then pcall(RefreshProfs, hub.pages.profs)
     elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start)
+    elseif current == "cmds" and ns.Help and hub.pages.cmds then pcall(ns.Help.Refresh, hub.pages.cmds)
     elseif current == "search" and ns.Search and hub.pages.search then pcall(ns.Search.Refresh, hub.pages.search) end
     if ns.Search then pcall(ns.Search.RefreshBox, hub) end
     pcall(Hub.UpdateHead, hub)
@@ -3174,9 +3183,9 @@ end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
 function Hub.Select(key)
-    if key == "search" and hub and hub.pages.search then -- 3.40: página da busca (fora da barra lateral)
+    if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
         if docked then Release(docked, true) end
-        current = "search"
+        current = key
         Hub.Refresh()
         return
     end
@@ -3300,7 +3309,7 @@ function Hub.ApplySize(frame)
             page:SetSize(math.floor(cw / sc), math.floor(ch / sc))
             pcall(key == "chars" and LayoutChars or LayoutProfs, page, math.floor(cw / sc))
             if page:IsShown() then pcall(key == "chars" and RefreshChars or RefreshProfs, page) end
-        elseif new and (key == "start" or key == "search") then
+        elseif new and (key == "start" or key == "search" or key == "cmds") then
             -- 3.57: Primeiros passos e Busca também ganham a área inteira (cartões lado a lado, mais linhas)
             local sc = math.min(1, cw / BASE_W, ch / CONTENT_H)
             if page.SetScale then page:SetScale(sc) end
@@ -3308,9 +3317,10 @@ function Hub.ApplySize(frame)
             local pw, ph = math.floor(cw / sc), math.floor(ch / sc)
             page:SetSize(pw, ph)
             if key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, pw)
+            elseif key == "cmds" then pcall(ns.Help.Layout, page, pw)
             elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, pw, ph, true) end
             if page:IsShown() then
-                if key == "start" then pcall(ns.Start.Refresh, page) else pcall(ns.Search.Refresh, page) end
+                pcall((key == "start" and ns.Start or key == "cmds" and ns.Help or ns.Search).Refresh, page)
             end
         else
             page:SetSize(BASE_W, CONTENT_H)
@@ -3318,6 +3328,7 @@ function Hub.ApplySize(frame)
             page:SetPoint("TOPLEFT", 0, 0)
             if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W)
             elseif key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, BASE_W)
+            elseif key == "cmds" then pcall(ns.Help.Layout, page, BASE_W)
             elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, BASE_W, CONTENT_H) end
         end
     end
@@ -3760,6 +3771,7 @@ function Hub.HandleCommand(rest)
         if Hub.Enabled() then Hub.Open("start") else Hub.SetEnabled(true); Hub.Select("start") end
         return
     end
+    if word == "comandos" or word == "commands" then ns.Help.Open() return end -- 3.72
     local value = SWITCH[word]
     if value == nil then Print(T("hub_usage")) else Hub.SetEnabled(value) end
 end

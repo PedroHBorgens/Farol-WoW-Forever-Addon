@@ -343,6 +343,6 @@ return {
         E:slash("mail on"); T.eq(E.env.FarolDB.mailLog, true)
         E:slash("mail list"); T.has(E:lastMsg(), "mail: no letter with items or gold noted")
         E:slash("mail notice maybe"); T.has(E:lastMsg(), "usage: /farol mail")
-        E:slash("help"); T.has(chat(E), "/farol mail")
+        E:slash("help all"); T.has(chat(E), "/farol mail")
     end },
 }

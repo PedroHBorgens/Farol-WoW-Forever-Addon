@@ -272,7 +272,7 @@ return {
         E:slash("reputations on"); T.eq(E.env.FarolDB.repLog, true)
         E:slash("reputations guard"); T.has(chat(E), 'Reputations with "guard":')
         E:slash("reputations notice maybe"); T.has(E:lastMsg(), "usage: /farol reputations")
-        E:slash("help"); T.has(chat(E), "/farol reputations [faction]")
+        E:slash("help all"); T.has(chat(E), "/farol reputations [faction]")
     end },
 
     { "real answer of the game (WoW Forever, /run 3.41): the group comes with values but isHeaderWithRep = false", function(T, Mock)

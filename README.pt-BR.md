@@ -98,7 +98,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol show <item>`| Mostra um item na barra |
 | `/farol hide <item>`| Esconde um item da barra |
 | `/farol itens`      | Lista os itens e o que está visível |
-| `/farol ajuda`      | Lista todos os comandos |
+| `/farol ajuda`      | Os comandos principais; `/farol ajuda <assunto>` (barra, personagens, progresso, itens, dia, geral), `/farol ajuda tudo` para a lista completa ou `/farol ajuda <comando>` para um só |
 | `/farol version`    | Mostra a versão do cliente e o número de **Interface** |
 | `/farol lang pt`    | Interface em português |
 | `/farol lang en`    | Interface em inglês |
@@ -491,6 +491,14 @@ entrar com ele uma vez. Feita ou não é calculado pelos resets, igual às Taref
 Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as semanais que faltam. Até 60 personagens por
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
+
+### Ajuda curta e comandos fáceis de achar (desde a 3.72)
+
+`/farol ajuda` agora mostra só o **essencial** (7 linhas). Quer mais? `/farol ajuda itens` (ou barra, personagens,
+progresso, dia, geral) lista um assunto, `/farol ajuda tudo` a lista completa e `/farol ajuda correio` explica um
+comando. Na Central, a página **Funções** tem o botão **Comandos**: todos os comandos, por assunto, com uma explicação
+curta (também `/farol central comandos`). Errou o nome? O Farol sugere o mais parecido ("Você quis dizer /farol
+correio?"); ele **só sugere**, nunca executa um palpite. Todos os comandos que já existiam continuam funcionando.
 
 ### Central mais fácil (desde a 3.69)
 

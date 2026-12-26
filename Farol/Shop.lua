@@ -50,7 +50,7 @@ local STRINGS = {
         hub_st_shop    = "%d itens", hub_st_shop_1 = "%d item",
         hub_goal_shop  = "Lista de compras",
         tool_hub_shop_desc = "O que falta para seus planos de fabricar e metas de farm, somado em todos os personagens.",
-        help_shop      = "/farol compras — lista de compras: o que falta para seus planos de fabricar e metas de farm (metas = cria as metas de farm)",
+        help_shop      = "  /farol compras        - lista de compras: o que falta para seus planos de fabricar e metas de farm (metas = cria as metas de farm)",
         news_shop      = "Lista de compras (vem com o registro de receitas): tudo o que seus planos de fabricar e metas de farm pedem numa lista só, com quanto você tem em todos os personagens. Central › Lista de compras ou /farol compras.",
     },
     en = {
@@ -95,7 +95,7 @@ local STRINGS = {
         hub_st_shop    = "%d items", hub_st_shop_1 = "%d item",
         hub_goal_shop  = "Shopping list",
         tool_hub_shop_desc = "What your craft plans and farm goals still need, added up across all characters.",
-        help_shop      = "/farol shopping — shopping list: what your craft plans and farm goals still need (goals = make the farm goals)",
+        help_shop      = "  /farol shopping        - shopping list: what your craft plans and farm goals still need (goals = make the farm goals)",
         news_shop      = "Shopping list (comes with the recipe log): everything your craft plans and farm goals need in one list, with how much you hold across all characters. Hub › Shopping list or /farol shopping.",
     },
 }

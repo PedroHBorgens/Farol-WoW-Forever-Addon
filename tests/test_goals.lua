@@ -107,6 +107,6 @@ return {
         local H = setup(Mock, { locale = "enUS" })
         H:slash("goal gold 200"); H:slash("goal level 35"); H:update(1)
         T.has(H:bar(), "Goal 200g 61%"); T.has(H:bar(), "Lv 35")
-        H:slash("help"); T.has(all(H), "/farol goal")
+        H:slash("help all"); T.has(all(H), "/farol goal")
     end },
 }

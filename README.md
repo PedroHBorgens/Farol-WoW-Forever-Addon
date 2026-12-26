@@ -98,7 +98,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol show <item>`| Show an item on the bar |
 | `/farol hide <item>`| Hide an item from the bar |
 | `/farol items`      | List items and which are visible |
-| `/farol help`       | List all commands |
+| `/farol help`       | The main commands; `/farol help <subject>` (bar, characters, progress, items, day, general), `/farol help all` for the full list or `/farol help <command>` for one |
 | `/farol version`    | Show the client version and **Interface** number |
 | `/farol lang en`    | English interface |
 | `/farol lang pt`    | Portuguese interface |
@@ -483,6 +483,14 @@ updated when you mark or change one and when you log out — so a character show
 Done or not is worked out against the resets, the same way as in Tasks. The Home **Tasks and resets** card gets a line
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
+
+### Short help and commands easy to find (since 3.72)
+
+`/farol help` now shows only the **essentials** (7 lines). Want more? `/farol help items` (or bar, characters, progress,
+day, general) lists one subject, `/farol help all` the full list and `/farol help mail` explains one command. In the
+hub, the **Features** page has a **Commands** button: every command, by subject, with a short explanation (also
+`/farol hub commands`). Mistyped a command? Farol suggests the closest one ("Did you mean /farol mail?"); it **only
+suggests** and never runs a guess. Every command that existed keeps working.
 
 ### Easier hub (since 3.69)
 

@@ -87,7 +87,7 @@ return {
         T.has(H.strip(table.concat(H.env.GameTooltip.lines, " / ")), "Right-click: show/hide the bars")
         H.env.Farol_OnAddonCompartmentLeave("Farol")
         H.env.Farol_OnAddonCompartmentClick("Farol", "RightButton"); T.has(H:lastMsg(), "bars hidden")
-        H:slash("help"); T.has(all(H), "/farol minimap")
+        H:slash("help all"); T.has(all(H), "/farol minimap")
     end },
 
     { "tampered saved settings fall back safely; settings survive reload", function(T, Mock)

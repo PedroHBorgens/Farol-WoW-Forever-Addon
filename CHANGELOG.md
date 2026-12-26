@@ -2,6 +2,19 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.75.0 — Your warnings
+- **Settings › Warnings** in the hub opens on **Warnings on**: only the warnings that are on, with the number to edit
+  right there and an X to turn it off (approved by the owner, for everyone). **Undo** brings it back with the same limits.
+- **See example** opens the real popup of each warning with your own limit, marked "(example)" and never in the history.
+- **+ Add warning**: the warnings that are off, by group, each saying when it appears.
+- **See all warnings** keeps the usual screen one click away. Search and the gears of the bar items open the right place.
+- The ammo and reagent warning now has its own icon and the critical stripe in the hub's popup.
+- No warning turns on or off when you update; limits, separate windows and saved data stay the same.
+- PT: **Configurações › Avisos** na Central abre em **Avisos ligados**: só os que estão ligados, com o número ali mesmo e
+  X para desligar (com **Desfazer** e os mesmos limites). **Ver exemplo** mostra a janelinha de cada aviso, fora do
+  histórico. **+ Adicionar aviso** traz os desligados, por grupo, dizendo quando aparecem; **Ver todos os avisos** traz a
+  tela de sempre. O aviso de munição e reagentes ganhou ícone próprio. Nada liga ou desliga ao atualizar e nada novo é salvo.
+
 ## 3.74.0 — Your bar
 - **Settings › Bar items** in the hub opens on **On your bar**: only the items that are on, in the bar's order, with
   arrows to reorder, an X to take off and the gear to set up (approved by the owner, for everyone).

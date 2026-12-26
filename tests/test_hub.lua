@@ -696,7 +696,7 @@ return {
         H:slash("central"); H.ns.Hub.Select("settings")
         local W = H.env.FarolOptions
         local d = W.detailControls
-        H:click(d.tabs.warnings)
+        H:click(d.tabs.warnings); H:click(H.env.FarolMyWarnAll) -- 3.75: a tela de sempre fica em "Ver todos os avisos"
         local w, p = d.warnings, d.pages.warnings.farolPanels
         T.eq(H:text(p.wtop.title), "Escolha rápida"); T.ok(not w.topHint:IsShown())
         T.has(H:text(w.hubText.rec), "liga os 5 avisos de sempre"); T.eq(H:text(w.hubText.off), "nenhum aviso · o histórico fica")

@@ -226,7 +226,10 @@ local function Sections(q)
         end
     end
     for _, key in ipairs(ns.ITEM_ORDER or {}) do
-        Add(T("name_" .. key), T("sr_s_bar"), ns.ITEM_ICONS and ns.ITEM_ICONS[key], function() OpenTab("bar") end, nil,
+        Add(T("name_" .. key), T("sr_s_bar"), ns.ITEM_ICONS and ns.ITEM_ICONS[key], function()
+            OpenTab("bar")
+            if ns.MyBar then ns.MyBar.Focus(key) end -- 3.74: na lista ou no grupo dele em "Adicionar item"
+        end, nil,
             Has("desc_" .. key) and T("desc_" .. key) or nil)
     end
     for _, key in ipairs(WARN_KEYS) do

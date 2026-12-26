@@ -2915,7 +2915,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4192,6 +4192,7 @@ function Profiles.ApplyPack(name)
         db.items[key] = value
     end
     Profiles.packBackup.changed = changed
+    if ns.MyBar then ns.MyBar.removed = nil end -- o Desfazer do rodapé passa a ser o do pacote
     UpdateText(); RefreshOptions()
     if ns.Order then ns.Order.Refresh() end
     Print(string.format(ns.TN(pack.replace and "pk_done_basic" or "pk_done", changed), T("pk_" .. name), changed))
@@ -4255,8 +4256,13 @@ function Profiles.ShowInfo(set, key, text)
     set.infoKey = key
     if text then set.info:SetText(text)
     elseif key then set.info:SetText("|cffffd100" .. T("name_" .. key) .. ":|r " .. T("desc_" .. key))
-    else set.info:SetText(ns.C.dim .. T(set.detail and "opt_info_hub" or "opt_info_default") .. "|r") end
+    else
+        local view = set.detail and ns.MyBar and ns.MyBar.view -- 3.74: a dica da tela aberta (Sua barra / Adicionar / todos)
+        local hint = view == "mine" and "mb_info" or view == "add" and "mb_info_add" or set.detail and "opt_info_hub"
+        set.info:SetText(ns.C.dim .. T(hint or "opt_info_default") .. "|r")
+    end
 end
+ns.ShowBarInfo = Profiles.ShowInfo
 
 -- Cria todos os controles dentro de "parent", começando na altura "top".
 local function BuildControls(parent, top)
@@ -4692,6 +4698,9 @@ function Profiles.DetailLayout(set)
     set.order:SetWidth(120); Put(set.order, 636 + dx, footY - 5); skin(set.order, "normal")
     Put(set.info, 20, footY - 32); set.info:SetWidth(W - 40)
     Profiles.ShowInfo(set, set.infoKey)
+    -- 3.74 (aprovado pelo dono, para todos): a aba abre na lista "Na sua barra" (MyBar.lua); as caixinhas acima ficam
+    -- em "Ver todos os itens".
+    if ns.MyBar then ns.MyBar.Layout(set, page, W, footY, Card, Put, skin) end
     -- Ferramentas (3.50, aprovado pelo dono): os grupos da lateral da Central, cada ferramenta com o ícone, o nome e o
     -- estado de agora (o mesmo do cabeçalho da seção); funções desligadas ficam apagadas e abrem a tela com o "Ligar".
     -- Os botões de sempre (set.tools) ficam escondidos; "Resumo agora" está no cartão Atalhos da aba Geral.

@@ -865,6 +865,11 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   liga, "3 de 3 ligados" em cada cartão, uma dica só no rodapé com "13 de 31 itens na barra" e "⚙ configurar" escrito
   ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e as janelas soltas
   continuam como estavam.
+- **Sua barra (3.74):** na Central, a aba Itens da barra abre numa lista curta, **só com o que está na sua barra**, na
+  ordem dela: as setas mudam a ordem, o X tira um item (com **Desfazer**) e a engrenagem abre a configuração dele. Uma
+  linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
+  item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
+  atualizar, e as janelas soltas continuam com o menu de sempre.
 - **Aba Avisos mais amigável (3.49):** na Central, "Só os recomendados" e "Desligar todos" dizem o que fazem antes do
   clique, cada cartão mostra "3 de 5 ligados", os limites de munição e reagentes se leem como frase ("avisar com menos
   de 400 · crítico 200"), cada pausa tem "também em lutas" na mesma linha, "Adiar por padrão" substitui o rótulo
@@ -1020,7 +1025,7 @@ Use **Zerar sessão** no menu, ou `/farol sessao zerar`, para recomeçar (por ex
 | Amigos online    | Quantidade de amigos online (WoW + Battle.net)            | `amigos`        | desligado  |
 | Guilda online    | Quantidade de membros da guilda online (some sem guilda)  | `guilda`        | desligado  |
 
-**Ordem:** abra **Ordem...** no menu de opções (ou `/farol ordem`) e use as setas [▲]/[▼] para mover cada item;
+**Ordem:** na Central, use as setas em Configurações › Itens da barra. Em qualquer lugar, abra **Ordem...** no menu de opções (ou `/farol ordem`) e use as setas [▲]/[▼] para mover cada item;
 a barra muda na hora (em qualquer formato). Os itens escondidos aparecem em cinza, para você já deixar a posição
 pronta. **Restaurar ordem padrão** (ou `/farol ordem padrao`) desfaz tudo.
 

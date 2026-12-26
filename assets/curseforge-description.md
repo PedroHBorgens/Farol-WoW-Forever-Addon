@@ -44,7 +44,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
-- **Settings** — the bar items, warnings, tools and general options, in cards. Packs (Basic, Leveling, Gold & farm, Dungeons) turn on a group in one click, with Undo.
+- **Settings** — **new: Your bar**, a short list with only what is on your bar (arrows for the order, X to take off, **+ Add item**), plus warnings, tools and general options, in cards. Packs (Basic, Leveling, Gold & farm, Dungeons) turn on a group in one click, with Undo.
 - Drag the ◢ corner to resize the hub (70%–130%); it shrinks on its own on small screens or with a large UI scale.
 
 ### Combat log (new, starts off)
@@ -122,7 +122,7 @@ Abra pelo **botão do minimapa**, com o **clique direito na barra** ou com `/far
 - **Masmorras** — cada corrida: tempo, XP, ouro, saques e mortes, a corrida atual ao vivo e as 10 últimas.
 - **Combates** (*vem desligado*) — veja abaixo.
 - **Saques** — o que você pegou, com filtros · **Alarmes** — hora local ou do servidor, com soneca · **Avisos** — o histórico, dia a dia.
-- **Configurações** — itens da barra, avisos, ferramentas e opções gerais, em cartões. Os pacotes (Básico, Upando, Ouro e farm, Masmorras) ligam um grupo com um clique, com Desfazer.
+- **Configurações** — **novo: Sua barra**, uma lista curta só com o que está na sua barra (setas para a ordem, X para tirar, **+ Adicionar item**), além de avisos, ferramentas e opções gerais, em cartões. Os pacotes (Básico, Upando, Ouro e farm, Masmorras) ligam um grupo com um clique, com Desfazer.
 - Arraste o canto ◢ para mudar o tamanho da Central (70%–130%); ela diminui sozinha em telas pequenas ou com a escala da interface grande.
 
 ### Registro de combate (novo, vem desligado)

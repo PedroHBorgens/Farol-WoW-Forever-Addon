@@ -2,6 +2,17 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.74.0 — Your bar
+- **Settings › Bar items** in the hub opens on **On your bar**: only the items that are on, in the bar's order, with
+  arrows to reorder, an X to take off and the gear to set up (approved by the owner, for everyone).
+- **+ Add item**: the items that are off, by group, each with one sentence. The added item goes to the end of the bar.
+- **Right now**: a line with what the items read at the moment. **Undo** puts the last item you took off back in its place.
+- **See all items** keeps the 31 checkboxes one click away. Search opens an item where it is: in the list or in Add item.
+- Your bar does not change when you update; the Order window, separate windows and saved data stay the same.
+- PT: **Configurações › Itens da barra** na Central abre em **Na sua barra**: só os itens ligados, com setas para a
+  ordem, X para tirar (com **Desfazer**) e engrenagem. **+ Adicionar item** mostra os desligados por grupo, com uma frase
+  cada; **Ver todos os itens** traz as 31 caixinhas de sempre. Nada muda na sua barra ao atualizar e nada novo é salvo.
+
 ## 3.73.0 — What do you want from Farol?
 - The **Features** page starts with five choices: **Level up**, **Make gold**, **Many characters**, **Dungeons, fights**
   and **Just the basics** (the old "Turn on the recommended", approved by the owner). A click shows a preview with what

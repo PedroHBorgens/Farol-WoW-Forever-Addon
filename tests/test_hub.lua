@@ -668,6 +668,7 @@ return {
         T.eq(H:text(p.grp3.sub), "0 de 5", "too long next to 'Equipamento e bolsas': just the numbers"); T.has(p.grp1.sub._text, "ffd100")
         T.has(H:text(p.grp4.sub), "1 de 3"); T.ok(not p.grp4.sub._text:find("ffd100", 1, true))
         T.eq(H:text(d.hint), "4 de 31 itens na barra")
+        T.has(H:text(d.info), "Use as setas"); H:click(H.env.FarolMyBarAll) -- 3.74: as caixinhas ficam em "Ver todos os itens"
         T.has(H:text(d.info), "Passe o mouse num item"); T.ok(not H:text(d.info):find("engrenagem", 1, true), "the gear hint is gone")
         T.eq(d.appearance.farolSkin, "normal"); T.eq(d.order.farolSkin, "normal")
         T.eq(H:text(d.gears.hearth.word), "configurar")

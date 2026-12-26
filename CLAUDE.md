@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
+                    Appearance, Order, MyBar, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -337,6 +337,7 @@ Farol/
   Appearance.lua    escala, fundo, tamanhos de texto/ícone, formato (uma linha / uma coluna), esconder em combate,
                     mostrar/esconder os botões rápidos 📝 👜
   Order.lua         ordem dos itens na barra
+  MyBar.lua         Sua barra (3.74): lista dos itens ligados, adicionar item e ver todos, na aba Itens da barra da Central
   Tasks.lua         lista de tarefas diárias/semanais (janela, item "tasks" da barra, tooltip, /farol tarefa)
   Notes.lua         bloco de notas da conta (até 10 anotações: título + texto + concluída; janela, item "notes",
                     tooltip, /farol notas; apagar com confirmação e Desfazer)
@@ -908,6 +909,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   mais de uma opção (`supply`) tem `save`/`load` para o Desfazer devolver cada parte. Textos `go_*`; função nova num
   objetivo precisa de `go_why_<id>` (uma frase) em PT/EN. `/farol objetivo` (EN `focus`; `goal` já é das metas) só lista;
   com palavra (`Start.GOAL_WORDS`) aplica direto; `desfazer`. Nada salvo. `tests/test_start.lua`.
+- **Sua barra (3.74, aprovado pelo dono: para todos; MyBar.lua):** só no conjunto da Central (`set.detail`):
+  `MyBar.Layout(set, page, W, footY, Card, Put, skin)` roda no fim da aba Barra do `Profiles.DetailLayout`, depois de as
+  caixinhas e o rodapé estarem no lugar. `MyBar.view` (só na sessão) = `mine` (lista dos ligados na ordem de `db.order`:
+  `FarolMyBarRow1..31`, 1 coluna com frase, 2 ou 3 quando não cabe), `add` (`FarolMyBarGroup1..6` + `FarolMyBarAdd1..8`)
+  ou `all` (os cartões `grp1..6` de sempre; "< Sua barra" fica no lugar do "Ordem..."). `Move` troca com o vizinho
+  visível, `Add` põe no fim, `Remove`/`Undo` guardam só o último (`MyBar.removed`: mesma barra e mesmo `db.items`; um
+  pacote apaga). Nada novo salvo. `mb_d_<item>` = frase curta quando a `desc_<item>` é comprida (`MyBar.Short`); item
+  novo na barra: confira se a frase cabe (`test_textfit`, cenário `myBar`). `Focus(item)` = destino da Busca. Prévia
+  1x/s só com a tela aberta, em `pcall`. Testes que querem as caixinhas clicam em `FarolMyBarAll`. `tests/test_mybar.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1044,6 +1054,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Início do seu jeito: todos os cartões na grade, ligar pelo Editar Início | 50 |
 | Ajuda curta, "Você quis dizer...?" e página Comandos | 51 |
 | O que você quer do Farol? (objetivos e prévia na página Funções; também 28) | 52 |
+| Sua barra (aba Itens da barra da Central: lista, Adicionar item; também 25) | 53 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

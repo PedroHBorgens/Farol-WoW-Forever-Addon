@@ -5,6 +5,24 @@
 local LC = require("layout_check")
 
 local LONG = { "comprido", "compr", "Longo", "Alternativo", "Porto Antigo", "Excepcional", "Item Com Um Nome", "Alquimia para o nível alto", "Fabricar: ", "Craft: " }
+-- 3.74: Sua barra: lista (vazia, 1, 2 e 3 colunas), adicionar (todos os grupos, cheio e completo), todos os itens
+local function myBar(H, check, tag)
+    local MB, db = H.ns.MyBar, H.ns.GetDB()
+    local before = {}
+    for k in pairs(db.items) do before[k] = db.items[k] end
+    for _, n in ipairs({ 0, 7, 15, 31 }) do
+        for i, key in ipairs(H.ns.ITEM_ORDER) do db.items[key] = i <= n end
+        MB.SetView("mine"); check(H, "FarolOptions", "my bar " .. n .. tag)
+        if n == 31 then MB.Remove("tasks"); check(H, "FarolOptions", "my bar removed" .. tag); MB.Undo() end
+        for g = 1, #H.ns.ITEM_GROUPS do
+            MB.SetView("add"); MB.group = g; H.ns.RefreshOptions(); check(H, "FarolOptions", "my bar add " .. g .. " " .. n .. tag)
+        end
+        MB.SetView("all"); check(H, "FarolOptions", "my bar all " .. n .. tag)
+    end
+    for k, v in pairs(before) do db.items[k] = v end
+    MB.SetView("mine")
+end
+
 local function Real(list)
     local out = {}
     for _, p in ipairs(list) do
@@ -418,6 +436,7 @@ local function Scenario(T, Mock, locale)
         for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
             H:click(detail.tabs[tab]); check(H, "FarolOptions", "hub settings " .. tab)
         end
+        H:click(detail.tabs.bar); myBar(H, check, "")
         -- 3.44: "Clique de novo" no lugar do rótulo do estilo detalhado; Central recolhida (só os ícones)
         H:click(detail.tabs.general); H:check(detail.hub, false); check(H, "FarolOptions", "hub settings asking about the simple style")
         T.eq(H.env.FarolDB.hub, true); detail.hubAsk = nil; H.ns.RefreshOptions()
@@ -454,7 +473,7 @@ local function Scenario(T, Mock, locale)
             for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
                 H:click(H.env.FarolOptions.detailControls.tabs[tab]); check(H, "FarolOptions", "new look settings " .. tab .. tag)
             end
-            H:click(H.env.FarolOptions.detailControls.tabs.bar)
+            H:click(H.env.FarolOptions.detailControls.tabs.bar); myBar(H, check, tag)
         end
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1800, 1200)
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look collapsed " .. sec[1] .. " 1800") end

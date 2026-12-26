@@ -821,7 +821,7 @@ set_bar = ('<div class="hmain" style="display:block">' + tabs8("Bar items")
   + card8("Progress", 3, 8, [ck8(1, "Experience (XP)"), ck8(1, "XP per hour"), ck8(0, "Reputation"), ck8(0, "Professions"), ck8(0, "Gold and level goals", True), ck8(0, "Farm goals", True), ck8(1, "Quest log", True), ck8(0, "Completed quests", True)])
   + card8("Time and social", 0, 8, [ck8(0, "Clock", True), ck8(0, "Resets"), ck8(0, "Tasks", True), ck8(0, "Notes", True), ck8(0, "Session time"), ck8(0, "Dungeon run", True), ck8(0, "Friends online"), ck8(0, "Guild online")])
   + '</div><div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">13</b> of 31 items on the bar</span><span class="bar2"><i style="width:42%"></i></span>'
-  '<span class="dim" style="font-size:11px">hover an item to see what it shows</span><span style="margin-left:auto" class="k6n">Appearance…</span><span class="k6n">Order…</span></div></div>')
+  '<span class="dim" style="font-size:11px">hover an item to see what it shows</span><span style="margin-left:auto" class="k6n">Appearance…</span><span class="k6n pri">&lt; Your bar</span></div></div>')
 W9CSS = """
 .nb{display:inline-block;border:1px solid #8a6a2e;border-radius:3px;background:#0c0a07;color:#fff;font-size:11.5px;padding:0 5px;margin:0 3px;min-width:22px;text-align:center}
 .sub{display:flex;align-items:center;gap:4px;font-size:11.5px;color:#a89a78;margin:-1px 0 4px 22px}
@@ -1704,6 +1704,29 @@ go_html = ('<div style="display:flex;justify-content:center;margin-top:-34px"><d
     '<div class="ft"><b class="ap">Turn on 3 features</b><b>Back</b>It only turns things on: nothing you use is turned off. You can undo.</div></div></div></div>')
 page("farol-52-what-do-you-want", go_html, "What do you want from Farol? See the set, then turn it on",
      "O que você quer do Farol? Veja o conjunto e ligue", HCSS + TCSS + SCSS + STCSS + GOCSS)
+# 53 (3.74): Sua barra (lista na ordem da barra e Adicionar item)
+MBCSS = GOCSS + """.mb{width:575px}.mb .ex{background:#0c0a07;border:1px solid #3a2f18;border-radius:4px;padding:6px 10px;font-size:12px;color:#fff;margin-bottom:6px}.mb .ex span{color:#a89a78}
+.mb .r{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #2c2416;font-size:12.5px;color:#fff}.mb .r i{font:normal 17px 'Noto Color Emoji';width:22px}.mb .r b{width:118px;font-weight:normal}.mb .r .d{flex:1;font-size:11px;color:#bdb6a4}
+.mb .r .a{color:#ffd100;font-size:12px;width:14px;text-align:center}.mb .r .rm{color:#ff6666;font-size:14px;width:14px;text-align:center}.mb .bt{font-size:11.5px;font-weight:normal;border:1px solid #6a5426;border-radius:5px;padding:3px 10px;color:#e8d9b0;background:#2a2114}
+.mb .bt.p{background:#e8c25a;color:#1a1408;font-weight:bold}.mb h6{display:flex;gap:6px;align-items:center;font-size:14px}.mb h6 span:first-child{flex:1}
+.mb .ad{display:flex;gap:12px}.mb .gs{width:165px;flex:none;display:flex;flex-direction:column;gap:6px}.mb .gs .bt{text-align:center}.mb .lst{flex:1}.mb .r em{flex:1;font-style:normal}.mb .r em small{display:block;font-size:10.5px;color:#bdb6a4}"""
+def mbrow(i, n, d, gear=False):
+    return f'<div class="r"><i>{i}</i><b>{n}</b><span class="d">{d}</span><span class="a">{"⚙" if gear else ""}</span><span class="a">▲</span><span class="a">▼</span><span class="rm">✕</span></div>'
+mb_list = ('<div class="hm mb"><h6><span>On your bar (7)</span><span class="bt p">+ Add item</span><span class="bt">See all items</span></h6>'
+    '<div class="ex"><span>Right now:</span> 🖥️ 60 fps &nbsp; 📶 42 ms &nbsp; 🧭 45.2, 61.8 &nbsp; 🛡️ 84% &nbsp; 💰 318g 40s</div>'
+    + mbrow("🖥️", "FPS", "Frames per second") + mbrow("📶", "Latency", "Latency: the higher of home and world")
+    + mbrow("🧭", "Coordinates", "Your map position") + mbrow("🗺️", "Zone", "Current zone name")
+    + mbrow("🪨", "Hearthstone", "Where it is bound, how long until you can use it", True)
+    + mbrow("🛡️", "Durability", "Your most damaged item") + mbrow("💰", "Gold", "Your gold") + '</div>')
+mb_add = ('<div class="hm mb"><h6><span>Add item</span><span class="bt p">&lt; Your bar</span><span class="bt">See all items</span></h6><div class="ad"><div class="gs">'
+    + "".join(f'<span class="bt{" p" if n == "Progress" else ""}">{n} ({c})</span>' for n, c in (("Performance", 1), ("Place", 1), ("Gear and bags", 4), ("Gold", 2), ("Progress", 8), ("Time and social", 8)))
+    + '</div><div class="lst">' + "".join(f'<div class="r"><i>{i}</i><em>{n}<small>{d}</small></em><span class="bt">Add</span></div>' for i, n, d in (
+    ("⭐", "Experience (XP)", "XP percentage and rested bonus"), ("⏩", "XP per hour", "XP per hour and time to the next level"),
+    ("🎖️", "Reputation", "Watched faction: standing, progress and rep/hour"), ("⚒️", "Professions", "Professions with level / training limit"),
+    ("🎯", "Goals (gold/level)", "How much is left for your goals"), ("🌾", "Farm (item goals)", "How many you have and need"),
+    ("📜", "Quests (quest log)", "How many in your log, how many ready"))) + '</div></div></div>')
+page("farol-53-your-bar", '<div style="display:flex;gap:22px;align-items:flex-start;justify-content:center;margin-top:-20px">' + mb_list + mb_add + '</div>',
+     "Your bar: see it, reorder it, add what you want", "Sua barra: veja, mude a ordem e adicione o que quiser", HCSS + TCSS + SCSS + STCSS + MBCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

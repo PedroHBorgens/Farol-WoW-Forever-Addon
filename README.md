@@ -847,6 +847,11 @@ hub, going back to separate windows asks for a second click (3.44).
   hover it to see why), a **Quick start** card where each pack says what it turns on, "3 of 3 on" on every card, a
   single hint at the bottom with "13 of 31 items on the bar", and "⚙ set up" written next to items that have settings.
   Only "Forget characters" stays red. The checkboxes and separate windows stay as they were.
+- **Your bar (3.74):** in the hub, the Bar items tab opens on a short list with **only what is on your bar**, in its
+  order: arrows change the order, the X takes an item off (with **Undo**) and the gear opens its settings. A line shows
+  what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
+  you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
+  you update, and separate windows keep the usual menu.
 - **Friendlier Warnings tab (3.49):** in the hub, "Recommended only" and "Turn all off" say what they do before you
   click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
   each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the
@@ -997,7 +1002,7 @@ in the menu, or `/farol session reset`, to restart them (e.g. when you move to a
 | Friends online  | Count of online WoW + Battle.net friends               | `friends`    | off     |
 | Guild online    | Count of online guild members (hidden without a guild) | `guild`      | off     |
 
-**Order:** open **Order...** in the options menu (or `/farol order`) and use the [▲]/[▼] arrows to move each
+**Order:** in the hub, use the arrows in Settings › Bar items. Anywhere, open **Order...** in the options menu (or `/farol order`) and use the [▲]/[▼] arrows to move each
 item; the bar updates immediately (in any layout). Hidden items are greyed out so you can place them in
 advance. **Restore default order** (or `/farol order default`) undoes it.
 

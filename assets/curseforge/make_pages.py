@@ -1643,6 +1643,29 @@ hm_html = ('<div style="display:flex;gap:18px;align-items:flex-start;justify-con
     + hm_before + hm_after + hm_edit + '</div>')
 page("farol-49-home-your-way", hm_html, "Home your way: empty cards get slim, you choose and order the cards",
      "Início do seu jeito: cartões vazios ficam finos, você escolhe e ordena os cartões", HMCSS)
+# 50 (3.71): todos os cartões da Início na mesma grade; ligar os desligados pelo "Editar Início"
+HACSS = HMCSS + ".hm.w{width:540px}.hm.w .gr{grid-template-columns:1fr 1fr 1fr}.hm.w .c{min-height:70px}.hm.w .thin{min-height:0}"
+ha_edit = ('<div class="hm w"><h6>Edit Home <span class="eb">Done</span></h6>'
+    '<div style="font-size:10.5px;color:#e8d9b0;margin:-2px 0 8px"><span class="ar">Back to default</span> '
+    '<span class="tg off"></span>Full-size empty cards</div><div class="gr">'
+    + hmedit("Your week") + hmedit("Quests") + hmedit("Tasks and resets") + hmedit("Gear and bags") + hmedit("Reminders")
+    + hmedit("Goals") + hmedit("Now") + hmedit("Characters") + hmedit("Who to play next", False).replace("Hidden", "Off")
+    + hmedit("Records", False).replace("Hidden", "Off") + '</div>'
+    '<div class="d" style="font-size:10px;margin-top:6px">Off = the switch turns the feature on. Nothing turns on by itself.</div></div>')
+ha_after = ('<div class="hm w"><h6>Your Home <span class="ebn">Edit Home</span></h6><div class="gr">'
+    + hmcard("Your week", [("Gold earned", "+62g 10s"), ("XP", "51.7k"), ("Time played", "11h 20m"), ("Best day", "Sat +21g")])
+    + hmcard("Quests", [("Quest log", "14/25"), ("Ready", "3"), ("Value of ready", "5350 XP")])
+    + hmcard("Tasks and resets", [("Dailies", "2/4"), ("Weeklies", "1/2"), ("Daily reset", "6h 12m")])
+    + hmcard("Gear and bags", [("Durability", "84%"), ("Bags", "31/48"), ("Junk", "1g 20s")])
+    + hmcard("Reminders", [("Last warning", "21:42"), ("Notes to do", "2"), ("Kept items", "4")])
+    + hmcard("Characters", [("Gold (all)", "318g 40s"), ("Characters", "5"), ("Cooking", "225/300")])
+    + hmcard("Who to play next", [("Mira", "level 25"), ('<span class="d">mail expires in 2 days</span>', "")])
+    + '<div class="pair">' + hmthin("Goals", "Click to create one.") + hmthin("Now", "No dungeon.") + '</div>'
+    + '<div class="pair">' + hmthin("Records", "No records yet.") + '</div></div></div>')
+ha_html = ('<div style="display:flex;gap:24px;align-items:flex-start;justify-content:center;margin-top:-10px">'
+    + ha_edit + ha_after + '</div>')
+page("farol-50-home-all-cards", ha_html, "One Home grid: move any card, turn the optional ones on right there",
+     "Uma grade só: mova qualquer cartão e ligue os opcionais ali mesmo", HACSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

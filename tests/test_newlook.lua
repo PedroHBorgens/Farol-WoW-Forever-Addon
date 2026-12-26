@@ -78,11 +78,11 @@ return {
         local c = home.cards
         T.eq(c[1]:GetWidth(), 250); T.eq(X(c[2]), 260); T.eq(X(c[4]), 0, "3 columns: 4th card on the 2nd row")
         T.eq(Y(c[4]), Y(c[1]) - 152)
-        -- Larga: 4 colunas; a última linha (2 cartões) estica para não deixar buraco
+        -- Larga: 4 colunas; a última linha (3 cartões, 3.71: Personagens na grade) estica para não deixar buraco
         Hub.SetSize(1300, 700)
         T.eq(H.env.FarolDB.hubW, 1300); T.eq(home:GetWidth(), 1070)
         T.eq(X(c[4]), 3 * (c[1]:GetWidth() + 10), "4 columns")
-        T.eq(c[5]:GetWidth(), 530); T.eq(X(c[6]), 540); T.eq(Y(c[6]), Y(c[1]) - 152)
+        T.eq(c[5]:GetWidth(), 350); T.eq(X(c[6]), 360); T.eq(Y(c[6]), Y(c[1]) - 152)
         -- Estreita: 2 colunas, a sessão em 2 linhas e a altura sobe até caber
         Hub.SetSize(760, 600)
         T.eq(hub:GetWidth(), 760); T.eq(home:GetWidth(), 530)

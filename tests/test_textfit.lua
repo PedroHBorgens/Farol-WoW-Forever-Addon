@@ -360,6 +360,12 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolHub.pages.start.rec); check(H, "FarolHub", "hub start recommended")
         for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if not r.button.farolOn then H:click(r.button) end end
         H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
+        for _, look in ipairs({ false, true }) do -- 3.72: página Comandos, os 6 assuntos nas duas Centrais
+            H.ns.Hub.SetLook(look)
+            H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start with Commands")
+            H.ns.Hub.Select("cmds")
+            for i = 1, 6 do H:click(H.env["FarolHelpTab" .. i]); check(H, "FarolHub", "hub commands " .. i) end
+        end
         -- 3.63: "Quem jogar agora" e "Sua semana" ligados (tudo ligado acima): faixa de baixo em 3 colunas na Central
         -- clássica, com nomes compridos, correio vencendo em horas e personagem parado; a moderna é medida mais abaixo.
         do

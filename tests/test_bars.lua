@@ -139,7 +139,7 @@ return {
         end
         T.eq(rawget(H.env.FarolDB, "activeBar"), 1); T.eq(H.env.FarolBar2, nil)
         H:slash("bar 3 show"); T.has(H:lastMsg(), "Bar 3 selected (on)")
-        H:slash("help"); T.has(table.concat(H.msgs, "\n"), "/farol bar N")
+        H:slash("help all"); T.has(table.concat(H.msgs, "\n"), "/farol bar N")
     end },
 
     { "tampered bars 2 and 3 fall back to safe defaults", function(T, Mock)

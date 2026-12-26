@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.72.0 — Short help, commands easy to find
+- **Short help for everyone** (approved by the owner): `/farol help` shows the 5 essential commands and the subjects
+  instead of more than 50 lines. `/farol help bar|characters|progress|items|day|general` lists one subject,
+  `/farol help all` the full list, `/farol help <command>` explains one command.
+- **Commands page** in the hub: one card per subject, each command with its explanation. Opens from the new **Commands**
+  button in Features or with `/farol hub commands`; no new section in the side bar.
+- **Did you mean...?**: an unknown command suggests the closest one (typos, accents, beginnings). It only suggests and
+  never runs anything. A known command with the wrong options shows how to use it.
+- `/farol ?` shows the help and `/farol 123` answers in chat; both used to show or hide the bar by accident.
+- PT: **Ajuda curta para todos** (aprovado pelo dono): `/farol ajuda` mostra o essencial; `/farol ajuda <assunto>`,
+  `/farol ajuda tudo` e `/farol ajuda <comando>` mostram o resto. Página **Comandos** na Central (botão em Funções ou
+  `/farol central comandos`). **"Você quis dizer...?"** quando o comando não existe: só sugere, nunca executa.
+  `/farol ?` e `/farol 123` não escondem mais a barra sem querer. Os comandos de antes continuam iguais.
+
 ## 3.71.0 — Home your way, every card
 - **One grid for every Home card**: Your week, Who to play next, Personal records and Characters and professions join the
   other six. In **Edit Home** they have a switch and arrows too, so any card can come first. The order saved in 3.70

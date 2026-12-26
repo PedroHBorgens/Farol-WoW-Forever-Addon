@@ -170,6 +170,6 @@ return {
         T.eq(#H.env.FarolCharDB.tasks, 1)
         H:slash("task list"); T.has(all(H), "1. Fishing quest (daily): to do")
         H:update(1); T.has(H:bar(), "Tasks 0/1")
-        H:slash("help"); T.has(all(H), "/farol task")
+        H:slash("help all"); T.has(all(H), "/farol task")
     end },
 }

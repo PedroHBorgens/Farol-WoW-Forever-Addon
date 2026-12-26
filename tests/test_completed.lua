@@ -186,7 +186,7 @@ return {
         T.has(E:bar(), "Completed 3"); E:slash("completed")
         T.eq(E:text(E.env.FarolCompleted.title), "Completed quests")
         T.has(E:text(E.env.FarolCompletedRecord.label), "Record turned-in quests")
-        E:slash("help"); T.has(all(E), "/farol completed")
+        E:slash("help all"); T.has(all(E), "/farol completed")
     end },
 
     { "earlier quests by ID only: off by default, listed after the recorded ones, searchable, saved only when recording", function(T, Mock)

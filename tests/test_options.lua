@@ -105,7 +105,7 @@ return {
     { "help lists every command", function(T, Mock)
         local H = Mock.new({ locale = "enUS" }):login({ hub = false })
         H.msgs = {}
-        H:slash("help")
+        H:slash("help all")
         local help = H.strip(table.concat(H.msgs, "\n"))
         for _, command in ipairs({ "/farol menu", "/farol lock", "/farol show", "/farol alarm", "/farol session reset",
                                    "/farol snooze", "/farol loot", "/farol version", "/farol lang" }) do

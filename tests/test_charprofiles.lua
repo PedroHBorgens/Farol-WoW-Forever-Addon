@@ -127,7 +127,7 @@ return {
         T.eq(H.env.FarolCharDB.profile, "account")
         H:slash("profile character"); T.has(H:lastMsg(), "its own profile")
         H:slash("profile copy account"); T.has(H:lastMsg(), "copied from Account")
-        H:slash("help"); T.has(all(H), "/farol profile")
+        H:slash("help all"); T.has(all(H), "/farol profile")
     end },
 
     { "unknown character name: own profile waits and is applied at login", function(T, Mock)

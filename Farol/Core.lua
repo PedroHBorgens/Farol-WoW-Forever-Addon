@@ -139,7 +139,6 @@ local VALID_LANGS = { auto = true, pt = true, en = true }
 
 local STRINGS = {
     pt = {
-        help_title   = "comandos:",
         help_toggle  = "  /farol               - mostrar/esconder a barra",
         help_lock    = "  /farol travar        - travar/destravar a barra (destravada, arraste com o botão esquerdo)",
         help_reset   = "  /farol reset         - voltar a barra à posição padrão",
@@ -338,7 +337,7 @@ local STRINGS = {
         tt_gold      = "Ouro",
         tt_drag      = "Arraste para mover.",
         tt_locked    = "Barra travada (/farol travar).",
-        tt_help      = "/farol ajuda — lista de comandos",
+        tt_help      = "/farol ajuda — comandos principais",
         tt_slot      = "Espaço %d",
         help_menu    = "  /farol menu          - abrir o menu de opções (ou clique direito na barra)",
         opt_items    = "Itens da barra",
@@ -426,7 +425,7 @@ local STRINGS = {
         tt_more      = "e mais %d",
         welcome1     = "Boas-vindas! A barra começa só com o básico: %s.",
         welcome_hub  = "as janelas abrem na Central do Farol (/farol central abre). Prefere janelas soltas? /farol central off.",
-        welcome2     = "há mais %d informações e vários avisos desligados — clique com o botão direito na barra para escolher (ou /farol menu). /farol ajuda lista os comandos.",
+        welcome2     = "há mais %d informações e vários avisos desligados — clique com o botão direito na barra para escolher (ou /farol menu). /farol ajuda mostra os comandos principais.",
         news_title   = "novidades desde a sua última versão (a maioria vem desligada — ative no menu: clique direito na barra):",
         news_rep     = "reputação na barra",
         news_reset   = "contagem até os resets",
@@ -548,7 +547,6 @@ local STRINGS = {
         tt_rightclick = "Clique direito: opções.",
     },
     en = {
-        help_title   = "commands:",
         help_toggle  = "  /farol               - show/hide the bar",
         help_lock    = "  /farol lock          - lock/unlock the bar (when unlocked, drag it with the left mouse button)",
         help_reset   = "  /farol reset         - move the bar back to its default position",
@@ -747,7 +745,7 @@ local STRINGS = {
         tt_gold      = "Gold",
         tt_drag      = "Drag to move.",
         tt_locked    = "Bar locked (/farol lock).",
-        tt_help      = "/farol help — list of commands",
+        tt_help      = "/farol help — main commands",
         tt_slot      = "Slot %d",
         help_menu    = "  /farol menu          - open the options menu (or right-click the bar)",
         opt_items    = "Bar items",
@@ -835,7 +833,7 @@ local STRINGS = {
         tt_more      = "and %d more",
         welcome1     = "Welcome! The bar starts with the basics only: %s.",
         welcome_hub  = "windows open in the Farol hub (/farol hub opens it). Prefer separate windows? /farol hub off.",
-        welcome2     = "there are %d more items and several warnings turned off — right-click the bar to choose (or /farol menu). /farol help lists the commands.",
+        welcome2     = "there are %d more items and several warnings turned off — right-click the bar to choose (or /farol menu). /farol help shows the main commands.",
         news_title   = "new since your last version (most are off by default — turn them on in the menu: right-click the bar):",
         news_rep     = "reputation on the bar",
         news_reset   = "reset countdown",
@@ -2917,7 +2915,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -5575,12 +5573,8 @@ end)
 -- Lista da ajuda (3.40: também usada pela Busca na Central, cartão Comandos).
 Profiles.HELP_KEYS = { "help_toggle", "help_menu", "help_lock", "help_reset", "help_show",
                            "help_hide", "help_items", "help_alarm", "help_alarm2", "help_alarm3", "help_loot", "help_session", "help_summary", "help_gold", "help_locks", "help_news", "help_warn", "help_history", "help_appearance", "help_order", "help_bars", "help_profile", "help_tasks", "help_notes", "help_keep", "help_hub", "help_goals", "help_farm", "help_pack", "help_colors", "help_runs", "help_combat", "help_timeline", "help_week", "help_who", "help_records", "help_checklist", "help_trades", "help_where", "help_rep", "help_mail", "help_recipes", "help_shop", "help_qdone", "help_sources", "help_chat", "help_diag", "help_minimap", "help_search", "help_share", "help_spend",
-                           "help_version", "help_lang" }
-ns.HELP_KEYS = Profiles.HELP_KEYS
-local function ShowHelp()
-    Print(T("help_title"))
-    for _, key in ipairs(Profiles.HELP_KEYS) do Print(T(key)) end
-end
+                           "help_version", "help_lang", "help_help" }
+ns.HELP_KEYS = Profiles.HELP_KEYS -- os assuntos e a ajuda curta ficam no Help.lua (3.72)
 
 local function ListItems()
     Print(T("items_title"))
@@ -5610,7 +5604,9 @@ SlashCmdList["FAROL"] = function(msg)
     local rest = string.match(msg or "", "^%s*%a*%s*(.-)%s*$") or "" -- usado pelos alarmes (aceita 07:30 e nomes)
     cmd, arg = string.lower(cmd or ""), string.lower(arg or "")
 
-    if cmd == "" and Profiles.allHidden then -- "esconder todas" ligado: /farol traz as barras de volta
+    if cmd == "" and rest ~= "" then -- "/farol ?" ou "/farol 123": antes escondia a barra sem querer (3.72)
+        ns.Help.Command(rest)
+    elseif cmd == "" and Profiles.allHidden then -- "esconder todas" ligado: /farol traz as barras de volta
         ns.SetAllBarsHidden(false)
         Print(T("shown"))
     elseif cmd == "" then
@@ -5792,7 +5788,9 @@ SlashCmdList["FAROL"] = function(msg)
         Print(string.format(T("version"),
             tostring(version), tostring(build), tostring(date), tostring(interface)))
         Print(T("version_hint"))
+    elseif cmd == "ajuda" or cmd == "help" or cmd == "comandos" or cmd == "commands" then
+        ns.Help.Command(rest)
     else
-        ShowHelp()
+        ns.Help.Unknown(msg) -- só sugere o comando parecido; nunca executa
     end
 end

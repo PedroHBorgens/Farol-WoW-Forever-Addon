@@ -215,7 +215,7 @@ local meter = CreateFrame("Frame")
 -- salvo; tudo volta ao original no fim (um invólucro que ficou guardado em algum lugar só repassa a chamada).
 Diag.MODULES = { "Alarm", "Loot", "Warnings", "Appearance", "Order", "Tasks", "Notes", "Goals", "Farm", "Keep", "Shop", "Who", "Records", "Checklist", "Trades", "Spend", "Share",
     "Quests", "Hearth", "Runs", "Combat", "Completed", "Sources", "Timeline", "Where", "Reputation", "Mail", "Recipes",
-    "Search", "Hub", "Start" }
+    "Search", "Help", "Hub", "Start" }
 Diag.SKIP_NS = { Wake = true, Sleep = true, Ticking = true, Print = true, T = true, TN = true, GetDB = true }
 Diag.TOP = 5
 local prof -- { on, totals = {nome = KB}, calls = {nome = n}, wrapped = { {tabela, chave, original, invólucro} } }

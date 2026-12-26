@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Diag,
+                    Appearance, Order, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -382,6 +382,7 @@ Farol/
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
                     /farol buscar)
+  Help.lua          ajuda (3.72: /farol ajuda curta, por assunto e por comando; "Você quis dizer...?"; página Comandos da Central)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
@@ -887,6 +888,17 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   (`WeekRows` = false, `Who.Rows`/`Records.Rows` com 0). `page.farolOffSig` = quais estão desligadas (mudou = refaz a
   grade e, na moderna, a altura). Cartão novo: chave em `HOME_KEYS`, `HomeCard` na mesma posição, `HOME_ICONS`, `data`
   no `RefreshHome` e, se for opcional, `HOME_EXTRA` + `hub_thin_<chave>`.
+- **Ajuda curta e comandos (3.72, aprovado pelo dono: curta para todos; Help.lua):** sem opção e nada salvo.
+  `Help.GROUPS` = 6 assuntos (`bar`, `chars`, `progress`, `items`, `day`, `general`; textos `hp_g_*`/`hp_w_*`) com as
+  chaves `help_*` de cada módulo: comando novo entra em `Profiles.HELP_KEYS` **e** em um assunto (`tests/test_help.lua`
+  confere que cada um está em exatamente um), no formato `"  /farol x [y] - explicação"` (PT e EN; `Help.Parse` separa
+  no primeiro " - "). `Help.Command(resto)`: vazio/`?` = `Help.Short` (`Help.MAIN` + assuntos, 7 linhas), assunto ou
+  `tudo` = `Help.Topic`, comando = a linha dele. O fim do `SlashCmdList` chama `Help.Unknown(msg)`: `Help.Suggest` tira
+  as palavras das próprias linhas da ajuda (idioma em uso primeiro), sem acentos (`Search.Fold`), distância ≤ 2 (≤ 1 até
+  4 letras) ou começo com 3+ letras; **só sugere, nunca executa**; igual ao comando = resto errado, mostra a linha dele.
+  `/farol` só mostra/esconde a barra sem nada depois. Página `pages.cmds` (fora da lateral, como a da busca:
+  `Hub.Select("cmds")`; `Help.Build/Layout/Refresh`, abas `FarolHelpTab1..6`, `FarolHelpBack`), aberta pelo
+  `FarolStartCommands` da página Funções e por `/farol central comandos`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1021,6 +1033,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Central mais fácil (lateral enxuta, "+ Mais funções", marca "nova", "?" das seções) | 48 |
 | Início do seu jeito (cartões vazios finos, Editar Início) | 49 |
 | Início do seu jeito: todos os cartões na grade, ligar pelo Editar Início | 50 |
+| Ajuda curta, "Você quis dizer...?" e página Comandos | 51 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -359,6 +359,6 @@ return {
         E:slash("recipes list"); T.has(E:lastMsg(), "recipes is off: /farol recipes on")
         E:slash("recipes on"); E:slash("recipes list"); T.has(E:lastMsg(), "recipes: none noted")
         E:slash("recipes tooltip maybe"); T.has(E:lastMsg(), "usage: /farol recipes")
-        E:slash("help"); T.has(chat(E), "/farol recipes")
+        E:slash("help all"); T.has(chat(E), "/farol recipes")
     end },
 }

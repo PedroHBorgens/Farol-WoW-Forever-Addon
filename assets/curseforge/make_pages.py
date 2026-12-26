@@ -1666,6 +1666,25 @@ ha_html = ('<div style="display:flex;gap:24px;align-items:flex-start;justify-con
     + ha_edit + ha_after + '</div>')
 page("farol-50-home-all-cards", ha_html, "One Home grid: move any card, turn the optional ones on right there",
      "Uma grade só: mova qualquer cartão e ligue os opcionais ali mesmo", HACSS)
+# 51 (3.72): ajuda curta, "Você quis dizer...?" e página Comandos
+HPCSS = HMCSS + """.hc{width:560px;background:rgba(0,0,0,.72);border:1px solid #333;border-radius:6px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#fff}
+.hc .me{color:#9fd0ff}.hc b{color:#ffd100}.hc .sp{height:8px}.hp{width:540px}
+.hp .tabs{display:flex;gap:5px;margin-bottom:8px}.hp .tabs span{flex:1;text-align:center;font-size:11px;color:#e8d9b0;background:#2a2114;border:1px solid #6a5426;border-radius:4px;padding:4px 0}
+.hp .tabs .on{background:#e8c25a;color:#1a1408}.hp .cm{padding:7px 4px;border-bottom:1px solid #2c2416}.hp .cm b{display:block;color:#ffd100;font-size:13px}.hp .cm span{font-size:11.5px;color:#bdb6a4}"""
+hp_chat = ('<div class="hc"><div class="me">/farol help</div><b>Farol:</b> main commands:<br>&nbsp; /farol hub - every window in one panel<br>'
+    '&nbsp; /farol menu - open the options menu<br>&nbsp; /farol - show/hide the bar<br>&nbsp; /farol lock - lock/unlock the bar<br>'
+    '&nbsp; /farol search text - search everything in Farol<br>&nbsp; More: /farol help bar · characters · progress · items · day · general · all'
+    '<div class="sp"></div><div class="me">/farol maill</div><b>Farol:</b> I don\'t know the command "maill".<br><b>Farol:</b> Did you mean /farol mail?</div>')
+hp_tabs = "".join(f'<span class="{"on" if t == "Items" else ""}">{t}</span>' for t in ("Bar", "Characters", "Progress", "Items", "Day to day", "General"))
+hp_rows = "".join(f'<div class="cm"><b>{c}</b><span>{d}</span></div>' for c, d in (
+    ("/farol where [item]", "where is the item: bags, bank and equipped of all your characters"),
+    ("/farol keep", "items kept for later (reason, when they become useful, reminders)"),
+    ("/farol loot [clear]", "open the recent loot window (or clear the history)"),
+    ("/farol mail", "mailbox: letters with items or gold and when they expire")))
+hp_html = ('<div style="display:flex;gap:24px;align-items:flex-start;justify-content:center;margin-top:-10px">' + hp_chat
+    + f'<div class="hm hp" style="width:540px"><h6>Commands <span class="ebn">Back to Features</span></h6><div class="tabs">{hp_tabs}</div>{hp_rows}</div></div>')
+page("farol-51-short-help", hp_html, "Short help: the essentials first, the right command when you mistype",
+     "Ajuda curta: o essencial primeiro, e o comando certo quando você erra", HPCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

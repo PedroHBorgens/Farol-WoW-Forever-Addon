@@ -100,6 +100,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol itens`      | Lista os itens e o que está visível |
 | `/farol ajuda`      | Os comandos principais; `/farol ajuda <assunto>` (barra, personagens, progresso, itens, dia, geral), `/farol ajuda tudo` para a lista completa ou `/farol ajuda <comando>` para um só |
 | `/farol version`    | Mostra a versão do cliente e o número de **Interface** |
+| `/farol objetivo ouro` | Liga as funções para o seu jeito de jogar (`nivel`, `ouro`, `personagens`, `masmorras`, `basico`; `desfazer` volta) |
 | `/farol lang pt`    | Interface em português |
 | `/farol lang en`    | Interface em inglês |
 | `/farol lang auto`  | Segue o idioma do cliente (padrão) |
@@ -492,6 +493,23 @@ Início ganha a linha "Faltam nos outros", e o **Quem jogar agora** conta as sem
 reino e 10 tarefas cada, validados ao carregar; esquecer um personagem apaga a cópia dele (com Desfazer); `limpar`
 apaga todas as cópias (pede 2 vezes).
 
+### O que você quer do Farol? (desde a 3.73)
+
+Não sabe quais das 24 funções ligar? A página **Funções** começa com cinco objetivos:
+
+| Objetivo | O que liga |
+|---|---|
+| **Subir de nível** | XP por hora, missões prontas, missões concluídas, resumo ao entrar |
+| **Juntar ouro** | ouro por hora, de onde vem XP e ouro, gastos, linha do tempo, Sua semana |
+| **Vários personagens** | correio, receitas, profissões da conta, checklist, quem jogar agora |
+| **Masmorras e lutas** | registro de combate, munição e reagentes, recordes, reputações |
+| **Só o básico** | ouro por hora, XP por hora, tarefas, missões prontas, resumo ao entrar (o antigo "recomendado") |
+
+O clique só mostra uma **prévia**: o que cada função faz e quais já estão ligadas. Desmarque o que não quiser e confirme.
+Ele só **liga**, nunca desliga; os objetivos se somam, e o **Desfazer** volta só o que aquele objetivo mudou. No chat:
+`/farol objetivo` lista os objetivos, `/farol objetivo ouro` aplica um na hora e `/farol objetivo desfazer` volta. Os 24
+interruptores continuam lá, como antes.
+
 ### Ajuda curta e comandos fáceis de achar (desde a 3.72)
 
 `/farol ajuda` agora mostra só o **essencial** (7 linhas). Quer mais? `/farol ajuda itens` (ou barra, personagens,
@@ -772,8 +790,8 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
   lembretes dos guardados, correio, receitas), avisos (pausa, beber água, munição e reagentes, missões prontas),
   barra (ouro por hora, XP por hora, tarefas, metas de ouro e nível) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
-  daltonismo). **Ligar o recomendado** liga ouro por hora, XP por hora, tarefas, missões prontas e o resumo ao entrar
-  (só liga; **Desfazer** volta como estava), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a
+  daltonismo). No topo, **O que você quer do Farol?** liga um conjunto de funções para o seu jeito de jogar
+  (3.73, veja [abaixo](#o-que-você-quer-do-farol-desde-a-373)), e **Ir para Configurações** abre o resto. Uma **instalação nova** abre a
   Central nesta página na primeira vez, uma vez só; quem atualiza nunca a vê abrir sozinha (`/farol central passos`
   abre).
 - **Início** (refeita na 3.34) mostra esta sessão no topo (ouro, ouro por hora, XP, XP por hora, a barra de XP com o

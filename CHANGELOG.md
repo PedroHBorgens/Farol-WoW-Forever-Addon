@@ -2,6 +2,18 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.73.0 — What do you want from Farol?
+- The **Features** page starts with five choices: **Level up**, **Make gold**, **Many characters**, **Dungeons, fights**
+  and **Just the basics** (the old "Turn on the recommended", approved by the owner). A click shows a preview with what
+  each feature does and what is already on; uncheck what you don't want and confirm.
+- It only turns things on, choices add up and **Undo** puts back just what that choice changed. Undo now also restores
+  the ammo and reagent warnings one by one, if only one of them was on.
+- `/farol focus [level|gold|characters|dungeons|basic|undo]`; `/farol focus` alone only lists the choices.
+- Nothing turns on by itself; the 24 switches are the same.
+- PT: a página **Funções** começa com **O que você quer do Farol?**: **Subir de nível**, **Juntar ouro**, **Vários
+  personagens**, **Masmorras e lutas** e **Só o básico** (o antigo "Ligar o recomendado"). O clique mostra a prévia; dá
+  para desmarcar, confirmar e desfazer. Também `/farol objetivo [nivel|ouro|personagens|masmorras|basico|desfazer]`.
+
 ## 3.72.0 — Short help, commands easy to find
 - **Short help for everyone** (approved by the owner): `/farol help` shows the 5 essential commands and the subjects
   instead of more than 50 lines. `/farol help bar|characters|progress|items|day|general` lists one subject,

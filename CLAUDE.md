@@ -899,6 +899,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `/farol` só mostra/esconde a barra sem nada depois. Página `pages.cmds` (fora da lateral, como a da busca:
   `Hub.Select("cmds")`; `Help.Build/Layout/Refresh`, abas `FarolHelpTab1..6`, `FarolHelpBack`), aberta pelo
   `FarolStartCommands` da página Funções e por `/farol central comandos`.
+- **O que você quer do Farol? (3.73, aprovado pelo dono; Start.lua):** `Start.GOALS` = 5 objetivos (`level`, `gold`,
+  `chars`, `fight`, `basic` = o antigo `Start.RECOMMENDED`, que não existe mais, nem `p.rec`/`Start.Recommended`) com até
+  5 ids de `Start.GROUPS`; botões `FarolStartGoal_<chave>` no cartão do topo. `Start.Pick(chave)` abre a prévia
+  (`p.preview`, no lugar dos 4 cartões; `p.pick = { key, skip }` só na sessão, some ao trocar de seção); só o
+  `FarolStartPickApply` liga: `Start.Apply(chave, skip)` compara o estado de **todas** as funções antes e depois (Sua
+  semana liga a Linha do tempo) e guarda em `undo` só o que mudou; nada ligado = mantém o Desfazer anterior. Função com
+  mais de uma opção (`supply`) tem `save`/`load` para o Desfazer devolver cada parte. Textos `go_*`; função nova num
+  objetivo precisa de `go_why_<id>` (uma frase) em PT/EN. `/farol objetivo` (EN `focus`; `goal` já é das metas) só lista;
+  com palavra (`Start.GOAL_WORDS`) aplica direto; `desfazer`. Nada salvo. `tests/test_start.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1034,6 +1043,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Início do seu jeito (cartões vazios finos, Editar Início) | 49 |
 | Início do seu jeito: todos os cartões na grade, ligar pelo Editar Início | 50 |
 | Ajuda curta, "Você quis dizer...?" e página Comandos | 51 |
+| O que você quer do Farol? (objetivos e prévia na página Funções; também 28) | 52 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

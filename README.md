@@ -101,6 +101,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol help`       | The main commands; `/farol help <subject>` (bar, characters, progress, items, day, general), `/farol help all` for the full list or `/farol help <command>` for one |
 | `/farol version`    | Show the client version and **Interface** number |
 | `/farol lang en`    | English interface |
+| `/farol focus gold` | Turns on the features for your way of playing (`level`, `gold`, `characters`, `dungeons`, `basic`; `undo` goes back) |
 | `/farol lang pt`    | Portuguese interface |
 | `/farol lang auto`  | Follow the client language (default) |
 
@@ -484,6 +485,23 @@ Done or not is worked out against the resets, the same way as in Tasks. The Home
 "To do on others", and **Who to play next** counts weekly tasks still to do. Up to 60 characters per realm and 10 tasks
 each, validated on load; forgetting a character removes its copy (with Undo); `clear` deletes all copies (asks twice).
 
+### What do you want from Farol? (since 3.73)
+
+Not sure which of the 24 features to turn on? The **Features** page starts with five choices:
+
+| Choice | Turns on |
+|---|---|
+| **Level up** | XP per hour, quests ready, completed quests, login summary |
+| **Make gold** | gold per hour, where XP and gold come from, spending, timeline, Your week |
+| **Many characters** | mail, recipes, account professions, checklist, who to play next |
+| **Dungeons, fights** | combat log, ammo and reagents, records, reputations |
+| **Just the basics** | gold per hour, XP per hour, tasks, quests ready, login summary (the old "recommended") |
+
+A click only shows a **preview**: what each feature does and which ones are already on. Uncheck what you don't want and
+confirm. It only turns things **on**, never off, choices add up, and **Undo** puts back just what that choice changed.
+In chat: `/farol focus` lists the choices, `/farol focus gold` applies one right away and `/farol focus undo` goes back.
+The 24 switches are still there, as before.
+
 ### Short help and commands easy to find (since 3.72)
 
 `/farol help` now shows only the **essentials** (7 lines). Want more? `/farol help items` (or bar, characters, progress,
@@ -758,9 +776,8 @@ hub, going back to separate windows asks for a second click (3.44).
 - **Features** (3.36): the features that start off, in one place, each with what it does, whether it is on or
   off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, kept item reminders,
   mail, recipes), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP per hour,
-  tasks, gold and level goals) and general (where XP and gold come from, login summary, reputations, colorblind colors). **Turn on the
-  recommended** turns on gold per hour, XP per hour, tasks, quests ready and the login summary (it only turns things
-  on; **Undo** puts them back), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
+  tasks, gold and level goals) and general (where XP and gold come from, login summary, reputations, colorblind colors). On top, **What do you want
+  from Farol?** turns on a set of features for your way of playing (3.73, see [below](#what-do-you-want-from-farol-since-373)), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
   first time, only once; if you are updating, it never opens by itself (`/farol hub start` opens it).
 - **Home** (redone in 3.34) shows this session on top (gold, gold per hour, XP, XP per hour, the XP bar with rested
   and "next level in ~42m" at this pace) and cards with bars: **Goals** (gold, level and farm, with the time at this

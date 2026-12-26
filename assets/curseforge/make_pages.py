@@ -966,8 +966,8 @@ def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     nm = f'<b>{name}</b>' if on else f'<b style="color:#e8e2d0">{name}</b>'
     return f'<div class="fx"><span class="ic2">{icon}</span><div>{nm}<div class="d">{st} · {desc}</div></div>{tog(on)}</div>'
-st_main = ('<div class="hmain" style="display:block"><div class="stin"><div style="display:flex;justify-content:space-between"><b>Getting started</b><span class="dim" style="font-size:11px">5 of 18 on</span></div>'
-    'Almost everything starts off: you choose what to turn on. Change it later in Settings.<div class="prog"><span style="width:28%"></span></div></div>'
+st_main = ('<div class="hmain" style="display:block"><div class="stin"><div><b>What do you want from Farol?</b></div>'
+    '<div style="display:flex;gap:6px;margin-top:6px"><span class="k6n">Level up</span><span class="k6n">Make gold</span><span class="k6n">Many characters</span><span class="k6n">Dungeons, fights</span><span class="k6n">Just the basics</span></div><div class="prog"><span style="width:28%"></span></div></div>'
     '<div class="g2">'
     + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
         fx("📦", "Kept item reminders", "at vendors and when ready"),
@@ -978,12 +978,12 @@ st_main = ('<div class="hmain" style="display:block"><div class="stin"><div styl
         fx("📋", "Daily and weekly tasks", "they reset on their own"), fx("🎯", "Gold and level goals", "how much is left, at your pace", True), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
     + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
         fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
-    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n pri">Turn on the recommended</span><span class="k6n">Go to Settings</span></div></div>')
+    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n">Go to Settings</span><span class="k6n">Commands</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
-st_html = hub_small("Getting started", st_main, scale=.68)
+st_html = hub_small("Getting started", st_main, scale=.68).replace("Getting started", "Features").replace("5 of 18 features on", "5 features on") # 3.69: nome novo
 navs = _navs
 page("farol-28-getting-started", f'<div style="display:flex;justify-content:center;margin-top:12px">{st_html}</div>',
-     "Getting started: turn on what you want, one click each", "Primeiros passos: ligue o que quiser, um clique em cada",
+     "Features: turn on what you want, one click each", "Funções: ligue o que quiser, um clique em cada",
      HCSS + TCSS + SCSS + STCSS)
 # 29. Forget a character (3.37): red X on the row, confirmation in the card, Undo
 FGCSS = """.ct{display:grid;grid-template-columns:1.4fr .4fr 1fr 1fr 1.1fr 1.2fr 24px;gap:6px;align-items:center;padding:5px 8px;font-size:12.5px;border-bottom:1px solid #ffffff10}
@@ -1685,6 +1685,25 @@ hp_html = ('<div style="display:flex;gap:24px;align-items:flex-start;justify-con
     + f'<div class="hm hp" style="width:540px"><h6>Commands <span class="ebn">Back to Features</span></h6><div class="tabs">{hp_tabs}</div>{hp_rows}</div></div>')
 page("farol-51-short-help", hp_html, "Short help: the essentials first, the right command when you mistype",
      "Ajuda curta: o essencial primeiro, e o comando certo quando você erra", HPCSS)
+# 52 (3.73): O que você quer do Farol? (objetivos e prévia)
+GOCSS = HMCSS + """.go{width:760px}.go .bs{display:flex;gap:6px;margin-bottom:10px}.go .bs span{flex:1;text-align:center;font-size:12px;color:#e8d9b0;background:#2a2114;border:1px solid #6a5426;border-radius:5px;padding:5px 0}
+.go .bs .on,.go .ap{background:#e8c25a;color:#1a1408;font-weight:bold}.go .pv{background:#1c160c;border:1px solid #7a6230;border-radius:7px;padding:10px 14px}
+.go .rw{display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #2c2416}.go .rw i{font:normal 21px 'Noto Color Emoji'}.go .rw div{flex:1}
+.go .rw b{display:block;color:#ffd100;font-size:13px}.go .rw div span,.go .ab{font-size:12px;color:#bdb6a4}.go .ok{color:#5fd35f;font-size:12px}
+.go .hd{display:flex;justify-content:space-between;color:#ffd100;font-weight:bold;font-size:15px}.go .ft{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11.5px;color:#bdb6a4}
+.go .ft b{border:1px solid #6a5426;border-radius:5px;padding:4px 14px;font-size:12px;font-weight:normal;color:#e8d9b0;background:#2a2114}.go .ft .ap{color:#1a1408;background:#e8c25a;font-weight:bold}"""
+go_rows = "".join(f'<div class="rw"><i>{i}</i><div><b>{n}</b><span>{d}</span></div>{t}</div>' for i, n, d, t in (
+    ("💰", "Gold per hour", "On the bar: how much gold you make per hour this session.", '<span class="ok">already on</span>'),
+    ("🧮", "Where XP and gold come from", "Splits what came from quests, monsters, loot and vendors.", tog(True)),
+    ("🪙", "Spending", "Estimates what you spend on repairs, purchases, flights and more.", tog(True)),
+    ("📈", "Timeline", "One summary per day: gold, levels and dungeons, for up to 90 days.", tog(True)),
+    ("📅", "Your week", "A Home card with your last 7 days. Uses the Timeline.", tog(False))))
+go_html = ('<div style="display:flex;justify-content:center;margin-top:-34px"><div class="hm go"><h6 style="font-size:15px">What do you want from Farol?</h6><div class="bs">'
+    + "".join(f'<span class="{"on" if n == "Make gold" else ""}">{n}</span>' for n in ("Level up", "Make gold", "Many characters", "Dungeons, fights", "Just the basics"))
+    + f'</div><div class="pv"><div class="hd"><span>Make gold</span><span class="ab">1 of 5 on</span></div><div class="ab">See how much comes in, from where, and where it goes.</div>{go_rows}'
+    '<div class="ft"><b class="ap">Turn on 3 features</b><b>Back</b>It only turns things on: nothing you use is turned off. You can undo.</div></div></div></div>')
+page("farol-52-what-do-you-want", go_html, "What do you want from Farol? See the set, then turn it on",
+     "O que você quer do Farol? Veja o conjunto e ligue", HCSS + TCSS + SCSS + STCSS + GOCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

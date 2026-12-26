@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, BarClick, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -340,6 +340,7 @@ Farol/
   MyBar.lua         Sua barra (3.74): lista dos itens ligados, adicionar item e ver todos, na aba Itens da barra da Central
   MyWarnings.lua    Seus avisos (3.75): lista dos avisos ligados, exemplo, adicionar aviso e ver todos, na aba Avisos da Central
   BarClick.lua      A barra leva ao lugar (3.76, ligado para todos): clique esquerdo num item abre a tela dele
+  MySettings.lua    Configurações mais simples (3.77): aba Geral da Central por assunto, cada opção com a sua explicação
   Tasks.lua         lista de tarefas diárias/semanais (janela, item "tasks" da barra, tooltip, /farol tarefa)
   Notes.lua         bloco de notas da conta (até 10 anotações: título + texto + concluída; janela, item "notes",
                     tooltip, /farol notas; apagar com confirmação e Desfazer)
@@ -613,7 +614,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   palavra não cabe no botão: o `OnEnter` mostra `bar_off_info`); "Começo rápido" com `set.packDesc[i]` (`pk_short_*`);
   `opt_card_on` "N de M ligados" (sem "ligados" se não couber ao lado do título, medido com `GetStringWidth` antes da
   cor; dourado quando todos); rodapé de 2 linhas (`opt_count_hub` + `Kit.Bar` "count", `packUndo`, Aparência/Ordem;
-  embaixo `set.info` com `opt_info_hub`); `gear.word` "configurar" só quando cabe. Botões das abas Ferramentas/Geral/
+  embaixo `set.info` com `opt_info_hub`); `gear.word` "configurar" só quando cabe. Botões das abas Geral/
   Avisos com pele "normal", idioma escolhido "primary", `set.forget` "danger" (sem o ícone no texto). O menu de sempre
   e o painel do jogo não mudam (os testes contam controles por posição).
 - **Aba Avisos amigável (3.49, aprovado pelo dono):** só no `DetailSet` (Warnings.lua, conjunto da Central): cartão
@@ -622,18 +623,13 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `warn_limit_hub`/`warn_crit_hub`, "também em lutas" na linha da pausa (`warn_anywhere_hub`, x 642) + `hubText.breaknote`,
   `warn_remind_hub`, `warn_questReady_hub`, rodapé `hubText.count` ("N de 17": `TOGGLE_KEYS` + `questValue`) + `Kit.Bar`
   "wcount" e `set.info` com `warn_hint_hub`. Textos novos só com `_hub` (o menu de sempre tem rótulos curtos).
-- **Aba Ferramentas amigável (3.50, aprovado pelo dono):** só no conjunto da Central: `Profiles.DetailTools` esconde os
-  `set.tools` e monta `set.toolRows[seção]` (botão de linha inteira: ícone de `Hub.SECTIONS`, `hub_<seção>` — Avisos =
-  `tool_hub_warnings` —, estado de `Hub.HEAD_STATE` em `pcall`) nos grupos de `Hub.NAV_GROUPS` (cartões `tgrp1..4`,
-  subtítulos `tools_sub_*`); `Hub.IsOff` = apagada (`farolOff`, `tools_off_hub`); clique = `Hub.Select`; mouse = descrição
-  (`Profiles.ToolDesc`: `tool_<x>_desc` ou `tool_hub_<seção>_desc`) em `set.toolInfo`. Seção nova na lateral aparece aqui
-  sozinha (precisa de `tool_*_desc` ou `tool_hub_*_desc`).
-- **Aba Geral amigável (3.51, aprovado pelo dono):** só no conjunto da Central: `Profiles.DetailGeneral` (cartões `ghub`,
-  `chat` com o `set.summaryNow` — o cartão Atalhos saiu —, `access`, `lang` com `gen_lang_auto` pelo `CurrentLang`,
-  `profiles` com `set.pflAccount`/`pflChar` (`Profiles.SetMode`; ativo "primary") + `set.pflStatus`, o menu `set.profile`
-  escondido, `barclock`, `restore` com `set.genDesc[reset|sessionReset|forget]`, `forgetHint` escondido; rodapé `gfoot`
-  com `set.genHint`/`genInfo`). Mouse: `HookScript` nos controles de `Profiles.GEN_DESC` → `gen_desc_<chave>`. "Esquecer
-  personagens" apaga os **outros** personagens do reino (o atual fica).
+- **Aba Geral por assunto (3.77, aprovado pelo dono; MySettings.lua, `ns.MySet`):** só no conjunto da Central.
+  `Profiles.DetailGeneral` (Core) cria o que só existe ali (`hubAllNav`, `summaryNow`, `pflAccount`/`pflChar`), põe textos e
+  pele e chama `MySet.Layout`, que coloca os controles. `MySet.GROUPS` = 5 assuntos (`FarolMySetGroup1..5`) com as linhas;
+  opção nova da aba Geral entra num assunto (o `tests/test_mysettings.lua` confere que nenhuma falta), ganha
+  `gen_desc_<linha>` em PT/EN (frase sempre visível) e, para a Busca, uma entrada em `GENERAL_OPTS`. `MySet.group` só na
+  sessão; `MySet.Focus(linha)` = destino da Busca. **Sem aba Ferramentas na Central** (`SelectTab` troca "tools" por
+  "general"); o menu das janelas soltas continua com as 4 abas. Os cartões e as linhas de ferramenta da 3.50/3.51 saíram.
 - **Farol mais leve (3.52):** OnUpdate de módulo só com trabalho marcado: `ns.Wake(quadro, fn)` liga, `ns.Sleep(quadro)`
   desliga, `ns.Ticking()` conta (diagnóstico). Mail/Recipes/Reputation/Where/Search acordam no evento que marca a
   leitura e dormem depois; `Combat.SyncEvents()` registra os eventos da luta só com `combatLog`; `Timeline.SyncTick()`
@@ -686,7 +682,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   inteira (o `farolFixedSize` das Configurações saiu). Configurações: `Profiles.DetailLayout` lê `W, H` por
   `Kit.Area(janela, 770, 560)` e guarda `set.wideW`/`wideH`/`footY` (rodapé em `-(H - 108)`; também em `set.warnings`);
   grupos de itens por `Profiles.BarGrid(W, footY)` (3 a 6 colunas, a maior que não passa do rodapé; altura da linha
-  = maior cartão: ≤ 5 itens 140, senão 206); Geral/Ferramentas/Avisos movem cartões inteiros com um deslocamento
+  = maior cartão: ≤ 5 itens 140, senão 206); Avisos movem cartões inteiros com um deslocamento
   (`ox, oy`) sobre os lugares de sempre: ≥ 1152 px = 3ª coluna, ≥ 1534 px = 4 colunas. "N de M ligados" ao lado do
   título só cabe se `(título + sub) * 1,15 + 8 ≤ largura - 24`. Primeiros passos: `Start.Layout(p, w)` (≥ 1548 = 4
   cartões lado a lado). Busca: `Search.Layout(p, w, h, grow)` (≥ 1159 = 3 colunas; `grow` só na Central moderna:
@@ -798,8 +794,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   (linhas `FarolChecklistLine1..40`, cabeçalhos `FarolChecklistCol1..16` com tooltip, `Prev`/`Next` = página de
   personagens, `Clear` = `ns.ConfirmClick`); seção `checklist` no grupo Dia a dia (`OFF_OPTION`, `HEAD_SET`,
   `HEAD_CLEAR`, `HEAD_STATE`, ícone 16). Esquecer personagem: `Checklist.Count/Take/Put/KeepOnly` (Core) e
-  `hub_forget_tasks`. Primeiros passos: id `checklist` no cartão "Central". Configurações › Ferramentas: altura de cada
-  grupo = linhas × 36 + 32 (mín. 180) e o de baixo fica logo abaixo do de cima da mesma coluna. `/farol checklist
+  `hub_forget_tasks`. Primeiros passos: id `checklist` no cartão "Central". `/farol checklist
   [ligar|desligar|limpar]` (abre a janela e responde no chat). `tests/test_checklist.lua`.
 - **Profissões da conta (3.66, aprovado pelo dono, Trades.lua):** `db.tradeLog` (desligado; `Trades.SetEnabled`) +
   `FarolDB.profChars[reino][nome] = { t, p = { {n ≤ 40, s 0..m, m 1..1000} } }` (20 reinos × 60 nomes, 6 profissões lidas
@@ -1077,6 +1072,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Sua barra (aba Itens da barra da Central: lista, Adicionar item; também 25) | 53 |
 | Seus avisos (aba Avisos da Central: lista, Ver exemplo, Adicionar aviso; também 25) | 54 |
 | A barra leva ao lugar (clique num item da barra, linha no tooltip) | 55 |
+| Configurações mais simples (aba Geral da Central por assunto; também 25) | 56 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -109,7 +109,7 @@ return {
             "ResetAllCombatSessions", "COMBAT_LOG_EVENT", "CombatLogGetCurrentEventInfo", "ClearEntries", "SetMessageLimit",
             "SetEntryRetentionTime", "SetFilteredEventsEnabled", "ApplyFilterSettings", "RefilterEntries",
         }
-        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local code = read("Farol/" .. file)
             code = string.gsub(code, "%-%-%[%[.-%]%]", "") -- comentários de bloco
             code = string.gsub(code, "%-%-[^\n]*", "")     -- comentários de linha
@@ -147,7 +147,7 @@ return {
                         "assets/video/modern_script.txt", "assets/video/news.py", "assets/video/news_script.txt",
                         "assets/curseforge/make_newlook.py",
                         "assets/curseforge/make_newlook_screens.py" }
-        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "Tasks.lua", "Notes.lua",
+        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua",
                                 "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             files[#files + 1] = "Farol/" .. file
         end
@@ -187,7 +187,7 @@ return {
         -- O registro de combate usou "cb_on"/"cb_off", que já eram das cores para daltonismo: o texto de um sumiu
         -- em silêncio. Chave de texto (com "_", 8 espaços de recuo) só pode estar num arquivo.
         local owner, dup = {}, {}
-        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "Tasks.lua",
+        for _, file in ipairs({ "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua",
                 "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua",
                 "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local code = read("Farol/" .. file)

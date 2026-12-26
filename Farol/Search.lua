@@ -190,9 +190,13 @@ local function OpenTab(tab)
     if set and set.tab ~= tab and ns.OpenOptions then ns.OpenOptions(tab) end
 end
 
-local GENERAL_OPTS = { "opt_summary", "opt_servertime", "opt_goldtotal", "opt_barclick", "opt_minimap", "opt_minimap_lock",
-    "opt_colorblind", "opt_sources", "opt_hub", "opt_hubsearch", "opt_chat", "opt_lang", "opt_profile", "opt_forget",
-    "opt_reset", "opt_session_reset", "opt_app_more" }
+-- Texto da opção → a linha dela na aba Geral da Central (MySet.GROUPS, 3.77)
+local GENERAL_OPTS = { { "opt_summary", "summary" }, { "opt_servertime", "serverTime" }, { "opt_goldtotal", "goldTotal" },
+    { "opt_barclick", "barClick" }, { "opt_minimap", "minimap" }, { "opt_minimap_lock", "minimapLock" },
+    { "opt_colorblind", "colorblind" }, { "opt_sources", "sources" }, { "opt_hub", "hub" }, { "opt_hubsearch", "hubSearch" },
+    { "opt_hub_allnav", "hubAllNav" }, { "opt_chat", "chat" }, { "opt_lang", "lang" }, { "opt_profile", "profile" },
+    { "cp_card", "share" }, { "opt_forget", "forget" }, { "opt_reset", "reset" }, { "opt_session_reset", "sessionReset" },
+    { "opt_app_more", "appearanceAll" } }
 local WARN_KEYS = { "durab", "bags", "talents", "ranks", "prof", "restFull", "ammo", "reag", "pause", "water", "tasks",
     "goals", "questFull", "questReady", "hearthReady", "questValue", "questLevel", "sound" }
 
@@ -241,8 +245,13 @@ local function Sections(q)
                 Has("warn_desc_" .. key) and T("warn_desc_" .. key) or nil)
         end
     end
-    for _, key in ipairs(GENERAL_OPTS) do
-        if Has(key) then Add(Label(key), T("sr_s_general"), nil, function() OpenTab("general") end) end
+    for _, opt in ipairs(GENERAL_OPTS) do
+        if Has(opt[1]) then
+            Add(Label(opt[1]), T("sr_s_general"), nil, function()
+                OpenTab("general")
+                if ns.MySet then ns.MySet.Focus(opt[2]) end -- 3.77: no assunto dela
+            end)
+        end
     end
     return out
 end

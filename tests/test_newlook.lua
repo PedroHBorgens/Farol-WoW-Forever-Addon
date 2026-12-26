@@ -366,10 +366,9 @@ return {
         -- Avisos: os 4 cartões numa linha
         local WP = set.warnings.page.farolPanels
         T.eq(WP.wchar.bg._y, WP.wgear.bg._y, "warning cards side by side"); T.eq(WP.wbreak.bg._y, WP.wgear.bg._y)
-        -- Ferramentas: os 4 grupos lado a lado; Geral: "Restaurar e apagar" na 4ª coluna, no alto
-        local TP = set.pages.tools.farolPanels
-        T.eq(TP.tgrp3.bg._y, TP.tgrp1.bg._y); T.eq(TP.tgrp4.bg._y, TP.tgrp1.bg._y)
-        T.eq(set.pages.general.farolPanels.restore.bg._y, -2)
+        -- Geral: o cartão vai até o fim da janela, e as linhas alargam
+        local G = set.pages.general.farolPanels.gset
+        T.ok(set.msRows.lang.desc:GetWidth() > 1000); T.ok(G.bg ~= nil)
         -- Primeiros passos: 4 cartões lado a lado
         Hub.Select("start")
         local start = Hub.Frame().pages.start
@@ -384,7 +383,7 @@ return {
         Hub.SetSize(1000, 682)
         Hub.Select("settings")
         T.eq(P.grp4.bg._y, -240, "usual size: 3 columns"); T.eq(P.foot.bg._y, -452)
-        T.eq(WP.wchar.bg._y, -252); T.eq(TP.tgrp3.bg._y, -330); T.eq(set.pages.general.farolPanels.restore.bg._y, -312)
+        T.eq(WP.wchar.bg._y, -252); T.ok(set.msRows.lang.desc:GetWidth() < 600, set.msRows.lang.desc:GetWidth())
         Hub.Select("start"); T.ok(start.groups[3]._y ~= start.groups[1]._y, "first steps back to 2 columns")
         T.eq(search.cols, 2)
         Hub.Select("tasks"); T.eq(H.env.FarolTasks.farolThree, false)

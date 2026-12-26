@@ -13,7 +13,7 @@ local ON_GENERAL = { shown = true, summary = true, runSummary = true, border = t
 local ON_NEW_INSTALL = { hub = true, hubNew = true } -- hubNew: aprovado pelo dono na 3.54
 -- Padrões "ligado se não estiver salvo" (x ~= false) permitidos: arquivo → quantos.
 local DEFAULT_TRUE_PATTERNS = { ["Alarm.lua"] = 1, ["Loot.lua"] = 1, ["MinimapButton.lua"] = 1 }
-local FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "Tasks.lua", "Notes.lua",
+local FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua",
                 "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function read(path)

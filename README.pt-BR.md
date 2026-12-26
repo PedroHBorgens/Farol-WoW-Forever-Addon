@@ -128,7 +128,7 @@ O menu tem **quatro abas**:
   (som, "Lembrar em", testar, histórico). No topo, **Só os recomendados** e **Desligar todos**
   (`/farol aviso recomendados` / `/farol aviso nenhum`); embaixo, a explicação do aviso sob o mouse. `/farol aviso`
   abre o menu nesta aba.
-- **Ferramentas** — um botão para cada janela, com o que ela faz: Alarmes, Tarefas, Metas, Masmorras, **Missões concluídas**, Saques, Histórico e **Resumo agora**.
+- **Ferramentas** (só nas janelas soltas; na Central, use a lateral) — um botão para cada janela, com o que ela faz: Alarmes, Tarefas, Metas, Masmorras, **Missões concluídas**, Saques, Histórico e **Resumo agora**.
 - **Geral** — o que vale para todos os seus personagens, em seções: **Idioma** (Auto / Português / English);
   **Chat e mensagens** (qual aba do chat, resumo da sessão ao entrar, de onde vem o XP e o ouro); **Barra e relógio**
   (hora do servidor, ouro de todos os personagens e o botão **Aparência...** para tooltip completo, botões rápidos,
@@ -860,7 +860,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   apagar ficam sempre à direita dela; nas outras, só o estado. A caixinha "Registro" das Missões concluídas virou esse
   interruptor dentro da Central.
 - **Configurações mais amigáveis (3.48):** dentro da Central, as Configurações têm abas com ícone ("Itens da barra",
-  Avisos, Ferramentas, Geral) nos botões bronze da Central (a aberta em dourado), "Qual barra você está editando?" (barra
+  Avisos, Geral) nos botões bronze da Central (a aberta em dourado), "Qual barra você está editando?" (barra
   desligada aparece apagada; passe o mouse para ver por quê), o cartão **Começo rápido**, em que cada pacote diz o que
   liga, "3 de 3 ligados" em cada cartão, uma dica só no rodapé com "13 de 31 itens na barra" e "⚙ configurar" escrito
   ao lado dos itens que têm configuração. Só "Esquecer personagens" fica em vermelho. As caixinhas e as janelas soltas
@@ -886,14 +886,12 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   de 400 · crítico 200"), cada pausa tem "também em lutas" na mesma linha, "Adiar por padrão" substitui o rótulo
   antigo e uma dica só no rodapé ("5 de 17 avisos ligados") substitui o parágrafo longo — passe o mouse num aviso para
   ver o que ele faz.
-- **Aba Ferramentas mais amigável (3.50):** na Central, as ferramentas vêm nos mesmos grupos da lateral (Personagens,
-  Progresso, Itens, Dia a dia), cada uma com o ícone e o que tem agora ("diárias 2 de 3 · semanais 0 de 2",
-  "4 guardados · prontos: 1"). Funções desligadas ficam apagadas com "desligado · clique para ligar" e abrem a tela com
-  o botão Ligar. "Resumo agora" fica em Geral › Mensagens no chat.
-- **Aba Geral mais amigável (3.51):** na Central, um assunto por cartão (Central do Farol, Mensagens no chat com o
-  "Resumo agora", Barra e relógio, Idioma, Perfil, Minimapa e acessibilidade, Restaurar e apagar). O perfil vira dois
-  botões — "Conta | Este personagem" — com uma linha que diz o que significa; o Idioma diz o que o "Auto" escolheu;
-  cada botão de Restaurar diz o que faz, e o rodapé explica a opção sob o mouse.
+- **Configurações mais simples (3.77):** na Central, a aba Geral tem cinco assuntos à esquerda — **Aparência**, **Idioma e
+  chat**, **Barra e botões**, **Central**, **Perfis e dados** — e mostra só as opções do assunto escolhido, cada uma com
+  uma frase do que faz (sem precisar passar o mouse). Apagar só existe em Perfis e dados, em vermelho, e continua pedindo
+  um segundo clique. A Busca abre no assunto certo. A aba **Ferramentas** saiu da Central, porque a lateral e o "+ Mais
+  funções" já levam a todas as seções; o menu das janelas soltas continua com ela. Nenhuma opção foi retirada e nada muda
+  de valor ao atualizar.
 - **Central moderna (3.53–3.57; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
   `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua na Central clássica
   até ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais

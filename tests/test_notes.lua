@@ -120,7 +120,7 @@ return {
         T.eq(rows[1].index, 2); T.eq(rows[2].index, 3); T.eq(rows[3].index, 1, "done note goes below")
         T.eq(H:text(H.env.FarolNotes.doneSep), "Concluídas")
         H:update(1); T.has(H:bar(), "Notas 2/3")
-        T.has(tip(H), "Anotações = 2 pendentes de 3 /    B /    C / Abrir: /farol notas ou Menu > Ferramentas")
+        T.has(tip(H), "Anotações = 2 pendentes de 3 /    B /    C / Abrir: /farol notas")
         H:click(H.env.FarolNotePick3); H:click(H.env.FarolNoteDoneButton)
         T.eq(H.env.FarolDB.notes[1].d, false, "Reopen")
     end },

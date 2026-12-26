@@ -1769,6 +1769,30 @@ page("farol-55-bar-click", bc_html, "Click an item on the bar to open its screen
 G56CSS = ".s56{display:flex;gap:24px;justify-content:center;align-items:flex-start;margin-top:68px;zoom:.94}.s56 .hmain{width:560px;flex:none;padding:12px;border:1px solid #7a6230;border-radius:8px;background:#14100a;box-shadow:0 10px 30px #000a}.s56 .o77 .cs{font-size:14px}.s56 .o77 p{font-size:12px}"
 page("farol-56-simpler-settings", f'<div class="s56">{gen_lang}{gen_data}</div>',
      "Simpler settings: every option explained", "Configurações mais simples: cada opção com a sua explicação", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + G51CSS + G77CSS + G56CSS)
+# 57 (3.78): telas irmãs juntas (um botão na lateral, abas no alto da tela)
+FMCSS = MBCSS + """.fm{display:flex;flex-direction:column;gap:14px;width:640px}.fm .hm{padding:12px 14px;width:610px;max-width:none}.fm h6{font-size:15px;margin:0 0 8px}.fm h6 small{display:block;font-weight:normal;font-size:11px;color:#bdb6a4;margin-top:2px}
+.tb{display:flex;gap:7px;margin-bottom:9px}.tb span{white-space:nowrap;font-size:12.5px;border:1px solid #6a5426;border-radius:5px;padding:4px 12px;color:#e8d9b0;background:#2a2012}.tb .on{background:#e8c25a;color:#1a1408;font-weight:bold}.tb .no{color:#8a8068}
+.fm .r{display:flex;gap:10px;font-size:12.5px;color:#fff;padding:4px 2px;border-bottom:1px solid #2c2416}.fm .r b{width:170px;font-weight:normal}.fm .r span{flex:1;text-align:right;color:#bdb6a4}"""
+def fmbox(title, state, tabs, rows):
+    tb = "".join(f'<span class="{c}">{n}</span>' for n, c in tabs)
+    return (f'<div class="hm"><h6>{title}<small>{state}</small></h6><div class="tb">{tb}</div>'
+        + "".join(f'<div class="r"><b>{a}</b><span>{b}</span></div>' for a, b in rows) + '</div>')
+fm_side = ezside("Side bar: 19, was 24", [
+    (None, ["Home", "Features"]),
+    ("CHARACTERS", ["Characters", ("Professions", "cur", ""), "Reputations", "Gold and progress"]),
+    ("PROGRESS", ["Goals", "Completed quests", "Dungeons", "Combat"]),
+    ("ITEMS", ["Where is the item", "Kept items", "Loot", "Mail"]),
+    ("DAY TO DAY", ["Tasks", "Notes", "Alarms", "Warnings", "Settings"])])
+fm_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content:center;margin-top:-6px">' + fm_side + '<div class="fm">'
+    + fmbox("Account professions", "4 characters · 2 to train", [("This character", ""), ("All characters", "on"), ("Recipes", ""), ("Shopping list", "no")],
+        [("Main character", "Mining 150/150 · train"), ("Second character", "Herbalism 212/225"), ("Third character", "Tailoring 75/75 · train")])
+    + fmbox("Tasks", "daily 1 of 3 · weekly 0 of 1", [("This character", "on"), ("All characters", "")],
+        [("Fishing daily", "done"), ("Cooking daily", "to do")])
+    + fmbox("Spending", "this session: 6g 50s spent (estimate)", [("Timeline", ""), ("Spending", "on")],
+        [("Repairs", "4g 20s"), ("Flights", "2g 30s")])
+    + '</div></div>')
+page("farol-57-sister-screens", fm_html, "Sister screens together: one entry, tabs at the top",
+     "Telas irmãs juntas: um botão na lateral, abas no alto da tela", HCSS + TCSS + SCSS + STCSS + EZCSS + FMCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -335,8 +335,8 @@ return {
         U:login({ items = { fps = true }, hub = true, startPending = false, recipeLog = true })
         U.trade = firstAid(); U:event("TRADE_SKILL_SHOW"); U:update(1); U:event("TRADE_SKILL_CLOSE")
         U:slash("central")
-        T.eq(U:text(U.env.FarolHubNavrecipes.text), "Receitas")
-        U:click(U.env.FarolHubNavrecipes); T.ok(U.env.FarolRecipes:IsShown()); T.ok(U.env.FarolRecipes.farolInHub)
+        U:click(U.env.FarolHubNavprofs); T.eq(U:text(U.env.FarolHubTab3), "Receitas")
+        U:click(U.env.FarolHubTab3); T.ok(U.env.FarolRecipes:IsShown()); T.ok(U.env.FarolRecipes.farolInHub)
         U.ns.Search.Open("bandagem de linho grossa")
         local hit
         for _, card in ipairs(U.env.FarolHub.pages.search.result.cards) do

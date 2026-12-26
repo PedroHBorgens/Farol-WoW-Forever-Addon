@@ -830,7 +830,7 @@ hub, going back to separate windows asks for a second click (3.44).
   and the hub gets narrower; the data keeps its size. Want the data bigger? Collapse and drag the ◢ grip: same space,
   bigger text. Farol remembers your choice (expanded for whoever updates).
 - **Side bar in groups (3.45):** Home and Features on top, then **Characters** (characters, professions,
-  recipes, reputations, timeline), **Progress** (goals, quests, dungeons, combat), **Items** (where is the item, kept
+  reputations, gold and progress), **Progress** (goals, quests, dungeons, combat), **Items** (where is the item, kept
   items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings); **Settings** stays at the bottom. A feature
   that is off shows dimmed with "off": it still opens (with its Turn on button) and nothing turns on by itself. Your
   character's name and level moved to the bottom line, next to the version.
@@ -873,6 +873,11 @@ hub, going back to separate windows asks for a second click (3.44).
   asks for a second click. Search opens the right subject. The **Tools** tab is gone from the hub, because the side bar and
   "+ More features" already lead to every section; the usual menu of separate windows keeps it. No option was removed and
   nothing changes value when you update.
+- **Sister screens together (3.78):** screens about the same subject share one side bar entry, with tabs at the top:
+  **Professions** (This character · All characters · Recipes · Shopping list), **Tasks** (This character · All characters)
+  and **Gold and progress** (Timeline · Spending). A dimmed tab is a feature that is off: click it to read what it does and
+  turn it on there. The entry opens the last tab you used in the session; Search, commands, the bar and Home cards go
+  straight to the right tab. Nothing was removed.
 - **Modern hub (3.53–3.57; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
   only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
   soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded

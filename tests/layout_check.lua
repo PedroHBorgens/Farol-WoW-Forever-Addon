@@ -77,6 +77,19 @@ local function visible(f)
   end
   return true
 end
+-- 3.78: página mostrada menor (SetScale < 1, ex.: Profissões abaixo das abas): a borda de verdade, na janela.
+local function onWindow(f, x, y)
+  local n = f._parent
+  for _ = 1, 40 do
+    if not n or n == ROOT or n == UIP then break end
+    if n._scale and n._scale < 1 then
+      local base = rect(n)
+      x, y = base[1] + (x - base[1]) * n._scale, base[2] + (y - base[2]) * n._scale
+    end
+    n = n._parent
+  end
+  return x, y
+end
 local function top(f) local n = f for _ = 1, 40 do if n == ROOT then return n end if not n._parent or n._parent == UIP then return n end n = n._parent end return n end
 local function label(f)
   return (f._name or f._kind) .. (f._text and (" '" .. strip(f._text):sub(1, 90) .. "'") or "")
@@ -99,13 +112,14 @@ function LC.Check(H, winName, opts)
   local boxes = {}
   for _, f in ipairs(elems) do
     local r = rect(f)
+    local right = onWindow(f, r[1] + r[3], r[2])
     if f._kind == "FontString" then
       local w, h, tw = size(f)
       if f._w and f._w > 0 and (f._nowrap or f._maxLines == 1) and tw > f._w + 2 then
         report(winName, string.format("texto cortado: %s (texto %.0f, espaço %.0f)", label(f), tw, f._w))
       end
-      if (not f._w or f._w == 0) and r[1] + r[3] > W - 8 and W > 0 then
-        report(winName, string.format("texto passa da borda: %s (termina em %.0f, janela %.0f)", label(f), r[1] + r[3], W))
+      if (not f._w or f._w == 0) and right > W - 8 and W > 0 then
+        report(winName, string.format("texto passa da borda: %s (termina em %.0f, janela %.0f)", label(f), right, W))
       end
       boxes[#boxes + 1] = { f, r }
     elseif f._kind == "Button" or f._kind == "CheckButton" or f._kind == "EditBox" then
@@ -114,7 +128,7 @@ function LC.Check(H, winName, opts)
           local tw = ulen(strip(f._text)) * BUTTON_CHAR
           if tw > f._w - 6 then report(winName, string.format("texto não cabe no botão: %s (texto %.0f, botão %.0f)", label(f), tw, f._w)) end
         end
-        if W > 0 and r[1] + r[3] > W - 6 then report(winName, string.format("controle passa da borda: %s (termina em %.0f)", label(f), r[1] + r[3])) end
+        if W > 0 and right > W - 6 then report(winName, string.format("controle passa da borda: %s (termina em %.0f)", label(f), right)) end
         boxes[#boxes + 1] = { f, r }
       end
     end
@@ -166,8 +180,9 @@ function LC.Check(H, winName, opts)
         end
       end
       local WH = opts.height or win._h or 0
-      if WH > 0 and r[2] - r[4] < -WH + 4 then
-        report(winName, string.format("passa do fundo da janela: %s (desce até %.0f, janela %.0f)", label(f), r[2] - r[4], WH))
+      local _, bottom = onWindow(f, r[1], r[2] - r[4])
+      if WH > 0 and bottom < -WH + 4 then
+        report(winName, string.format("passa do fundo da janela: %s (desce até %.0f, janela %.0f)", label(f), bottom, WH))
       end
     end
   end

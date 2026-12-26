@@ -2,6 +2,24 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.78.0 — Sister screens together
+- In the hub, screens about the same subject now share **one side bar entry, with tabs at the top of the screen**:
+  **Professions** (This character · All characters · Recipes · Shopping list), **Tasks** (This character · All characters)
+  and **Gold and progress** (Timeline · Spending). The full side bar goes from 24 to 19 entries.
+- The tab of a feature that is off is dimmed: it opens, explains itself and shows the button to turn it on. Opening it
+  never turns it on. Each entry opens the last tab you used in the session.
+- Search, commands, clicks on the bar and Home cards still open the right tab directly.
+- For everyone (approved by the owner). No screen or feature was removed, nothing turns on or off when you update, and
+  your saved data stays the same. With the hub at its usual size, these screens are drawn about 5% smaller to make room for
+  the tabs. Separate windows did not change.
+- PT: na Central, telas do mesmo assunto agora dividem **um botão na lateral, com abas no alto da tela**: **Profissões**
+  (Este personagem · Todos os personagens · Receitas · Lista de compras), **Tarefas** (Este personagem · Todos os
+  personagens) e **Ouro e progresso** (Linha do tempo · Gastos). A lateral completa cai de 24 para 19 botões. Aba de
+  função desligada fica apagada e, ao abrir, explica e mostra o "Ligar" (abrir nunca liga). Cada botão abre na última aba
+  usada na sessão. Busca, comandos, clique na barra e cartões da Início continuam indo direto à aba certa. Nenhuma tela ou
+  função foi retirada e nada liga ou desliga ao atualizar. Com a Central no tamanho de sempre, essas telas ficam cerca de
+  5% menores para dar lugar às abas. As janelas soltas não mudaram.
+
 ## 3.77.0 — Simpler Settings
 - **Settings › General** in the hub now has five subjects — Appearance, Language and chat, Bar and buttons, Hub, Profiles
   and data — and shows only the options of the one you pick, **each with a sentence that says what it does**.

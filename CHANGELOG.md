@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.77.0 — Simpler Settings
+- **Settings › General** in the hub now has five subjects — Appearance, Language and chat, Bar and buttons, Hub, Profiles
+  and data — and shows only the options of the one you pick, **each with a sentence that says what it does**.
+- The **Tools** tab left the hub's Settings (approved by the owner): the side bar and "+ More features" already lead to
+  every section. Separate windows keep the usual menu, Tools tab included.
+- "Forget characters" is only in Profiles and data, in red, and still asks for a second click.
+- Search opens the right subject, and now also finds "Full side bar" and "Copy settings".
+- No option was removed; nothing turns on, turns off or changes value when you update.
+- PT: **Configurações › Geral** na Central agora tem cinco assuntos — Aparência, Idioma e chat, Barra e botões, Central,
+  Perfis e dados — e mostra só as opções do escolhido, **cada uma com uma frase do que faz**. A aba **Ferramentas** saiu da
+  Central (a lateral e o "+ Mais funções" já levam a tudo); as janelas soltas continuam com ela. "Esquecer personagens" fica
+  só em Perfis e dados e continua pedindo um segundo clique. A Busca abre no assunto certo e agora também acha "Lateral
+  completa" e "Copiar configurações". Nenhuma opção foi retirada e nada muda de valor ao atualizar.
+
 ## 3.76.0 — The bar takes you there
 - **Left-click an item on the bar** to open the screen that explains it: quests, professions, reputation, goals, tasks,
   notes, kept items, dungeons, alarms (clock), where is the item (bags, junk) and characters (gold; Spending or the

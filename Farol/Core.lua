@@ -471,16 +471,9 @@ local STRINGS = {
         opt_shown_hub = "Mostrar esta barra", opt_locked_hub = "Travar no lugar",
         opt_card_on  = "%d de %d ligados", opt_count_hub = "%d de %d itens na barra",
         opt_info_hub = "Passe o mouse num item para ver o que ele mostra.", opt_gear_word = "configurar",
-        gen_card_hub = "Central do Farol", gen_card_hub_sub = "este visual",
-        gen_card_chat = "Mensagens no chat", gen_lang_auto = "Auto = idioma do jogo (%s)",
-        gen_card_profile = "Perfil", gen_card_profile_sub = "quais barras este personagem usa",
-        gen_pfl_account = "as barras são iguais em todos os seus personagens",
-        gen_pfl_char = "só este personagem usa estas barras",
-        gen_app_hub = "escala, fundo, tamanho do texto, formato", gen_restore_sub = "pede um 2º clique",
-        gen_line_reset = "volta a barra para o meio da tela", gen_line_sessionReset = "recomeça o ouro e o XP por hora",
-        gen_line_forget = "os outros · um por vez: Central > Personagens",
-        gen_hint_hub = "Passe o mouse numa opção para ver o que ela faz.",
-        gen_info_hub = "As opções desta aba valem para todas as barras.",
+        gen_lang_auto = "Auto = o idioma do jogo (%s).",
+        gen_pfl_account = "As barras são iguais em todos os seus personagens.",
+        gen_pfl_char = "Só este personagem usa estas barras (começam iguais às da conta).",
         gen_desc_hub = "Central: as janelas do Farol abrem aqui dentro, em cartões. Desligado = janelas soltas: cada uma abre sozinha.",
         gen_desc_hubSearch = "Busca na Central: a caixa no topo procura seções, opções, itens, missões e comandos.",
         gen_desc_hubAllNav = "Lateral completa: mostra na lateral também as seções das funções desligadas. Desmarcado, elas ficam no \"+ Mais funções\".",
@@ -495,20 +488,10 @@ local STRINGS = {
         gen_desc_serverTime = "O relógio da barra mostra a hora do servidor em vez da do seu computador.",
         gen_desc_goldTotal = "O ouro da barra soma todos os seus personagens.",
         gen_desc_appearanceAll = "Escala, fundo, tamanho do texto e dos ícones, formato da barra e botões rápidos.",
-        gen_desc_pflAccount = "Conta: as mesmas barras em todos os personagens.",
-        gen_desc_pflChar = "Este personagem: barras só dele (começam iguais às da conta).",
         gen_desc_copy = "Copia as barras de outro perfil para o que está em uso (dá para desfazer).",
         gen_desc_reset = "Volta a barra para o meio da tela.",
         gen_desc_sessionReset = "Recomeça a contagem de ouro e XP por hora desta sessão.",
         gen_desc_forget = "Apaga o que foi guardado dos seus outros personagens deste reino: ouro, nível e registros (pede um 2º clique).",
-        tools_sub_chars = "páginas e registros", tools_sub_progress = "metas e o que você fez",
-        tools_sub_items = "onde as coisas estão", tools_sub_day = "hoje e lembretes",
-        tools_hint_hub = "Clique numa ferramenta para abrir a seção.",
-        tools_summary_hub = "\"Resumo agora\" fica em Geral > Mensagens no chat",
-        tools_info_hub = "Passe o mouse numa ferramenta para ver o que ela faz.",
-        tools_off_hub = "desligado · clique para ligar", tool_hub_warnings = "Histórico de avisos",
-        tool_hub_chars_desc = "ouro, nível e descanso de cada personagem",
-        tool_hub_profs_desc = "nível de cada profissão e o que falta treinar",
         pk_short_basic = "FPS, ouro, durabilidade", pk_short_leveling = "XP por hora e missões",
         pk_short_farm = "ouro por hora, lixo e farm", pk_short_dungeon = "corrida, resets, munição",
         opt_hint_count_short = "%d de %d itens na barra · passe o mouse num item para ver o que ele mostra",
@@ -879,16 +862,9 @@ local STRINGS = {
         opt_shown_hub = "Show this bar", opt_locked_hub = "Lock in place",
         opt_card_on  = "%d of %d on", opt_count_hub = "%d of %d items on the bar",
         opt_info_hub = "Hover an item to see what it shows.", opt_gear_word = "set up",
-        gen_card_hub = "Farol hub", gen_card_hub_sub = "this look",
-        gen_card_chat = "Chat messages", gen_lang_auto = "Auto = game language (%s)",
-        gen_card_profile = "Profile", gen_card_profile_sub = "which bars this character uses",
-        gen_pfl_account = "the bars are the same on all your characters",
-        gen_pfl_char = "only this character uses these bars",
-        gen_app_hub = "scale, background, text size, format", gen_restore_sub = "asks for a 2nd click",
-        gen_line_reset = "puts the bar back in the middle of the screen", gen_line_sessionReset = "starts gold and XP per hour again",
-        gen_line_forget = "the others · one by one: hub > Characters",
-        gen_hint_hub = "Hover an option to see what it does.",
-        gen_info_hub = "The options in this tab apply to all bars.",
+        gen_lang_auto = "Auto = the game language (%s).",
+        gen_pfl_account = "The bars are the same on all your characters.",
+        gen_pfl_char = "Only this character uses these bars (they start as the account's).",
         gen_desc_hub = "Hub: Farol windows open in here, in cards. Off = separate windows: each one opens on its own.",
         gen_desc_hubSearch = "Hub search: the box at the top finds sections, options, items, quests and commands.",
         gen_desc_hubAllNav = "Full side bar: also shows the sections of features that are off. Unchecked, they stay in \"+ More features\".",
@@ -903,20 +879,10 @@ local STRINGS = {
         gen_desc_serverTime = "The bar clock shows the server time instead of your computer's.",
         gen_desc_goldTotal = "The gold on the bar adds up all your characters.",
         gen_desc_appearanceAll = "Scale, background, text and icon size, bar format and quick buttons.",
-        gen_desc_pflAccount = "Account: the same bars on all characters.",
-        gen_desc_pflChar = "This character: bars of its own (they start as the account's).",
         gen_desc_copy = "Copies the bars of another profile into the one in use (can be undone).",
         gen_desc_reset = "Puts the bar back in the middle of the screen.",
         gen_desc_sessionReset = "Starts this session's gold and XP per hour count again.",
         gen_desc_forget = "Deletes what was saved of your other characters on this realm: gold, level and records (asks for a 2nd click).",
-        tools_sub_chars = "pages and records", tools_sub_progress = "goals and what you did",
-        tools_sub_items = "where things are", tools_sub_day = "today and reminders",
-        tools_hint_hub = "Click a tool to open its section.",
-        tools_summary_hub = "\"Summary now\" is in General > Chat messages",
-        tools_info_hub = "Hover a tool to see what it does.",
-        tools_off_hub = "off · click to turn on", tool_hub_warnings = "Warnings history",
-        tool_hub_chars_desc = "gold, level and rest of each character",
-        tool_hub_profs_desc = "level of each profession and what's left to train",
         pk_short_basic = "FPS, gold, durability", pk_short_leveling = "XP per hour, quests",
         pk_short_farm = "gold per hour, junk, farm", pk_short_dungeon = "run, resets, ammo",
         opt_hint_count_short = "%d of %d items on the bar · hover an item to see what it shows",
@@ -2916,7 +2882,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4163,6 +4129,7 @@ function Profiles.MarkTab(button, active)
 end
 
 function Profiles.SelectTab(set, tab)
+    if set.detail and tab == "tools" then tab = "general" end -- 3.77: a Central não tem a aba Ferramentas
     set.tab = tab
     for _, key in ipairs(Profiles.TABS) do
         if key == tab then set.pages[key]:Show() else set.pages[key]:Hide() end
@@ -4624,7 +4591,7 @@ function Profiles.DetailLayout(set)
     -- rápido" com o que cada pacote liga, "N de M ligados" em cada cartão, uma dica só e botões no tom da Central.
     -- Tudo só neste conjunto (set.detail): o menu de sempre e o painel do jogo ficam como estão.
     local skin = Kit.Skin
-    for i, key in ipairs(Profiles.TABS) do
+    for i, key in ipairs({ "bar", "warnings", "general" }) do
         local tab = set.tabs[key]
         tab.farolTabSkin = true
         tab:SetWidth(184); tab:ClearAllPoints(); tab:SetPoint("TOPLEFT", 8 + (i - 1) * 190, -6)
@@ -4713,13 +4680,9 @@ function Profiles.DetailLayout(set)
     -- 3.74 (aprovado pelo dono, para todos): a aba abre na lista "Na sua barra" (MyBar.lua); as caixinhas acima ficam
     -- em "Ver todos os itens".
     if ns.MyBar then ns.MyBar.Layout(set, page, W, footY, Card, Put, skin) end
-    -- Ferramentas (3.50, aprovado pelo dono): os grupos da lateral da Central, cada ferramenta com o ícone, o nome e o
-    -- estado de agora (o mesmo do cabeçalho da seção); funções desligadas ficam apagadas e abrem a tela com o "Ligar".
-    -- Os botões de sempre (set.tools) ficam escondidos; "Resumo agora" está no cartão Atalhos da aba Geral.
-    page = set.pages.tools
-    for _, button in ipairs(set.tools) do button:Hide(); button.desc:Hide() end
-    Profiles.DetailTools(set, page, Card, Put)
-    -- Geral: 2 colunas de cartões; "Restaurar e apagar" num cartão avermelhado à parte
+    -- Ferramentas: sem aba na Central desde a 3.77 (aprovado pelo dono); a lateral e a página Funções já levam a todas.
+    set.tabs.tools:Hide()
+    -- Geral (MySettings.lua)
     page = set.pages.general
     for _, header in ipairs({ set.langHeader, set.chatHeader, set.barHeader, set.accessHeader, set.profileHeader, set.restoreHeader }) do
         HideSection(header)
@@ -4750,211 +4713,34 @@ function Profiles.BarGrid(W, footY)
     end
 end
 
--- Aba Geral da Central (3.51, aprovado pelo dono): um assunto por cartão, perfil em dois botões que dizem o que
--- muda, o que o "Auto" escolheu, uma linha do que cada botão de "Restaurar e apagar" faz e a dica do rodapé.
--- As opções são as mesmas (mesmas funções); o menu de sempre e o painel do jogo não mudam.
-Profiles.GEN_DESC = { "hub", "hubSearch", "hubAllNav", "summary", "sources", "chat", "summaryNow", "minimap", "minimapLock",
-    "colorblind", "serverTime", "goldTotal", "barClick", "appearanceAll", "pflAccount", "pflChar", "copy", "reset", "sessionReset",
-    "forget", "share" }
-
-function Profiles.DetailGeneral(set, page, Card0, Put0, skin)
-    -- 3.57: na Central moderna larga, "Barra e relógio" e "Restaurar e apagar" vão para a 3ª (e a 4ª) coluna.
-    -- Os lugares abaixo são os do tamanho de sempre; o deslocamento (ox, oy) de cada cartão move o cartão inteiro.
-    local W, footY = set.wideW or 770, set.footY or -452
-    local ox, oy = 0, 0
-    local function Card(p, key, x, y, ...) return Card0(p, key, x + ox, y + oy, ...) end
-    local function Put(region, x, y) Put0(region, x + ox, y + oy) end
-    -- Esquerda: Central do Farol, Mensagens no chat (com o "Resumo agora"), Minimapa e acessibilidade
-    Card(page, "ghub", 8, -2, 372, 78, T("gen_card_hub"), T("gen_card_hub_sub"))
-    Put(set.hub, 18, -28); Put(set.hubSearch, 18, -52)
-    -- 3.69: "Lateral completa" (só na Central: as janelas soltas não têm lateral); criada aqui, fora da contagem
-    if not set.hubAllNav then set.hubAllNav = CreateCheck(page, 0, 0, function(value) ns.Hub.SetAllNav(value) end) end
-    Put(set.hubAllNav, 200, -52)
-    set.hubAllNav.label:SetText(T("opt_hub_allnav")); set.hubAllNav:SetChecked(db.hubAllNav == true)
-    if not set.summaryNow then
-        set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
-        set.summaryHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-        set.summaryHint:SetJustifyH("LEFT")
-    end
-    Card(page, "chat", 8, -88, 372, 172, T("gen_card_chat"))
-    Put(set.chatLabel, 20, -114); Put(set.chat, 20, -132)
-    Put(set.summary, 18, -160); Put(set.sources, 18, -184)
-    set.sources.label:SetWidth(320); set.sources.label:SetJustifyH("LEFT")
-    set.summaryNow:SetText(T("hub_summary")); set.summaryNow:SetWidth(140); Put(set.summaryNow, 20, -218)
-    set.summaryHint:SetText(T("opt_summary_now_hint")); set.summaryHint:SetWidth(196); Put(set.summaryHint, 170, -220)
-    Card(page, "access", 8, -268, 372, 102, T("opt_sec_access"))
-    Put(set.minimap, 18, -294); Put(set.minimapLock, 18, -318); Put(set.colorblind, 18, -342)
-    set.colorblind.label:SetWidth(320); set.colorblind.label:SetJustifyH("LEFT")
-    -- 3.67: Copiar configurações (exportar/importar num código)
-    if not set.shareHint then
-        set.shareHint = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-        set.shareHint:SetJustifyH("LEFT")
-    end
-    Card(page, "share", 8, -378, 372, 66, T("cp_card"))
-    set.share:SetText(T("cp_button")); set.share:SetWidth(180); Put(set.share, 20, -404)
-    set.shareHint:SetText(T("cp_card_hint")); set.shareHint:SetWidth(166); Put(set.shareHint, 206, -408)
-    -- Direita: Idioma (o que o Auto escolheu), Perfil, Barra e relógio, Restaurar e apagar
-    local lang = CurrentLang() == "pt" and "Português" or "English"
-    Card(page, "lang", 390, -2, 372, 60, T("opt_lang"), string.format(T("gen_lang_auto"), lang))
-    local x = 402
-    for _, code in ipairs({ "auto", "pt", "en" }) do
-        Put(set.langs[code], x, -28); x = x + 106
-        skin(set.langs[code], code == db.lang and "primary" or "normal")
-    end
-    set.profileLabel:Hide(); set.profile:Hide()
+-- Aba Geral da Central (3.51; por assunto desde a 3.77, aprovado pelo dono): cria o que só existe aqui e põe os textos e
+-- a pele; o lugar de cada controle é do MySettings.lua. As opções são as mesmas (mesmas funções); o menu de sempre e o
+-- painel do jogo não mudam.
+function Profiles.DetailGeneral(set, page, Card, Put, skin)
     if not set.pflAccount then
-        set.pflAccount = CreateButton(page, 100, function() Profiles.SetMode("account"); RefreshOptions() end)
-        set.pflChar = CreateButton(page, 130, function() Profiles.SetMode("char"); RefreshOptions() end)
-        set.pflStatus = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-        set.pflStatus:SetJustifyH("LEFT")
+        -- criados aqui, fora da contagem de caixinhas do BuildControls
+        set.hubAllNav = CreateCheck(page, 0, 0, function(value) ns.Hub.SetAllNav(value) end) -- 3.69
+        set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
+        set.pflAccount = CreateButton(page, 110, function() Profiles.SetMode("account"); RefreshOptions() end)
+        set.pflChar = CreateButton(page, 140, function() Profiles.SetMode("char"); RefreshOptions() end)
     end
-    Card(page, "profiles", 390, -70, 372, 94, T("gen_card_profile"), T("gen_card_profile_sub"))
+    set.hubAllNav.label:SetText(T("opt_hub_allnav")); set.hubAllNav:SetChecked(db.hubAllNav == true)
+    set.summaryNow:SetText(T("hub_summary")); set.share:SetText(T("cp_button"))
+    for code, button in pairs(set.langs) do skin(button, code == db.lang and "primary" or "normal") end
+    set.langNote = string.format(T("gen_lang_auto"), CurrentLang() == "pt" and "Português" or "English")
     local char = Profiles.mode == "char"
-    set.pflAccount:SetText(T("pfl_account")); Put(set.pflAccount, 402, -96); skin(set.pflAccount, char and "normal" or "primary")
-    set.pflChar:SetText(T("pfl_char_short")); Put(set.pflChar, 506, -96); skin(set.pflChar, char and "primary" or "normal")
-    set.pflStatus:SetText(T(char and "gen_pfl_char" or "gen_pfl_account")); set.pflStatus:SetWidth(204)
-    Put(set.pflStatus, 404, -126)
-    Put(set.copy, 618, -122)
-    if W >= 1152 then ox, oy = 382, 170 end -- 3ª coluna, no alto
-    Card(page, "barclock", 390, -172, 372, 132, T("opt_sec_bar"))
-    Put(set.serverTime, 400, -198); Put(set.goldTotal, 400, -222); Put(set.barClick, 400, -246)
-    set.appearanceAll:SetWidth(140); Put(set.appearanceAll, 402, -276)
-    set.appearanceHint:SetText(T("gen_app_hub")); set.appearanceHint:SetWidth(196)
-    if W >= 1534 then ox, oy = 764, 310 elseif W >= 1152 then ox, oy = 382, 172 end -- 4ª coluna ou embaixo da 3ª
-    local restore = Card(page, "restore", 390, -312, 372, 128, Profiles.ALERT_ICON .. ns.C.bad .. T("opt_restore") .. "|r",
-        T("gen_restore_sub"))
-    Profiles.Fill(restore.bg, 0.2, 0.05, 0.05, 0.95)
-    for _, edge in ipairs({ restore.top, restore.bottom, restore.left, restore.right }) do Profiles.Fill(edge, 0.75, 0.25, 0.25, 1) end
-    if not set.genDesc then
-        set.genDesc = {}
-        for i, key in ipairs({ "reset", "sessionReset", "forget" }) do
-            local fs = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-            fs:SetJustifyH("LEFT"); set.genDesc[key] = fs
-        end
+    set.pflAccount:SetText(T("pfl_account")); skin(set.pflAccount, char and "normal" or "primary")
+    set.pflChar:SetText(T("pfl_char_short")); skin(set.pflChar, char and "primary" or "normal")
+    set.profileNote = T(char and "gen_pfl_char" or "gen_pfl_account")
+    set.profileLabel:Hide(); set.profile:Hide(); set.forgetHint:Hide(); set.appearanceHint:Hide()
+    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset, set.share }) do
+        button:SetWidth(200); skin(button, "normal")
     end
-    for i, key in ipairs({ "reset", "sessionReset", "forget" }) do
-        local y = -338 - (i - 1) * 32
-        set[key]:SetWidth(172); Put(set[key], 402, y)
-        set.genDesc[key]:SetText(T("gen_line_" .. key)); set.genDesc[key]:SetWidth(168); Put(set.genDesc[key], 582, y - 2)
-    end
-    set.forgetHint:Hide()
-    for _, button in ipairs({ set.appearanceAll, set.summaryNow, set.reset, set.sessionReset, set.share }) do skin(button, "normal") end
     -- "Esquecer" é a única ação de perigo: vermelho com o ⚠ da pele (o texto vai sem o ícone e sem cor própria)
+    set.forget:SetWidth(240)
     if not set.forget.confirmAt then set.forget:SetText(T("opt_forget")) end
     skin(set.forget, "danger")
-    -- Rodapé: a dica e, embaixo, o que faz a opção sob o mouse
-    if not set.genHint then
-        set.genHint = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        set.genInfo = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        set.genHint:SetJustifyH("LEFT"); set.genInfo:SetJustifyH("LEFT")
-        for _, key in ipairs(Profiles.GEN_DESC) do
-            local control = set[key]
-            if control and control.HookScript then
-                control:HookScript("OnEnter", function() set.genInfo:SetText(T("gen_desc_" .. key)) end)
-                control:HookScript("OnLeave", function() set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r") end)
-            end
-        end
-    end
-    ox, oy = 0, 0
-    Card(page, "gfoot", 8, footY, W - 16, 56)
-    set.genHint:SetText(T("gen_hint_hub")); Put(set.genHint, 20, footY - 10); set.genHint:SetWidth(W - 40)
-    set.genInfo:SetText(ns.C.dim .. T("gen_info_hub") .. "|r"); Put(set.genInfo, 20, footY - 32); set.genInfo:SetWidth(W - 40)
-end
-
--- Aba Ferramentas da Central (3.50): uma linha clicável por seção, nos grupos de Hub.NAV_GROUPS.
-Profiles.TOOL_DESC = { alarms = "alarms", tasks = "tasks", notes = "notes", goals = "goals", runs = "runs",
-    quests = "qdone", loot = "loot", warnings = "history", keep = "keep", combat = "combat", timeline = "timeline",
-    where = "where", reps = "rep", mail = "mail", recipes = "recipes" }
-Profiles.TOOL_SUB = { hub_grp_chars = "tools_sub_chars", hub_grp_progress = "tools_sub_progress",
-    hub_grp_items = "tools_sub_items", hub_grp_day = "tools_sub_day" }
-
-function Profiles.ToolDesc(key)
-    local tool = Profiles.TOOL_DESC[key]
-    return T(tool and ("tool_" .. tool .. "_desc") or ("tool_hub_" .. key .. "_desc"))
-end
-
-function Profiles.ToolRow(set, page, key)
-    set.toolRows = set.toolRows or {}
-    local row = set.toolRows[key]
-    if row then return row end
-    row = CreateFrame("Button", nil, page)
-    row:SetSize(352, 34)
-    row.bg = row:CreateTexture(nil, "BACKGROUND"); row.bg:SetAllPoints(); Profiles.Fill(row.bg, 0.15, 0.12, 0.07, 0.95)
-    row.edges = {}
-    for i = 1, 4 do row.edges[i] = row:CreateTexture(nil, "BORDER"); Profiles.Fill(row.edges[i], 0.43, 0.36, 0.18, 1) end
-    row.edges[1]:SetPoint("TOPLEFT"); row.edges[1]:SetPoint("TOPRIGHT"); row.edges[1]:SetHeight(1)
-    row.edges[2]:SetPoint("BOTTOMLEFT"); row.edges[2]:SetPoint("BOTTOMRIGHT"); row.edges[2]:SetHeight(1)
-    row.edges[3]:SetPoint("TOPLEFT"); row.edges[3]:SetPoint("BOTTOMLEFT"); row.edges[3]:SetWidth(1)
-    row.edges[4]:SetPoint("TOPRIGHT"); row.edges[4]:SetPoint("BOTTOMRIGHT"); row.edges[4]:SetWidth(1)
-    row.glow = row:CreateTexture(nil, "HIGHLIGHT"); row.glow:SetAllPoints(); Profiles.Fill(row.glow, 1, 0.82, 0.2, 0.12)
-    row.icon = row:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(22, 22); row.icon:SetPoint("LEFT", 7, 0)
-    row.name = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    row.name:SetPoint("TOPLEFT", 37, -3); row.name:SetJustifyH("LEFT")
-    row.state = ns.Dim(row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    row.state:SetPoint("TOPLEFT", 37, -19); row.state:SetWidth(306); row.state:SetJustifyH("LEFT")
-    row.key = key
-    row:SetScript("OnClick", function() if ns.Hub and ns.Hub.Select then pcall(ns.Hub.Select, key) end end)
-    row:SetScript("OnEnter", function()
-        if set.toolInfo then set.toolInfo:SetText(row.name:GetText() .. ": " .. Profiles.ToolDesc(key)) end
-    end)
-    row:SetScript("OnLeave", function()
-        if set.toolInfo then set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r") end
-    end)
-    set.toolRows[key] = row
-    return row
-end
-
-function Profiles.DetailTools(set, page, Card, Put)
-    local Hub = ns.Hub
-    if not (Hub and Hub.NAV_GROUPS and Hub.SECTIONS) then return end
-    local icons = {}
-    for _, section in ipairs(Hub.SECTIONS) do icons[section.key] = section.icon end
-    local W, footY = set.wideW or 770, set.footY or -452
-    -- 3.65: altura de cada grupo pelas linhas dele (36 px cada); o de baixo fica logo abaixo do de cima da mesma coluna
-    local heights, slots = {}, 0
-    for _, group in ipairs(Hub.NAV_GROUPS) do
-        if group[1] then slots = slots + 1; heights[slots] = math.max(180, 32 + #group[2] * 36) end
-    end
-    local slot = 0
-    for _, group in ipairs(Hub.NAV_GROUPS) do
-        if group[1] then
-            slot = slot + 1
-            local x = slot % 2 == 1 and 8 or 390
-            local y = slot <= 2 and -2 or (-2 - heights[slot - 2] - 8)
-            -- 3.57: Central moderna larga = os 4 grupos lado a lado (ou 3 + 1 embaixo)
-            if W >= 1534 then x, y = 8 + (slot - 1) * 382, -2 elseif W >= 1152 and slot == 3 then x, y = 772, -2 end
-            Card(page, "tgrp" .. slot, x, y, 372, heights[slot], T(group[1]), T(Profiles.TOOL_SUB[group[1]] or ""))
-            for i, key in ipairs(group[2]) do
-                local row = Profiles.ToolRow(set, page, key)
-                Put(row, x + 10, y - 30 - (i - 1) * 36)
-                row.icon:SetTexture(icons[key])
-                local off = Hub.IsOff and Hub.IsOff(key) or false
-                row.farolOff = off
-                if row.icon.SetDesaturated then pcall(row.icon.SetDesaturated, row.icon, off) end
-                row.icon:SetAlpha(off and 0.55 or 1)
-                row.name:SetText(key == "warnings" and T("tool_hub_warnings") or T("hub_" .. key))
-                if off then row.name:SetTextColor(0.62, 0.6, 0.56) else row.name:SetTextColor(1, 0.82, 0) end
-                local state = T("tools_off_hub")
-                if not off then
-                    local ok, text = pcall(Hub.HEAD_STATE and Hub.HEAD_STATE[key] or function() return "" end)
-                    state = ok and type(text) == "string" and text or ""
-                end
-                row.state:SetText(state)
-                row:Show()
-            end
-        end
-    end
-    if not set.toolHint then
-        set.toolHint = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        set.toolNote = ns.Dim(page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-        set.toolInfo = page:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        set.toolHint:SetJustifyH("LEFT"); set.toolNote:SetJustifyH("RIGHT"); set.toolInfo:SetJustifyH("LEFT")
-    end
-    Card(page, "tfoot", 8, footY, W - 16, 56)
-    set.toolHint:SetText(T("tools_hint_hub")); Put(set.toolHint, 20, footY - 10); set.toolHint:SetWidth(360)
-    set.toolNote:SetText(T("tools_summary_hub")); set.toolNote:SetWidth(360)
-    set.toolNote:ClearAllPoints(); set.toolNote:SetPoint("TOPRIGHT", page, "TOPLEFT", W - 20, footY - 12)
-    set.toolInfo:SetText(ns.C.dim .. T("tools_info_hub") .. "|r"); Put(set.toolInfo, 20, footY - 32); set.toolInfo:SetWidth(W - 40)
+    ns.MySet.Layout(set, page, set.wideW or 770, set.footY or -452, Card, Put, Profiles.Fill)
 end
 
 -- Estilo detalhado (3.44): dentro da Central, desmarcar pede um 2º clique em até 5 s, porque a Central fecha e cada

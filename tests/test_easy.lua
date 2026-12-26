@@ -65,7 +65,7 @@ return {
     { "'Full side bar' option and command bring every section back (dimmed with 'off')", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }):login({ items = { fps = true }, hub = true, startPending = false })
         H:slash("central"); H:click(H.env.FarolHubNavsettings)
-        local set = H.env.FarolOptions.detailControls; H:click(set.tabs.general)
+        local set = H.env.FarolOptions.detailControls; H:click(set.tabs.general); H.ns.MySet.SetGroup(4)
         T.ok(set.hubAllNav:IsShown()); T.eq(H:text(set.hubAllNav.label), "Lateral completa")
         H:check(set.hubAllNav, true); T.eq(H.env.FarolDB.hubAllNav, true)
         T.ok(H.env.FarolHubNavmail:IsShown()); T.eq(H.env.FarolHubNavmail.farolOff, true); T.ok(not H.env.FarolHubMore:IsShown())

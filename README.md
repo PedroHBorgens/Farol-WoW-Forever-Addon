@@ -128,7 +128,7 @@ The menu has **four tabs**:
   "Remind in", test, history). At the top, **Recommended only** and **Turn all off** (`/farol warn recommended` /
   `/farol warn none`); at the bottom, the explanation of the hovered warning. `/farol warn` opens the menu on this
   tab.
-- **Tools** — one button per window, with what it does: Alarms, Tasks, Goals, Dungeons, **Completed quests**, Loot, History and **Summary now**.
+- **Tools** (separate windows only; in the hub, use the side bar) — one button per window, with what it does: Alarms, Tasks, Goals, Dungeons, **Completed quests**, Loot, History and **Summary now**.
 - **General** — what applies to all your characters, in sections: **Language** (Auto / Português / English);
   **Chat and messages** (which chat tab, session summary at login, where XP and gold come from); **Bar and clock**
   (server time, gold of all characters, and an **Appearance...** button for the full tooltip, quick buttons, size and
@@ -842,7 +842,7 @@ hub, going back to separate windows asks for a second click (3.44).
   ("64 recipes · 5 characters noted", "daily 2 of 3 · weekly 0 of 2"...). In sections that record (recipes, mail,
   reputations, timeline, combat, completed quests) the **Recording** switch and the red clear button are always on its
   right; the other sections show just the state. Completed quests' "Record" checkbox became that switch inside the hub.
-- **Friendlier settings (3.48):** inside the hub, Settings has tabs with icons ("Bar items", Warnings, Tools, General)
+- **Friendlier settings (3.48):** inside the hub, Settings has tabs with icons ("Bar items", Warnings, General)
   in the hub's bronze buttons (the open one in gold), "Which bar are you editing?" (a bar that is off shows dimmed;
   hover it to see why), a **Quick start** card where each pack says what it turns on, "3 of 3 on" on every card, a
   single hint at the bottom with "13 of 31 items on the bar", and "⚙ set up" written next to items that have settings.
@@ -867,14 +867,12 @@ hub, going back to separate windows asks for a second click (3.44).
   click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
   each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the
   bottom ("5 of 17 warnings on") replaces the long paragraph — hover a warning to see what it does.
-- **Friendlier Tools tab (3.50):** in the hub, the tools come in the same groups as the sidebar (Characters,
-  Progress, Items, Day to day), each with its icon and what it has right now ("daily 2 of 3 · weekly 0 of 2",
-  "4 kept · ready: 1"). Features turned off are dimmed with "off · click to turn on" and open the screen with the
-  Turn on button. "Summary now" lives in General › Chat messages.
-- **Friendlier General tab (3.51):** in the hub, one subject per card (Farol hub, Chat messages with "Summary now",
-  Bar and clock, Language, Profile, Minimap and accessibility, Restore and delete). Profile is two buttons —
-  "Account | This character" — with a line saying what it means; Language says what "Auto" picked; each Restore
-  button says what it does, and the footer explains the option under the mouse.
+- **Simpler Settings (3.77):** in the hub, the General tab has five subjects on the left — **Appearance**, **Language and
+  chat**, **Bar and buttons**, **Hub**, **Profiles and data** — and shows only the options of the one you pick, each with
+  a sentence that says what it does (no need to hover). The delete action is only in Profiles and data, in red, and still
+  asks for a second click. Search opens the right subject. The **Tools** tab is gone from the hub, because the side bar and
+  "+ More features" already lead to every section; the usual menu of separate windows keeps it. No option was removed and
+  nothing changes value when you update.
 - **Modern hub (3.53–3.57; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
   only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
   soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded

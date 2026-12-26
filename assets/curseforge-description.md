@@ -45,7 +45,7 @@ Open it with the **minimap button**, a **right-click on the bar** or `/farol hub
 - **Dungeons** — every run: time, XP, gold, loot and deaths, the current run live and the last 10.
 - **Combat** (*starts off*) — see below.
 - **Loot** — what you picked up, with filters · **Alarms** — local or server time, with snooze · **Warnings** — the history, day by day.
-- **Settings** — **Your bar**, a short list with only what is on your bar (arrows for the order, X to take off, **+ Add item**); **new: Your warnings**, only the ones that are on, with the number right there, **See example** and **+ Add warning**; plus tools and general options, in cards. Packs (Basic, Leveling, Gold & farm, Dungeons) turn on a group in one click, with Undo.
+- **Settings** — **Your bar**, a short list with only what is on your bar (arrows for the order, X to take off, **+ Add item**); **Your warnings**, only the ones that are on, with the number right there, **See example** and **+ Add warning**; **new: simpler General options**, five subjects with only the options of the one you pick, each explained in a sentence. Packs (Basic, Leveling, Gold & farm, Dungeons) turn on a group in one click, with Undo.
 - Drag the ◢ corner to resize the hub (70%–130%); it shrinks on its own on small screens or with a large UI scale.
 
 ### Combat log (new, starts off)

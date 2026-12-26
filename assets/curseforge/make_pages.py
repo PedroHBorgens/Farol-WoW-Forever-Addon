@@ -586,7 +586,7 @@ HEADS = {
     "Kept items": ("📦", "4 items kept · ready: 1"), "Loot": ("👜", "38 loots in the history"),
     "Mail": ("✉️", "9 letters · 5 characters noted", "⚠ Clear notes"), "Tasks": ("📋", "daily 2 of 3 · weekly 0 of 2"),
     "Notes": ("📒", "pending: 2 of 3"), "Alarms": ("⏰", "next: 07:30 (in 9h 12m)"),
-    "Warnings": ("🔔", "7 warnings in the history"), "Settings": ("⚙️", "bar, warnings, tools and general"),
+    "Warnings": ("🔔", "7 warnings in the history"), "Settings": ("⚙️", "bar, warnings and general"),
     "": ("🔍", "results in cards: click to go there"),
 }
 HEAD_TITLE = {"": "Search"}
@@ -804,7 +804,7 @@ def card8(title, n, tot, items, short=False):
     pill = f'<span class="pill{" full" if n == tot else ""}">{n} of {tot}{"" if short else " on"}</span>'
     return f'<div class="hpan" style="margin:0"><h4 class="h4r">{title}{pill}</h4>' + "".join(items) + '</div>'
 def tabs8(active):
-    return '<div class="tabs2">' + "".join(f'<span class="{"on" if k == active else ""}"><i>{i}</i>{k}</span>' for i, k in [("🔭", "Bar items"), ("🔔", "Warnings"), ("🔧", "Tools"), ("⚙️", "General")]) + '</div>'
+    return '<div class="tabs2">' + "".join(f'<span class="{"on" if k == active else ""}"><i>{i}</i>{k}</span>' for i, k in [("🔭", "Bar items"), ("🔔", "Warnings"), ("⚙️", "General")]) + '</div>'
 set_bar = ('<div class="hmain" style="display:block">' + tabs8("Bar items")
   + '<div class="g2" style="grid-template-columns:330px 1fr;margin-bottom:6px">'
   '<div class="hpan" style="margin:0"><h4>Which bar are you editing?<small>only selects</small></h4>'
@@ -857,41 +857,41 @@ G51CSS = """.gl{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:
 def ck51(on, t): return f'<div class="ck3{"" if on else " off"}"><span class="box">{"✓" if on else ""}</span><span>{t}</span></div>'
 def card51(t, sub, body, cls=""): return f'<div class="hpan {cls}" style="margin:0 0 6px"><h4>{t}<small>{sub}</small></h4>{body}</div>'
 def gl51(btn, d, kind="k6n"): return f'<div class="gl"><span class="{kind}">{btn}</span><span class="d">{d}</span></div>'
-_g51l = (card51("Farol hub", "this look", ck51(1, "Hub (off: separate windows)") + ck51(1, "Hub search"))
-  + card51("Chat messages", "", '<div class="gl">Farol messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span></div>' + ck51(1, "Session summary at login") + ck51(0, "Where XP and gold come from")
-      + gl51("Summary now", "gold, XP and loot of this session, in the chat"))
-  + card51("Minimap and accessibility", "", ck51(1, "Show minimap button") + ck51(0, "Lock the minimap button") + ck51(0, "Colorblind colors (blue · yellow · orange)")))
-_g51r = (card51("Language", "Auto = game language (English)", '<div style="display:flex;gap:5px"><span class="k6n pri">Auto</span><span class="k6n">Português</span><span class="k6n">English</span></div>')
-  + card51("Profile", "which bars this character uses", '<div style="display:flex;gap:8px;align-items:center"><span class="k6n pri">Account</span><span class="k6n">This character</span></div>'
-      '<div style="display:flex;align-items:center;gap:8px"><div class="st51" style="flex:1">the bars are the same on all your characters</div><span class="k6n">Copy from... ▾</span></div>')
-  + card51("Bar and clock", "", ck51(0, "Server time") + ck51(0, "Gold of all characters on the bar") + ck51(1, "Clicking an item opens its screen") + gl51("Appearance...", "scale, background, text size, format"))
-  + card51("⚠ Restore and delete", "asks for a 2nd click", gl51("Reset position", "puts the bar back in the middle of the screen") + gl51("Reset session", "starts gold and XP per hour again")
-      + gl51("⚠ Forget characters", "the others · one by one: hub &gt; Characters", "k6d"), "red"))
-set_gen = ('<div class="hmain" style="display:block">' + tabs8("General") + f'<div class="g2"><div>{_g51l}</div><div>{_g51r}</div></div>'
-  '<div class="foot2" style="flex-direction:column;align-items:flex-start;gap:2px"><span style="font-size:12.5px">Hover an option to see what it does.</span>'
-  '<span class="dim" style="font-size:11px">The options in this tab apply to all bars.</span></div></div>')
-# 3.50: aba Ferramentas em grupos (os da lateral), ícone, estado de agora; desligadas apagadas
-T50CSS = """
-.tl{display:flex;align-items:center;gap:8px;border:1px solid #6e5b2e;border-radius:4px;background:linear-gradient(#2a2214,#1a150c);padding:2px 8px;margin:5px 0;height:30px}
-.tl i{font-style:normal;font-family:'Noto Color Emoji';font-size:16px;width:20px;text-align:center}.tl b{display:block;color:#ffd75a;font-size:12.5px;line-height:1.2}
-.tl span{display:block;font-size:10.5px;color:#a89a78;line-height:1.2}
-.tl.off i{filter:grayscale(1);opacity:.55}.tl.off b{color:#9a9282}.tl.off span{color:#7d7464}
+# 3.77: aba Geral por assunto (sem a aba Ferramentas), cada opção com a sua explicação
+G77CSS = """
+.g77{display:flex;gap:12px}.g77 .gs{width:170px;flex:none;display:flex;flex-direction:column;gap:6px}.g77 .gs .k6n{text-align:center;padding:4px 0}
+.g77 .ls{flex:1;display:flex;flex-direction:column;gap:5px}.o77{background:rgba(255,255,255,.045);border-radius:4px;padding:5px 11px;text-align:left}
+.o77.red{background:rgba(255,77,77,.14)}.o77 p{margin:3px 0 0;font-size:11px;color:#bdb6a4;line-height:1.3}.o77 .cs{display:flex;gap:7px;align-items:center;font-size:12.5px;color:#fff}
 """
-def tl50(e, name, st, off=False):
-    if off: return f'<div class="tl off"><i>{e}</i><div><b>{name}</b><span>off · click to turn on</span></div></div>'
-    return f'<div class="tl"><i>{e}</i><div><b>{name}</b><span>{st}</span></div></div>'
-def grp50(title, sub, rows): return f'<div class="hpan" style="margin:0"><h4>{title}<small>{sub}</small></h4>' + "".join(rows) + '</div>'
-set_tools = ('<div class="hmain" style="display:block">' + tabs8("Tools") + '<div class="g2">'
-  + grp50("Characters", "pages and records", [tl50("👥","Characters","4 on this realm"), tl50("⚒️","Professions","3 professions"), tl50("📖","Recipes","64 recipes · 5 characters"), tl50("🎖️","Reputations","",True), tl50("📈","Timeline","",True)])
-  + grp50("Progress", "goals and what you did", [tl50("🎯","Goals","gold, level and item goals"), tl50("📜","Quests","146 recorded"), tl50("🗝️","Dungeons","10 runs saved"), tl50("⚔️","Combat","",True)])
-  + grp50("Items", "where things are", [tl50("🔍","Where is the item","3 characters noted"), tl50("📦","Kept items","4 kept · ready: 1"), tl50("👜","Loot","38 in the history"), tl50("✉️","Mail","",True)])
-  + grp50("Day to day", "today and reminders", [tl50("📋","Tasks","daily 2 of 3 · weekly 0 of 2"), tl50("📒","Notes","pending 2 of 3"), tl50("⏰","Alarms","next 07:30 (in 9h 12m)"), tl50("🔔","Warnings history","7 in the history")])
-  + '</div><div class="foot2"><span style="font-size:12.5px">Click a tool to open its section</span>'
-  '<span class="dim" style="font-size:11px;margin-left:auto">"Summary now" is in General &gt; Chat messages</span></div></div>')
+SUBJ77 = ["Appearance", "Language and chat", "Bar and buttons", "Hub", "Profiles and data"]
+def btn77(*names): return "".join(f'<span class="k6n {c}">{n}</span>' for n, c in names)
+def o77(control, desc, cls=""): return f'<div class="o77 {cls}"><div class="cs">{control}</div><p>{desc}</p></div>'
+def gen77(active, rows):
+    return ('<div class="hmain" style="display:block">' + tabs8("General") + '<div class="hpan" style="margin:0"><h4>What do you want to change?</h4><div class="g77"><div class="gs">'
+        + btn77(*[(n, "pri" if n == active else "") for n in SUBJ77]) + '</div><div class="ls">' + "".join(rows) + '</div></div></div></div>')
+gen_lang = gen77("Language and chat", [
+    o77(btn77(("Auto", "pri"), ("Português", ""), ("English", "")), "Auto = the game language (English)."),
+    o77('Farol messages in: <span class="btn" style="padding:0 6px">Main chat ▾</span>', "Which chat tab Farol writes to. Farol never creates or changes tabs."),
+    o77(ck51(1, "Session summary at login"), "Summary on login: gold, XP, reputation and loot of the last session, in the chat."),
+    o77(btn77(("Summary now", "")), "Shows now, in the chat, this session's gold, XP, reputation and loot."),
+    o77(ck51(0, "Where XP and gold come from"), "Splits XP and gold into quests, monsters, loot and vendor in the tooltips and the summary.")])
+gen_bar = gen77("Bar and buttons", [
+    o77(ck51(1, "Clicking an item opens its screen"), "Left-clicking a bar item opens its screen in Farol; nothing opens in combat."),
+    o77(ck51(0, "Server time"), "The bar clock shows the server time instead of your computer's."),
+    o77(ck51(0, "Gold of all characters on the bar"), "The gold on the bar adds up all your characters."),
+    o77(ck51(1, "Show minimap button"), "Farol button on the edge of the minimap."),
+    o77(ck51(0, "Lock the minimap button"), "Locks the minimap button so it stays in place.")])
+gen_data = gen77("Profiles and data", [
+    o77(btn77(("Account", "pri"), ("This character", "")), "The bars are the same on all your characters."),
+    o77(btn77(("Copy from... ▾", "")), "Copies the bars of another profile into the one in use (can be undone)."),
+    o77(btn77(("Copy settings...", "")), "Exports your settings as a text code or imports a code (with preview and Undo)."),
+    o77(btn77(("Reset position", "")), "Puts the bar back in the middle of the screen."),
+    o77(btn77(("Reset session", "")), "Starts this session's gold and XP per hour count again."),
+    o77(btn77(("⚠ Forget characters", "k6d")), "Deletes what was saved of your other characters on this realm (asks for a 2nd click).", "red")])
 page("farol-25-hub-settings", '<div style="display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:64px">'
      f'<div style="display:flex;gap:20px">{hub_small("Settings", set_bar)}{hub_small("Settings", set_warn)}</div>'
-     f'<div style="display:flex;gap:20px">{hub_small("Settings", set_tools)}{hub_small("Settings", set_gen)}</div></div>',
-     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS + T50CSS + G51CSS)
+     f'<div style="display:flex;gap:20px">{hub_small("Settings", gen_bar)}{hub_small("Settings", gen_data)}</div></div>',
+     "Friendlier settings, inside the hub", "Configurações mais amigáveis, dentro da Central do Farol", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + W9CSS + G51CSS + G77CSS)
 # 26. Warning and alarm popups in the hub look (3.33)
 POPCSS = """.pop{position:relative;width:440px;border:2px solid #7a5f2a;border-radius:8px;background:linear-gradient(#1c170f,#100d09);box-shadow:0 0 0 2px #000,0 10px 30px #000a;font:13px/1.35 'DejaVu Sans';color:#e8e2d0}
 .ptop{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #5a4520;background:linear-gradient(#2a2112,#16120b);border-radius:6px 6px 0 0}
@@ -1765,6 +1765,10 @@ bc_html = ('<div class="bc"><div class="bar"><span>🖥️ 60 fps</span><span>�
     f'<div class="hm mb" style="width:600px"><h6><span>One click on the bar opens...</span></h6><div class="to">{bc_to}</div></div></div></div>')
 page("farol-55-bar-click", bc_html, "Click an item on the bar to open its screen",
      "Clique num item da barra para abrir a tela dele", HCSS + TCSS + SCSS + STCSS + BCCSS)
+# 56 (3.77): Configurações mais simples (aba Geral por assunto)
+G56CSS = ".s56{display:flex;gap:24px;justify-content:center;align-items:flex-start;margin-top:68px;zoom:.94}.s56 .hmain{width:560px;flex:none;padding:12px;border:1px solid #7a6230;border-radius:8px;background:#14100a;box-shadow:0 10px 30px #000a}.s56 .o77 .cs{font-size:14px}.s56 .o77 p{font-size:12px}"
+page("farol-56-simpler-settings", f'<div class="s56">{gen_lang}{gen_data}</div>',
+     "Simpler settings: every option explained", "Configurações mais simples: cada opção com a sua explicação", HCSS + TCSS + KCSS + GCSS + SCSS + S8CSS + G51CSS + G77CSS + G56CSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

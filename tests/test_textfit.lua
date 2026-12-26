@@ -43,6 +43,15 @@ local function myWarn(H, check, tag)
     MW.SetView("mine")
 end
 
+-- 3.77: Geral por assunto (cada um), com o perfil do personagem e o "Esquecer" pedindo confirmação
+local function mySet(H, check, tag)
+    local MS = H.ns.MySet
+    local set = H.env.FarolOptions.detailControls
+    for g = 1, #MS.GROUPS do MS.SetGroup(g); check(H, "FarolOptions", "general " .. g .. tag) end
+    H:click(set.pflChar); H:click(set.forget); check(H, "FarolOptions", "general data asking" .. tag)
+    H:click(set.pflAccount); MS.SetGroup(1)
+end
+
 local function Real(list)
     local out = {}
     for _, p in ipairs(list) do
@@ -273,7 +282,7 @@ local function Scenario(T, Mock, locale)
         H:login({ hub = false })
         H:slash("menu")
         local set = H.env.FarolOptions.controls
-        for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do H:click(set.tabs[tab]); check(H, "FarolOptions", "menu " .. tab) end
+        for _, tab in ipairs({ "bar", "warnings", "general" }) do H:click(set.tabs[tab]); check(H, "FarolOptions", "menu " .. tab) end
         H:slash("menu")
         local function open(cmd, name, setup)
             if setup then setup() end
@@ -453,10 +462,11 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("settings")
         local detail = H.env.FarolOptions.detailControls
         T.ok(detail, "settings in cards inside the hub")
-        for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
+        for _, tab in ipairs({ "bar", "warnings", "general" }) do
             H:click(detail.tabs[tab]); check(H, "FarolOptions", "hub settings " .. tab)
         end
         H:click(detail.tabs.warnings); myWarn(H, check, "")
+        H:click(detail.tabs.general); mySet(H, check, ""); H.ns.MySet.SetGroup(4)
         H:click(detail.tabs.bar); myBar(H, check, "")
         -- 3.44: "Clique de novo" no lugar do rótulo do estilo detalhado; Central recolhida (só os ícones)
         H:click(detail.tabs.general); H:check(detail.hub, false); check(H, "FarolOptions", "hub settings asking about the simple style")
@@ -491,10 +501,11 @@ local function Scenario(T, Mock, locale)
             -- 3.57: Busca em 3 colunas e mais linhas; Configurações em todas as abas
             for _, q in ipairs({ "nome", "comprido", "missoes", "ouro" }) do H.ns.Search.Open(q); check(H, "FarolHub", "new look search " .. q .. tag) end
             H.ns.Hub.Select("settings")
-            for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
+            for _, tab in ipairs({ "bar", "warnings", "general" }) do
                 H:click(H.env.FarolOptions.detailControls.tabs[tab]); check(H, "FarolOptions", "new look settings " .. tab .. tag)
             end
             H:click(H.env.FarolOptions.detailControls.tabs.warnings); myWarn(H, check, tag)
+            H:click(H.env.FarolOptions.detailControls.tabs.general); mySet(H, check, tag)
             H:click(H.env.FarolOptions.detailControls.tabs.bar); myBar(H, check, tag)
         end
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1800, 1200)

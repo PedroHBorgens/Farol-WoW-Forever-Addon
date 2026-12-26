@@ -334,8 +334,7 @@ return {
         H:click(d.tabs.warnings)
         T.ok(d.pages.warnings:IsShown()); T.eq(H:text(d.pages.warnings.farolPanels.wgear.title), "Equipamento e bolsas")
         H:click(d.tabs.general)
-        local g = d.pages.general.farolPanels
-        T.eq(H:text(g.lang.title), "Idioma"); T.has(H:text(g.restore.title), "Restaurar")
+        T.eq(H:text(d.pages.general.farolPanels.gset.title), "O que você quer mudar?")
         T.ok(not d.langHeader:IsShown(), "old section headers hidden in the cards")
         H:slash("aviso"); T.ok(d.pages.warnings:IsShown(), "/farol aviso opens the Warnings card page inside the hub")
         H.env.FarolHub:Hide()
@@ -680,7 +679,7 @@ return {
         H:click(d.tabs.general)
         T.eq(d.langs[H.env.FarolDB.lang].farolSkin, "primary"); T.eq(d.forget.farolSkin, "danger")
         T.eq(d.reset.farolSkin, "normal"); T.eq(H:text(d.forget), "Esquecer personagens")
-        T.ok(not d.tools[1]:IsShown()); T.eq(d.warnings.recommended.farolSkin, "normal")
+        T.eq(d.warnings.recommended.farolSkin, "normal")
         -- o menu de sempre (fora da Central) não muda
         T.eq(simple.tabs.bar.farolSkin, nil); T.eq(simple.appearance.farolSkin, nil); T.eq(simple.forget.farolSkin, nil)
         T.eq(H:text(simple.tabs.bar), "Barra")
@@ -723,85 +722,16 @@ return {
         local ew = E.env.FarolOptions.detailControls.warnings
         T.eq(E:text(ew.remindLabel), "Snooze by default:"); T.eq(E:text(ew.hubText.count), "5 of 17 warnings on")
     end },
-    { "3.50 friendlier tools tab: sidebar groups, icon, live state, off sections dimmed, rows open the section", function(T, Mock)
+    { "3.77 the hub has no Tools tab: the side bar and the Features page already lead to every section", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
         H:slash("central"); H.ns.Hub.Select("settings")
-        local W = H.env.FarolOptions
-        local d = W.detailControls
-        H:click(d.tabs.tools)
-        local p, rows = d.pages.tools.farolPanels, d.toolRows
-        T.eq(H:text(p.tgrp1.title), "Personagens"); T.eq(H:text(p.tgrp1.sub), "páginas e registros")
-        T.eq(H:text(p.tgrp4.title), "Dia a dia")
-        -- uma linha por seção da lateral (fora Início, Primeiros passos e Configurações)
-        local n = 0
-        for _ in pairs(rows) do n = n + 1 end
-        T.eq(n, 21); T.eq(rows.home, nil); T.eq(rows.settings, nil)
-        T.eq(H:text(rows.warnings.name), "Histórico de avisos"); T.eq(H:text(rows.chars.name), "Personagens")
-        T.ok(rows.tasks.icon._texture ~= nil or rows.tasks.icon.GetTexture ~= nil)
-        -- estado de agora (o mesmo do cabeçalho) e funções desligadas apagadas
-        T.has(H:text(rows.tasks.state), "diárias"); T.ok(not rows.tasks.farolOff)
-        T.ok(rows.timeline.farolOff); T.eq(H:text(rows.timeline.state), "desligado · clique para ligar")
-        T.ok(rows.mail.farolOff and rows.reps.farolOff and rows.combat.farolOff)
-        -- os botões de sempre ficam escondidos na Central; o "Resumo agora" está em Geral > Mensagens no chat
-        for _, button in ipairs(d.tools) do T.ok(not button:IsShown()) end
-        T.has(H:text(d.toolNote), "Geral > Mensagens no chat"); T.eq(H:text(d.toolHint), "Clique numa ferramenta para abrir a seção.")
-        -- passar o mouse explica a ferramenta no rodapé
-        rows.notes._scripts.OnEnter(rows.notes); T.has(H:text(d.toolInfo), "Anotações:")
-        rows.notes._scripts.OnLeave(rows.notes); T.has(H:text(d.toolInfo), "Passe o mouse numa ferramenta")
-        -- clicar abre a seção (desligada abre a tela com o "Ligar")
-        rows.timeline._scripts.OnClick(rows.timeline); T.eq(H.ns.Hub.Current(), "timeline")
-        H.ns.Hub.Select("settings"); H:click(d.tabs.tools)
-        rows.tasks._scripts.OnClick(rows.tasks); T.eq(H.ns.Hub.Current(), "tasks")
-        -- ligar o registro tira o "apagado"
-        H.ns.Timeline.SetEnabled(true); H.ns.Hub.Select("settings"); H:click(d.tabs.tools)
-        T.ok(not rows.timeline.farolOff); T.has(H:text(rows.timeline.state), "dia")
-        -- o menu de sempre (fora da Central) não muda
-        for _, button in ipairs(W.controls.tools) do T.ok(button.desc ~= nil) end
-        T.eq(W.controls.toolRows, nil)
-        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
-        E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.tools)
-        local ed = E.env.FarolOptions.detailControls
-        T.eq(E:text(ed.toolRows.warnings.name), "Warnings history"); T.eq(E:text(ed.toolRows.mail.state), "off · click to turn on")
-        T.eq(E:text(ed.pages.tools.farolPanels.tgrp2.sub), "goals and what you did")
-    end },
-    { "3.51 friendlier general tab: one subject per card, profile explained, what Auto picked, restore lines, one hint", function(T, Mock)
-        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, startPending = false })
-        H:slash("central"); H.ns.Hub.Select("settings")
-        local W = H.env.FarolOptions
-        local d = W.detailControls
-        H:click(d.tabs.general)
-        local p = d.pages.general.farolPanels
-        T.eq(H:text(p.ghub.title), "Central do Farol"); T.eq(H:text(p.chat.title), "Mensagens no chat")
-        T.eq(H:text(p.lang.sub), "Auto = idioma do jogo (Português)")
-        T.eq(p.shortcuts, nil, "the Shortcuts card is gone: Summary now lives in Chat messages")
-        T.eq(H:text(d.summaryNow), "Resumo agora"); T.eq(H:text(d.summaryHint), "ouro, XP e saques desta sessão, no chat")
-        -- perfil: dois botões e uma linha que diz o que muda
-        T.ok(not d.profile:IsShown()); T.ok(not d.profileLabel:IsShown())
-        T.eq(H:text(d.pflAccount), "Conta"); T.eq(H:text(d.pflChar), "Este personagem")
-        T.eq(d.pflAccount.farolSkin, "primary"); T.eq(d.pflChar.farolSkin, "normal")
-        T.eq(H:text(d.pflStatus), "as barras são iguais em todos os seus personagens")
-        H:click(d.pflChar)
-        T.eq(H.env.FarolCharDB.profile, "char"); T.eq(d.pflChar.farolSkin, "primary")
-        T.eq(H:text(d.pflStatus), "só este personagem usa estas barras")
-        H:click(d.pflAccount); T.eq(H.env.FarolCharDB.profile, "account")
-        -- restaurar e apagar: uma linha do que cada botão faz
-        T.eq(H:text(d.genDesc.reset), "volta a barra para o meio da tela")
-        T.eq(H:text(d.genDesc.sessionReset), "recomeça o ouro e o XP por hora")
-        T.has(H:text(d.genDesc.forget), "Central > Personagens"); T.ok(not d.forgetHint:IsShown())
-        T.eq(d.forget.farolSkin, "danger")
-        -- rodapé: dica e o que faz a opção sob o mouse
-        T.eq(H:text(d.genHint), "Passe o mouse numa opção para ver o que ela faz.")
-        d.colorblind._scripts.OnEnter(d.colorblind); T.has(H:text(d.genInfo), "azul e laranja")
-        d.colorblind._scripts.OnLeave(d.colorblind); T.has(H:text(d.genInfo), "valem para todas as barras")
-        d.forget._scripts.OnEnter(d.forget); T.has(H:text(d.genInfo), "outros personagens")
-        -- idioma fixo continua mostrando o que o Auto escolheria; o menu de sempre não muda
-        T.eq(d.langs.auto.farolSkin, "primary")
-        local simple = W.controls
-        T.eq(simple.pflAccount, nil); T.eq(simple.genHint, nil); T.ok(simple.profile ~= nil)
-        local E = Mock.new({ locale = "enUS" }); E:login({ hub = true, startPending = false })
-        E:slash("hub"); E.ns.Hub.Select("settings"); E:click(E.env.FarolOptions.detailControls.tabs.general)
-        local ed = E.env.FarolOptions.detailControls
-        T.eq(E:text(ed.pages.general.farolPanels.lang.sub), "Auto = game language (English)")
-        T.eq(E:text(ed.pflStatus), "the bars are the same on all your characters"); T.eq(E:text(ed.pflChar), "This character")
+        local W = H.env.FarolOptions; local d = W.detailControls
+        T.ok(not d.tabs.tools:IsShown() and d.tabs.bar:IsShown() and d.tabs.warnings:IsShown() and d.tabs.general:IsShown())
+        H.ns.OpenOptions("tools"); T.eq(d.tab, "general"); T.ok(d.pages.general:IsShown() and not d.pages.tools:IsShown())
+        -- toda seção continua na lateral ou no "+ Mais funções"
+        local hidden = #H.ns.Hub.HiddenList(); T.ok(hidden > 0 and H.env.FarolHubMore:IsShown())
+        -- as janelas soltas continuam com a aba
+        H.env.FarolHub:Hide(); H:slash("central off"); H:slash("menu"); T.ok(W.controls.tabs.tools:IsShown())
+        H:click(W.controls.tabs.tools); T.eq(W.controls.tab, "tools"); T.ok(W.controls.tools[1]:IsShown())
     end },
 }

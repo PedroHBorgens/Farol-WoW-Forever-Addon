@@ -850,7 +850,7 @@ set_warn = ('<div class="hmain" style="display:block">' + tabs8("Warnings")
   + '<span style="font-size:12.5px;margin-left:10px">Snooze by default</span><span class="k6n dd">15 min</span>'
   '<span style="margin-left:auto" class="k6n">Test warning</span><span class="k6n">History…</span></div>'
   '<div class="foot2"><span style="font-size:12.5px"><b style="color:#ffd75a">8</b> of 17 warnings on</span><span class="bar2"><i style="width:47%"></i></span>'
-  '<span class="dim" style="font-size:11px">hover a warning to see what it does and when it shows</span></div></div>')
+  '<span class="dim" style="font-size:11px">hover a warning to see what it does</span><span style="margin-left:auto" class="k6n pri">&lt; Your warnings</span></div></div>')
 # 3.51: aba Geral em cartões por assunto, perfil explicado, o que o Auto escolhe, linha de cada botão de perigo
 G51CSS = """.gl{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12.5px}.gl .d{font-size:11px;color:#a89a78}
 .gl .k6n,.gl .k6d{min-width:128px;text-align:center}.st51{font-size:11px;color:#a89a78;margin:5px 0 2px}"""
@@ -1727,6 +1727,29 @@ mb_add = ('<div class="hm mb"><h6><span>Add item</span><span class="bt p">&lt; Y
     ("📜", "Quests (quest log)", "How many in your log, how many ready"))) + '</div></div></div>')
 page("farol-53-your-bar", '<div style="display:flex;gap:22px;align-items:flex-start;justify-content:center;margin-top:-20px">' + mb_list + mb_add + '</div>',
      "Your bar: see it, reorder it, add what you want", "Sua barra: veja, mude a ordem e adicione o que quiser", HCSS + TCSS + SCSS + STCSS + MBCSS)
+# 54 (3.75): Seus avisos (lista dos ligados, exemplo e Adicionar aviso)
+MWCSS = MBCSS + """.mw .r b{width:auto}.mw .nb{display:inline-block;border:1px solid #8a6a2e;border-radius:3px;background:#0c0a07;padding:0 7px;margin:0 6px}.mw .r .g{flex:1}
+.mwp{margin:14px auto 0;width:430px;background:#17120a;border:1px solid #7a6230;border-radius:8px;padding:10px 14px;color:#fff;font-size:12.5px;box-shadow:0 6px 18px #000a}.mwp h5{margin:0 0 8px;color:#ffd100;font-size:13px}
+.mwp .t{display:flex;gap:10px;align-items:center;border-left:4px solid #ff6666;padding-left:10px}.mwp .t i{font:normal 22px 'Noto Color Emoji'}.mwp .t b{display:block;color:#ffd100}.mwp .q{display:flex;gap:8px;justify-content:center;margin-top:10px}"""
+def mwn(v): return f'<span class="nb">{v}</span>'
+def mwrow(i, t, d=""):
+    return f'<div class="r"><i>{i}</i><b>{t}</b><span class="d" style="text-align:right;padding-right:8px">{d}</span><span class="bt">See example</span><span class="rm">✕</span></div>'
+mw_list = ('<div class="hm mb mw"><h6><span>Warnings on (6)</span><span class="bt p">+ Add warning</span><span class="bt">See all warnings</span></h6>'
+    + mwrow("🔨", "Durability below" + mwn(20) + "%") + mwrow("👜", "Bags with only" + mwn(2) + "free slots")
+    + mwrow("🎯", "Unspent talent points", "When you have points to spend")
+    + mwrow("📘", "Lower-rank spells on your bars", "When you know a better rank")
+    + mwrow("⚙️", "Profession at its training limit", "When it is time to find a trainer")
+    + mwrow("⏳", "Break every" + mwn(120) + "min")
+    + '<div class="mwp"><h5>Warning</h5><div class="t"><i>🔨</i><div><b>Low durability</b>19% — time to repair! (example)</div></div>'
+    '<div class="q"><span class="bt">Silence</span><span class="bt">Remind in 30 min</span></div></div></div>')
+mw_add = ('<div class="hm mb"><h6><span>Add warning</span><span class="bt p">&lt; Your warnings</span><span class="bt">See all warnings</span></h6><div class="ad"><div class="gs">'
+    + "".join(f'<span class="bt{" p" if n == "Quests and travel" else ""}">{n} ({c})</span>' for n, c in (("Gear and bags", 2), ("Quests and travel", 6), ("Character", 2), ("Breaks", 1)))
+    + '</div><div class="lst">' + "".join(f'<div class="r"><i>{i}</i><em>{n}<small>{d}</small></em>' + ('<span class="bt">See example</span>' if x else '') + '<span class="bt">Turn on</span></div>' for i, n, d, x in (
+    ("📜", "Quest log from", "When the log reaches the number you choose", 1), ("❗", "Quests ready (in town or at an inn)", "On arrival, at most every 5 min", 1),
+    ("🪨", "Hearthstone ready", "When the cooldown ends, out of fights", 1), ("📋", "Daily tasks left", "1 hour before the daily reset", 1),
+    ("🪙", "XP and gold of the ready ones", "On the bar and the Quests tooltip", 0), ("⭐", "Ready quests that level you up", "When turning them in levels you up", 1))) + '</div></div></div>')
+page("farol-54-your-warnings", '<div style="display:flex;gap:22px;align-items:flex-start;justify-content:center;margin-top:-20px">' + mw_list + mw_add + '</div>',
+     "Your warnings: only what you use, with examples", "Seus avisos: só os que você usa, com exemplos", HCSS + TCSS + SCSS + STCSS + MWCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

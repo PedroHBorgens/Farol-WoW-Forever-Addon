@@ -852,6 +852,11 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **Your warnings (3.75):** in the hub, the Warnings tab opens on a short list with **only the warnings that are on**,
+  with the number to edit right there, **See example** (the real popup, marked as an example and kept out of the
+  history) and an X to turn it off, with **Undo**. **+ Add warning** lists the ones that are off, by group, and says when
+  each one appears. **See all warnings** brings the usual screen. No warning turns on or off when you update, your limits
+  stay the same, and separate windows keep the usual menu.
 - **Friendlier Warnings tab (3.49):** in the hub, "Recommended only" and "Turn all off" say what they do before you
   click, every card shows "3 of 5 on", ammo and reagent limits read as a sentence ("warn below 400 · critical 200"),
   each break has "also in fights" on its own line, "Snooze by default" replaces the old label, and one hint at the

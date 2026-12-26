@@ -23,6 +23,26 @@ local function myBar(H, check, tag)
     MB.SetView("mine")
 end
 
+-- 3.75: Seus avisos: lista (vazia, poucos, todos), adicionar (todos os grupos) e a tela de sempre
+local function myWarn(H, check, tag)
+    local MW, w = H.ns.MyWarn, H.ns.GetDB().warnings
+    local keys, before = {}, {}
+    for _, group in ipairs(MW.GROUPS) do for _, key in ipairs(group[2]) do keys[#keys + 1] = key; before[key] = w[key] end end
+    for _, n in ipairs({ 0, 4, 10, 17, -7 }) do -- -7 = os 7 últimos (textos compridos e pausas em 1 coluna)
+        for i, key in ipairs(keys) do w[key] = n >= 0 and i <= n or n < 0 and i > #keys + n end
+        MW.SetView("mine"); check(H, "FarolOptions", "my warnings " .. n .. tag)
+        if n == 17 then MW.Remove("questReady"); check(H, "FarolOptions", "my warnings removed" .. tag)
+            MW.SetView("add"); check(H, "FarolOptions", "my warnings removed add" .. tag)
+            MW.SetView("all"); check(H, "FarolOptions", "my warnings removed all" .. tag); MW.Undo() end
+        for g = 1, #MW.GROUPS do
+            MW.SetView("add"); MW.group = g; H.ns.Warnings.RefreshControls(); check(H, "FarolOptions", "my warnings add " .. g .. " " .. n .. tag)
+        end
+        MW.SetView("all"); check(H, "FarolOptions", "my warnings all " .. n .. tag)
+    end
+    for k, v in pairs(before) do w[k] = v end
+    MW.SetView("mine")
+end
+
 local function Real(list)
     local out = {}
     for _, p in ipairs(list) do
@@ -436,6 +456,7 @@ local function Scenario(T, Mock, locale)
         for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
             H:click(detail.tabs[tab]); check(H, "FarolOptions", "hub settings " .. tab)
         end
+        H:click(detail.tabs.warnings); myWarn(H, check, "")
         H:click(detail.tabs.bar); myBar(H, check, "")
         -- 3.44: "Clique de novo" no lugar do rótulo do estilo detalhado; Central recolhida (só os ícones)
         H:click(detail.tabs.general); H:check(detail.hub, false); check(H, "FarolOptions", "hub settings asking about the simple style")
@@ -473,6 +494,7 @@ local function Scenario(T, Mock, locale)
             for _, tab in ipairs({ "bar", "warnings", "tools", "general" }) do
                 H:click(H.env.FarolOptions.detailControls.tabs[tab]); check(H, "FarolOptions", "new look settings " .. tab .. tag)
             end
+            H:click(H.env.FarolOptions.detailControls.tabs.warnings); myWarn(H, check, tag)
             H:click(H.env.FarolOptions.detailControls.tabs.bar); myBar(H, check, tag)
         end
         H:click(H.env.FarolHubCollapse); H.ns.Hub.SetSize(1800, 1200)

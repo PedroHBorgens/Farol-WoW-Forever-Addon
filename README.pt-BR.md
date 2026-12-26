@@ -870,6 +870,11 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Seus avisos (3.75):** na Central, a aba Avisos abre numa lista curta, **só com os avisos ligados**, com o número
+  para mudar ali mesmo, **Ver exemplo** (a janelinha de verdade, marcada como exemplo e fora do histórico) e um X para
+  desligar, com **Desfazer**. **+ Adicionar aviso** traz os desligados, por grupo, e diz quando cada um aparece. **Ver
+  todos os avisos** traz a tela de sempre. Nenhum aviso liga ou desliga ao atualizar, seus limites continuam iguais e as
+  janelas soltas continuam com o menu de sempre.
 - **Aba Avisos mais amigável (3.49):** na Central, "Só os recomendados" e "Desligar todos" dizem o que fazem antes do
   clique, cada cartão mostra "3 de 5 ligados", os limites de munição e reagentes se leem como frase ("avisar com menos
   de 400 · crítico 200"), cada pausa tem "também em lutas" na mesma linha, "Adiar por padrão" substitui o rótulo

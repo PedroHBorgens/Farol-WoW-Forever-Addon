@@ -700,6 +700,7 @@ end
 local KIND_ICON = {
     durab = "Interface\\Icons\\Trade_BlackSmithing", bags = "Interface\\Icons\\INV_Misc_Bag_08",
     ammo = "Interface\\Icons\\INV_Ammo_Arrow_02", reag = "Interface\\Icons\\INV_Misc_Dust_02",
+    supply = "Interface\\Icons\\INV_Crate_01", -- munição e reagentes chegam juntos num aviso só
     talents = "Interface\\Icons\\Ability_Marksmanship", ranks = "Interface\\Icons\\INV_Misc_Book_09",
     prof = "Interface\\Icons\\Trade_Engineering", restFull = "Interface\\Icons\\Spell_Nature_Sleep",
     goals = "Interface\\Icons\\Ability_Hunter_SniperShot", questFull = "Interface\\Icons\\INV_Misc_Book_08",
@@ -710,7 +711,8 @@ local KIND_ICON = {
     mail = "Interface\\Icons\\INV_Letter_02", -- cartas expirando (Mail.lua, 3.42)
     record = "Interface\\Icons\\INV_Misc_Trophy_03", -- novo recorde (Records.lua, 3.64)
 }
-local KIND_LEVEL = { durab = "bad", ammo = "bad", reag = "bad", bags = "warn", questFull = "warn", tasks = "warn",
+Warnings.KIND_ICON = KIND_ICON
+local KIND_LEVEL = { durab = "bad", supply = "bad", ammo = "bad", reag = "bad", bags = "warn", questFull = "warn", tasks = "warn",
     pause = "warn", water = "warn" } -- o resto é informação (faixa dourada)
 
 local function HubStyle() return ns.Hub and ns.Hub.Enabled and ns.Hub.Enabled() and ns.Hub.Kit and true or false end
@@ -794,7 +796,7 @@ Render = function()
             local height = math.max(ROW_HEIGHT - 4, TextHeight(row.text, shown, textWidth) + 8)
             if styled then
                 height = math.max(height, 36)
-                Mark(row, entry.key)
+                Mark(row, entry.kind or entry.key)
                 row.farolStripe:ClearAllPoints(); row.farolStripe:SetPoint("TOPLEFT", 0, -2); row.farolStripe:SetSize(4, height - 4)
                 row.farolKind:ClearAllPoints(); row.farolKind:SetPoint("TOPLEFT", 8, -4)
             else
@@ -826,7 +828,7 @@ Render = function()
             popup:SetSize(width, height)
             StylePopup(true, false, width, height)
             popup.text:ClearAllPoints(); popup.text:SetPoint("TOPLEFT", 54, -44); popup.text:SetJustifyH("LEFT")
-            Mark(popup, queue[1].key)
+            Mark(popup, queue[1].kind or queue[1].key)
             popup.farolStripe:ClearAllPoints(); popup.farolStripe:SetPoint("TOPLEFT", 12, -42); popup.farolStripe:SetSize(4, height - 84)
             popup.farolKind:ClearAllPoints(); popup.farolKind:SetPoint("TOPLEFT", 20, -44)
         else
@@ -936,7 +938,7 @@ local function Record(text)
     UpdateButton()
 end
 
-local function Announce(text, key)
+local function Announce(text, key, kind)
     -- Só no SEU cliente: centro da tela + sua janela de chat. Nada é enviado.
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, text, 1, 0.6, 0)
@@ -947,12 +949,12 @@ local function Announce(text, key)
     -- Um aviso de cada tipo na fila: um aviso novo do mesmo tipo atualiza o texto.
     for _, entry in ipairs(queue) do
         if entry.key == key then
-            entry.text = text
+            entry.text, entry.kind = text, kind
             ShowNext()
             return
         end
     end
-    queue[#queue + 1] = { key = key, text = text, minutes = DefaultMinutes() }
+    queue[#queue + 1] = { key = key, kind = kind, text = text, minutes = DefaultMinutes() }
     ShowNext()
 end
 
@@ -962,6 +964,9 @@ function Warnings.Notice(text, key)
     if type(text) ~= "string" or text == "" or type(key) ~= "string" then return end
     Announce(text, key)
 end
+
+-- "Ver exemplo" (Seus avisos, 3.75): o mesmo caminho do "Testar aviso" (fora do histórico), com o ícone do aviso.
+function Warnings.Example(text, kind) Announce(text, "test", kind) end
 
 local function ValidRemind(minutes)
     minutes = tonumber(minutes)
@@ -1606,6 +1611,7 @@ local TOGGLE_KEYS = { "durab", "bags", "ammo", "reag", "talents", "ranks", "prof
                       "questFull", "questReady", "questLevel", "hearthReady", "tasks", "pause", "water" }
 Warnings.TOGGLE_KEYS = TOGGLE_KEYS -- Copiar configurações (3.67): "N de 16 ligados" na prévia
 function Warnings.SetAll(recommended)
+    if ns.MyWarn then ns.MyWarn.removed = nil end
     for _, key in ipairs(TOGGLE_KEYS) do
         local value = recommended and DEFAULTS[key] or false
         if Settings()[key] ~= value then SetEnabled(key, value, true) end
@@ -1854,7 +1860,9 @@ function Warnings.ShowInfo(set, key)
         local name = key == "anywhere" and T("warn_opt_anywhere") or T("warn_name_" .. key)
         set.info:SetText("|cffffd100" .. name .. ":|r " .. T("warn_desc_" .. key))
     else
-        set.info:SetText(ns.C.dim .. (set.detail and T("warn_hint_hub") or (T("warn_hint") .. " " .. T("warn_hint_break"))) .. "|r")
+        local view = ns.MyWarn and ns.MyWarn.view -- 3.75: a dica da tela aberta
+        local hint = view == "mine" and "mw_info" or view == "add" and "mw_info_add" or "warn_hint_hub"
+        set.info:SetText(ns.C.dim .. (set.detail and T(hint) or (T("warn_hint") .. " " .. T("warn_hint_break"))) .. "|r")
     end
 end
 
@@ -1997,8 +2005,11 @@ local function DetailSet(set)
     if cw ~= cw or cw > 200 then cw = 200 end
     Kit.SetBar(Kit.Bar(page, "wcount"), 30 + cw, -466, 120, all > 0 and on / all or 0, true)
     Put(set.info, 20, -484); set.info:SetWidth(W - 40)
-    Warnings.ShowInfo(set, set.infoKey)
     for _, button in ipairs({ set.recommended, set.allOff, set.test, set.history }) do Kit.Skin(button, "normal") end -- 3.48
+    -- 3.75 (aprovado pelo dono, para todos): a aba abre na lista "Avisos ligados" (MyWarnings.lua); os cartões acima
+    -- ficam em "Ver todos os avisos".
+    if ns.MyWarn then ns.MyWarn.Layout(set, page, W, footY) end
+    Warnings.ShowInfo(set, set.infoKey)
 end
 Warnings.DetailSet = DetailSet
 

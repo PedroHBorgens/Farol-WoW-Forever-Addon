@@ -234,7 +234,10 @@ local function Sections(q)
     end
     for _, key in ipairs(WARN_KEYS) do
         if Has("warn_opt_" .. key) then
-            Add(Label("warn_opt_" .. key), T("sr_s_warn"), nil, function() OpenTab("warnings") end, nil,
+            Add(Label("warn_opt_" .. key), T("sr_s_warn"), nil, function()
+                OpenTab("warnings")
+                if ns.MyWarn then ns.MyWarn.Focus(key) end -- 3.75: na lista ou no grupo dele em "Adicionar aviso"
+            end, nil,
                 Has("warn_desc_" .. key) and T("warn_desc_" .. key) or nil)
         end
     end

@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -338,6 +338,7 @@ Farol/
                     mostrar/esconder os botões rápidos 📝 👜
   Order.lua         ordem dos itens na barra
   MyBar.lua         Sua barra (3.74): lista dos itens ligados, adicionar item e ver todos, na aba Itens da barra da Central
+  MyWarnings.lua    Seus avisos (3.75): lista dos avisos ligados, exemplo, adicionar aviso e ver todos, na aba Avisos da Central
   Tasks.lua         lista de tarefas diárias/semanais (janela, item "tasks" da barra, tooltip, /farol tarefa)
   Notes.lua         bloco de notas da conta (até 10 anotações: título + texto + concluída; janela, item "notes",
                     tooltip, /farol notas; apagar com confirmação e Desfazer)
@@ -918,6 +919,16 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   pacote apaga). Nada novo salvo. `mb_d_<item>` = frase curta quando a `desc_<item>` é comprida (`MyBar.Short`); item
   novo na barra: confira se a frase cabe (`test_textfit`, cenário `myBar`). `Focus(item)` = destino da Busca. Prévia
   1x/s só com a tela aberta, em `pcall`. Testes que querem as caixinhas clicam em `FarolMyBarAll`. `tests/test_mybar.lua`.
+- **Seus avisos (3.75, aprovado pelo dono: para todos; MyWarnings.lua, `ns.MyWarn`):** só no conjunto da Central:
+  `MyWarn.Layout(set, page, W, footY)` roda no fim do `DetailSet` (Warnings.lua). `MyWarn.view` (só na sessão) = `mine`
+  (`FarolMyWarnRow1..17`; 1 coluna, 2 quando não cabe), `add` (`FarolMyWarnGroup1..4` + `FarolMyWarnAdd1..6`) ou `all`
+  (os cartões de sempre). `MyWarn.GROUPS` = os 17 avisos (aviso novo entra num grupo, em `EXAMPLES` e ganha `mw_d_<aviso>`).
+  As caixas de número (`set.durabBox` etc.) são **as mesmas** da tela de sempre: só mudam de âncora, por isso a tela
+  `all` devolve cada uma ao lugar; os textos em volta são da linha (`row.unit`, `row.crit`). A linha é um `Frame` (não
+  um botão) para não disputar o clique com a caixa. `Remove`/`Undo` guardam só o último (`MyWarn.removed`; `SetAll`
+  apaga); os limites nunca mudam. `Example(aviso)` → `Warnings.Example(texto, tipo)`: o caminho do "Testar aviso" (chave
+  "test", fora do histórico), com `entry.kind` para o ícone. `Focus(aviso)` = destino da Busca; `FromBar(item)` = destino
+  das engrenagens. Testes da tela de sempre clicam em `FarolMyWarnAll`. `tests/test_mywarnings.lua`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1055,6 +1066,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Ajuda curta, "Você quis dizer...?" e página Comandos | 51 |
 | O que você quer do Farol? (objetivos e prévia na página Funções; também 28) | 52 |
 | Sua barra (aba Itens da barra da Central: lista, Adicionar item; também 25) | 53 |
+| Seus avisos (aba Avisos da Central: lista, Ver exemplo, Adicionar aviso; também 25) | 54 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

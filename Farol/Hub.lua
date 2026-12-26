@@ -57,8 +57,15 @@ local STRINGS = {
         hub_edit_shown = "Na Início",
         hub_edit_hidden = "Escondido",
         hub_edit_move = "mudar a ordem",
+        hub_edit_off  = "Desligado",
+        hub_edit_turnon = "Ligar esta função e mostrar o cartão na Início",
+        hub_edit_noroom = "Não cabe: esconda outro",
         hub_thin_goals = "Clique para criar uma meta.",
         hub_thin_now = "Sem masmorra nem alarme agora.",
+        hub_thin_week = "Nenhum dia anotado ainda.",
+        hub_thin_who = "Ninguém com algo esperando.",
+        hub_thin_records = "Nenhum recorde ainda.",
+        news_homeall  = "Editar Início agora vale para todos os cartões: Sua semana, Quem jogar agora, Recordes e Personagens também mudam de lugar, e dá para ligar os que estão desligados ali mesmo",
         hub_home_on   = "Início: os cartões vazios ficam finos.",
         hub_home_full = "Início: os cartões vazios ficam inteiros.",
         hub_home_reset = "Início: cartões, ordem e tamanho voltaram ao padrão.",
@@ -263,8 +270,15 @@ local STRINGS = {
         hub_edit_shown = "On Home",
         hub_edit_hidden = "Hidden",
         hub_edit_move = "change the order",
+        hub_edit_off  = "Off",
+        hub_edit_turnon = "Turn this feature on and show its card on Home",
+        hub_edit_noroom = "No room: hide another",
         hub_thin_goals = "Click to create a goal.",
         hub_thin_now = "No dungeon or alarm right now.",
+        hub_thin_week = "No days recorded yet.",
+        hub_thin_who = "Nobody has anything waiting.",
+        hub_thin_records = "No records yet.",
+        news_homeall  = "Edit Home now covers every card: Your week, Who to play next, Records and Characters can move too, and you can turn on the ones that are off right there",
         hub_home_on   = "Home: empty cards are slim.",
         hub_home_full = "Home: empty cards are full size.",
         hub_home_reset = "Home: cards, order and size are back to default.",
@@ -551,17 +565,41 @@ function Hub.RecOn()
     local db = DB()
     return db ~= nil and db.recordLog == true and ns.Records ~= nil
 end
-function Hub.HomeCount()
-    return 6 + (Hub.WeekOn() and 1 or 0) + (Hub.WhoOn() and 1 or 0) + (Hub.RecOn() and 1 or 0)
+-- 3.71: todos os cartões (os 6, Sua semana, Quem jogar agora, Recordes e Personagens) numa grade só.
+Hub.HOME_EXTRA = {
+    week = { on = Hub.WeekOn, set = function(v) ns.Timeline.SetWeek(v) end },
+    who = { on = Hub.WhoOn, set = function(v) ns.Who.SetEnabled(v) end },
+    records = { on = Hub.RecOn, set = function(v) ns.Records.SetEnabled(v) end },
+}
+function Hub.HomeOff(key) -- cartão de uma função desligada
+    local extra = Hub.HOME_EXTRA[key]
+    return extra ~= nil and not extra.on()
 end
+-- Quantos cartões aparecem (ligados e não escondidos) e qual é o último da ordem.
+function Hub.HomeCount()
+    local cfg, n, last = Hub.HomeCfg(), 0, nil
+    for _, key in ipairs(cfg.order) do
+        if not cfg.hide[key] and not Hub.HomeOff(key) then n = n + 1; last = key end
+    end
+    return n, last
+end
+Hub.HOME_ROW, Hub.HOME_STRIP, Hub.HOME_EDIT_ROW = 142, 100, 94 -- alturas na Central moderna
 function Hub.HomeNeed(cols)
-    local hero = cols >= 3 and 116 or 154
-    return hero + Hub.GAP + math.ceil(Hub.HomeCount() / cols) * (142 + Hub.GAP) + 100
+    local top = (cols >= 3 and 116 or 154) + Hub.GAP
+    local n, last = Hub.HomeCount()
+    local rows = math.ceil(n / cols)
+    local need = top + rows * (Hub.HOME_ROW + Hub.GAP) - Hub.GAP
+    -- Personagens sozinho na última linha fica mais baixo (só 3 linhas de texto)
+    if last == "chars" and (n - 1) % cols == 0 then need = need - Hub.HOME_ROW + Hub.HOME_STRIP end
+    -- nunca menor que o "Editar Início", que mostra todos os cartões (baixinhos)
+    return math.max(need, top + math.ceil(#Hub.HOME_KEYS / cols) * (Hub.HOME_EDIT_ROW + Hub.GAP) - Hub.GAP)
 end
 -- Início do seu jeito (3.70, aprovado pelo dono): ordem e cartões escondidos (FarolDB.homeCards, validado) e cartões
 -- vazios finos (vale para todos; db.homeFull = "cartões vazios inteiros" volta ao de antes). Nada é apagado.
-Hub.HOME_KEYS = { "goals", "now", "quests", "tasks", "gear", "remind" }
-Hub.HOME_HIDE = { goals = true, now = true, quests = true, tasks = true, gear = true, remind = true, chars = true }
+-- 3.71: a ordem salva na 3.70 (6 cartões) continua valendo; os outros entram no fim.
+Hub.HOME_KEYS = { "goals", "now", "quests", "tasks", "gear", "remind", "week", "who", "records", "chars" }
+Hub.HOME_HIDE = {}
+for _, key in ipairs(Hub.HOME_KEYS) do Hub.HOME_HIDE[key] = true end
 function Hub.SanitizeHome(saved)
     local out = { hide = {}, order = {} }
     if type(saved) ~= "table" then saved = {} end
@@ -569,9 +607,9 @@ function Hub.SanitizeHome(saved)
         for key in pairs(Hub.HOME_HIDE) do if saved.hide[key] == true then out.hide[key] = true end end
     end
     local seen, order = {}, type(saved.order) == "table" and saved.order or {}
-    for i = 1, #Hub.HOME_KEYS do -- índice fixo: no máximo 6, sem repetir, só chaves conhecidas
+    for i = 1, #Hub.HOME_KEYS do -- índice fixo: no máximo 10, sem repetir, só chaves conhecidas
         local key = order[i]
-        if type(key) == "string" and Hub.HOME_HIDE[key] and key ~= "chars" and not seen[key] then
+        if type(key) == "string" and Hub.HOME_HIDE[key] and not seen[key] then
             seen[key] = true; out.order[#out.order + 1] = key
         end
     end
@@ -595,6 +633,7 @@ function Hub.HomeChanged()
     if not page then return end
     page.farolEmptySig = nil
     for _, card in ipairs(page.cards or {}) do card.farolHomeSig = nil end
+    if Hub.New() then pcall(Hub.ApplySize) return end -- a altura mínima da janela depende dos cartões
     pcall(Hub.LayoutHome, page)
     if page:IsShown() and Hub.RefreshHome then pcall(Hub.RefreshHome, page) end
 end
@@ -602,6 +641,8 @@ function Hub.SetHomeEdit(value) Hub.homeEdit = value and true or false; Hub.Home
 function Hub.SetHomeHidden(key, value)
     if not Hub.HOME_HIDE[key] then return end
     Hub.HomeCfg().hide[key] = value and true or nil
+    -- 3.71: mostrar o cartão de uma função desligada liga a função, pelo caminho do módulo (só com o clique do jogador)
+    if not value and Hub.HomeOff(key) then pcall(Hub.HOME_EXTRA[key].set, true) end
     Hub.HomeChanged()
 end
 function Hub.MoveHome(key, dir)
@@ -1028,10 +1069,22 @@ local function BuildHome(page)
         HomeCard(page, 0, y3, colW, h, "hub_card_tasks", "tasks"),
         HomeCard(page, x2, y3, colW, h, "hub_card_gear", nil),
         HomeCard(page, x3, y3, colW, h, "hub_card_remind", "warnings"),
+        HomeCard(page, 0, y4, colW, h, "wk_title", "timeline"),   -- 3.61 (só com a opção ligada)
+        HomeCard(page, x2, y4, colW, h, "who_title", "chars"),    -- 3.63 (só com a opção ligada)
+        HomeCard(page, x3, y4, colW, h, "rec_title", nil),        -- 3.64 (só com a opção ligada)
+        HomeCard(page, 0, y4, W, h, "hub_card_chars", "chars"),
     }
     for i, card in ipairs(page.cards) do card.farolKey = Hub.HOME_KEYS[i] end
-    page.chars = Card(page, 0, y4, W, 84, "hub_card_chars", "chars", 3, 240)
-    page.chars.farolKey = "chars"
+    page.week, page.who, page.records, page.chars = page.cards[7], page.cards[8], page.cards[9], page.cards[10]
+    for i = 7, 9 do page.cards[i]:Hide() end
+    -- Recordes: passar o mouse mostra todos; clique lista no chat.
+    page.records:SetScript("OnClick", function(self)
+        if ns.Records and not self.farolEditing then pcall(ns.Records.PrintList) end
+    end)
+    page.records:SetScript("OnEnter", function(self)
+        if ns.Records and not self.farolEditing then pcall(ns.Records.Tooltip, self) end
+    end)
+    page.records:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     -- 3.70: "Editar Início" (canto do cartão da sessão) e, no modo de edição, os controles no lugar dos números
     page.editBtn = CreateFrame("Button", "FarolHubHomeEdit", page.hero, "UIPanelButtonTemplate")
     page.editBtn:SetSize(130, 22); page.editBtn:SetPoint("TOPRIGHT", -10, -6)
@@ -1047,45 +1100,62 @@ local function BuildHome(page)
     page.editHint = ns.Dim(page.hero:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     page.editHint:SetPoint("TOPLEFT", 12, -66); page.editHint:SetJustifyH("LEFT")
     for _, w in ipairs({ page.editReset, page.editFull, page.editFullLabel, page.editHint }) do w:Hide() end
-    -- 3.61: "Sua semana" (só com a opção ligada): na Central moderna entra na grade; na clássica divide a faixa de
-    -- baixo com Personagens e profissões.
-    page.week = HomeCard(page, 0, y4, colW, h, "wk_title", "timeline")
-    page.week:Hide()
-    -- 3.63: "Quem jogar agora" (só com a opção ligada), no mesmo lugar; clique abre Personagens.
-    page.who = HomeCard(page, 0, y4, colW, h, "who_title", "chars")
-    page.who:Hide()
-    -- 3.64: "Recordes" (só com a opção ligada): passar o mouse mostra todos; clique lista no chat.
-    page.records = HomeCard(page, 0, y4, colW, h, "rec_title", nil)
-    page.records:SetScript("OnClick", function() if ns.Records then pcall(ns.Records.PrintList) end end)
-    page.records:SetScript("OnEnter", function(self) if ns.Records then pcall(ns.Records.Tooltip, self) end end)
-    page.records:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
-    page.records:Hide()
 end
 
 -- 3.53: posições da Início. Visual de sempre = as medidas fixas de antes (3 colunas); visual novo = colunas pela
 -- largura da área dos dados (2, 3 ou 4), a última linha estica para não deixar buraco, e os 4 números da sessão
 -- quebram em 2 linhas quando a janela é estreita.
-local HOME_ICONS = { "goals", "runs", "quests", "tasks", "keep", "warnings" }
+local HOME_ICONS = { "goals", "runs", "quests", "tasks", "keep", "warnings", "timeline", "chars", "goals", "chars" }
 local function Place(card, x, y, w, h)
     card:ClearAllPoints(); card:SetPoint("TOPLEFT", x, y); card:SetSize(w, h); card.farolW = w
 end
--- 3.70: os 6 cartões na ordem escolhida, separados em cheios e finos (vazios); escondidos somem (no modo de edição
--- aparecem todos, inteiros, para escolher).
-local function HomeSplit(page)
+-- 3.70/3.71: os cartões na ordem escolhida, como lugares da grade: um cartão cheio ou { farolPair = { fino, fino } }
+-- (vazios, dois por lugar, depois dos cheios). Escondidos e desligados somem; "max" = lugares que a tela tem (Central
+-- clássica): sem espaço, sai o último cartão cheio da ordem (page.farolOut). No modo de edição aparecem todos.
+local function HomeCells(page, max)
     local cfg, byKey, full, thin = Hub.HomeCfg(), {}, {}, {}
-    for _, card in ipairs(page.cards) do byKey[card.farolKey] = card end
-    local edit, empty = Hub.homeEdit, page.farolEmpty or {}
+    for _, card in ipairs(page.cards) do byKey[card.farolKey] = card; card.farolThin = nil end
+    local empty = page.farolEmpty or {}
     for _, key in ipairs(cfg.order) do
         local card = byKey[key]
-        if card then
-            card.farolThin = nil
-            if edit then card:Show(); full[#full + 1] = card
-            elseif cfg.hide[key] then card:Hide()
-            elseif empty[key] and not Hub.HomeFull() then card:Show(); card.farolThin = true; thin[#thin + 1] = card
-            else card:Show(); full[#full + 1] = card end
+        if card and not cfg.hide[key] and not Hub.HomeOff(key) then
+            local list = empty[key] and not Hub.HomeFull() and thin or full
+            list[#list + 1] = card
         end
     end
-    return full, thin
+    page.farolOut = nil
+    while max and #full > 0 and #full + math.ceil(#thin / 2) > max do
+        page.farolOut = table.remove(full).farolKey
+    end
+    for _, card in ipairs(page.cards) do if Hub.homeEdit then card:Show() else card:Hide() end end
+    if Hub.homeEdit then
+        full = {}
+        for _, key in ipairs(cfg.order) do full[#full + 1] = byKey[key] end
+        return full
+    end
+    for _, card in ipairs(full) do card:Show() end
+    for _, card in ipairs(thin) do card:Show(); card.farolThin = true end
+    for i = 1, #thin, 2 do full[#full + 1] = { farolPair = { thin[i], thin[i + 1] } } end
+    return full
+end
+
+-- Coloca os lugares em linhas de "cols"; a última estica para não deixar buraco.
+local function PlaceCells(cells, W, cols, top, rowH, gap, stripH)
+    local n = #cells
+    local rows, half = math.ceil(n / cols), math.floor((rowH - gap) / 2)
+    for i, cell in ipairs(cells) do
+        local row, col = math.floor((i - 1) / cols), (i - 1) % cols
+        local inRow = row == rows - 1 and (n - (rows - 1) * cols) or cols
+        local w = math.floor((W - (inRow - 1) * gap) / inRow)
+        local x, y = col * (w + gap), top - row * (rowH + gap)
+        local pair = cell.farolPair
+        if pair then
+            Place(pair[1], x, y, w, half)
+            if pair[2] then Place(pair[2], x, y - half - gap, w, half) end
+        else
+            Place(cell, x, y, w, (cell.farolKey == "chars" and inRow == 1 and cols > 1) and stripH or rowH)
+        end
+    end
 end
 
 local function HomeEditLayout(page)
@@ -1104,10 +1174,7 @@ local function HomeEditLayout(page)
         page.editFullLabel:SetText(T("hub_edit_full"))
         page.editHint:SetText(T("hub_edit_hint")); page.editHint:SetWidth(math.max(1, (page.farolBarW or 700)))
     end
-    local cards = {}
-    for _, card in ipairs(page.cards) do cards[#cards + 1] = card end
-    cards[#cards + 1] = page.chars
-    for _, card in ipairs(cards) do
+    for _, card in ipairs(page.cards) do
         local key = card.farolKey
         if edit and not card.edit then
             local e = {}
@@ -1115,31 +1182,29 @@ local function HomeEditLayout(page)
             e.toggle.state:Hide() -- o rótulo ao lado já diz "Na Início"/"Escondido"
             e.toggle:SetWidth(48)
             e.label = card:CreateFontString(nil, "OVERLAY", "GameFontHighlight"); e.label:SetJustifyH("LEFT")
-            if key ~= "chars" then
-                e.left = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.left:SetSize(26, 22); e.left:SetText("<")
-                e.left:SetScript("OnClick", function() Hub.MoveHome(key, -1) end)
-                e.right = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.right:SetSize(26, 22); e.right:SetText(">")
-                e.right:SetScript("OnClick", function() Hub.MoveHome(key, 1) end)
-                e.move = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")); e.move:SetJustifyH("LEFT")
-            end
+            e.left = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.left:SetSize(26, 22); e.left:SetText("<")
+            e.left:SetScript("OnClick", function() Hub.MoveHome(key, -1) end)
+            e.right = CreateFrame("Button", nil, card, "UIPanelButtonTemplate"); e.right:SetSize(26, 22); e.right:SetText(">")
+            e.right:SetScript("OnClick", function() Hub.MoveHome(key, 1) end)
+            e.move = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")); e.move:SetJustifyH("LEFT")
             card.edit = e
         end
         local e = card.edit
         if e then
             local top = (card.farolTop or -32) - 6
-            local hidden = Hub.HomeHidden(key)
+            local off = Hub.HomeOff(key)
+            local hidden = off or Hub.HomeHidden(key)
             e.toggle:ClearAllPoints(); e.toggle:SetPoint("TOPLEFT", 4, top)
-            e.toggle:SetOn(not hidden); e.toggle.farolTip = T("hub_edit_show")
+            e.toggle:SetOn(not hidden); e.toggle.farolTip = T(off and "hub_edit_turnon" or "hub_edit_show")
             e.label:ClearAllPoints(); e.label:SetPoint("LEFT", e.toggle, "RIGHT", 8, 0)
-            e.label:SetText(T(hidden and "hub_edit_hidden" or "hub_edit_shown"))
+            e.label:SetText(T(off and "hub_edit_off" or hidden and "hub_edit_hidden"
+                or page.farolOut == key and "hub_edit_noroom" or "hub_edit_shown"))
             local parts = { e.toggle, e.label, e.left, e.right, e.move }
             for _, w in ipairs(parts) do if edit then w:Show() else w:Hide() end end
-            if e.left then
-                e.left:ClearAllPoints(); e.left:SetPoint("TOPLEFT", 12, top - 32)
-                e.right:ClearAllPoints(); e.right:SetPoint("LEFT", e.left, "RIGHT", 6, 0)
-                e.move:ClearAllPoints(); e.move:SetPoint("LEFT", e.right, "RIGHT", 8, 0); e.move:SetText(T("hub_edit_move"))
-                Kit.Skin(e.left, "normal"); Kit.Skin(e.right, "normal")
-            end
+            e.left:ClearAllPoints(); e.left:SetPoint("TOPLEFT", 12, top - 26)
+            e.right:ClearAllPoints(); e.right:SetPoint("LEFT", e.left, "RIGHT", 6, 0)
+            e.move:ClearAllPoints(); e.move:SetPoint("LEFT", e.right, "RIGHT", 8, 0); e.move:SetText(T("hub_edit_move"))
+            Kit.Skin(e.left, "normal"); Kit.Skin(e.right, "normal")
             card:SetAlpha((edit and hidden) and 0.55 or 1)
         else
             card:SetAlpha(1)
@@ -1168,100 +1233,24 @@ local function LayoutHome(page)
         page.xpText:SetWidth(W - 24)
         page.farolBarW = W - 24
     end
-    local week, who, rec = Hub.WeekOn(), Hub.WhoOn(), Hub.RecOn()
-    page.farolWeek, page.farolWho, page.farolRec = week, who, rec
-    if week then page.week:Show() else page.week:Hide() end
-    if who then page.who:Show() else page.who:Hide() end
-    if rec then page.records:Show() else page.records:Hide() end
     if not new then
-        local colW = math.floor((W - 24) / 3)
         Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
         Fill(page.xpBack, 0.12, 0.12, 0.12, 1)
-        local x2, x3 = colW + 12, 2 * (colW + 12)
-        local spots = { { 0, -116 }, { x2, -116 }, { x3, -116 }, { 0, -260 }, { x2, -260 }, { x3, -260 } }
-        -- 3.70: na ordem escolhida; cartões vazios finos, dois por lugar, depois dos cheios
-        local full, thin = HomeSplit(page)
-        for i, card in ipairs(full) do Place(card, spots[i][1], spots[i][2], colW, 136) end
-        for i, card in ipairs(thin) do
-            local spot = spots[#full + math.ceil(i / 2)]
-            Place(card, spot[1], spot[2] - ((i - 1) % 2) * 74, colW, 62)
-        end
-        -- faixa de baixo: Personagens e profissões + os cartões extras ligados (metade/metade ou três colunas)
-        local extra = {}
-        if week then extra[#extra + 1] = page.week end
-        if who then extra[#extra + 1] = page.who end
-        if rec then extra[#extra + 1] = page.records end
-        -- 3.63: com os dois ligados, três cartões não cabem lado a lado (os valores seriam cortados): ficam os dois
-        -- novos e Personagens e profissões sai da Início (os totais continuam na página Personagens).
-        local half = math.floor((W - 12) / 2)
-        page.farolStrip = #extra >= 2 and #extra or #extra + 1
-        page.chars:Show()
-        local charsOff = Hub.HomeHidden("chars") and not Hub.homeEdit -- 3.70: Personagens escondido
-        if charsOff then page.chars:Hide() end
-        if charsOff and #extra == 1 then
-            page.farolStrip = 1
-            Place(extra[1], 0, -404, W, 110); extra[1].farolRows = 4
-        elseif charsOff and #extra == 0 then
-            page.farolStrip = 0
-        elseif #extra == 0 then
-            Place(page.chars, 0, -404, W, 84)
-        elseif #extra == 1 then
-            Place(page.chars, 0, -404, half, 110)
-            Place(extra[1], half + 12, -404, W - half - 12, 110)
-            extra[1].farolRows = 4
-        elseif #extra == 2 then
-            page.chars:Hide()
-            Place(extra[1], 0, -404, half, 110); extra[1].farolRows = 4
-            Place(extra[2], half + 12, -404, W - half - 12, 110); extra[2].farolRows = 4
-        else -- 3.64: os três extras em três colunas (a mesma largura dos cartões de cima)
-            page.chars:Hide()
-            local third = math.floor((W - 24) / 3)
-            for i, card in ipairs(extra) do
-                Place(card, (i - 1) * (third + 12), -404, i == 3 and W - 2 * (third + 12) or third, 110)
-                card.farolRows = 4
-            end
-        end
+        -- 3.71: 3 linhas de 3 cartões inteiros cabem na área dos dados (538 px); no modo de edição, 4 linhas baixas
+        PlaceCells(HomeCells(page, 9), W, 3, -116, Hub.homeEdit and 90 or 135, 8, Hub.homeEdit and 90 or 84)
     else
         local cols, gap = Hub.HomeCols(W), Hub.GAP
         local per = cols >= 3 and 4 or 2
         local heroH = per == 4 and 116 or 154
         Place(page.hero, 0, 0, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
         Fill(page.xpBack, 0.17, 0.145, 0.105, 1)
-        local list = {}
-        local full, thin = HomeSplit(page)
-        for i, card in ipairs(full) do list[i] = card end
-        if week then list[#list + 1] = page.week; page.week.farolRows = nil end
-        if who then list[#list + 1] = page.who; page.who.farolRows = nil end
-        if rec then list[#list + 1] = page.records; page.records.farolRows = nil end
-        page.farolStrip = 1; page.chars:Show()
-        -- 3.70: cartões vazios finos, dois por lugar da grade (um em cima do outro), depois dos cheios
-        for i = 1, #thin, 2 do list[#list + 1] = { farolPair = { thin[i], thin[i + 1] } } end
-        local n = #list
-        local rows = math.ceil(n / cols)
-        local top = -(heroH + gap)
-        local half = math.floor((142 - gap) / 2)
-        for i, card in ipairs(list) do
-            local row, col = math.floor((i - 1) / cols), (i - 1) % cols
-            local inRow = row == rows - 1 and (n - (rows - 1) * cols) or cols
-            local w = math.floor((W - (inRow - 1) * gap) / inRow)
-            local x, y = col * (w + gap), top - row * (142 + gap)
-            local pair = card.farolPair
-            if not pair then Place(card, x, y, w, 142)
-            else
-                Place(pair[1], x, y, w, half)
-                if pair[2] then Place(pair[2], x, y - half - gap, w, half) end
-            end
-        end
-        Place(page.chars, 0, top - rows * (142 + gap), W, 100)
-        if Hub.HomeHidden("chars") and not Hub.homeEdit then page.chars:Hide() end
+        local edit = Hub.homeEdit
+        PlaceCells(HomeCells(page), W, cols, -(heroH + gap), edit and Hub.HOME_EDIT_ROW or Hub.HOME_ROW, gap,
+            edit and Hub.HOME_EDIT_ROW or Hub.HOME_STRIP)
     end
-    HomeEditLayout(page)
     Kit.Look(page.hero, new, "clock")
     for i, card in ipairs(page.cards) do Kit.Look(card, new, HOME_ICONS[i]) end
-    Kit.Look(page.week, new, "timeline")
-    Kit.Look(page.who, new, "chars")
-    Kit.Look(page.records, new, "goals")
-    Kit.Look(page.chars, new, "chars")
+    HomeEditLayout(page)
 end
 Hub.LayoutHome = LayoutHome
 
@@ -1497,6 +1486,47 @@ local function ClearHome(card)
     for i = 1, HOME_BARS do Hub.Kit.SetBar(Hub.Kit.Bar(card, "home" .. i), 12, -32, (card.farolW or 200) - 24, 0, false) end
 end
 
+-- 3.71: Personagens e profissões: com o cartão largo, as profissões numa linha só; estreito, uma por linha.
+local function CharRows(card)
+    local list, total = nil, nil
+    if ns.RealmCharacters then
+        local ok, l, t = pcall(ns.RealmCharacters)
+        if ok then list, total = l, t end
+    end
+    local rows = {
+        { T("hub_row_gold"), total and ns.FormatMoney and ns.FormatMoney(total) or T("hub_none"), wrap = true },
+        { T("hub_row_count"), list and tostring(#list) or T("hub_none") },
+    }
+    local profs, wide = {}, (card.farolW or 0) >= 480
+    local l = Call(ns.ReadProfessions)
+    if type(l) == "table" then
+        for i = 1, math.min(#l, 2) do
+            local p = l[i]
+            if type(p) == "table" and p.name then
+                local level = (p.level or 0) .. "/" .. (p.max or 0)
+                profs[#profs + 1] = p.name .. " " .. level
+                if not wide then rows[#rows + 1] = { p.name, level, name = true } end
+            end
+        end
+    end
+    if wide or #profs == 0 then
+        rows[#rows + 1] = { T("hub_profs"), #profs > 0 and table.concat(profs, " · ") or T("hub_none") }
+    end
+    return rows
+end
+-- Cartões das funções opcionais: linhas do módulo; o 3º valor = vazio (fica fino).
+local function ExtraRows(key)
+    if Hub.HomeOff(key) then return {}, nil end
+    if key == "week" then
+        local ok, rows, has = pcall(ns.Timeline.WeekRows)
+        return ok and type(rows) == "table" and rows or {}, T("wk_sub"), not (ok and has)
+    end
+    local ok, rows, n = pcall((key == "who" and ns.Who or ns.Records).Rows, 3)
+    n = ok and type(n) == "number" and n or 0
+    local sub = key == "who" and "who_sub" or "rec_sub"
+    return ok and type(rows) == "table" and rows or {}, n > 0 and string.format(ns.TN(sub, n), n) or "", n == 0
+end
+
 local function RefreshHome(page)
     page.hero.title:SetText(string.format(T("hub_session_t"), Value("playtime")))
     local stats = { { "hub_gold", Value("session") }, { "hub_goldh", Value("goldh") }, { "hub_xp", Value("xp") }, { "hub_xph", Value("xph") } }
@@ -1526,16 +1556,21 @@ local function RefreshHome(page)
     local c = page.cards
     -- 3.70: cartão sem nada para mostrar (sem metas; sem masmorra nem alarme) fica fino, depois dos cheios
     local data = { goals = { GoalsRows() }, now = { NowRows(c[2]) }, quests = { QuestRows() }, tasks = { TaskRows() },
-        gear = { GearRows() }, remind = { RemindRows() } }
-    local empty, sig = {}, {}
+        gear = { GearRows() }, remind = { RemindRows() },
+        week = { ExtraRows("week") }, who = { ExtraRows("who") }, records = { ExtraRows("records") }, chars = {} }
+    local empty, sig, off = {}, {}, {}
     for _, key in ipairs(Hub.HOME_KEYS) do
         if data[key][3] then empty[key] = true; sig[#sig + 1] = key end
+        if Hub.HomeOff(key) then off[#off + 1] = key end
     end
-    sig = table.concat(sig, ",")
-    if page.farolEmptySig ~= sig then
-        page.farolEmptySig, page.farolEmpty = sig, empty
-        pcall(LayoutHome, page)
+    sig, off = table.concat(sig, ","), table.concat(off, ",")
+    if page.farolEmptySig ~= sig or page.farolOffSig ~= off then
+        -- ligar/desligar uma função muda a grade e, na Central moderna, a altura mínima da janela
+        local grow = page.farolOffSig and page.farolOffSig ~= off and Hub.New()
+        page.farolEmptySig, page.farolEmpty, page.farolOffSig = sig, empty, off
+        if grow then pcall(Hub.ApplySize) else pcall(LayoutHome, page) end
     end
+    data.chars = { CharRows(page.chars) }
     for _, card in ipairs(c) do
         local key = card.farolKey
         if Hub.homeEdit then
@@ -1549,50 +1584,6 @@ local function RefreshHome(page)
         end
     end
     if Hub.homeEdit then page.xpFill:Hide(); page.xpRest:Hide() end
-    -- 3.61: ligar/desligar "Sua semana" muda a grade (e, na Central moderna, a altura mínima da janela)
-    if page.farolWeek ~= Hub.WeekOn() or page.farolWho ~= Hub.WhoOn() or page.farolRec ~= Hub.RecOn() then
-        page.farolWeek, page.farolWho, page.farolRec = Hub.WeekOn(), Hub.WhoOn(), Hub.RecOn()
-        if Hub.New() then pcall(Hub.ApplySize) else pcall(LayoutHome, page) end
-    end
-    if page.farolWeek and ns.Timeline and ns.Timeline.WeekRows then
-        local ok, rows = pcall(ns.Timeline.WeekRows)
-        SetHome(page.week, ok and type(rows) == "table" and rows or {}, T("wk_sub"))
-    end
-    if page.farolWho and ns.Who and ns.Who.Rows then -- 3.63
-        local ok, rows, n = pcall(ns.Who.Rows, page.who.farolRows == 4 and 2 or 3)
-        SetHome(page.who, ok and type(rows) == "table" and rows or {},
-            ok and type(n) == "number" and n > 0 and string.format(ns.TN("who_sub", n), n) or "")
-    end
-    if page.farolRec and ns.Records and ns.Records.Rows then -- 3.64
-        local ok, rows, n = pcall(ns.Records.Rows, page.records.farolRows == 4 and 2 or 3)
-        SetHome(page.records, ok and type(rows) == "table" and rows or {},
-            ok and type(n) == "number" and n > 0 and string.format(ns.TN("rec_sub", n), n) or "")
-    end
-    local list, total = nil, nil
-    if ns.RealmCharacters then
-        local ok, l, t = pcall(ns.RealmCharacters)
-        if ok then list, total = l, t end
-    end
-    local profs = {}
-    if ns.ReadProfessions then
-        local ok, l = pcall(ns.ReadProfessions)
-        if ok and type(l) == "table" then
-            for i = 1, math.min(#l, 2) do
-                local p = l[i]
-                if type(p) == "table" and p.name then profs[#profs + 1] = p.name .. " " .. (p.level or 0) .. "/" .. (p.max or 0) end
-            end
-        end
-    end
-    if Hub.homeEdit then
-        for _, row in ipairs(page.chars.rows) do row.left:Hide(); row.right:Hide() end
-        page.chars.title:SetText(T(page.chars.titleKey))
-        return
-    end
-    SetRows(page.chars, {
-        { T("hub_row_gold"), total and ns.FormatMoney and ns.FormatMoney(total) or T("hub_none") },
-        { T("hub_row_count"), list and tostring(#list) or T("hub_none") },
-        { T("hub_profs"), #profs > 0 and table.concat(profs, " · ") or T("hub_none") },
-    })
 end
 Hub.RefreshHome = RefreshHome
 

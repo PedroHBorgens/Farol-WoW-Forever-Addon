@@ -63,7 +63,7 @@ return {
         T.eq(U.env.FarolDB.weekCard, false, "updating: off")
         H:slash("central"); H:update(1)
         T.ok(not home(H).week:IsShown(), "no card while off")
-        T.eq(#home(H).cards, 6)
+        T.eq(H.ns.Hub.HomeCount(), 7, "the 6 cards and Characters")
         H.msgs = {}; H:slash("semana")
         T.has(chat(H), "Ligue a Linha do tempo para ver a semana.")
         T.eq(#H.env.FarolDB.timelineDays, 0, "asking never records anything")
@@ -99,7 +99,8 @@ return {
     end },
 
     { "3.61 turning it on (Getting started, command) shows the card on Home and turns the timeline on", function(T, Mock)
-        local H = setup(Mock, nil, { timeline = false })
+        -- Personagens escondido: a semana fica sozinha na última linha, larga (os valores ao lado dos rótulos)
+        local H = setup(Mock, nil, { timeline = false, homeCards = { hide = { chars = true } } })
         H:slash("central"); H:update(1)
         H.msgs = {}; H:slash("semana ligar")
         T.eq(H.env.FarolDB.weekCard, true); T.eq(H.env.FarolDB.timeline, true, "the card needs the timeline: turned on")
@@ -131,28 +132,31 @@ return {
         T.ok(page.week:IsShown())
         local x, y, y6 = page.week._x, page.week._y, page.cards[6]._y
         T.eq(page.week:GetHeight(), 142)
-        T.ok(y <= y6 and y < -(116 + 142), "the card is the last one of the grid")
+        T.ok(y <= y6 and y < -(116 + 142), "the card comes after the 6")
         T.ok(x + page.week:GetWidth() <= page:GetWidth() + 1, "inside the page")
-        T.ok(page.chars._y < y - 142, "Characters goes below it")
+        T.ok(page.chars._x > x and page.chars._y == y, "3.71: Characters comes after it, in the same grid")
         local Hub = H.ns.Hub
-        T.eq(Hub.HomeCount(), 7)
-        T.eq(Hub.HomeNeed(2), 154 + 10 + 4 * 152 + 100, "2 columns: one more row")
+        T.eq(Hub.HomeCount(), 8)
+        T.eq(Hub.HomeNeed(2), 154 + 10 + 4 * 152 - 10, "2 columns: 4 full rows")
+        H.env.FarolDB.homeCards.hide.week = true
+        T.eq(Hub.HomeNeed(2), 154 + 10 + 3 * 152 + 100, "Characters alone on the last row: a shorter row")
+        H.env.FarolDB.homeCards.hide.week = nil
         H.env.FarolDB.hubW = 700; Hub.ApplySize(); H:update(1)
         local _, h = Hub.Size()
         T.ok(h >= Hub.HomeNeed(2) + 144, "the hub is never shorter than Home needs")
         H:slash("semana desligar"); H:update(1)
-        T.eq(Hub.HomeCount(), 6); T.ok(not page.week:IsShown())
+        T.eq(Hub.HomeCount(), 7); T.ok(not page.week:IsShown())
     end },
 
-    { "3.61 classic hub: the card shares the bottom strip with Characters; separate windows only have the chat", function(T, Mock)
+    { "3.61 classic hub: the card joins the only grid, beside Characters; separate windows only have the chat", function(T, Mock)
         local H = setup(Mock, nil, { weekCard = true, hubNew = false })
         H:slash("central"); H:update(1)
         local page = home(H)
         T.ok(page.week:IsShown())
-        T.eq(page.week:GetHeight(), 110); T.eq(page.chars:GetHeight(), 110)
-        T.ok(page.chars:GetWidth() < 400, "Characters uses half the strip")
-        T.eq(#rowsOf(page.week), 4, "four rows fit")
-        T.eq(line(H, page.week, "Ouro ganho"), "+6g 20s")
+        T.eq(page.week:GetHeight(), 135, "3.71: a full card in the only grid"); T.eq(page.chars:GetHeight(), 135)
+        T.ok(page.chars:GetWidth() < 400, "Characters shares the last row")
+        T.eq(#rowsOf(page.week), 6, "every row fits")
+        T.ok(page.week._y > -402.5 and page.week._y - 135 >= -538, "inside the data area")
         H:slash("semana desligar"); H:update(1)
         T.ok(not page.week:IsShown()); T.ok(page.chars:GetWidth() > 700, "Characters back to the whole strip")
         local S = setup(Mock, nil, { weekCard = true, hub = false })
@@ -160,7 +164,7 @@ return {
     end },
 
     { "3.61 the reputation that rose the most (only with the reputation log on); its name is never saved", function(T, Mock)
-        local H = setup(Mock, nil, { weekCard = true, repLog = true })
+        local H = setup(Mock, nil, { weekCard = true, repLog = true, homeCards = { hide = { chars = true } } })
         H.ns.Reputation.clock = function() return NOW end
         H.env.FarolCharDB.rep.d = {} -- o login já anotou o dia de hoje pelo relógio de verdade
         H.factions = { { name = "Guarda do Vale", reaction = 5, min = 3000, max = 9000, value = 4000, id = 72 } }

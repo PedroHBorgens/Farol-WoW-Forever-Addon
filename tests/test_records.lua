@@ -162,16 +162,15 @@ return {
         T.ok(card:IsShown()); T.eq(H:text(card.title), "Recordes"); T.eq(H:text(card.sub), "7 recordes")
         local rows = shown(H, card)
         T.eq(#rows, 6, "three records, each with its date line")
-        T.eq(H.ns.Hub.HomeCount(), 7)
+        T.eq(H.ns.Hub.HomeCount(), 8)
         H.msgs = {}; H:click(card); T.has(chat(H), "Recordes pessoais:")
-        -- clássica: com Sua semana e Quem jogar agora, três cartões na faixa de baixo
+        -- clássica: com Sua semana e Quem jogar agora, todos na mesma grade (3.71: com cartões finos, os 10 cabem)
         local C = setup(Mock, nil, { hubNew = false, recordLog = true, weekCard = true, whoCard = true, timeline = true,
             timelineDays = days() }, history())
         C:slash("central"); C:update(1)
         local page = home(C)
-        T.eq(page.farolStrip, 3); T.ok(not page.chars:IsShown())
-        T.ok(page.records:IsShown()); T.eq(page.records.farolRows, 4)
-        T.eq(#shown(C, page.records), 4, "two records fit in the strip")
+        T.ok(page.chars:IsShown()); T.ok(page.records:IsShown())
+        T.eq(#shown(C, page.records), 6, "three records, as in the modern hub")
         -- limpar pede confirmação
         H.msgs = {}; H:slash("recordes limpar"); T.has(chat(H), "Apagar 9 recordes?")
         T.eq(H.ns.Records.Count(), 7)

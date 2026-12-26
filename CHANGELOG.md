@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.71.0 — Home your way, every card
+- **One grid for every Home card**: Your week, Who to play next, Personal records and Characters and professions join the
+  other six. In **Edit Home** they have a switch and arrows too, so any card can come first. The order saved in 3.70
+  stays; the others come after it. In the classic hub the bottom strip is gone (3 rows of 3 cards).
+- **Turn features on from Edit Home**: the cards of features that are off (Your week, Who to play next, Records) show
+  there marked **Off**; the switch turns the feature on. Nothing turns on by itself.
+- **Slim when empty** also for these three (no days recorded, nobody waiting, no records yet).
+- **Classic hub limit**: its size is fixed, with room for 9 full-size cards. With all 10, the last one in your order stays
+  out and Edit Home marks it "No room: hide another". The modern hub grows to fit them all.
+- PT: **Uma grade só para todos os cartões da Início**: Sua semana, Quem jogar agora, Recordes e Personagens e profissões
+  também têm interruptor e setas no **Editar Início**. As funções desligadas aparecem lá como **Desligado** e o
+  interruptor liga ali mesmo (nada liga sozinho). Vazios, esses cartões também ficam finos. Na Central clássica cabem 9
+  cartões inteiros: com os 10, o último da ordem fica de fora e o Editar Início avisa qual. A ordem salva na 3.70 vale.
+
 ## 3.70.0 — Home your way
 - **Slim empty cards** (approved by the owner, for everyone): a Home card with nothing to show (no goals yet; no
   dungeon and no alarm) becomes a slim line with what to do, two per spot, after the cards that have something. It

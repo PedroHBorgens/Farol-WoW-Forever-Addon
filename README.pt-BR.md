@@ -512,6 +512,13 @@ escondido. Nada é apagado: o cartão escondido só sai da tela. **Voltar ao pad
 **Cartões vazios inteiros** traz a Início de antes. Também `/farol central inicio editar|padrao|cheios|finos`. Fica
 salvo: os cartões escondidos e a ordem (validados ao carregar).
 
+**Desde a 3.71, todos os cartões ficam na mesma grade.** Sua semana, Quem jogar agora, Recordes e Personagens e
+profissões também têm interruptor e setas, e qualquer um pode ser o primeiro. Os cartões de funções desligadas aparecem
+no **Editar Início** marcados como **Desligado**: o interruptor liga a função ali mesmo (nada liga sozinho). Vazio
+(nenhum recorde ainda, ninguém esperando), o cartão fica fino como os outros. A Central clássica tem tamanho fixo, com
+lugar para 9 cartões inteiros: se você mostrar 10, o último da sua ordem fica de fora e o Editar Início marca nele
+**Não cabe: esconda outro**. A Central moderna cresce até caber todos.
+
 ### Para onde vai o ouro (desde a 3.68, vem desligado)
 
 A outra metade do "de onde vem o ouro": a seção **Gastos** da Central (grupo Personagens) e o `/farol gastos` separam

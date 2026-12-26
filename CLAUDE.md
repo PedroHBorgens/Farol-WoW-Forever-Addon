@@ -873,6 +873,20 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   mostra/esconde); clicar no cartão não navega (`farolEditing`). Tudo passa por `Hub.HomeChanged`. Comando
   `/farol central inicio [editar|padrao|cheios|finos]` (EN `hub home edit|default|full|slim`). `tests/test_home.lua`;
   testes antigos que esperam o cartão vazio inteiro fazem login com `homeFull = true`.
+- **Início do seu jeito, todos os cartões (3.71, aprovado pelo dono):** `Hub.HOME_KEYS` = os 6 + `week`, `who`,
+  `records`, `chars` (10; ordem salva com 6 continua valendo, os outros entram no fim), todos `HomeCard` em
+  `page.cards[1..10]` (`page.week/who/records/chars` = 7 a 10) numa grade só: a faixa de baixo da clássica
+  (`farolStrip`, `farolRows = 4`) e o `HomeSplit` **não existem mais** (textos da 3.61 à 3.70 acima estão velhos nisso).
+  `HomeCells(page, max)` = lugares da grade (cheio ou `{ farolPair }` de finos); `PlaceCells` posiciona e estica a última
+  linha. Clássica: `max` = 9 lugares (3 linhas de 135 px); sem espaço sai o último cheio da ordem (`page.farolOut`,
+  rótulo `hub_edit_noroom` no modo de edição). Moderna: sem limite, `Hub.HomeNeed(cols)` = altura das linhas
+  (Personagens sozinho na última linha = 100 px) e nunca menor que o modo de edição (10 cartões de 94 px).
+  `Hub.HomeCount()` = cartões ligados e não escondidos (+ o último da ordem). `Hub.HOME_EXTRA[chave] = { on, set }`:
+  função desligada (`Hub.HomeOff`) só aparece no modo de edição ("Desligado"); o interruptor chama `SetHomeHidden(chave,
+  false)`, que liga pelo caminho do módulo; esconder nunca desliga a função. Vazios: `ExtraRows` devolve o 3º valor
+  (`WeekRows` = false, `Who.Rows`/`Records.Rows` com 0). `page.farolOffSig` = quais estão desligadas (mudou = refaz a
+  grade e, na moderna, a altura). Cartão novo: chave em `HOME_KEYS`, `HomeCard` na mesma posição, `HOME_ICONS`, `data`
+  no `RefreshHome` e, se for opcional, `HOME_EXTRA` + `hub_thin_<chave>`.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1006,6 +1020,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Para onde vai o ouro (seção Gastos da Central, `/farol gastos`, linha no tooltip do ouro) | 47 |
 | Central mais fácil (lateral enxuta, "+ Mais funções", marca "nova", "?" das seções) | 48 |
 | Início do seu jeito (cartões vazios finos, Editar Início) | 49 |
+| Início do seu jeito: todos os cartões na grade, ligar pelo Editar Início | 50 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

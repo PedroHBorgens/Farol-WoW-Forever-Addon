@@ -505,6 +505,13 @@ deleted: a hidden card only leaves the screen. **Back to default** undoes it all
 switch brings back the old Home. Also `/farol hub home edit|default|full|slim`. Saved: the hidden cards and the order
 (validated on load).
 
+**Since 3.71, every card is in the same grid.** Your week, Who to play next, Personal records and Characters and
+professions also have a switch and arrows, so any of them can come first. The cards of features that are off show up in
+**Edit Home** marked **Off**: the switch turns the feature on right there (nothing turns on by itself). An empty one
+(no records yet, nobody waiting) is slim like the others. The classic hub has a fixed size with room for 9 full-size
+cards: if you show 10, the last one in your order stays out and Edit Home marks it **No room: hide another**. The modern
+hub grows to fit them all.
+
 ### Where the gold goes (since 3.68, starts off)
 
 The other half of "where the gold comes from": the **Spending** section of the hub (Characters group) and

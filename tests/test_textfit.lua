@@ -630,6 +630,37 @@ local function Scenario(T, Mock, locale)
         Pp.talentPoints = 1; Pp.bagFree = { [0] = 0, 0, 0, 0, 1 }; Pp:update(1); check(Pp, "FarolWarnPopup", "popup several warnings")
         Pp:slash("alarme add 07:30 Raide"); Pp:update(1); Pp.clock.hour, Pp.clock.min = 7, 30; Pp:update(1)
         check(Pp, "FarolAlarmPopup", "alarm popup")
+        -- 3.83: ficha do personagem cheia, vazia e com as funções desligadas; Onde está o item só dele
+        for _, new in ipairs({ true, false }) do
+            local F = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false,
+                mailLog = true, checklist = true, tradeLog = true, recipeLog = true, whoCard = true })
+            local fdb, now = F.ns.GetDB(), os.time()
+            local _, realm = F.ns.CurrentCharacter()
+            local long = "Maximiliano Vasconcelos"
+            fdb.chars[realm] = fdb.chars[realm] or {}
+            fdb.chars[realm][long] = { gold = 9999999999, level = 60, t = now - 40 * 86400, rest = 100, max = 20000, bind = "Vila Comprida do Porto do Norte Velho", locks = {
+                { n = "Cripta Antiga dos Reis do Norte", k = 10, b = 12, r = now + 6 * 86400 }, { n = "Torre", r = now + 86400 }, { n = "Forte", k = 1, b = 2, r = now + 3600 }, { n = "Gruta", r = now + 3600 } } }
+            fdb.chars[realm].Nil = { gold = 0, level = 1 }
+            rawget(fdb, "mailChars")[realm] = { [long] = { t = now, l = { { x = now + 86400 * 2, g = 99999999, i = { [2318] = 1 } } } } }
+            rawget(fdb, "recipeChars")[realm] = { [long] = { t = now, p = { [171] = { n = "Alquimia", s = 1, m = 75, t = now, r = { [1] = 0 } } } } }
+            local ps, ts = {}, {}
+            for i = 1, 6 do ps[i] = { n = "Engenharia Avançada " .. i, s = 300, m = 300 }; ts[i] = { n = "Tarefa de nome bem comprido numero " .. i, w = i > 3 or nil } end
+            ps[1].s, ps[1].m = 225, 225
+            rawget(fdb, "profChars")[realm] = { [long] = { t = now, p = ps } }
+            rawget(fdb, "taskChars")[realm] = { [long] = { t = now, l = ts } }
+            F.ns.Trades.Touch(); F.ns.Checklist.Touch(); F.ns.Who.Touch(); F.ns.Mail.Touch()
+            F.ns.Hub.Open("home"); F:update(1); check(F, "FarolHub", "home with who hits")
+            for _, w in ipairs(new and { 1000, 1300, 1800 } or { 1000 }) do
+                if new then F.ns.Hub.SetSize(w, 900) end
+                F.ns.Hub.Select("chars"); check(F, "FarolHub", "characters list " .. w)
+                for _, name in ipairs({ long, "Nil", (F.ns.CurrentCharacter()) }) do
+                    F.ns.Sheet.Open(name); T.ok(F.env.FarolSheet:IsShown()); check(F, "FarolHub", "sheet " .. tostring(new) .. w .. name)
+                end
+                F.ns.Where.Open("", long); check(F, "FarolHub", "where only one " .. w)
+            end
+            for _, m in ipairs({ "Mail", "Trades", "Checklist" }) do F.ns[m].SetEnabled(false) end
+            F.ns.Sheet.Open(long); check(F, "FarolHub", "sheet all off " .. tostring(new))
+        end
         -- 3.82: janela Aparência em cartões na Central moderna, e a de sempre na clássica
         for _, new in ipairs({ true, false }) do
             local A = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false, bar2 = true })

@@ -191,6 +191,8 @@ function LC.Check(H, winName, opts)
     local ra, rb = a[2], b[2]
     local fa, fb = a[1], b[1]
     local related = fa._parent == fb or fb._parent == fa or (fa._parent == fb._parent and fa._parent and fa._parent._kind ~= "Frame" and fa._parent ~= win)
+    -- 3.83: área de clique transparente (sem texto) posta de propósito sobre as linhas de uma tabela
+    if (fa.farolOverlay and fb._kind == "FontString") or (fb.farolOverlay and fa._kind == "FontString") then related = true end
     if not related then
       local ox = math.min(ra[1] + ra[3], rb[1] + rb[3]) - math.max(ra[1], rb[1])
       local oy = math.min(ra[2], rb[2]) - math.max(ra[2] - ra[4], rb[2] - rb[4])

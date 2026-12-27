@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Sheet, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -382,6 +382,7 @@ Farol/
                     na janela, no tooltip e no chat; seção "spend" da Central; /farol gastos)
   Share.lua         copiar configurações (3.67: exportar/importar barras, avisos, alarmes e opções num código de texto,
                     com prévia, Aplicar e Desfazer; leitor próprio que nunca executa nada; /farol exportar|importar)
+  Sheet.lua         ficha do personagem (3.83: tudo de um personagem numa tela, dentro de Personagens na Central)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -974,6 +975,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Kit.Popup` desenha a moldura arredondada (`frame.farolPop`; as peças lisas ficam com alfa 0), botões por `Kit.Skin`, e
   na lista os botões vão embaixo do texto (`RowButtons`). Trocar o visual com a janelinha aberta: `Warnings.Redraw`/
   `Alarm.Redraw`. `tests/test_warncards.lua`.
+- **Ficha do personagem (3.83, aprovado pelo dono: para todos; Sheet.lua):** dentro da seção `chars` (sem seção nem botão novos):
+  `Sheet.Open(nome)` (só personagem deste reino, só na Central) troca a lista pela `page.sheet` (`FarolSheet`); `Sheet.Show(page)`
+  é chamado no começo do `RefreshChars` (true = ficha na tela). `Hub.Select` sempre chama `Sheet.Forget()`: trocar de seção volta
+  para a lista. 6 cartões (`CARDS` + `ROWS[chave](c, reino)` → linhas do `SetHome`, subtítulo, `"off"` = função desligada →
+  botão "Ligar" pelo `SetEnabled` do módulo); cada um em `pcall`. "Esperando" = `Who.List()`. Só junta leituras dos módulos: nada
+  salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
+  (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
+  clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
 - **Acabamento (3.82, aprovado pelo dono: para todos):** Aparência na Central moderna em 4 cartões (`Modern(frame, on)` no
   `RefreshWindow`, reversível; opção nova entra em `CHECK_ORDER`, em `CARDS` e ganha `app_m_<chave>`). `frame.farolRoundPanels`
   = `Kit.Panel` arredondado fora de janela encaixada (páginas das Configurações, Aparência). `Hub.RedrawLoose()` = janelas
@@ -1134,6 +1143,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Telas irmãs juntas (abas de Profissões, Tarefas e Ouro e progresso na Central) | 57 |
 | Funções por assunto (página Funções da Central; também 28) | 58 |
 | Tooltip mais curto (item, Shift e fundo da barra; também 02 e 55) | 59 |
+| Ficha do personagem (clicar num personagem na Central) | 60 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -120,6 +120,7 @@ return {
         type_(H, string.sub(name, 1, 4))
         T.ok(has(cards(H).chars, name), "current character")
         H:click(rowOf(H, "chars", name)); T.ok(H.env.FarolHub.pages.chars:IsShown(), "characters page")
+        T.eq(H.ns.Sheet.Current(), name, "3.83: the character's sheet")
         -- Comandos (só mostram; tooltip com a linha inteira)
         type_(H, "alarme")
         T.ok(#(cards(H).cmds or {}) > 0, "commands card")

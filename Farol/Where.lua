@@ -440,7 +440,8 @@ end
 Where.RealmChars = RealmChars
 
 -- filter: nil/"all", "b", "k" ou "e". query: parte do nome (sem diferença de maiúsculas) ou um link de item.
-function Where.Search(query, filter)
+-- person (3.83, opcional): só os itens deste personagem.
+function Where.Search(query, filter, person)
     query = type(query) == "string" and query or ""
     if #query > 400 then query = "" end
     local wantId = ns.Farm and ns.Farm.ParseLink(query)
@@ -448,7 +449,7 @@ function Where.Search(query, filter)
     local only = FIELDS[filter or ""]
     local byId, out = {}, {}
     local _, realm = Me()
-    for _, c in ipairs(RealmChars()) do
+    for _, c in ipairs(RealmChars()) do if not person or c.name == person then
         -- correio (3.42, Mail.lua): só com o registro do correio ligado e só as cartas que ainda não expiraram
         local mail, mailT
         if ns.Mail and ns.Mail.Items and realm then
@@ -487,7 +488,7 @@ function Where.Search(query, filter)
                 end
             end
         end
-    end
+    end end
     for _, r in ipairs(out) do
         table.sort(r.chars, function(a, b)
             if a.me ~= b.me then return a.me end
@@ -591,6 +592,7 @@ end
 local dirty, dirtyAt, bankDirty = false, 0, false
 local window, RefreshWindow
 local query, filter, selected, offset = "", "all", nil, 0
+local onlyWho -- 3.83: aberta pela ficha de um personagem: só os itens dele (só na sessão)
 
 function Where.Refresh()
     if RefreshWindow then pcall(RefreshWindow) end
@@ -789,6 +791,9 @@ local function CreateWindow()
         b:SetScript("OnClick", function(self) filter = self.key; selected, offset = nil, 0; pcall(RefreshWindow) end)
         frame.filters[i] = b
     end
+    frame.everyone = CreateFrame("Button", "FarolWhereEveryone", frame, "UIPanelButtonTemplate")
+    frame.everyone:SetSize(170, 22)
+    frame.everyone:SetScript("OnClick", function() onlyWho, selected, offset = nil, nil, 0; pcall(RefreshWindow) end)
     frame.rows = {}
     for i = 1, MAX_ROWS do frame.rows[i] = CreateRow(frame, i) end
     -- Desligado / opções
@@ -821,7 +826,7 @@ end
 local function HideAll(frame)
     for _, row in ipairs(frame.rows) do row:Hide() end
     for _, b in ipairs(frame.filters) do b:Hide() end
-    frame.clear:Hide(); frame.tip:Hide()
+    frame.clear:Hide(); frame.tip:Hide(); frame.everyone:Hide()
     local K = Kit()
     if K then K.ShowPanels(frame, false) end
 end
@@ -947,7 +952,15 @@ RefreshWindow = function()
     end
     -- Lista
     local list = K.Panel(frame, "list", 10, top, lw, frame.farolInHub and (H - 30) or 500)
-    list.title:SetText(T("wh_title")); list.sub:SetText(T("wh_sub"))
+    if onlyWho then
+        if ns.Search and ns.Search.Fit then ns.Search.Fit(list.title, string.format(T("wh_only"), onlyWho), lw - 40)
+        else list.title:SetText(string.format(T("wh_only"), onlyWho)) end
+        list.sub:SetText("")
+        frame.everyone:SetText(T("wh_everyone"))
+        frame.everyone:ClearAllPoints(); frame.everyone:SetPoint("TOPLEFT", sx + 14, top - 420); frame.everyone:Show()
+    else
+        list.title:SetText(T("wh_title")); list.sub:SetText(T("wh_sub"))
+    end
     frame.search:ClearAllPoints(); frame.search:SetPoint("TOPLEFT", 30, top - 36); frame.search:Show()
     ns.UpdatePlaceholder(frame.search)
     for i, b in ipairs(frame.filters) do
@@ -955,7 +968,7 @@ RefreshWindow = function()
         b:ClearAllPoints(); b:SetPoint("TOPLEFT", 186 + (i - 1) * 72, top - 36); b:Show()
         if b.key == filter then b:LockHighlight() else b:UnlockHighlight() end
     end
-    local results = Where.Search(query, filter)
+    local results = Where.Search(query, filter, onlyWho)
     local lines = Lines(results)
     lastLines = #lines
     offset = math.max(0, math.min(offset, math.max(0, #lines - fit)))
@@ -1011,11 +1024,14 @@ end
 
 function Where.ToggleWindow()
     window = window or CreateWindow()
+    onlyWho = nil
     if window:IsShown() then window:Hide() else window:Show() end
 end
 
-function Where.Open(text)
+function Where.Open(text, who)
     window = window or CreateWindow()
+    onlyWho = type(who) == "string" and who or nil
+    if onlyWho then filter = "all" end
     if type(text) == "string" then
         query, selected, offset = text, nil, 0
         window.search:SetText(text)

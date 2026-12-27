@@ -800,6 +800,10 @@ hub, going back to separate windows asks for a second click (3.44).
 - **Characters** (3.28): a table of your characters on this realm (level, gold, rested XP with a bar, where the
   Hearthstone is bound, when they were last seen), their saved instances (bosses, time to reset) and who is fully
   rested or when they will be.
+  - **Character sheet** (3.83): click a character to see everything Farol noted about it on one screen — what is waiting,
+    rest and Hearthstone, professions, mail, tasks, saved instances and items. `<` and `>` change character, **< All** goes
+    back. It also opens from the hub search and from the Who to play next card. A card whose feature is off offers
+    **Turn on**; **See its items** opens Where is the item with only that character's items.
   - **Forget a character** (3.37): deleted one in the game? Click the red **X** on its row. A confirmation opens right
     below the row listing what leaves Farol (gold, level, rested XP, saved instances, Hearthstone, bar profile,
     completed quests); **Forget** removes it and **Undo** (this session only) puts everything back. Characters not seen

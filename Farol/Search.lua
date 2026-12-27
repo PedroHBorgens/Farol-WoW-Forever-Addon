@@ -392,6 +392,8 @@ local function Chars(q)
     local db = DB()
     local chars = db and rawget(db, "chars")
     if type(chars) ~= "table" then return out end
+    local okC, _, here = pcall(ns.CurrentCharacter) -- 3.83: personagem deste reino = abre a ficha dele
+    if not okC then here = nil end
     for realm, list in pairs(chars) do
         if type(realm) == "string" and type(list) == "table" then
             for name, info in pairs(list) do
@@ -400,7 +402,8 @@ local function Chars(q)
                     local level = type(info) == "table" and Int(info.level, 1, 200) or nil
                     local where = ns.RealmLabel and ns.RealmLabel(realm) or realm
                     out[#out + 1] = { text = name, sub = level and string.format(T("sr_s_char"), level, where) or where,
-                        icon = "Interface\\Icons\\INV_Misc_Coin_01", score = s, go = Section("chars") }
+                        icon = "Interface\\Icons\\INV_Misc_Coin_01", score = s,
+                        go = function() if not (ns.Sheet and realm == here and ns.Sheet.Open(name)) then Section("chars")() end end }
                 end
             end
         end

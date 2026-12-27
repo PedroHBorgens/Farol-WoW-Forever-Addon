@@ -223,7 +223,7 @@ function Who.Rows(maxChars)
     end
     for i = 1, math.min(maxChars, #list) do
         local e = list[i]
-        rows[#rows + 1] = { e.name, e.level and string.format(T("who_lv"), e.level) or "", name = true }
+        rows[#rows + 1] = { e.name, e.level and string.format(T("who_lv"), e.level) or "", name = true, char = e.name }
         local text = e.reasons[1].text
         if #e.reasons > 1 then text = text .. " " .. string.format(T("who_more"), #e.reasons - 1) end
         rows[#rows + 1] = { ns.C.dim .. text .. "|r", "", small = true, fit = true }

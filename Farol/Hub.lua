@@ -82,7 +82,7 @@ local STRINGS = {
         hub_help      = "O que é esta tela?",
         hub_help_home = "O resumo de agora: a sessão, suas metas, missões, tarefas, equipamento e avisos. Clique num cartão para abrir a seção dele.",
         hub_help_start = "Todas as funções que vêm desligadas, num lugar só. Ligue ou desligue com um clique; ao ligar, a seção aparece na lateral.",
-        hub_help_chars = "Ouro, nível, descanso e instâncias dos seus personagens neste reino. Cada um é anotado quando você entra com ele; o descanso dos outros é uma estimativa.",
+        hub_help_chars = "Ouro, nível, descanso e instâncias dos seus personagens neste reino. Cada um é anotado quando você entra com ele; o descanso dos outros é uma estimativa. Clique num personagem para abrir a ficha dele.",
         hub_help_timeline = "Um resumo por dia (até 90 dias): ouro da conta, de onde veio, níveis, masmorras e tempo jogado. Só conta os dias em que você jogou com o registro ligado.",
         hub_help_goals = "Metas de ouro, de nível e de itens, com quanto falta e uma estimativa pelo seu ritmo da sessão.",
         hub_help_quests = "As missões que você entregou com o registro ligado. Clique numa linha para copiar o link dela.",
@@ -298,7 +298,7 @@ local STRINGS = {
         hub_help      = "What is this screen?",
         hub_help_home = "Right now at a glance: the session, your goals, quests, tasks, gear and warnings. Click a card to open its section.",
         hub_help_start = "Every feature that starts off, in one place. Turn each on or off with one click; once on, its section shows in the side bar.",
-        hub_help_chars = "Gold, level, rest and lockouts of your characters on this realm. Each is noted when you log in with it; the others' rest is an estimate.",
+        hub_help_chars = "Gold, level, rest and lockouts of your characters on this realm. Each is noted when you log in with it; the others' rest is an estimate. Click a character to open its sheet.",
         hub_help_timeline = "One summary per day (up to 90 days): account gold, where it came from, levels, dungeons and time played. Only days you played with it on count.",
         hub_help_goals = "Gold, level and item goals, with how much is left and an estimate from this session's pace.",
         hub_help_quests = "The quests you turned in with the log on. Click a row to copy its link.",
@@ -895,6 +895,20 @@ local function FitPair(left, right, total, pad)
     right:SetWidth(math.max(1, total - pad - lw - 10))
 end
 
+-- 3.63: nome comprido não empurra o estado para fora: o estado fica inteiro e o nome termina em "..." (depois do FitPair)
+function Hub.FitState(line, total)
+    if type(total) ~= "number" or total <= 0 then return end
+    local ok, rw = pcall(line.right.GetStringWidth, line.right)
+    rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.12) + 6 or 160
+    rw = math.max(1, math.min(rw, total - 90))
+    local lw = math.max(1, total - 34 - rw)
+    line.right:SetWidth(rw); line.left:SetWidth(lw)
+    local ok2, nw = pcall(line.left.GetStringWidth, line.left)
+    if ok2 and type(nw) == "number" and nw == nw and math.ceil(nw * 1.18) + 6 > lw then
+        if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, line.left, line.left:GetText() or "", lw) end
+    end
+end
+
 local function SetRows(card, rows)
     card.title:SetText(T(card.titleKey))
     for i, row in ipairs(card.rows) do
@@ -947,9 +961,31 @@ local function HomeSig(card, w, entries, sub)
         local color = type(e.color) == "table" and table.concat(e.color, ",") or tostring(e.color)
         parts[#parts + 1] = tostring(e[1]) .. "\1" .. tostring(e[2]) .. "\1" .. tostring(e.bar) .. "\1" .. color
             .. "\1" .. tostring(e.small) .. "\1" .. tostring(e.name) .. "\1" .. tostring(card.farolRows)
-            .. "\1" .. tostring(e.fit) .. "\1" .. tostring(e.wrap)
+            .. "\1" .. tostring(e.fit) .. "\1" .. tostring(e.wrap) .. "\1" .. tostring(e.char)
     end
     return table.concat(parts, "\2")
+end
+
+-- 3.83: área de clique sobre as linhas de um personagem (nome + motivo): abre a ficha dele (Sheet.lua).
+function Hub.CharHit(card, i, name, y)
+    card.farolHits = card.farolHits or {}
+    local hit = card.farolHits[i]
+    if not name then if hit then hit:Hide() end return end
+    if not hit then
+        hit = CreateFrame("Button", nil, card)
+        hit:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        hit:SetScript("OnClick", function(self) if ns.Sheet then ns.Sheet.Open(self.charName) end end)
+        hit:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(self.charName, 1, 0.82, 0); GameTooltip:AddLine(T("fc_row_tip"), 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        card.farolHits[i] = hit
+    end
+    hit.charName = name
+    hit:ClearAllPoints(); hit:SetPoint("TOPLEFT", 8, y + 2); hit:SetSize(math.max(1, (card.farolW or card:GetWidth()) - 16), 35)
+    hit:Show()
 end
 
 local function SetHome(card, entries, sub)
@@ -961,8 +997,9 @@ local function SetHome(card, entries, sub)
     card.title:SetText(T(card.titleKey))
     card.sub:SetText(sub or "")
     FitPair(card.title, card.sub, w - (card.farolPad or 0))
-    local y, ri, bi = card.farolTop or -32, 0, 0
+    local y, ri, bi, hi = card.farolTop or -32, 0, 0, 0
     for _, e in ipairs(entries) do
+        if e.char then hi = hi + 1; Hub.CharHit(card, hi, e.char, y) end
         if e.bar then
             if bi < HOME_BARS then
                 bi = bi + 1
@@ -1025,6 +1062,7 @@ local function SetHome(card, entries, sub)
             y = y - 18
         end
     end
+    for i = hi + 1, #(card.farolHits or {}) do Hub.CharHit(card, i, nil) end
     for i = ri + 1, HOME_ROWS do card.rows[i].left:Hide(); card.rows[i].right:Hide() end
     for i = bi + 1, HOME_BARS do Kit.SetBar(Kit.Bar(card, "home" .. i), 12, -32, w - 24, 0, false) end
 end
@@ -1516,6 +1554,7 @@ end
 local function ClearHome(card)
     card.farolHomeSig = nil
     card.title:SetText(T(card.titleKey)); card.sub:SetText("")
+    for i = 1, #(card.farolHits or {}) do Hub.CharHit(card, i, nil) end
     FitPair(card.title, card.sub, (card.farolW or card:GetWidth()) - (card.farolPad or 0))
     for _, row in ipairs(card.rows) do row.left:Hide(); row.right:Hide() end
     for i = 1, HOME_BARS do Hub.Kit.SetBar(Hub.Kit.Bar(card, "home" .. i), 12, -32, (card.farolW or 200) - 24, 0, false) end
@@ -2473,6 +2512,15 @@ local function BuildChars(page)
             GameTooltip:Show()
         end)
         row.del:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        -- 3.83: a linha inteira (menos o X) abre a ficha do personagem
+        row.open = CreateFrame("Button", "FarolHubCharOpen" .. r, page.table)
+        row.open.farolOverlay = true -- fica sobre os textos da linha (tests/layout_check.lua)
+        row.open:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        row.open:SetScript("OnClick", function(self) if ns.Sheet then ns.Sheet.Open(self.charName) end end)
+        row.open:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(T("fc_row_tip"), 1, 1, 1, true); GameTooltip:Show()
+        end)
+        row.open:SetScript("OnLeave", function() GameTooltip:Hide() end)
         page.rows[r] = row
     end
     -- Confirmação no próprio cartão, logo abaixo da linha (3.37).
@@ -2550,6 +2598,8 @@ local function FitParts(fs, text, width, holder)
     holder:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 end
 
+Hub.SheetKit = { Card = HomeCard, Set = SetHome, FitParts = FitParts } -- 3.83: a ficha usa os cartões da Início
+
 local function Duration(seconds)
     seconds = math.max(0, math.floor(seconds or 0))
     if seconds >= 86400 then return string.format("%dd %dh", math.floor(seconds / 86400), math.floor(seconds % 86400 / 3600)) end
@@ -2579,6 +2629,7 @@ local function LayoutChars(page, W)
     for _, line in ipairs(page.restLines) do line.right:SetWidth(cw - 160) end
     page.empty:SetWidth(W - 30)
     if Hub.New() then for _, c in ipairs({ page.banner, page.table, page.locks, page.rest }) do pcall(Kit.Look, c, true) end end
+    if ns.Sheet then pcall(ns.Sheet.Layout, page, W) end
 end
 
 -- Profissões no visual novo (3.56): com a janela larga, os cartões ficam em 2 colunas.
@@ -2597,6 +2648,7 @@ local function LayoutProfs(page, W)
 end
 
 local function RefreshChars(page)
+    if ns.Sheet and ns.Sheet.Show(page) then return end -- 3.83: a ficha de um personagem no lugar da lista
     local list, total
     if ns.CharDetails then
         local ok, l, t = pcall(ns.CharDetails)
@@ -2632,6 +2684,7 @@ local function RefreshChars(page)
     end
     page.table:ClearAllPoints(); page.table:SetPoint("TOPLEFT", 0, y)
     page.table.title:SetText(T("hub_chars_title"))
+    page.table.badge:SetText(#list > 0 and (ns.C.dim .. T("fc_hint") .. "|r") or "")
     page.table.sub:SetText(total and (T("hub_row_gold") .. ": " .. (ns.FormatMoney and ns.FormatMoney(total) or total)) or "")
     for i, key in ipairs({ "hub_col_char", "hub_col_level", "hub_col_gold", "hub_col_rest", "hub_col_bind", "hub_col_seen" }) do
         page.heads[i]:SetText(T(key))
@@ -2648,7 +2701,13 @@ local function RefreshChars(page)
             local cols = page.cols or COLS
             for i, x in ipairs(cols) do cells[i]:ClearAllPoints(); cells[i]:SetPoint("TOPLEFT", x, ry) end
             row.restBack:ClearAllPoints(); row.restBack:SetPoint("TOPLEFT", cols[4], ry - 14)
-            cells[1]:SetText(c.current and (ns.C.warn .. c.name .. T("hub_chars_you") .. "|r") or c.name)
+            -- 3.83: nome comprido termina em "..." (o nome inteiro está na ficha)
+            local label = c.current and (c.name .. T("hub_chars_you")) or c.name
+            if ns.Search and ns.Search.Fit then
+                pcall(ns.Search.Fit, cells[1], label, cols[2] - cols[1] - 8)
+                label = cells[1]:GetText() or label
+            end
+            cells[1]:SetText(c.current and (ns.C.warn .. label .. "|r") or label)
             cells[2]:SetText(tostring(c.level or "--"))
             cells[3]:SetText(ns.FormatMoney and ns.FormatMoney(c.gold or 0) or tostring(c.gold or 0))
             if c.pct then
@@ -2660,6 +2719,7 @@ local function RefreshChars(page)
                 cells[4]:SetText("--"); row.restBack:Hide(); row.restFill:Hide()
             end
             cells[5]:SetText(c.bind or "--")
+            if c.bind and ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, cells[5], c.bind, cols[6] - cols[5] - 8) end
             if c.current then cells[6]:SetText(T("hub_now"))
             elseif c.stale then
                 local months = math.max(3, math.floor((now - c.t) / (30 * 86400)))
@@ -2667,6 +2727,8 @@ local function RefreshChars(page)
             else cells[6]:SetText(c.t and ns.FormatWhen and ns.FormatWhen(c.t) or "--") end
             for _, cell in ipairs(cells) do cell:Show() end
             row.back:Show()
+            row.open.charName = c.name
+            row.open:ClearAllPoints(); row.open:SetPoint("TOPLEFT", 6, ry + 3); row.open:SetSize(W - 42, 22); row.open:Show()
             row.del.charName = c.name
             row.del:ClearAllPoints(); row.del:SetPoint("TOPLEFT", W - 32, ry + 2)
             if c.current then row.del:Hide() else row.del:Show() end
@@ -2685,7 +2747,7 @@ local function RefreshChars(page)
             end
         else
             for _, cell in ipairs(row.cells) do cell:Hide() end
-            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide(); row.del:Hide()
+            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide(); row.del:Hide(); row.open:Hide()
         end
     end
     local tableH = math.max(60 + 24, -ry + 6)
@@ -2713,7 +2775,10 @@ local function RefreshChars(page)
             line.left:SetText(i == 1 and (ns.C.dim .. T("hub_locks_none") .. "|r") or ""); line.right:SetText("")
         end
     end
-    for _, line in ipairs(page.lockLines) do FitPair(line.left, line.right, page.locks:GetWidth()) end
+    for i, line in ipairs(page.lockLines) do
+        FitPair(line.left, line.right, page.locks:GetWidth())
+        if locks[i] then Hub.FitState(line, page.locks:GetWidth()) end
+    end
     -- Descanso dos outros personagens.
     page.rest.title:SetText(T("hub_rest_title"))
     page.rest.sub:SetText(ns.C.dim .. T("hub_rest_note") .. "|r")
@@ -2732,19 +2797,7 @@ local function RefreshChars(page)
             line.left:SetText(i == 1 and (ns.C.dim .. T("hub_rest_none") .. "|r") or ""); line.right:SetText("")
         end
         FitPair(line.left, line.right, page.rest:GetWidth())
-        -- 3.63: nome comprido não empurra o estado para fora: o estado fica inteiro e o nome termina em "..."
-        if c then
-            local total = page.rest:GetWidth()
-            local ok, rw = pcall(line.right.GetStringWidth, line.right)
-            rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.12) + 6 or 160
-            rw = math.max(1, math.min(rw, total - 90))
-            local lw = math.max(1, total - 34 - rw)
-            local ok2, nw = pcall(line.left.GetStringWidth, line.left)
-            if ok2 and type(nw) == "number" and nw == nw and math.ceil(nw * 1.12) + 6 > lw then
-                line.right:SetWidth(rw); line.left:SetWidth(lw)
-                if ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, line.left, line.left:GetText() or "", lw) end
-            end
-        end
+        if c then Hub.FitState(line, page.rest:GetWidth()) end
     end
 end
 
@@ -3360,6 +3413,7 @@ end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
 function Hub.Select(key)
+    if ns.Sheet then ns.Sheet.Forget() end -- 3.83: trocar de seção (ou clicar em Personagens) volta para a lista
     if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
         if docked then Release(docked, true) end
         current = key

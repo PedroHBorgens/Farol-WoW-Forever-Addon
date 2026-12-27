@@ -35,7 +35,7 @@ return {
         H.talentPoints = 2; H.clock.hour, H.clock.min = 7, 30
         for _ = 1, 16 do H:update(60) end
         H:click(H.env.FarolWarnRemindTime); H:click(H.env.FarolWarnRow1Time); H:click(H.env.FarolWarnRemind)
-        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame); H:fullTip()
         H.env.FarolBar2._scripts.OnEnter(H.env.FarolBar2); H.env.FarolBar2._scripts.OnDragStop(H.env.FarolBar2)
         H.env.FarolBar3._scripts.OnMouseUp(H.env.FarolBar3, "RightButton")
         H:event("PLAYER_LOGOUT")

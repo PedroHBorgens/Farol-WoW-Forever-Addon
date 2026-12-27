@@ -45,7 +45,7 @@ return {
         H:event("PLAYER_DEAD")
         tick(H, 600)
         T.has(H:bar(), "+1.5k XP · +12g 50s")
-        H.env.GameTooltip.lines = {}; H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H.env.GameTooltip.lines = {}; H:fullTip()
         local tip = H.strip(table.concat(H.env.GameTooltip.lines, " / "))
         T.has(tip, "Instância = Ember Depths (masmorra)"); T.has(tip, "Saques = 3 (1 raro, 1 épico)"); T.has(tip, "Mortes = 1")
         leave(H); tick(H, 1)

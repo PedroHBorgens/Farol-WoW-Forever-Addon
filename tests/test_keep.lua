@@ -127,7 +127,7 @@ return {
         H.env.FarolKeepItem:SetText("Erva-de-luar"); pick(H, "Quando: nível")
         H.env.FarolKeepValue:SetText("35"); H:click(H.env.FarolKeepAdd); H:update(1)
         T.has(H:bar(), "Guardados 2 · 1")
-        H.env.GameTooltip.lines = {}; H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H.env.GameTooltip.lines = {}; H:fullTip()
         local tip = H.strip(table.concat(H.env.GameTooltip.lines, " / "))
         T.has(tip, "Itens guardados"); T.has(tip, "Espada Enferrujada ×1 — lembrança · sem prazo"); T.has(tip, "nível 35 — já pode")
     end },

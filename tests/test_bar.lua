@@ -96,7 +96,7 @@ return {
 
     { "tooltip lists latency, subzone, damaged gear, XP, times and counts", function(T, Mock)
         local H = Mock.new():login()
-        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H:fullTip()
         local tip = H.strip(table.concat(H.env.GameTooltip.lines, " / "))
         T.has(tip, "Latência = local 40 ms / mundo 60 ms")
         T.has(tip, "Subzona = Vale Norte")
@@ -111,7 +111,7 @@ return {
         local H = Mock.new({ secret = true, locale = "enUS" }):login()
         local bar = H:bar()
         T.has(bar, "--", "blocked zone"); T.has(bar, "Dur 50%", "secret durability ignored")
-        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H:fullTip()
         T.has(H.strip(table.concat(H.env.GameTooltip.lines, " / ")), "Zone = --")
     end },
 

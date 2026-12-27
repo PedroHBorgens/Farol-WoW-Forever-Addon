@@ -82,9 +82,10 @@ return {
 
     { "3.76 the tooltip says where the click goes, in both languages", function(T, Mock)
         local H = login(Mock)
-        T.has(tip(H, "gold"), "Clique: abrir Personagens."); T.has(tip(H, "durab"), "Clique: ver o aviso deste item.")
+        T.has(tip(H, "gold"), "Clique: abrir Personagens · Shift: mais"); T.has(tip(H, "durab"), "Clique: ver o aviso · Shift: mais")
+        H.shift = true; T.has(tip(H, "gold"), "Clique: abrir Personagens."); T.has(tip(H, "durab"), "Clique: ver o aviso deste item."); H.shift = false
         T.hasnt(tip(H, "fps"), "Clique: ")
-        T.has(tip(login(Mock, nil, "enUS"), "clock"), "Click: open Alarms.")
+        T.has(tip(login(Mock, nil, "enUS"), "clock"), "Click: open Alarms · Shift: more")
     end },
 
     { "3.76 separate windows: the item's own window, or no click at all", function(T, Mock)

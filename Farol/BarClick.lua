@@ -15,6 +15,8 @@ local STRINGS = {
     pt = {
         bcl_open     = "Clique: abrir %s.",
         bcl_warn     = "Clique: ver o aviso deste item.",
+        bcl_open_s   = "Clique: abrir %s",
+        bcl_warn_s   = "Clique: ver o aviso",
         opt_barclick = "Clicar num item abre a tela dele",
         gen_desc_barClick = "O clique esquerdo num item da barra abre a tela dele no Farol; em combate, nada abre.",
         news_barclick = "a barra leva ao lugar: clique num item para abrir a tela dele (desligue em Configurações > Geral)",
@@ -22,6 +24,8 @@ local STRINGS = {
     en = {
         bcl_open     = "Click: open %s.",
         bcl_warn     = "Click: see this item's warning.",
+        bcl_open_s   = "Click: open %s",
+        bcl_warn_s   = "Click: see its warning",
         opt_barclick = "Clicking an item opens its screen",
         gen_desc_barClick = "Left-clicking a bar item opens its screen in Farol; nothing opens in combat.",
         news_barclick = "the bar takes you there: click an item to open its screen (turn it off in Settings > General)",
@@ -85,12 +89,12 @@ function BarClick.Target(item)
     return "section", key
 end
 
--- Linha do tooltip do item (nil = sem linha).
-function BarClick.TipLine(item)
+-- Linha do tooltip do item (nil = sem linha); short = sem ponto, para a linha única de instrução (3.80).
+function BarClick.TipLine(item, short)
     if not BarClick.Enabled() or InCombat() then return nil end
     local kind, key = BarClick.Target(item)
-    if kind == "warning" then return ns.T("bcl_warn") end
-    if kind == "section" then return string.format(ns.T("bcl_open"), ns.T("hub_" .. key)) end
+    if kind == "warning" then return ns.T(short and "bcl_warn_s" or "bcl_warn") end
+    if kind == "section" then return string.format(ns.T(short and "bcl_open_s" or "bcl_open"), ns.T("hub_" .. key)) end
 end
 
 -- Abre a Central numa seção. Instalação nova: a página Funções ainda abre na próxima vez pela Início.

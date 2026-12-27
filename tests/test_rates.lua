@@ -12,7 +12,7 @@ return {
         local H = setup(Mock)
         H.xp.cur = 6500; H:update(30)
         T.has(H:bar(), "XP/h --"); T.has(H:bar(), "Ouro/h --")
-        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H:fullTip()
         T.has(H.strip(table.concat(H.env.GameTooltip.lines, " / ")), "XP por hora = calculando... (1 min)")
     end },
 
@@ -21,7 +21,7 @@ return {
         -- 1000 XP em 10 minutos = 6000 XP/h; faltam 2800 XP = 28 minutos
         for _ = 1, 10 do H.xp.cur = H.xp.cur + 100; H:update(60) end
         T.has(H:bar(), "XP/h 6.0k · 28m")
-        H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H:fullTip()
         local tip = H.strip(table.concat(H.env.GameTooltip.lines, " / "))
         T.has(tip, "XP por hora = 6.0k"); T.has(tip, "Próximo nível em = 28m")
     end },

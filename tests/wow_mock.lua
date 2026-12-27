@@ -795,6 +795,13 @@ function Mock.new(opts)
         end
     end
 
+    -- 3.80: o tooltip completo da barra (Shift com o mouse no fundo dela); o de um item é curto.
+    function H:fullTip()
+        local before = self.shift
+        self.shift = true
+        env.FarolFrame._scripts.OnEnter(env.FarolFrame)
+        self.shift = before
+    end
     function H:slash(text) self:questSync(); env.SlashCmdList.FAROL(text) end
 
     -- Mostra o texto como o chat do WoW: tira códigos de cor/ícone/link e "||" vira "|".

@@ -19,7 +19,7 @@ local function setup(Mock, opts)
 end
 local function tip(H)
     H:questSync(); H.env.GameTooltip.lines = {}
-    H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+    H:fullTip()
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 local function all(H) return H.strip(table.concat(H.msgs, "\n")) end

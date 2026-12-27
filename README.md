@@ -1059,8 +1059,9 @@ server once at login and at most once a minute after that (the same request as t
 
 **Tooltip:** hover an item to see **only its details** — e.g. gold shows your gold, gold per hour, your characters
 and their rested XP/lockouts; durability shows each damaged item; Resets shows the reset times and saved instances.
-Hold **Shift** (or hover the edge of the bar) to see **everything** at once: home/world latency, subzone, exact XP,
-local *and* server time, friends split by WoW / Battle.net, and more. Long lists show 5 lines and "and N more".
+One line at the end says where the click goes (3.80). Hold **Shift** on the item to see what it means and the
+instructions. The edge of the bar shows a **summary**: gold, XP, bags, durability and the next reset; with **Shift** there,
+you see **everything** at once: home/world latency, subzone, exact XP, local *and* server time, friends split by WoW / Battle.net, and more. Long lists show 5 lines and "and N more".
 Prefer the old way? Tick **Full tooltip** in the Appearance window (`/farol appearance tooltip`).
 
 **Privacy:** friends and guild items only read **counts**; no names are read or stored.

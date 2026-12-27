@@ -37,7 +37,7 @@ return {
         T.ok(H.env.FarolDB.chars["-"].Garrosh, "gold/level of this character saved")
         H:slash("ouro"); T.has(all(H), "ouro dos seus personagens em este reino")
         H:slash("mostrar ouro"); H:slash("ouro total on"); H:update(1)
-        H.env.GameTooltip.lines = {}; H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+        H.env.GameTooltip.lines = {}; H:fullTip()
         T.has(H.strip(table.concat(H.env.GameTooltip.lines, " / ")), "Ouro na conta (este reino)")
         H:slash("perfil personagem"); T.eq(H.env.FarolCharDB.profile, "char", "per-character profile works")
         T.ok(H.env.FarolDB.profiles.chars["-"].Garrosh)

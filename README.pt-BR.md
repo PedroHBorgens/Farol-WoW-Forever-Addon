@@ -1084,8 +1084,10 @@ Raide do próprio jogo).
 
 **Tooltip:** passe o mouse num item para ver **só os detalhes dele** — por exemplo, o ouro mostra seu ouro, ouro por
 hora, seus personagens e o descanso/instâncias deles; a durabilidade mostra cada peça danificada; os Resets mostram os
-horários e as instâncias salvas. Segure **Shift** (ou passe o mouse na borda da barra) para ver **tudo** de uma vez:
-latência local/mundo, subzona, XP exato, hora local *e* do servidor, amigos separados por WoW / Battle.net, e mais.
+horários e as instâncias salvas. No fim, uma linha diz para onde o clique leva (3.80). Segure **Shift** no item para ver
+a explicação dele e as instruções. A borda da barra mostra um **resumo**: ouro, XP, bolsas, durabilidade e o próximo
+reset; com **Shift** nela, você vê **tudo** de uma vez: latência local/mundo, subzona, XP exato, hora local *e* do
+servidor, amigos separados por WoW / Battle.net, e mais.
 Listas longas mostram 5 linhas e "e mais N". Prefere o jeito antigo? Marque **Tooltip completo** na janela de
 Aparência (`/farol aparencia tooltip`).
 

@@ -461,7 +461,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `ADDON_LOADED` chamando o `Sanitize` de cada módulo; chaves desconhecidas são descartadas.
 - **Tooltip:** dividido em seções (`TIP.perf`, `TIP.gold`, `TIP.reset`…). Cada célula tem uma área invisível de
   mouse (`AttachHover`) que mostra só as seções do item (`TIP_SECTIONS`) e repassa arrastar/clique para a barra.
-  Shift, a opção `tooltipFull` ou o fundo da barra mostram tudo (`TIP_ORDER`). Listas: no máximo `LIST_MAX` (5).
+  A opção `tooltipFull` ou Shift no fundo da barra mostram tudo (`TIP_ORDER`; ver 3.80). Listas: no máximo `LIST_MAX` (5).
 - **Barra:** cada informação é uma **célula** (FontString) numa grade de **colunas alinhadas à esquerda**. O número
   de colunas é o máximo que cabe em `db.barWidth` (0 = uma linha, 1 = uma coluna, N = pixels escolhidos pela alça).
   A altura segue as linhas. Botões rápidos (📝 👜 e, desde a 3.25, 📓 das anotações) via `ns.quickButtons` +
@@ -952,6 +952,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   (`FarolStartSubject1..5`), `p.rows` (todas criadas; só as do assunto aparecem), `row.open` (`FarolStartOpen_<id>`, só
   ligada e com tela). `Start.SetSubject(n)` (só na sessão; fecha a prévia), `Start.Focus(id)` = destino da Busca. 2 colunas
   de funções na Central moderna larga (`p.cols`).
+- **Tooltip mais curto (3.80, aprovado pelo dono: para todos; Core.lua):** `ShowTooltip` escolhe: `Profiles.TipFull(key)`
+  (opção `tooltipFull`, ou Shift no fundo da barra = tudo, `TIP_ORDER`), `Profiles.TipItem(key, shift)` (nome do item com
+  ícone, `TIP_SECTIONS`, uma linha `BarClick.TipLine(key, true)` + `tt_shift_more`; com Shift = `desc_<item>` +
+  `Profiles.TipHints`) ou `Profiles.TipSummary()` (fundo: ouro, XP, bolsas, durabilidade, próximo reset). Item cujos dados
+  já começam com o próprio nome entra em `Profiles.TIP_TITLED` (sem repetir o título; `tests/test_tooltip.lua` confere).
+  Nos testes, `H:fullTip()` abre o tooltip completo.
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1094,6 +1100,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Configurações mais simples (aba Geral da Central por assunto; também 25) | 56 |
 | Telas irmãs juntas (abas de Profissões, Tarefas e Ouro e progresso na Central) | 57 |
 | Funções por assunto (página Funções da Central; também 28) | 58 |
+| Tooltip mais curto (item, Shift e fundo da barra; também 02 e 55) | 59 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -53,7 +53,7 @@ local STRINGS = {
         hub_forget_tasks = "%d tarefas",        hub_forget_tasks_1 = "%d tarefa",
         help_checklist = "  /farol checklist      - checklist da semana: as tarefas de todos os personagens numa grade (ligar/desligar/limpar)",
         news_checklist = "Checklist da semana: as tarefas diárias e semanais de todos os seus personagens numa grade (feita, falta, não usa), na Central e no /farol checklist — desligado (ligue em Central › Checklist da semana)",
-        st_checklist   = "Checklist da semana", st_checklist_d = "tarefas de todos numa grade",
+        st_checklist   = "Checklist da semana",
     },
     en = {
         cl_title       = "Weekly checklist",
@@ -95,7 +95,7 @@ local STRINGS = {
         hub_forget_tasks = "%d tasks",          hub_forget_tasks_1 = "%d task",
         help_checklist = "  /farol checklist      - weekly checklist: every character's tasks in one grid (on/off/clear)",
         news_checklist = "Weekly checklist: the daily and weekly tasks of all your characters in one grid (done, to do, not used), in the hub and with /farol checklist — off (turn it on in Hub › Weekly checklist)",
-        st_checklist   = "Weekly checklist",     st_checklist_d = "everyone's tasks in a grid",
+        st_checklist   = "Weekly checklist",
     },
 }
 for lang, entries in pairs(STRINGS) do

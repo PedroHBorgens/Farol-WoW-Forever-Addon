@@ -572,7 +572,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Start.Undo` (só na sessão) volta só o que ele ligou. Abrir sozinha: `FarolDB.startPending` (boolean validado),
   `true` só em instalação nova (sem itens salvos); `Hub.Open` troca "home" por "start" na 1ª abertura da sessão e
   `Start.TakePending` grava `false`. Quem atualiza nunca a vê abrir sozinha. Testes que fazem login "novo" com
-  `hub = true` e esperam a Início passam `startPending = false`. Função nova desligada: entra em `GROUPS`.
+  `hub = true` e esperam a Início passam `startPending = false`. Função nova desligada: ver 3.79 (`FEATURES` + um assunto).
 - **Fechar a Central (3.31.2):** o jogo dispara o `OnHide` das janelas de dentro quando a Central some (elas continuam
   `IsShown()`); o `Hub.Watch` fecha a janela junto (`Release(self, true)`), senão ela se soltava e ficava aberta sozinha.
   O simulador faz o mesmo (filhos primeiro). Dentro da Central o X de cada janela (`frame.farolClose`) fica escondido.
@@ -944,6 +944,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Select` e no `ApplySize`) ajusta o `frame.content`, `Hub.TabsH()` diz a altura; a janela não muda de tamanho. O
   `layout_check` agora entende página com `SetScale` < 1. Tela nova do mesmo assunto = mais uma chave na família, não um
   botão novo. `tests/test_families.lua`.
+- **Funções por assunto (3.79, aprovado pelo dono: para todos; Start.lua):** `Start.FEATURES` = as funções (lista única) e
+  `SUBJECTS` = 5 assuntos `{ função, onde aparece, seção do "Abrir"? }`, de onde sai o `Start.GROUPS` (`chars`, `progress`,
+  `gold`, `fight`, `day`; no máximo 7 por assunto). Substitui os 4 cartões da 3.36: função nova entra em `FEATURES` **e** em
+  um assunto e ganha `st_<id>` + a frase `go_why_<id>` (PT/EN), usada na página, na prévia dos objetivos e na Busca por
+  `Start.Why(id)` (as `st_<id>_d` não existem mais). Onde aparece = `st_w_<lugar>`. Página: `p.card`, `p.subjects`
+  (`FarolStartSubject1..5`), `p.rows` (todas criadas; só as do assunto aparecem), `row.open` (`FarolStartOpen_<id>`, só
+  ligada e com tela). `Start.SetSubject(n)` (só na sessão; fecha a prévia), `Start.Focus(id)` = destino da Busca. 2 colunas
+  de funções na Central moderna larga (`p.cols`).
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até
@@ -1085,6 +1093,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | A barra leva ao lugar (clique num item da barra, linha no tooltip) | 55 |
 | Configurações mais simples (aba Geral da Central por assunto; também 25) | 56 |
 | Telas irmãs juntas (abas de Profissões, Tarefas e Ouro e progresso na Central) | 57 |
+| Funções por assunto (página Funções da Central; também 28) | 58 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

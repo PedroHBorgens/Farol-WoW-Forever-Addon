@@ -45,7 +45,7 @@ local STRINGS = {
         rec_usage      = "uso: /farol recordes [ligar||desligar||aviso ligar||aviso desligar||limpar]",
         help_records   = "  /farol recordes       - seus recordes: dia e sessão com mais ouro e XP, masmorra e nível mais rápidos",
         news_records   = "Recordes pessoais: o seu melhor dia, sessão, nível, masmorra e luta, num cartão da Início e em /farol recordes, com aviso opcional de novo recorde — desligado (ligue em /farol recordes ligar)",
-        st_records     = "Recordes pessoais",         st_records_d = "melhor dia, masmorra e luta",
+        st_records     = "Recordes pessoais",
     },
     en = {
         rec_title      = "Records",
@@ -82,7 +82,7 @@ local STRINGS = {
         rec_usage      = "usage: /farol records [on||off||warn on||warn off||clear]",
         help_records   = "  /farol records        - your records: best gold and XP day and session, fastest dungeon and level",
         news_records   = "Personal records: your best day, session, level, dungeon and fight, on a Home card and in /farol records, with an optional new record notice — off (turn it on with /farol records on)",
-        st_records     = "Personal records",          st_records_d = "your best day, dungeon and fight",
+        st_records     = "Personal records",
     },
 }
 for lang, entries in pairs(STRINGS) do

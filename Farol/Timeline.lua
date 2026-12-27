@@ -66,7 +66,7 @@ local STRINGS = {
         tl_off         = "linha do tempo desligada (o que já foi gravado continua lá).",
         tl_cleared     = "linha do tempo apagada.",
         tl_usage       = "uso: /farol linha [ligar||desligar||limpar]",
-        st_timeline    = "Linha do tempo",        st_timeline_d = "ouro e níveis dia a dia",
+        st_timeline    = "Linha do tempo",
         -- 3.61: resumo da semana
         wk_title       = "Sua semana",            wk_sub = "últimos 7 dias",
         wk_gold        = "Ouro ganho",            wk_vs = "Semana anterior",
@@ -88,7 +88,7 @@ local STRINGS = {
         wk_usage       = "uso: /farol semana [ligar||desligar]",
         help_week      = "  /farol semana         - resumo dos últimos 7 dias: ouro, XP, missões e masmorras",
         news_week      = "Sua semana: cartão na Início da Central com o ouro, o XP, as missões e as masmorras dos últimos 7 dias, comparado com a semana anterior — desligado (ligue em /farol semana ligar)",
-        st_week        = "Resumo da semana",      st_week_d = "cartão com os últimos 7 dias",
+        st_week        = "Resumo da semana",
     },
     en = {
         help_timeline  = "  /farol timeline       - timeline: account gold and levels day by day (up to 90 days)",
@@ -137,7 +137,7 @@ local STRINGS = {
         tl_off         = "timeline off (what was already saved stays there).",
         tl_cleared     = "timeline cleared.",
         tl_usage       = "usage: /farol timeline [on||off||clear]",
-        st_timeline    = "Timeline",              st_timeline_d = "gold and levels day by day",
+        st_timeline    = "Timeline",
         -- 3.61: week summary
         wk_title       = "Your week",             wk_sub = "last 7 days",
         wk_gold        = "Gold earned",           wk_vs = "Week before",
@@ -159,7 +159,7 @@ local STRINGS = {
         wk_usage       = "usage: /farol week [on||off]",
         help_week      = "  /farol week           - summary of the last 7 days: gold, XP, quests and dungeons",
         news_week      = "Your week: a card on the hub's Home with the gold, XP, quests and dungeons of the last 7 days, compared with the week before — off (turn it on with /farol week on)",
-        st_week        = "Week summary",          st_week_d = "card with the last 7 days",
+        st_week        = "Week summary",
     },
 }
 for lang, entries in pairs(STRINGS) do

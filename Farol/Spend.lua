@@ -68,7 +68,7 @@ local STRINGS = {
         hub_st_spend   = "hoje %s · sessão %s",
         help_spend     = "  /farol gastos         - para onde vai o ouro: gastos por categoria, uma estimativa (ligar/desligar/limpar)",
         news_spend     = "Para onde vai o ouro: seus gastos por categoria (consertos, compras, treinamento, voos, correio, leilão e outros) na sessão, hoje e em 7 e 30 dias, uma estimativa pela janela aberta, na Central e no /farol gastos — desligado (ligue em Central › Gastos)",
-        st_spend       = "Para onde vai o ouro", st_spend_d = "gastos por tipo (estimativa)",
+        st_spend       = "Para onde vai o ouro",
     },
     en = {
         gs_title       = "Where the gold goes",
@@ -124,7 +124,7 @@ local STRINGS = {
         hub_st_spend   = "today %s · session %s",
         help_spend     = "  /farol spending       - where the gold goes: spending by kind, an estimate (on/off/clear)",
         news_spend     = "Where the gold goes: your spending by kind (repairs, purchases, training, flights, mail, auction house and other) for the session, today and 7 and 30 days, an estimate from the open window, in the hub and with /farol spending — off (turn it on in Hub › Spending)",
-        st_spend       = "Where the gold goes", st_spend_d = "spending by kind (estimate)",
+        st_spend       = "Where the gold goes",
     },
 }
 for lang, entries in pairs(STRINGS) do

@@ -369,11 +369,10 @@ return {
         -- Geral: o cartão vai até o fim da janela, e as linhas alargam
         local G = set.pages.general.farolPanels.gset
         T.ok(set.msRows.lang.desc:GetWidth() > 1000); T.ok(G.bg ~= nil)
-        -- Primeiros passos: 4 cartões lado a lado
+        -- Funções: 2 colunas de funções (3.79)
         Hub.Select("start")
         local start = Hub.Frame().pages.start
-        T.ok(start.groups[1]._y, "cards have a position")
-        T.eq(start.groups[4]._y, start.groups[1]._y, "4 first-steps cards on one line")
+        T.eq(start.cols, 2); T.ok(start.card:GetWidth() > 1500, "the card uses the whole width")
         -- Busca: 3 colunas e mais de 5 linhas por cartão com a Central alta
         local search = Hub.Frame().pages.search
         T.eq(search.cols, 3); T.eq(search.grow, true)
@@ -384,7 +383,7 @@ return {
         Hub.Select("settings")
         T.eq(P.grp4.bg._y, -240, "usual size: 3 columns"); T.eq(P.foot.bg._y, -452)
         T.eq(WP.wchar.bg._y, -252); T.ok(set.msRows.lang.desc:GetWidth() < 600, set.msRows.lang.desc:GetWidth())
-        Hub.Select("start"); T.ok(start.groups[3]._y ~= start.groups[1]._y, "first steps back to 2 columns")
+        Hub.Select("start"); T.eq(start.cols, 1, "features back to 1 column")
         T.eq(search.cols, 2)
         Hub.Select("tasks"); T.eq(H.env.FarolTasks.farolThree, false)
         -- Central clássica: nada muda, nem na largura

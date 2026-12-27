@@ -961,24 +961,38 @@ STCSS = """.fx{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-it
 .bt{display:inline-block;background:linear-gradient(#a3281a,#5e130b);border:1px solid #2a0a05;color:#ffd100;font:bold 11px 'DejaVu Sans';padding:2px 10px;border-radius:3px;min-width:52px;text-align:center}
 .stin{border:1px solid #c9a24a;border-radius:6px;background:linear-gradient(#2a2112,#16120b);padding:7px 12px;margin-bottom:7px;font-size:12.5px}
 .stin b{color:#ffd75a;font:bold 15px 'DejaVu Serif',serif}.prog{height:7px;border:1px solid #000;border-radius:3px;background:#222;overflow:hidden;margin:6px 0 1px}.prog span{display:block;height:100%;background:#5fd35f}
-.hub{height:742px!important}"""
+.hub{height:742px!important}
+.fsb{display:flex;gap:14px;border:1px solid #7a6230;border-radius:7px;background:#16120b;padding:12px}.fsb .gs{width:172px;flex:none;display:flex;flex-direction:column;gap:7px}
+.fsb .gs span{white-space:nowrap;text-align:center;font-size:12.5px;border:1px solid #6a5426;border-radius:5px;padding:5px 6px;color:#e8d9b0;background:#2a2012}.fsb .gs .on{background:#e8c25a;color:#1a1408;font-weight:bold}
+.fsb .ls{flex:1}.fsb .r{display:flex;gap:11px;align-items:center;min-height:46px;border-bottom:1px solid #2c2416}.fsb .r i{font:normal 20px 'Noto Color Emoji'}.fsb .r em{flex:1;font-style:normal}
+.fsb .r b{color:#e8e2d0;font-size:13.5px}.fsb .r b.y{color:#ffd75a}.fsb .r s{text-decoration:none;color:#a89a78;font-size:11.5px}.fsb .r small{display:block;color:#fff;font-size:12px;margin-top:2px}"""
 def fx(icon, name, desc, on=False):
     st = '<span class="on">on</span>' if on else 'off'
     nm = f'<b>{name}</b>' if on else f'<b style="color:#e8e2d0">{name}</b>'
     return f'<div class="fx"><span class="ic2">{icon}</span><div>{nm}<div class="d">{st} · {desc}</div></div>{tog(on)}</div>'
+FTS = {"Characters": (1, [("👥", "Who to play next", "on Home", "A Home card with the character that has the most waiting.", 0),
+        ("⚒️", "Account professions", "in the hub", "Every character's professions in one table.", 0),
+        ("📖", "Recipes", "in the hub", "Shows who can make each item and which materials are missing.", 1),
+        ("✉️", "Mail", "in the hub", "Remembers each character's letters and when they expire.", 0),
+        ("🎖️", "Reputations", "in the hub", "How much you gained with each faction and when the next level comes.", 0)]),
+    "Progress": (3, 6), "Gold": (2, [("💰", "Gold per hour", "on the bar", "How much gold you make per hour this session.", 2),
+        ("🧮", "Where XP and gold come from", "in the bar tooltip", "Splits what came from quests, monsters, loot and vendors.", 0),
+        ("🪙", "Where the gold goes", "in the hub", "Estimates what you spend on repairs, purchases, flights and more.", 1)]),
+    "Fights": (0, 3), "Day to day": (2, [("📋", "Daily and weekly tasks", "on the bar", "Your task list, which resets on its own.", 1),
+        ("🗓️", "Weekly checklist", "in the hub", "Everyone's daily and weekly tasks in one grid.", 0),
+        ("📦", "Kept item reminders", "warning on screen", "Reminds you of kept items at vendors and when you can use them.", 0),
+        ("☕", "Break reminder", "warning on screen", "Reminds you to take a break every 120 minutes of play.", 0),
+        ("💧", "Drink water reminder", "warning on screen", "Reminds you to drink water every 45 minutes of play.", 0),
+        ("🗒️", "Summary when you log in", "in chat", "Tells you how your last session went.", 2),
+        ("🎨", "Colorblind colors", "all over Farol", "Swaps green and red for blue and orange in texts and bars.", 0)])}
+def ftbox(cur, side=False): # 3.79: página Funções, um assunto por vez (1 = ligada com "Open", 2 = ligada)
+    gs = "".join(f'<span class="{"on" if n == cur else ""}">{n} · {on} of {len(l) if isinstance(l, list) else l}</span>' for n, (on, l) in FTS.items())
+    rows = "".join(f'<div class="r"><i>{i}</i><em><b class="{"y" if st else ""}">{n}</b> <s>· {w}</s><small>{d}</small></em>' + ('<span class="k6n">Open</span>' if st == 1 else '') + tog(bool(st)) + '</div>'
+        for i, n, w, d, st in FTS[cur][1])
+    return f'<div class="fsb"><div class="gs">{gs}</div><div class="ls">{rows}</div></div>'
 st_main = ('<div class="hmain" style="display:block"><div class="stin"><div><b>What do you want from Farol?</b></div>'
     '<div style="display:flex;gap:6px;margin-top:6px"><span class="k6n">Level up</span><span class="k6n">Make gold</span><span class="k6n">Many characters</span><span class="k6n">Dungeons, fights</span><span class="k6n">Just the basics</span></div><div class="prog"><span style="width:28%"></span></div></div>'
-    '<div class="g2">'
-    + sgrp("In the hub", "windows and logs", [fx("⚔️", "Combat log", "your last 50 fights"), fx("📜", "Completed quests", "keeps what you turn in"),
-        fx("📦", "Kept item reminders", "at vendors and when ready"),
-        fx("✉️", "Mail", "what expires in the mail"), fx("📖", "Recipes", "who can make each thing")])
-    + sgrp("Warnings", "on screen and in chat", [fx("☕", "Break reminder", "every 120 min"), fx("💧", "Drink water reminder", "every 45 min"),
-        fx("🏹", "Ammo and reagents", "when they are running low"), fx("📜", "Quests ready", "reminds you in town", True)])
-    + sgrp("Bar", "what the bar shows", [fx("💰", "Gold per hour", "this session's pace", True), fx("📈", "XP per hour", "and time to level", True),
-        fx("📋", "Daily and weekly tasks", "they reset on their own"), fx("🎯", "Gold and level goals", "how much is left, at your pace", True), '<div class="dim" style="font-size:11px;margin-top:3px">More items and ready-made packs in Settings.</div>'])
-    + sgrp("General", "other options", [fx("📈", "Timeline", "gold and levels day by day"), fx("🧮", "Where XP and gold come from", "quests, monsters, loot"), fx("🗒️", "Summary when you log in", "how your last session went", True),
-        fx("🎖️", "Reputations", "gains and days to the next"), fx("🎨", "Colorblind colors", "blue, yellow and orange")])
-    + '</div><div style="display:flex;gap:8px;margin-top:6px"><span class="k6n">Go to Settings</span><span class="k6n">Commands</span></div></div>')
+    + ftbox("Characters", True) + '<div style="display:flex;gap:8px;margin-top:8px"><span class="k6n">Go to Settings</span><span class="k6n">Commands</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.68).replace("Getting started", "Features").replace("5 of 18 features on", "5 features on") # 3.69: nome novo
 navs = _navs
@@ -1793,6 +1807,10 @@ fm_html = ('<div style="display:flex;gap:30px;align-items:center;justify-content
     + '</div></div>')
 page("farol-57-sister-screens", fm_html, "Sister screens together: one entry, tabs at the top",
      "Telas irmãs juntas: um botão na lateral, abas no alto da tela", HCSS + TCSS + SCSS + STCSS + EZCSS + FMCSS)
+# 58 (3.79): Funções por assunto
+F58CSS = ".f58{display:flex;gap:22px;justify-content:center;align-items:flex-start;margin-top:14px}.f58 .fsb{width:880px;box-shadow:0 10px 30px #000a}"
+page("farol-58-features-by-subject", f'<div class="f58">{ftbox("Day to day")}</div>',
+     "Features by subject: what each one does and where", "Funções por assunto: o que cada uma faz e onde aparece", HCSS + TCSS + SCSS + STCSS + F58CSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -224,8 +224,10 @@ local function Sections(q)
     if ns.Start and ns.Start.GROUPS then
         for _, group in ipairs(ns.Start.GROUPS) do
             for _, f in ipairs(group.list) do
-                Add(T("st_" .. f.id), T("sr_s_start"), f.icon, Section("start"), { feature = f.id },
-                    Label("st_" .. f.id .. "_d"))
+                Add(T("st_" .. f.id), T("sr_s_start"), f.icon, function()
+                    Section("start")()
+                    ns.Start.Focus(f.id) -- 3.79: no assunto dela
+                end, { feature = f.id }, ns.Start.Why(f.id))
             end
         end
     end

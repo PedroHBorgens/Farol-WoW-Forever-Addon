@@ -70,7 +70,7 @@ local STRINGS = {
         hub_goal_prof  = "%s · %s",
         help_trades    = "  /farol profissoes     - profissões da conta: todos os personagens, quem treinar e metas (ligar/desligar/limpar/meta/tirar)",
         news_trades    = "Profissões da conta: as profissões de todos os seus personagens numa tabela, quem precisa treinar e metas de profissão com ritmo, na Central e no /farol profissoes — desligado (ligue em Central › Profissões da conta)",
-        st_trades      = "Profissões da conta", st_trades_d = "todos os personagens e metas",
+        st_trades      = "Profissões da conta",
     },
     en = {
         tr_title       = "Account professions",
@@ -129,7 +129,7 @@ local STRINGS = {
         hub_goal_prof  = "%s · %s",
         help_trades    = "  /farol professions    - account professions: every character, who to train and goals (on/off/clear/goal/remove)",
         news_trades    = "Account professions: the professions of all your characters in one table, who needs to train and profession goals with a pace, in the hub and with /farol professions — off (turn it on in Hub › Account professions)",
-        st_trades      = "Account professions", st_trades_d = "every character and goals",
+        st_trades      = "Account professions",
     },
 }
 for lang, entries in pairs(STRINGS) do

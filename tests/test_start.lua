@@ -74,7 +74,7 @@ return {
         for _, id in ipairs(ids) do
             local r = row(H, id); T.ok(r, id)
             local was = read(id) == true
-            T.has(H:text(r.desc), was and "ligado" or "desligado")
+            T.ok(#H:text(r.desc) > 25 and not H:text(r.desc):find("go_why_"), id .. ": a whole sentence")
             T.eq(r.button.farolOn, was and true or false); T.eq(H:text(r.button.state), was and "On" or "Off")
             H:click(r.button)
             T.eq(read(id) == true, not was, id .. " switched")
@@ -83,11 +83,52 @@ return {
             T.eq(read(id) == true, was, id .. " back")
         end
         -- o lembrete de pausa mostra o intervalo escolhido
-        T.has(H:text(row(H, "pause").desc), "a cada 120 min")
+        T.has(H:text(row(H, "pause").desc), "a cada 120 minutos")
         -- menu sincronizado: ligar a origem do XP aqui marca a caixinha da aba Geral
         H:click(row(H, "sources").button)
         T.eq(db.sources, true); T.has(chat(H), "de onde vem o XP e o ouro")
         T.has(H:text(page(H).count), "de 24 ligadas")
+    end },
+
+    { "3.79 by subject: one subject at a time, where each feature appears, Open, every feature in one subject", function(T, Mock)
+        local H = Mock.new({ locale = "ptBR" }); H:login({ hub = true, items = { fps = true } })
+        H:slash("central passos")
+        local p, Start = page(H), H.ns.Start
+        local function visible()
+            local out = {}
+            for _, r in ipairs(p.rows) do if r.name:IsShown() then out[r.f.id] = true; out.n = (out.n or 0) + 1 end end
+            return out
+        end
+        T.eq(#p.subjects, 5); T.eq(H:text(p.subjects[1]), "Personagens · 0 de 5"); T.eq(p.subjects[1].farolSkin, "primary")
+        local v = visible(); T.eq(v.n, 5); T.ok(v.mail and v.trades and not v.goldh)
+        H:click(p.subjects[3]); v = visible()
+        T.eq(v.n, 3); T.ok(v.goldh and v.sources and v.spend); T.eq(p.subjects[1].farolSkin, "normal")
+        T.has(H:text(row(H, "goldh").where), "na barra"); T.has(H:text(row(H, "spend").where), "na Central")
+        -- "Abrir" só com a função ligada e com tela; ligar conta no assunto
+        local spend = row(H, "spend")
+        T.ok(not spend.open:IsShown()); T.eq(row(H, "goldh").open, nil, "no screen of its own")
+        H:click(spend.button); T.ok(spend.open:IsShown()); T.eq(H:text(p.subjects[3]), "Ouro · 1 de 3")
+        H:click(spend.open); T.eq(H.ns.Hub.Current(), "spend")
+        H.ns.Hub.Select("start"); T.eq(p.subject, 3, "remembers the subject in the session")
+        -- escolher um assunto fecha a prévia de um objetivo
+        H:click(H.env.FarolStartGoal_basic); T.ok(not p.card:IsShown()); Start.SetSubject(2); T.ok(p.card:IsShown())
+        -- a Busca abre no assunto da função
+        H.ns.Search.Open("gua")
+        Start.Focus("water"); T.eq(p.subject, 5); Start.Focus("nope"); T.eq(p.subject, 5)
+        T.ok(pcall(Start.SetSubject, 99)); T.eq(p.subject, 5); T.ok(pcall(Start.SetSubject, 0 / 0))
+        -- cada função em exatamente um assunto, com frase e lugar em PT e EN
+        local seen, n = {}, 0
+        for _, g in ipairs(Start.GROUPS) do
+            T.ok(#g.list <= 7, g.key .. " fits the card")
+            for _, f in ipairs(g.list) do T.ok(not seen[f.id], f.id); seen[f.id] = true; n = n + 1 end
+        end
+        T.eq(n, #Start.FEATURES)
+        for _, lang in ipairs({ "pt", "en" }) do
+            local str = H.ns.STRINGS[lang]
+            for _, f in ipairs(Start.FEATURES) do
+                T.ok(str["go_why_" .. f.id], lang .. " " .. f.id); T.ok(str["st_w_" .. f.where], lang .. " " .. f.where)
+            end
+        end
     end },
 
     { "3.73 goals: preview first, choose, turn on, Undo puts back only what it turned on", function(T, Mock)
@@ -97,13 +138,13 @@ return {
         T.eq(#p.goals, 5); T.eq(H:text(p.intro.title), "O que você quer do Farol?")
         T.ok(not p.undo:IsShown() and not c:IsShown())
         H:click(H.env.FarolStartGoal_basic)
-        T.ok(c:IsShown() and not p.groups[1]:IsShown(), "the preview takes the cards' place")
+        T.ok(c:IsShown() and not p.card:IsShown(), "the preview takes the card's place")
         T.eq(db.items.goldh, false, "the preview turns nothing on")
         T.eq(H:text(c.rows[1].name), "Ouro por hora"); T.has(H:text(c.rows[1].why), "ouro você ganha por hora")
         T.eq(H:text(c.apply), "Ligar 5 funções")
         H:click(c.rows[2].button); T.eq(H:text(c.apply), "Ligar 4 funções"); H:click(c.rows[2].button) -- desmarca e volta
         H:click(c.apply)
-        T.ok(not c:IsShown() and p.groups[1]:IsShown())
+        T.ok(not c:IsShown() and p.card:IsShown())
         for _, id in ipairs({ "goldh", "xph", "tasks" }) do T.eq(db.items[id], true) end
         T.eq(db.warnings.questReady, true); T.eq(db.summary, true)
         T.eq(db.combatLog, false, "the rest stays off"); T.eq(db.warnings.pause, false)
@@ -204,9 +245,9 @@ return {
         -- desfazer duas vezes: a segunda não faz nada
         H.ns.Start.Apply("basic"); H:click(page(H).undo); T.ok(pcall(H.ns.Start.Undo)); T.eq(db.items.goldh, false)
         -- a contagem nunca passa do total, mesmo com leitura que dá erro
-        H.ns.Start.GROUPS[1].list[1].get = function() error("bloqueado") end
+        H.ns.Start.GROUPS[4].list[1].get = function() error("bloqueado") end
         local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 24)
-        T.ok(pcall(H.ns.Hub.Refresh)); T.has(H:text(row(H, "combat").desc), "desligado")
+        T.ok(pcall(H.ns.Hub.Refresh)); T.eq(row(H, "combat").button.farolOn, false)
         -- esconder e mostrar a Central no meio
         H.env.FarolHub:Hide(); T.ok(pcall(H.ns.Start.Toggle, "goldh")); T.eq(db.items.goldh, true)
     end },

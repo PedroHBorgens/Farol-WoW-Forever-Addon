@@ -958,6 +958,10 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Profiles.TipHints`) ou `Profiles.TipSummary()` (fundo: ouro, XP, bolsas, durabilidade, próximo reset). Item cujos dados
   já começam com o próprio nome entra em `Profiles.TIP_TITLED` (sem repetir o título; `tests/test_tooltip.lua` confere).
   Nos testes, `H:fullTip()` abre o tooltip completo.
+- **Texto no botão dourado (3.80.1, print do dono):** a fonte do jogo tem sombra preta; texto escuro no dourado saía
+  borrado. `NEW_SKIN.primary` tem `flat = true`: `Kit.Skin` tira a sombra (`TextShadow`, devolve ao trocar de pele) e as
+  cores de dentro do texto (`PlainText`). Texto escuro em fundo claro: sempre sem sombra. Nada no rodapé com `y` fixo: use
+  o `footY` (a barrinha "wcount" ficava no meio da tela).
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até

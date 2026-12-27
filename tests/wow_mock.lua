@@ -89,6 +89,9 @@ end
 function Frame:GetText() return self._text end
 function Frame:GetStringWidth() return 150 end
 function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
+-- a fonte do jogo vem com sombra preta (3.80.1)
+function Frame:SetShadowColor(r, g, b, a) self._shadow = { r, g, b, a } end
+function Frame:GetShadowColor() local s = self._shadow or { 0, 0, 0, 1 }; return s[1], s[2], s[3], s[4] end
 
 function Frame:SetChecked(value) self._checked = value and true or false end
 function Frame:GetChecked() return self._checked and 1 or nil end -- como o 3.3.5a: 1/nil

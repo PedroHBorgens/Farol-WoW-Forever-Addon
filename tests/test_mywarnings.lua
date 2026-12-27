@@ -104,6 +104,42 @@ return {
         end
     end },
 
+    { "3.80.1 gold buttons are readable: dark text, no shadow, no grey; the count bar stays in the footer", function(T, Mock)
+        local H, w, set = open(Mock)
+        local Kit = H.ns.Hub.Kit
+        local function lum(c)
+            local v = {}
+            for i = 1, 3 do v[i] = c[i] <= 0.03928 and c[i] / 12.92 or ((c[i] + 0.055) / 1.055) ^ 2.4 end
+            return 0.2126 * v[1] + 0.7152 * v[2] + 0.0722 * v[3]
+        end
+        local function shadow(b) local _, _, _, a = b:GetFontString():GetShadowColor(); return a end
+        H:click(w.mwAdd)
+        T.eq(w.mwBack.farolSkin, "primary"); T.eq(shadow(w.mwBack), 0); T.eq(shadow(set.tabs.warnings), 0)
+        T.eq(shadow(w.mwAll), 1); T.eq(shadow(set.tabs.bar), 1)
+        T.ok((lum({ 0.91, 0.76, 0.35 }) + 0.05) / (lum(w.mwBack:GetFontString()._color) + 0.05) >= 7, "strong contrast")
+        -- trocar de aba devolve a sombra; Central clássica (texto dourado no escuro) continua com ela
+        H:click(set.tabs.bar); T.eq(shadow(set.tabs.warnings), 1); T.eq(shadow(set.tabs.bar), 0)
+        H.ns.Hub.SetLook(false); T.eq(shadow(set.tabs.bar), 1); H.ns.Hub.SetLook(true); T.eq(shadow(set.tabs.bar), 0)
+        local b = H.env.CreateFrame("Button", nil, H.env.UIParent, "UIPanelButtonTemplate")
+        b:GetFontString():SetShadowColor(0.1, 0.2, 0.3, 0.5)
+        Kit.Skin(b, "primary"); Kit.Skin(b, "primary"); T.eq(shadow(b), 0); Kit.Skin(b, nil); T.eq(shadow(b), 0.5)
+        -- grupo escolhido sem nada para ligar: o cinza não vai para o dourado
+        local all = {}
+        for _, g in ipairs(H.ns.MyWarn.GROUPS) do for _, key in ipairs(g[2]) do all[key] = true end end
+        local F, f = open(Mock, all); F:click(f.mwAdd)
+        for g, button in ipairs(f.mwGroups) do
+            local grey = button:GetText():find("|c", 1, true) ~= nil
+            T.eq(grey, g ~= F.ns.MyWarn.group, "group " .. g)
+        end
+        -- a barrinha do rodapé desce com ele quando a Central cresce
+        for _, size in ipairs({ { 1000, 682 }, { 1300, 900 }, { 1800, 1200 } }) do
+            H.ns.Hub.SetSize(size[1], size[2]); H:click(set.tabs.warnings); H:update(1)
+            local bar = set.pages.warnings.farolBars.wcount
+            T.eq(bar.back._y, set.footY - 14, size[1] .. "x" .. size[2])
+            T.ok(size[2] == 682 or set.footY < -452, "the footer really moved")
+        end
+    end },
+
     { "3.75 search and the bar gears open the right place; separate windows keep the usual menu", function(T, Mock)
         local H, w, set = open(Mock)
         H.ns.MyWarn.Focus("bags"); T.eq(H.ns.MyWarn.view, "mine")

@@ -40,7 +40,7 @@ local STRINGS = {
         tr_off_title   = "Profissões da conta desligado",
         tr_off_text    = "Ligue a função e entre uma vez com cada personagem: a tabela mostra as profissões de todos,\no nível de cada uma e quem precisa treinar. Você também pode criar metas de profissão.",
         tr_turn_on     = "Ligar profissões da conta",
-        tr_clear       = "Limpar anotações",
+        tr_clear       = "Apagar anotações",
         tr_clear_ask   = "Apagar %d personagens?", tr_clear_ask_1 = "Apagar %d personagem?",
         tr_cleared     = "Profissões da conta: anotações e metas apagadas.",
         tr_on          = "Profissões da conta ligado: entre com cada personagem uma vez para ele aparecer (/farol profissoes).",
@@ -901,7 +901,7 @@ function Trades.Command(rest)
     arg = string.lower(arg or "")
     if arg == "ligar" or arg == "on" then return Trades.SetEnabled(true) end
     if arg == "desligar" or arg == "off" then return Trades.SetEnabled(false) end
-    if arg == "limpar" or arg == "clear" then
+    if arg == "limpar" or arg == "apagar" or arg == "clear" then
         local now = Clock() or 0
         local n = Trades.CountChars()
         if n > 0 and not (clearAsk and now - clearAsk >= 0 and now - clearAsk <= 10) then

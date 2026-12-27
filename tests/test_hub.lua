@@ -360,7 +360,7 @@ return {
         -- vazio: frases curtas, nada de valor das missões (regra 8: a opção vem desligada)
         T.has(card(1), "Nenhuma meta ainda."); T.eq(H:text(home.cards[1].title), "Metas")
         T.has(card(2), "fora de masmorra ou raide"); T.has(card(2), "nenhum alarme ligado")
-        T.has(card(3), "Valor das prontas"); T.has(card(3), "ligue em Menu > Avisos")
+        T.has(card(3), "Valor das prontas"); T.has(card(3), "ligue em Configurações > Avisos")
         T.has(card(4), "Diárias 0/0"); T.eq(H:text(home.cards[4].sub), "até o reset")
         T.eq(H:text(home.cards[6].title), "Avisos e lembretes"); T.has(card(6), "Anotações pendentes"); T.has(card(6), "Itens guardados")
         -- metas de ouro e nível com barras
@@ -557,9 +557,9 @@ return {
         -- interruptor: estado, texto curto, tooltip com a ação; o clique só pede, quem chama decide
         local asked
         local t = Kit.Toggle(H.env.UIParent, nil, function(v) asked = v end)
-        T.eq(t.farolOn, false); T.eq(H:text(t.state), "Off")
+        T.eq(t.farolOn, false); T.eq(H:text(t.state), "Desligado")
         H:click(t); T.eq(asked, true); T.eq(t.farolOn, false, "the caller sets the real state")
-        t:SetOn(true); T.eq(H:text(t.state), "On"); H:click(t); T.eq(asked, false)
+        t:SetOn(true); T.eq(H:text(t.state), "Ligado"); H:click(t); T.eq(asked, false)
         t.farolTip = "Receitas"; H.env.GameTooltip.lines = {}; t._scripts.OnEnter(t)
         T.has(H.strip(table.concat(H.env.GameTooltip.lines, " ")), "Clique para desligar.")
         T.eq(t.edge._texture, "Interface\\AddOns\\Farol\\Media\\ToggleTrack"); T.eq(t.knob._texture, "Interface\\AddOns\\Farol\\Media\\ToggleKnob")

@@ -810,7 +810,7 @@ local pickOffset, pickList = 0, {}
 local function Quality(q)
     local colors = ITEM_QUALITY_COLORS
     local c = type(colors) == "table" and q and colors[q]
-    if type(c) == "table" and type(c.r) == "number" then return c.r, c.g, c.b end
+    if type(c) == "table" and type(c.r) == "number" then return ns.ReadableColor(c.r, c.g, c.b) end
     return 1, 1, 1
 end
 

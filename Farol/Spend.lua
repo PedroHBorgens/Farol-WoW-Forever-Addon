@@ -48,7 +48,7 @@ local STRINGS = {
         gs_off_title   = "Para onde vai o ouro desligado",
         gs_off_text    = "Ligue a função e o Farol separa seus gastos por categoria (consertos, compras, treinamento,\nvoos, correio, leilão e outros), na sessão, hoje e nos últimos 7 e 30 dias. É uma estimativa:\no jogo não diz o motivo de cada gasto, então o Farol olha qual janela estava aberta.",
         gs_turn_on     = "Ligar gastos",
-        gs_clear       = "Limpar gastos",
+        gs_clear       = "Apagar gastos",
         gs_clear_ask   = "Apagar %d dias?", gs_clear_ask_1 = "Apagar %d dia?",
         gs_cleared     = "Para onde vai o ouro: gastos apagados.",
         gs_on          = "Para onde vai o ouro ligado: os gastos aparecem a partir de agora (/farol gastos). Os valores são uma estimativa.",
@@ -672,7 +672,7 @@ function Spend.Command(rest)
     local arg = string.lower(string.match(rest, "^%s*(%S*)") or "")
     if arg == "ligar" or arg == "on" then return Spend.SetEnabled(true) end
     if arg == "desligar" or arg == "off" then return Spend.SetEnabled(false) end
-    if arg == "limpar" or arg == "clear" then
+    if arg == "limpar" or arg == "apagar" or arg == "clear" then
         local now = Clock() or 0
         local n = Spend.CountDays()
         if n > 0 and not (clearAsk and now - clearAsk >= 0 and now - clearAsk <= 10) then

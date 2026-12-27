@@ -634,7 +634,7 @@ function Start.Layout(p, w)
     local cw = math.floor((w - left - 12 - (cols - 1) * 24) / cols)
     local Kit = ns.Hub.Kit
     p.intro:SetWidth(w); p.preview:SetWidth(w)
-    for _, row in ipairs(p.preview.rows) do row.name:SetWidth(w - 60 - 120); row.why:SetWidth(w - 60 - 120) end
+    for _, row in ipairs(p.preview.rows) do row.name:SetWidth(w - 60 - 134); row.why:SetWidth(w - 60 - 134) end
     local gw = math.floor((w - 24 - (#p.goals - 1) * 6) / #p.goals)
     for i, b in ipairs(p.goals) do
         b:ClearAllPoints(); b:SetPoint("TOPLEFT", 12 + (i - 1) * (gw + 6), -31); b:SetWidth(gw)
@@ -649,8 +649,8 @@ function Start.Layout(p, w)
                     local y = ROW_TOP - math.floor((i - 1) / cols) * ROW_H
                     row.icon:ClearAllPoints(); row.icon:SetPoint("TOPLEFT", x, y - 8)
                     row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", x + 40, y - 6)
-                    row.desc:ClearAllPoints(); row.desc:SetPoint("TOPLEFT", x + 40, y - 23); row.desc:SetWidth(cw - 40 - 156)
-                    row.button:ClearAllPoints(); row.button:SetPoint("TOPLEFT", x + cw - 70, y - 12)
+                    row.desc:ClearAllPoints(); row.desc:SetPoint("TOPLEFT", x + 40, y - 23); row.desc:SetWidth(cw - 40 - 86 - Kit.ToggleW())
+                    row.button:ClearAllPoints(); row.button:SetPoint("TOPLEFT", x + cw - Kit.ToggleW(), y - 12)
                 end
             end
         end

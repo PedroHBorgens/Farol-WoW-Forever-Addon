@@ -32,7 +32,7 @@ local STRINGS = {
         al_hint       = "Até 10 alarmes. Marque a caixinha para ligar.",
         al_empty      = "Nenhum alarme criado.",
         al_new        = "Novo alarme",
-        al_label_ph   = "nome (opcional)",
+        al_label_ph   = "nome (opcional)", al_hour_ph = "hh", al_minute_ph = "mm",
         al_add        = "Adicionar",
         al_test       = "Testar som",
         al_local      = "Local",
@@ -78,7 +78,7 @@ local STRINGS = {
         al_snooze_title = "Snooze", al_unnamed = "Alarm", al_next_line = "%s · rings %s",
         al_empty      = "No alarms yet.",
         al_new        = "New alarm",
-        al_label_ph   = "name (optional)",
+        al_label_ph   = "name (optional)", al_hour_ph = "hh", al_minute_ph = "mm",
         al_add        = "Add",
         al_test       = "Test sound",
         al_local      = "Local",
@@ -591,8 +591,6 @@ local function CreateWindow()
     frame.label:SetAutoFocus(false)
     frame.label:SetMaxLetters(60)
     frame.label:SetScript("OnEscapePressed", frame.label.ClearFocus)
-    frame.labelHint = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    frame.labelHint:SetPoint("TOPLEFT", frame.label, "BOTTOMLEFT", 0, -2)
 
     local function Submit()
         local hour, minute = tonumber(frame.hour:GetText()), tonumber(frame.minute:GetText())
@@ -606,6 +604,8 @@ local function CreateWindow()
     frame.hour:SetScript("OnEnterPressed", Submit)
     frame.minute:SetScript("OnEnterPressed", Submit)
     frame.label:SetScript("OnEnterPressed", Submit)
+    -- 3.82: frase-guia dentro das três caixas (hora, minuto e nome)
+    ns.Placeholder(frame.hour, "al_hour_ph"); ns.Placeholder(frame.minute, "al_minute_ph"); ns.Placeholder(frame.label, "al_label_ph")
 
     frame.add = CreateFrame("Button", "FarolAlarmAdd", frame, "UIPanelButtonTemplate")
     frame.add:SetSize(120, 22)
@@ -666,7 +666,6 @@ SimpleLayout = function(frame)
     frame.minute:ClearAllPoints(); frame.minute:SetPoint("TOPLEFT", 70, addY - 22)
     frame.mode:ClearAllPoints(); frame.mode:SetPoint("TOPLEFT", 108, addY - 21)
     frame.label:ClearAllPoints(); frame.label:SetPoint("TOPLEFT", 204, addY - 22); frame.label:SetWidth(150)
-    frame.labelHint:ClearAllPoints(); frame.labelHint:SetPoint("TOPLEFT", frame.label, "BOTTOMLEFT", 0, -2)
     frame.add:ClearAllPoints(); frame.add:SetPoint("TOPLEFT", 20, addY - 62)
     frame.test:ClearAllPoints(); frame.test:SetPoint("TOPLEFT", 150, addY - 62)
     frame.snoozeBox:ClearAllPoints(); frame.snoozeBox:SetPoint("LEFT", frame.snoozeLabel, "RIGHT", 10, 0)
@@ -727,7 +726,6 @@ DetailLayout = function(frame, alarms)
     frame.minute:ClearAllPoints(); frame.minute:SetPoint("TOPLEFT", 66, -138)
     frame.mode:ClearAllPoints(); frame.mode:SetPoint("TOPLEFT", 104, -137)
     frame.label:ClearAllPoints(); frame.label:SetPoint("TOPLEFT", 24, -168); frame.label:SetWidth(176)
-    frame.labelHint:ClearAllPoints(); frame.labelHint:SetPoint("LEFT", frame.label, "RIGHT", 8, 0)
     frame.add:ClearAllPoints(); frame.add:SetPoint("TOPLEFT", 20, -200)
     frame.test:ClearAllPoints(); frame.test:SetPoint("TOPLEFT", 150, -200)
     -- Soneca
@@ -764,7 +762,7 @@ DetailLayout = function(frame, alarms)
     end
 end
 
-RefreshWindow = function()
+RefreshWindow = function(live)
     if not window or not window:IsShown() then return end
     local db = DB()
     window.title:SetText(T("al_title"))
@@ -783,17 +781,21 @@ RefreshWindow = function()
     end
     window.newHeader:SetText(T("al_new"))
     window.mode:SetText(window.server and T("al_server") or T("al_local"))
-    window.labelHint:SetText(T("al_label_ph"))
+    for _, box in ipairs({ window.hour, window.minute, window.label }) do ns.UpdatePlaceholder(box) end
     window.add:SetText(T("al_add"))
     window.test:SetText(T("al_test"))
     window.snoozeLabel:SetText(T("al_snooze_label"))
     window.snoozeUnit:SetText(T("al_snooze_unit") .. "  (1-60, Enter)")
     if not window.snoozeBox:HasFocus() then window.snoozeBox:SetText(tostring(SnoozeMinutes())) end
-    if window.farolDocked then DetailLayout(window, db.alarms) end
+    if window.farolDocked then
+        DetailLayout(window, db.alarms)
+        -- 3.82: o estado do cabeçalho ("próximo às...") muda junto com a lista, sem esperar o relógio dele (5 s)
+        if not live and ns.Hub and ns.Hub.Current and ns.Hub.Current() == "alarms" then pcall(ns.Hub.UpdateHead) end
+    end
 end
 
 function Alarm.Live()
-    if window and window.farolDocked and window:IsShown() then RefreshWindow() end
+    if window and window.farolDocked and window:IsShown() then RefreshWindow(true) end
 end
 
 function Alarm.ToggleWindow()

@@ -651,7 +651,7 @@ function Records.Command(rest)
         if b == "desligar" or b == "off" then return Records.SetWarn(false) end
         return Print(T("rec_usage"))
     end
-    if a == "limpar" or a == "clear" then
+    if a == "limpar" or a == "apagar" or a == "clear" then
         local n = Records.Count() + #RunList()
         local now = Clock()
         if n == 0 or (clearAsk and now >= clearAsk and now - clearAsk <= 10) then return Records.Clear() end

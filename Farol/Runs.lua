@@ -54,7 +54,7 @@ local STRINGS = {
         run_col_gold  = "Ouro", run_col_loot = "Saques", run_col_deaths = "Mortes",
         run_empty     = "Nenhuma corrida ainda: entre numa masmorra ou raide.",
         run_summary   = "Mostrar o resumo no chat ao sair",
-        run_clear     = "Limpar histórico",
+        run_clear     = "Apagar histórico",
         run_clear_confirm = "Apagar %d corridas?",
         run_clear_confirm_1 = "Apagar %d corrida?",
         run_cleared   = "histórico de masmorras apagado.",
@@ -510,7 +510,7 @@ DetailLayout = function(frame)
         live.title:SetText(T("run_now_none"))
         live.sub:SetText(T("run_now_hint"))
     end
-    for i = 1, 4 do Kit.Stat(frame, "now" .. i, 20 + (i - 1) * 96, -32, 92, labels[i], values[i] or "--") end
+    for i = 1, 4 do Kit.Stat(frame, "now" .. i, 20 + (i - 1) * 96, -37, 92, labels[i], values[i] or "--") end
     -- Médias das últimas corridas
     local avg = Kit.Panel(frame, "avg", ax, -6, 346, 86)
     avg.title:SetText(string.format(ns.TN("run_avg", #list), #list))
@@ -519,13 +519,13 @@ DetailLayout = function(frame)
     for _, run in ipairs(list) do s, x, g = s + run.s, x + run.x, g + run.g end
     local n = #list
     local avgs = n > 0 and { Duration(s / n), "+" .. Short(x / n), Gold(g / n) } or {}
-    for i = 1, 3 do Kit.Stat(frame, "avg" .. i, ax + 12 + (i - 1) * 110, -32, 106, labels[i], avgs[i] or "--") end
+    for i = 1, 3 do Kit.Stat(frame, "avg" .. i, ax + 12 + (i - 1) * 110, -37, 106, labels[i], avgs[i] or "--") end
     -- Histórico
     local hist = Kit.Panel(frame, "hist", 8, -100, W - 16, H - 154)
     hist.title:SetText(T("run_hist"))
     hist.sub:SetText(string.format(T("run_hist_sub"), n, MAX_RUNS))
     for i, col in ipairs(COLS) do
-        frame.header[i]:ClearAllPoints(); frame.header[i]:SetPoint("TOPLEFT", col[2] - 4, -128)
+        frame.header[i]:ClearAllPoints(); frame.header[i]:SetPoint("TOPLEFT", col[2] - 4, -131)
     end
     for r, row in ipairs(frame.rows) do
         local y = -150 - (r - 1) * 28

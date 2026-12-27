@@ -974,6 +974,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `Kit.Popup` desenha a moldura arredondada (`frame.farolPop`; as peças lisas ficam com alfa 0), botões por `Kit.Skin`, e
   na lista os botões vão embaixo do texto (`RowButtons`). Trocar o visual com a janelinha aberta: `Warnings.Redraw`/
   `Alarm.Redraw`. `tests/test_warncards.lua`.
+- **Acabamento (3.82, aprovado pelo dono: para todos):** Aparência na Central moderna em 4 cartões (`Modern(frame, on)` no
+  `RefreshWindow`, reversível; opção nova entra em `CHECK_ORDER`, em `CARDS` e ganha `app_m_<chave>`). `frame.farolRoundPanels`
+  = `Kit.Panel` arredondado fora de janela encaixada (páginas das Configurações, Aparência). `Hub.RedrawLoose()` = janelas
+  soltas que seguem o visual. `ns.ReadableColor(r, g, b)`/`ns.ReadableLink(link)`: azul raro legível, **só na tela** (link
+  salvo não muda). `ns.MenuText(texto)`: "Menu > Barra" vira "Configurações > Itens da barra" com a Central ligada (use em
+  todo texto com caminho). Botão que apaga diz "Apagar" em PT, nunca "Limpar" (`tests/test_polish.lua` confere `*_clear`).
+  `Kit.ToggleW()` = largura do interruptor com a palavra ("Desligado" pede 104 px): nunca 70 fixo. Frase-guia de caixa sempre
+  por `ns.Placeholder` (presa à janela, fica atrás do fundo da caixa). `Warnings.HistoryGroups(lista)` junta avisos iguais e
+  seguidos do mesmo dia só na tela.
 - **Dia que não bate com o saldo (3.80.3, aprovado pelo dono; Timeline.lua):** `Timeline.Mismatch()` = o dia mais recente em
   que `g` − `g` do dia anotado antes difere do `Net` em ≥ 1 de ouro **e** a correção diminui o `|og|` (personagem novo ou
   esquecido não acusa). Faixa no alto da janela (`DrawFix`, `FarolTimelineFix/Skip/Undo`): `Timeline.Fix(d)` soma a

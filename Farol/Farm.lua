@@ -486,7 +486,7 @@ end
 ---------------------------------------------------------------------------
 
 local REMOVE = { remover = true, remove = true, apagar = true, tirar = true, delete = true }
-local CLEAR = { limpar = true, clear = true }
+local CLEAR = { limpar = true, apagar = true, clear = true }
 local UNDO = { desfazer = true, undo = true, voltar = true }
 
 function Farm.HandleCommand(rest)

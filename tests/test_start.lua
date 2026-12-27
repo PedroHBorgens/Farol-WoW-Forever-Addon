@@ -75,7 +75,7 @@ return {
             local r = row(H, id); T.ok(r, id)
             local was = read(id) == true
             T.ok(#H:text(r.desc) > 25 and not H:text(r.desc):find("go_why_"), id .. ": a whole sentence")
-            T.eq(r.button.farolOn, was and true or false); T.eq(H:text(r.button.state), was and "On" or "Off")
+            T.eq(r.button.farolOn, was and true or false); T.eq(H:text(r.button.state), was and "Ligado" or "Desligado")
             H:click(r.button)
             T.eq(read(id) == true, not was, id .. " switched")
             T.eq(r.button.farolOn, not was, id .. " switch follows")

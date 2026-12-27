@@ -32,7 +32,7 @@ return {
         T.eq(H.strip(H:text(B.badge)), "3", "badge follows")
         H:slash("notas botao off"); T.ok(not B:IsShown(), "off hides it"); T.eq(H.env.FarolDB.notesButton, false)
         H:slash("aparencia"); local check = H.env.FarolApp_notesButton
-        T.eq(H:text(check.label), "Mostrar botão das anotações"); T.eq(check._checked, false)
+        T.eq(H:text(check.label), "Anotações"); T.eq(check._checked, false)
         H:check(check, true); T.ok(B:IsShown(), "Appearance checkbox turns it on")
         H:slash("aparencia botaonotas"); T.ok(not B:IsShown(), "Appearance command toggles it")
         H:slash("aparencia padrao"); T.eq(H.env.FarolDB.notesButton, false, "restore defaults: off")

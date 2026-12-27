@@ -192,7 +192,8 @@ after a `/reload` inside that minute (this avoids false alarms).
 
 ## Appearance
 
-Open **Appearance...** in the options menu (or `/farol appearance`):
+Open **Appearance...** in the options menu (or `/farol appearance`). In the Modern hub (3.82) the same options come in four
+cards: Size, Layout, Buttons and tooltip, Hide the bar.
 
 - **Scale** 50%–200% and **background opacity** 0%–100% (0% = only the text floats on screen), with [-]/[+] buttons.
 - **Text size** 8–24 and **icon size** 10–32, separately (scale enlarges everything together). The bar and the

@@ -34,7 +34,7 @@ local STRINGS = {
         cl_off_title   = "Checklist da semana desligado",
         cl_off_text    = "Ligue o checklist e entre uma vez com cada personagem: a grade mostra as tarefas de todos,\nfeitas e faltando, com o tempo até o próximo reset. As tarefas continuam sendo marcadas por você.",
         cl_turn_on     = "Ligar checklist",
-        cl_clear       = "Limpar checklist",
+        cl_clear       = "Apagar checklist",
         cl_clear_ask   = "Apagar %d personagens?", cl_clear_ask_1 = "Apagar %d personagem?",
         cl_cleared     = "Checklist da semana: cópias das tarefas apagadas (as tarefas de cada personagem continuam).",
         cl_missing     = "%d faltando",         cl_missing_1 = "%d faltando",
@@ -715,7 +715,7 @@ function Checklist.Command(rest)
     local arg = string.lower(string.match(rest or "", "^%s*(%S*)") or "")
     if arg == "ligar" or arg == "on" then return Checklist.SetEnabled(true) end
     if arg == "desligar" or arg == "off" then return Checklist.SetEnabled(false) end
-    if arg == "limpar" or arg == "clear" then
+    if arg == "limpar" or arg == "apagar" or arg == "clear" then
         local now = Clock() or 0
         local n = Checklist.CountChars()
         if n > 0 and not (clearAsk and now - clearAsk >= 0 and now - clearAsk <= 10) then

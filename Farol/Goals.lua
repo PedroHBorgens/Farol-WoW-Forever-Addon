@@ -42,7 +42,8 @@ local STRINGS = {
         goal_gold     = "Ouro:",
         goal_level    = "Nível:",
         goal_set      = "Definir",
-        goal_clear    = "Limpar",
+        goal_ph_gold  = "ex.: 100", goal_ph_level = "ex.: 60",
+        goal_clear    = "Apagar",
         goal_warn     = "Avisar quando alcançar uma meta (ouro, nível ou farm)",
         goal_card_gold = "Ouro", goal_card_level = "Nível",
         goal_card_target = "meta %s", goal_card_none = "sem meta: digite e clique em Definir",
@@ -82,6 +83,7 @@ local STRINGS = {
         goal_gold     = "Gold:",
         goal_level    = "Level:",
         goal_set      = "Set",
+        goal_ph_gold  = "e.g. 100", goal_ph_level = "e.g. 60",
         goal_clear    = "Clear",
         goal_warn     = "Warn when a goal is reached (gold, level or farm)",
         goal_card_gold = "Gold", goal_card_level = "Level",
@@ -377,7 +379,7 @@ local function CreateWindow()
         row.label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         row.label:SetPoint("TOPLEFT", 24, y - 4)
         row.box = CreateFrame("EditBox", "FarolGoal" .. kind, frame, "InputBoxTemplate")
-        row.box:SetSize(digits * 10 + 12, 20)
+        row.box:SetSize(82, 20) -- 3.82: a frase-guia ("ex.: 60") cabe nas duas
         row.box:SetPoint("TOPLEFT", 84, y)
         row.box:SetAutoFocus(false)
         row.box:SetNumeric(true)
@@ -386,6 +388,7 @@ local function CreateWindow()
         row.box.farolApply = function() onSet(row.box:GetText()) end
         row.box:SetScript("OnEnterPressed", apply)
         row.box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+        ns.Placeholder(row.box, kind == "Gold" and "goal_ph_gold" or "goal_ph_level")
         row.set = CreateFrame("Button", "FarolGoal" .. kind .. "Set", frame, "UIPanelButtonTemplate")
         row.set:SetSize(80, 22)
         row.set:SetPoint("TOPLEFT", 190, y + 1)
@@ -505,7 +508,7 @@ DetailLayout = function(frame)
         elseif st and st.eta then
             values[3] = "~" .. Duration(st.eta)
         end
-        for i = 1, 3 do Kit.Stat(frame, card.key .. i, x + 12 + (i - 1) * 120, -32, 116, labels[i], values[i] or "--") end
+        for i = 1, 3 do Kit.Stat(frame, card.key .. i, x + 12 + (i - 1) * 120, -36, 116, labels[i], values[i] or "--") end
         local c = color or { 0.25, 0.75, 0.25 }
         Kit.SetBar(Kit.Bar(frame, card.key), x + 12, -72, cw - 24, st and pct / 100 or 0, st and true or false, c[1], c[2], c[3])
         row.label:Hide()
@@ -540,6 +543,7 @@ RefreshWindow = function()
     end
     if not window.gold.box:HasFocus() then window.gold.box:SetText(data.gold and tostring(math.floor(data.gold / COPPER)) or "") end
     if not window.level.box:HasFocus() then window.level.box:SetText(data.level and tostring(data.level) or "") end
+    ns.UpdatePlaceholder(window.gold.box); ns.UpdatePlaceholder(window.level.box)
     local gold, level = Goals.GoldStatus(), Goals.LevelStatus()
     window.gold.status:SetText(gold and StatusText(gold, gold.have and Short(gold.have) or "--", Short(gold.target)) or "")
     window.level.status:SetText(level and StatusText(level, level.level and tostring(level.level) or "--", tostring(level.target)) or "")

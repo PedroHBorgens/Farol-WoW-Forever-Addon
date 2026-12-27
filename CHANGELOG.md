@@ -2,6 +2,16 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.80.1 — Easier to read gold buttons
+- Fixed: in the Modern hub, the text of selected (gold) buttons looked blurry. The game's font shadow is now off there, the
+  text is darker and the gold is lighter. Applies to every tab and button of the hub.
+- Fixed: a selected button could show grey text on gold (groups with nothing to add, sections that are off).
+- Fixed: on the Warnings tab, the small progress bar stayed in the middle of the screen when the hub was enlarged; it now
+  stays in the footer, next to "N of 17 warnings on".
+- PT: corrigido o texto borrado dos botões selecionados (dourados) da Central moderna: sem a sombra da fonte do jogo, com
+  texto mais escuro e dourado mais claro, em todas as telas. Corrigido o texto cinza em botão dourado. Corrigida a
+  barrinha da aba Avisos, que ficava solta no meio da tela com a Central aumentada; agora fica no rodapé.
+
 ## 3.80.0 — Shorter tooltip
 - Hovering an item on the bar now shows **the item's name, its data and one hint line** ("Click: open Characters · Shift:
   more") instead of up to five lines of fixed instructions. The data of each item did not change.

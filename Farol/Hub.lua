@@ -1959,9 +1959,36 @@ local SKIN = {
 }
 local NEW_SKIN = {
     normal  = { bg = { 0.17, 0.135, 0.08 }, edge = { 0.36, 0.29, 0.17 }, text = { 0.91, 0.75, 0.42 } },
-    primary = { bg = { 0.85, 0.66, 0.3 },   edge = { 0.95, 0.8, 0.47 },  text = { 0.1, 0.07, 0.03 } },
+    primary = { bg = { 0.91, 0.76, 0.35 },  edge = { 1, 0.88, 0.55 },    text = { 0.07, 0.05, 0.01 }, flat = true },
     danger  = { bg = { 0.5, 0.13, 0.08 },   edge = { 0.77, 0.31, 0.24 }, text = { 1, 0.89, 0.85 } },
 }
+-- 3.80.1: a fonte do jogo tem sombra preta; no botão dourado (texto escuro) ela borra as letras. Ali a sombra some e
+-- volta igual quando o botão deixa de ser o principal.
+local function TextShadow(b, fs, flat)
+    if not (fs and fs.SetShadowColor) then return end
+    if flat then
+        if not b.farolShadow then
+            local ok, r, g, bl, a = pcall(fs.GetShadowColor, fs)
+            if ok and type(r) == "number" and type(g) == "number" and type(bl) == "number" and type(a) == "number" then
+                b.farolShadow = { r, g, bl, a }
+            else
+                b.farolShadow = { 0, 0, 0, 1 }
+            end
+        end
+        fs:SetShadowColor(0, 0, 0, 0)
+    elseif b.farolShadow then
+        local s = b.farolShadow
+        fs:SetShadowColor(s[1], s[2], s[3], s[4])
+        b.farolShadow = nil
+    end
+end
+-- Texto com cor própria (ex.: cinza de "desligado") também não se lê no dourado: ali vale só o texto escuro.
+local function PlainText(b)
+    local text = b.GetText and b:GetText()
+    if type(text) ~= "string" or not string.find(text, "|c", 1, true) then return end
+    b:SetText((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")))
+end
+
 local function GameParts(b)
     local parts = {}
     for _, key in ipairs({ "Left", "Middle", "Right" }) do
@@ -2012,6 +2039,7 @@ function Kit.Skin(b, kind)
         for _, part in ipairs(all) do part:Hide() end
         for _, part in ipairs(GameParts(b)) do if part.SetAlpha then part:SetAlpha(1) end end
         if fs and fs.SetTextColor then fs:SetTextColor(1, 0.82, 0) end
+        TextShadow(b, fs, false)
         if fs and b.farolSkin == "danger" then fs:ClearAllPoints(); fs:SetPoint("CENTER", 0, 0) end
         b.farolSkin = nil
         return
@@ -2030,7 +2058,9 @@ function Kit.Skin(b, kind)
     if fs and (kind == "danger" or b.farolSkin == "danger") then
         fs:ClearAllPoints(); fs:SetPoint("CENTER", kind == "danger" and 8 or 0, 0)
     end
+    if style.flat then PlainText(b) end
     if fs and fs.SetTextColor then fs:SetTextColor(style.text[1], style.text[2], style.text[3]) end
+    TextShadow(b, fs, style.flat)
     b.farolSkin = kind
 end
 

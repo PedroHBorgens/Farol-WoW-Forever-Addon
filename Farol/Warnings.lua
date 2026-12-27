@@ -2003,7 +2003,7 @@ local function DetailSet(set)
     count:SetText(string.format(T("warn_count_hub"), on, all))
     local cw = tonumber(count:GetStringWidth()) or 200
     if cw ~= cw or cw > 200 then cw = 200 end
-    Kit.SetBar(Kit.Bar(page, "wcount"), 30 + cw, -466, 120, all > 0 and on / all or 0, true)
+    Kit.SetBar(Kit.Bar(page, "wcount"), 30 + cw, footY - 14, 120, all > 0 and on / all or 0, true)
     Put(set.info, 20, -484); set.info:SetWidth(W - 40)
     for _, button in ipairs({ set.recommended, set.allOff, set.test, set.history }) do Kit.Skin(button, "normal") end -- 3.48
     -- 3.75 (aprovado pelo dono, para todos): a aba abre na lista "Avisos ligados" (MyWarnings.lua); os cartões acima

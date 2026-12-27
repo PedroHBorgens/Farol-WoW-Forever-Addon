@@ -108,6 +108,17 @@ local STRINGS = {
         warn_bags_junk_1 = " Há %d espaço com lixo (%s) para vender.",
         warn_restFull   = "Descanso cheio (150%%): %s — bom momento para jogar com eles.",
         warn_supply     = "%s acabando — reabasteça antes de sair da cidade.",
+        -- 3.81: título e dica dos avisos com uma linha por item (Central)
+        wc_prof = "%d profissões no máximo do treinamento", wc_prof_1 = "%d profissão no máximo do treinamento",
+        wc_prof_h = "Procure um instrutor para continuar subindo.",
+        wc_ranks = "%d magias de grau antigo na barra", wc_ranks_1 = "%d magia de grau antigo na barra",
+        wc_ranks_h = "Troque na barra pelo grau que você já tem.", wc_rank_v = "Grau %d de %d",
+        wc_supply = "%d itens acabando", wc_supply_1 = "%d item acabando",
+        wc_supply_h = "Reabasteça antes de sair da cidade.",
+        wc_restFull = "%d personagens com descanso cheio", wc_restFull_1 = "%d personagem com descanso cheio",
+        wc_restFull_h = "Bom momento para jogar com quem está descansado.", wc_level_v = "nível %d",
+        wc_goals = "%d metas alcançadas", wc_goals_1 = "%d meta alcançada",
+        wc_plus = "+ %d",
         supply_status   = "munição/reagentes: %s.",
         supply_status_none = "munição/reagentes: nada para a sua classe (ou ainda não encontrado nas bolsas).",
         warn_opt_ammo   = "Munição acabando",
@@ -282,6 +293,16 @@ local STRINGS = {
         warn_bags_junk_1 = " %d slot holds junk (%s) you can sell.",
         warn_restFull   = "Rested XP full (150%%): %s — a good time to play them.",
         warn_supply     = "%s running low — restock before leaving town.",
+        wc_prof = "%d professions at the training limit", wc_prof_1 = "%d profession at the training limit",
+        wc_prof_h = "Find a trainer to keep leveling.",
+        wc_ranks = "%d lower-rank spells on your bars", wc_ranks_1 = "%d lower-rank spell on your bars",
+        wc_ranks_h = "Swap them for the rank you already know.", wc_rank_v = "Rank %d of %d",
+        wc_supply = "%d items running low", wc_supply_1 = "%d item running low",
+        wc_supply_h = "Restock before leaving town.",
+        wc_restFull = "%d characters with full rested XP", wc_restFull_1 = "%d character with full rested XP",
+        wc_restFull_h = "A good time to play whoever is rested.", wc_level_v = "level %d",
+        wc_goals = "%d goals reached", wc_goals_1 = "%d goal reached",
+        wc_plus = "+ %d",
         supply_status   = "ammo/reagents: %s.",
         supply_status_none = "ammo/reagents: nothing for your class (or not found in your bags yet).",
         warn_opt_ammo   = "Ammo running low",
@@ -537,10 +558,17 @@ local POPUP_MIN, POPUP_MAX = 520, 1400        -- faixa da largura escolhida (mod
 local BUTTONS_WIDTH = 296                     -- Silenciar + Lembrar + ▾ à direita de cada aviso
 local MAX_LINES, LINE_HEIGHT = 3, 13          -- cada aviso usa até 3 linhas (nada de "…")
 
+local GROUP_NEW = 520                         -- Central moderna: os botões ficam embaixo do texto, cabe em menos
+
+local function ModernStyle()
+    local Hub = ns.Hub
+    return Hub and Hub.New and Hub.Kit and Hub.New() and true or false
+end
+
 -- Larguras atuais: a escolhida pelo jogador (ou a padrão); a de um aviso só acompanha.
 local function GroupWidth()
     local w = Settings().popupW
-    if type(w) ~= "number" or w < POPUP_MIN then return GROUP_WIDTH end
+    if type(w) ~= "number" or w < POPUP_MIN then return ModernStyle() and GROUP_NEW or GROUP_WIDTH end
     return math.min(w, POPUP_MAX)
 end
 local function SingleWidth() return math.max(SINGLE_WIDTH, math.min(GroupWidth() - 240, POPUP_MAX - 240)) end
@@ -562,6 +590,8 @@ local function WrapText(fs, width)
     fs:SetJustifyV("TOP")
 end
 
+local CARD_ROWS = 5                           -- itens mostrados por aviso (3.81); o resto vira "+ N" e vai no tooltip
+
 -- Tooltip com o aviso inteiro, a explicação daquele aviso e onde ajustar.
 local function ShowTip(owner, entry)
     if not entry or not GameTooltip then return end
@@ -569,6 +599,12 @@ local function ShowTip(owner, entry)
     GameTooltip:AddLine(T("warn_tip_title"), 1, 0.82, 0)
     GameTooltip:AddLine(entry.text, 1, 1, 1, true)
     local descKey = "warn_desc_" .. tostring(entry.key)
+    -- 3.81: mais itens do que cabem na janelinha (e na frase): a lista inteira aqui
+    if entry.card and #entry.card.rows > CARD_ROWS then
+        for _, item in ipairs(entry.card.rows) do
+            if GameTooltip.AddDoubleLine then GameTooltip:AddDoubleLine(item.name, item.value or "", 1, 1, 1, 1, 0.82, 0) end
+        end
+    end
     local desc = T(descKey)
     if desc ~= descKey then GameTooltip:AddLine(desc, 0.8, 0.8, 0.8, true) end
     GameTooltip:AddLine(T("warn_tip_where"), 0.6, 0.6, 0.6, true)
@@ -727,8 +763,113 @@ local function TitleAndDetail(text)
 end
 local function StyledText(entry)
     local title, detail = TitleAndDetail(entry.text)
+    if entry.card then return entry.card.title end
     if not detail then return title end
     return title .. "\n" .. ns.C.dim .. detail .. "|r"
+end
+
+---------------------------------------------------------------------------
+-- 3.81: aviso com vários itens (profissões, magias, munição/reagentes, descanso, metas) = título com a contagem, uma
+-- linha por item e a dica embaixo. card = { title, hint?, rows = { { name, value?, icon? } } }, montado junto com a frase
+-- (a frase de sempre continua no chat, no histórico e nas janelas soltas).
+---------------------------------------------------------------------------
+
+local CARD_MAX, CARD_STEP, CARD_H = 20, 25, 22
+
+function Warnings.Card(kind, rows, total)
+    local list = {}
+    for i = 1, math.min(#rows, CARD_MAX) do
+        local it = rows[i]
+        local icon = it.icon
+        if not (type(icon) == "string" or (type(icon) == "number" and icon == icon and icon > 0 and icon < 1e9)) then icon = nil end
+        list[i] = { name = tostring(it.name or ""), value = it.value and tostring(it.value) or nil, icon = icon }
+    end
+    if #list == 0 then return nil end
+    total = total or #rows
+    local hint = T("wc_" .. kind .. "_h")
+    if hint == "wc_" .. kind .. "_h" then hint = nil end
+    return { title = string.format(ns.TN("wc_" .. kind, total), total), hint = hint, rows = list, total = total }
+end
+
+local function HideCard(owner)
+    local c = owner.farolCard
+    if not c then return end
+    c.hint:Hide()
+    for _, line in ipairs(c.lines) do
+        line.bg:Hide(); line.icon:Hide(); line.name:Hide(); line.value:Hide()
+        if line.fill then line.fill:Shown(false); line.edge:Shown(false) end
+    end
+end
+
+-- Desenha as linhas a partir de (x, y) e devolve a altura usada.
+local function DrawCard(owner, card, x, y, w)
+    local Kit, modern = ns.Hub.Kit, ModernStyle()
+    local c = owner.farolCard
+    if not c then
+        c = { lines = {}, hint = ns.Dim(owner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")) }
+        c.hint:SetJustifyH("LEFT")
+        owner.farolCard = c
+    end
+    HideCard(owner)
+    local count = math.min(#card.rows, CARD_ROWS)
+    for i = 1, count do
+        local item, line = card.rows[i], c.lines[i]
+        local top = y - (i - 1) * CARD_STEP
+        if not line then
+            line = { bg = owner:CreateTexture(nil, "BORDER"), icon = owner:CreateTexture(nil, "ARTWORK"),
+                name = owner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"),
+                value = owner:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") }
+            line.icon:SetSize(16, 16)
+            if line.icon.SetTexCoord then line.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+            line.name:SetJustifyH("LEFT"); line.value:SetJustifyH("RIGHT")
+            if line.name.SetWordWrap then line.name:SetWordWrap(false); line.value:SetWordWrap(false) end
+            c.lines[i] = line
+        end
+        if modern then
+            if not line.fill then
+                local N = Kit.NEW
+                line.fill = Kit.RoundAt(owner, "BACKGROUND", "Round", 6, 3); line.fill:Color(N.card[1], N.card[2], N.card[3], 1)
+                line.edge = Kit.RoundAt(owner, "BORDER", "RoundEdge", 6, 3); line.edge:Color(N.edge[1], N.edge[2], N.edge[3], 1)
+            end
+            line.fill:Place(x, top, w, CARD_H); line.edge:Place(x, top, w, CARD_H)
+            line.fill:Shown(true); line.edge:Shown(true)
+        else
+            line.bg:ClearAllPoints(); line.bg:SetPoint("TOPLEFT", x, top); line.bg:SetSize(w, CARD_H)
+            Kit.Fill(line.bg, 1, 0.9, 0.7, 0.06); line.bg:Show()
+        end
+        local left = 8
+        if item.icon then
+            line.icon:SetTexture(item.icon)
+            line.icon:ClearAllPoints(); line.icon:SetPoint("TOPLEFT", x + 6, top - 3); line.icon:Show()
+            left = 28
+        end
+        local vw = 0
+        if item.value then
+            line.value:SetWidth(0); line.value:SetText(item.value)
+            local ok, got = pcall(line.value.GetStringWidth, line.value)
+            vw = ok and type(got) == "number" and got == got and math.ceil(got * 1.06) + 4 or 90
+            vw = math.max(20, math.min(vw, math.floor(w * 0.55)))
+            line.value:SetWidth(vw)
+            line.value:ClearAllPoints(); line.value:SetPoint("TOPLEFT", x + w - 8 - vw, top - 6); line.value:Show()
+            vw = vw + 6
+        end
+        local nw = math.max(20, w - left - 8 - vw)
+        line.name:SetWidth(nw)
+        if ns.Search and ns.Search.Fit then ns.Search.Fit(line.name, item.name, nw, true) else line.name:SetText(item.name) end
+        line.name:ClearAllPoints(); line.name:SetPoint("TOPLEFT", x + left, top - 6); line.name:Show()
+    end
+    local used = count * CARD_STEP
+    local hint = card.hint
+    if card.total > count then
+        local plus = string.format(T("wc_plus"), card.total - count)
+        hint = hint and (plus .. " · " .. hint) or plus
+    end
+    if hint then
+        WrapText(c.hint, w); c.hint:SetText(hint)
+        c.hint:ClearAllPoints(); c.hint:SetPoint("TOPLEFT", x, y - used - 3); c.hint:Show()
+        used = used + 3 + TextHeight(c.hint, hint, w)
+    end
+    return used
 end
 
 local function Mark(owner, key)
@@ -749,7 +890,14 @@ end
 
 local function StylePopup(on, group, width, height)
     local Kit = ns.Hub and ns.Hub.Kit
-    if Kit then Kit.Popup(popup, on, width, height) end
+    if Kit then
+        Kit.Popup(popup, on, width, height)
+        -- 3.81: botões da Central moderna ("Lembrar" é o principal); nos outros visuais, os do jogo
+        local modern = on and ModernStyle()
+        Kit.Skin(popup.silence, modern and "normal" or nil)
+        Kit.Skin(popup.time, modern and "normal" or nil)
+        Kit.Skin(popup.remind, modern and "primary" or nil)
+    end
     popup.title:ClearAllPoints()
     if on then
         popup.title:SetPoint("TOPLEFT", 36, -9); popup.title:SetJustifyH("LEFT")
@@ -765,6 +913,31 @@ local function StylePopup(on, group, width, height)
     end
 end
 
+-- Botões de um aviso da lista: embaixo do texto (Central moderna, y = altura) ou à direita (nil), como sempre.
+local function RowButtons(row, y)
+    local Kit = ns.Hub and ns.Hub.Kit
+    if Kit then
+        for _, b in ipairs({ row.silence, row.remind, row.time }) do Kit.Skin(b, y and "normal" or nil) end
+    end
+    row.silence:ClearAllPoints(); row.remind:ClearAllPoints(); row.time:ClearAllPoints()
+    if y then
+        row.silence:SetPoint("TOPLEFT", 44, -y)
+        row.remind:SetPoint("LEFT", row.silence, "RIGHT", 6, 0)
+        row.time:SetPoint("LEFT", row.remind, "RIGHT", 2, 0)
+    else
+        row.time:SetPoint("TOPRIGHT", 0, 0)
+        row.remind:SetPoint("RIGHT", row.time, "LEFT", -2, 0)
+        row.silence:SetPoint("RIGHT", row.remind, "LEFT", -6, 0)
+    end
+end
+
+-- Janelinha mais alta que a tela (muitos avisos com itens): diminui para caber, como ao abrir.
+local function FitPopup()
+    if not (ns.ScreenFit and popup.SetScale) then return end
+    local scale = ns.ScreenFit(popup, 1)
+    if scale < 1 or popup.farolFitted then popup:SetScale(scale); popup.farolFitted = scale < 1 end
+end
+
 Render = function()
     if #queue == 0 then
         groupMinutes = nil
@@ -778,9 +951,12 @@ Render = function()
         if not (group and queue[i]) then row.entry = nil; row:Hide() end
     end
     local styled = HubStyle()
+    local modern = styled and ModernStyle()
+    HideCard(popup)
     if group then
         local width = GroupWidth()
         local textWidth = width - 40 - BUTTONS_WIDTH - 10 - (styled and 40 or 0)
+        if modern then textWidth = width - 40 - 44 end
         popup.title:SetText(string.format(T("warn_group_title"), #queue))
         popup.text:SetText("")
         popup.text:Hide()
@@ -792,20 +968,38 @@ Render = function()
             row.text:SetWidth(textWidth)
             local shown = styled and StyledText(entry) or entry.text
             row.text:SetText(shown)
-            row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", styled and 40 or 0, -4)
+            row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", modern and 44 or styled and 40 or 0, -4)
             local height = math.max(ROW_HEIGHT - 4, TextHeight(row.text, shown, textWidth) + 8)
+            HideCard(row)
+            if styled and entry.card then
+                height = height + 2 + DrawCard(row, entry.card, modern and 44 or 40, -(height + 2), textWidth) + 2
+            end
             if styled then
                 height = math.max(height, 36)
+                RowButtons(row, modern and height or nil)
+                if modern then height = height + 28 end
                 Mark(row, entry.kind or entry.key)
                 row.farolStripe:ClearAllPoints(); row.farolStripe:SetPoint("TOPLEFT", 0, -2); row.farolStripe:SetSize(4, height - 4)
                 row.farolKind:ClearAllPoints(); row.farolKind:SetPoint("TOPLEFT", 8, -4)
             else
                 Unmark(row)
+                RowButtons(row, nil)
+            end
+            -- Central moderna: um filete entre os avisos
+            if modern and i > 1 then
+                if not row.farolSep then
+                    local N = ns.Hub.Kit.NEW
+                    row.farolSep = row:CreateTexture(nil, "BORDER"); row.farolSep:SetPoint("TOPLEFT", 0, 5)
+                    ns.Hub.Kit.Fill(row.farolSep, N.edge[1], N.edge[2], N.edge[3], 1)
+                end
+                row.farolSep:SetSize(width - 40, 1); row.farolSep:Show()
+            elseif row.farolSep then
+                row.farolSep:Hide()
             end
             row:SetSize(width - 40, height)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", 20, -y)
-            y = y + height + 4
+            y = y + height + (modern and 10 or 4)
             row.silence:SetText(T("warn_silence_btn"))
             row.remind:SetText(string.format(T("warn_remind_btn"), entry.minutes))
             row:Show()
@@ -824,7 +1018,9 @@ Render = function()
             popup.text:SetWidth(textWidth)
             popup.text:SetText(shown)
             popup.text:Show()
-            local height = math.max(120, 96 + TextHeight(popup.text, shown, textWidth))
+            local used = TextHeight(popup.text, shown, textWidth)
+            if queue[1].card then used = used + 6 + DrawCard(popup, queue[1].card, 54, -44 - used - 6, textWidth) end
+            local height = math.max(120, 96 + used)
             popup:SetSize(width, height)
             StylePopup(true, false, width, height)
             popup.text:ClearAllPoints(); popup.text:SetPoint("TOPLEFT", 54, -44); popup.text:SetJustifyH("LEFT")
@@ -842,7 +1038,9 @@ Render = function()
         popup.remind:SetText(string.format(T("warn_remind_btn"), queue[1].minutes))
     end
     popup:Show()
+    FitPopup()
 end
+function Warnings.Redraw() if popup and popup:IsShown() then pcall(Render) end end -- trocou o visual (Hub.lua)
 
 -- Largura escolhida com a alça (0 = padrão). Salva só valores válidos e redesenha a janela.
 function Warnings.SetPopupWidth(w)
@@ -938,7 +1136,7 @@ local function Record(text)
     UpdateButton()
 end
 
-local function Announce(text, key, kind)
+local function Announce(text, key, kind, card)
     -- Só no SEU cliente: centro da tela + sua janela de chat. Nada é enviado.
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, text, 1, 0.6, 0)
@@ -949,12 +1147,12 @@ local function Announce(text, key, kind)
     -- Um aviso de cada tipo na fila: um aviso novo do mesmo tipo atualiza o texto.
     for _, entry in ipairs(queue) do
         if entry.key == key then
-            entry.text, entry.kind = text, kind
+            entry.text, entry.kind, entry.card = text, kind, card
             ShowNext()
             return
         end
     end
-    queue[#queue + 1] = { key = key, kind = kind, text = text, minutes = DefaultMinutes() }
+    queue[#queue + 1] = { key = key, kind = kind, card = card, text = text, minutes = DefaultMinutes() }
     ShowNext()
 end
 
@@ -966,7 +1164,7 @@ function Warnings.Notice(text, key)
 end
 
 -- "Ver exemplo" (Seus avisos, 3.75): o mesmo caminho do "Testar aviso" (fora do histórico), com o ícone do aviso.
-function Warnings.Example(text, kind) Announce(text, "test", kind) end
+function Warnings.Example(text, kind, card) Announce(text, "test", kind, card) end
 
 local function ValidRemind(minutes)
     minutes = tonumber(minutes)
@@ -1255,6 +1453,15 @@ local function HighestRanks()
     return best
 end
 
+local function CleanName(name) return (string.gsub(tostring(name or ""), "[|%c]", "")) end
+local function SpellIcon(id)
+    local fn = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
+    if type(fn) ~= "function" then return nil end
+    local ok, icon = pcall(fn, id)
+    if ok and icon and not ns.IsSecret(icon) then return icon end
+    return nil
+end
+
 -- Lista as magias da barra cujo grau é menor que o maior conhecido.
 local function FindOutdatedSpells()
     local best = HighestRanks()
@@ -1267,7 +1474,7 @@ local function FindOutdatedSpells()
                 local key = name and rank and (name .. "#" .. rank)
                 if key and best[name] and best[name] > rank and not seen[key] then
                     seen[key] = true
-                    outdated[#outdated + 1] = { key = key, name = name, rank = rank, best = best[name] }
+                    outdated[#outdated + 1] = { key = key, id = id, name = name, rank = rank, best = best[name] }
                 end
             end
         end
@@ -1304,7 +1511,12 @@ local function CheckRanks(now)
     end
     local text = table.concat(parts, "; ")
     if #fresh > 3 then text = text .. string.format(T("warn_more"), #fresh - 3) end
-    Announce(string.format(T("warn_ranks"), text), "ranks")
+    local rows = {}
+    for i, spell in ipairs(fresh) do
+        if i > CARD_MAX then break end
+        rows[i] = { name = CleanName(spell.name), value = string.format(T("wc_rank_v"), spell.rank, spell.best), icon = SpellIcon(spell.id) }
+    end
+    Announce(string.format(T("warn_ranks"), text), "ranks", nil, Warnings.Card("ranks", rows, #fresh))
 end
 
 ---------------------------------------------------------------------------
@@ -1333,11 +1545,12 @@ local function CheckProfessions(now)
     local reminding = ReminderDue(entry, now)
     if reminding then entry.remindAt = nil; fresh = capped end
     if #fresh == 0 then return end
-    local parts = {}
+    local parts, rows = {}, {}
     for i, p in ipairs(fresh) do
         parts[i] = string.gsub(p.name, "[|%c]", "") .. " " .. p.level .. "/" .. p.max
+        rows[i] = { name = CleanName(p.name), value = p.level .. "/" .. p.max, icon = p.icon }
     end
-    Announce(string.format(T("warn_prof"), table.concat(parts, ", ")), "prof")
+    Announce(string.format(T("warn_prof"), table.concat(parts, ", ")), "prof", nil, Warnings.Card("prof", rows))
 end
 
 ---------------------------------------------------------------------------
@@ -1364,9 +1577,12 @@ local function CheckSupplies(now)
     if #out == 0 then entry.remindAt = nil return end
     if ReminderDue(entry, now) then entry.remindAt = nil; fresh = out end
     if #fresh == 0 then return end
-    local parts = {}
-    for i, s in ipairs(fresh) do parts[i] = T("sup_" .. s.key) .. ": " .. s.count end
-    Announce(string.format(T("warn_supply"), table.concat(parts, ", ")), "supply")
+    local parts, rows = {}, {}
+    for i, s in ipairs(fresh) do
+        parts[i] = T("sup_" .. s.key) .. ": " .. s.count
+        rows[i] = { name = T("sup_" .. s.key), value = s.count, icon = s.id and ns.ItemIcon and ns.ItemIcon(s.id) or KIND_ICON.ammo }
+    end
+    Announce(string.format(T("warn_supply"), table.concat(parts, ", ")), "supply", nil, Warnings.Card("supply", rows))
 end
 
 ---------------------------------------------------------------------------
@@ -1382,13 +1598,14 @@ local function CheckRestFull(now)
     if not list then return end -- nome/reino ainda não carregados: tenta de novo
     entry.checked = true
     if reminding then entry.remindAt = nil end
-    local names = {}
+    local names, rows = {}, {}
     for _, r in ipairs(list) do
+        if r.full then rows[#rows + 1] = { name = CleanName(r.name), value = string.format(T("wc_level_v"), r.level) } end
         if r.full then names[#names + 1] = string.gsub(r.name, "[|%c]", "") .. " (" .. r.level .. ")" end
     end
     if #names == 0 then return end
     if #names > 4 then names = { names[1], names[2], names[3], names[4] .. string.format(T("warn_more"), #names - 4) } end
-    Announce(string.format(T("warn_restFull"), table.concat(names, ", ")), "restFull")
+    Announce(string.format(T("warn_restFull"), table.concat(names, ", ")), "restFull", nil, Warnings.Card("restFull", rows))
 end
 
 -- Tarefas diárias que faltam, 1 h antes do reset diário: uma vez por reset (e de novo no "Lembrar em").
@@ -1414,7 +1631,10 @@ end
 local function CheckGoals()
     if not Settings().goals or not ns.Goals then return end
     local list = ns.Goals.NewlyReached()
-    if #list > 0 then Announce(string.format(T("warn_goals"), table.concat(list, ", ")), "goals") end
+    if #list == 0 then return end
+    local rows = {}
+    for i, text in ipairs(list) do rows[i] = { name = text } end
+    Announce(string.format(T("warn_goals"), table.concat(list, ", ")), "goals", nil, Warnings.Card("goals", rows))
 end
 
 function Warnings.TasksChanged() state.tasks.cycle, state.tasks.remindAt = nil, nil end

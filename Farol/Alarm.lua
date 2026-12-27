@@ -310,6 +310,8 @@ local function UpdatePopup()
         -- Visual da Central (3.33): hora em destaque, nome, Local/Servidor e a borda mais clara enquanto toca.
         popup:SetSize(400, 132)
         Kit.Popup(popup, true, 400, 132, true)
+        local modern = ns.Hub.New() -- 3.81: botões da Central moderna
+        Kit.Skin(popup.snooze, modern and "normal" or nil); Kit.Skin(popup.stop, modern and "primary" or nil)
         popup.title:ClearAllPoints(); popup.title:SetPoint("TOPLEFT", 36, -9); popup.title:SetJustifyH("LEFT")
         popup.title:SetText(T("al_popup_title"))
         Kit.Text(popup, "more", "GameFontHighlightSmall", 150, -11, 140):SetText(#active > 1 and string.format(T("al_more"), #active - 1) or "")
@@ -326,7 +328,10 @@ local function UpdatePopup()
         popup.snooze:ClearAllPoints(); popup.snooze:SetPoint("BOTTOMLEFT", 24, 14)
         popup.stop:ClearAllPoints(); popup.stop:SetPoint("LEFT", popup.snooze, "RIGHT", 8, 0)
     else
-        if popup.farolPanels and ns.Hub and ns.Hub.Kit then ns.Hub.Kit.Popup(popup, false) end
+        if popup.farolPanels and ns.Hub and ns.Hub.Kit then
+            ns.Hub.Kit.Popup(popup, false)
+            ns.Hub.Kit.Skin(popup.snooze, nil); ns.Hub.Kit.Skin(popup.stop, nil)
+        end
         if popup.farolStripe then popup.farolStripe:Hide() end
         popup:SetSize(380, 96)
         popup.title:ClearAllPoints(); popup.title:SetPoint("TOP", 0, -16); popup.title:SetJustifyH("CENTER")
@@ -341,6 +346,7 @@ local function UpdatePopup()
     end
     popup:Show()
 end
+function Alarm.Redraw() if popup and popup:IsShown() then pcall(UpdatePopup) end end -- trocou o visual (Hub.lua)
 
 local function StartRinging(alarm)
     for _, entry in ipairs(ringing) do

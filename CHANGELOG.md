@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.81.0 — Easier to read warnings
+- In the hub, warnings about several things now show **one line per item**, with its icon and number: professions at the
+  training limit, lower-rank spells, ammo and reagents, characters with full rested XP and goals reached. The title counts
+  them and the tip stays below. Up to 5 lines; the rest becomes "+ N", with the whole list on hover.
+- In the **Modern hub**, the warning and alarm popups get the hub's look: rounded frame, its buttons ("Remind" and "Stop"
+  in gold) and, with several warnings, each one in its own block with the buttons below the text.
+- The Classic hub keeps its frame and buttons; separate windows, chat, history, sound and when each warning appears are
+  the same.
+- PT: na Central, avisos com vários itens agora mostram **uma linha por item**, com ícone e número: profissões no máximo do
+  treinamento, magias de grau antigo, munição e reagentes, personagens com descanso cheio e metas alcançadas. O título traz
+  a contagem e a dica fica embaixo. Até 5 linhas; o resto vira "+ N", com a lista inteira ao passar o mouse. Na **Central
+  moderna**, as janelinhas de aviso e de alarme ganham o visual da Central: cantos arredondados, os botões dela ("Lembrar"
+  e "Parar" em dourado) e, com vários avisos, cada um no seu bloco, com os botões embaixo do texto. A Central clássica
+  mantém a moldura e os botões; janelas soltas, chat, histórico, som e quando cada aviso aparece continuam iguais.
+
 ## 3.80.3 — Fix a day with wrong gold
 - New in the Timeline: when the gold noted on a day does not match the account balance, a notice at the top shows both
   numbers, with **Fix** (asks first), **Ignore** and **Undo**. It repairs days saved with a false gain or loss by versions

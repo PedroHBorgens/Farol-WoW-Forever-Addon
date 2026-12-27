@@ -820,6 +820,9 @@ hub, going back to separate windows asks for a second click (3.44).
   ("3 of 8" on), Warnings in cards per group with the numbers on each line, one card per tool, and General in cards
   (Language, Profiles, Chat, Bar and clock, Minimap and accessibility; "Restore and delete" apart, in red). Same options
   as the usual menu, kept in sync; outside the hub the menu stays as always.
+- **One line per item** (3.81) in warnings about several things (professions at the training limit, lower-rank spells,
+  ammo and reagents, rested characters, goals): the title counts them, each line has its icon and number, up to 5 lines
+  ("+ N" for the rest, whole list on hover). In the Modern hub the popups have rounded frames and the hub's buttons.
 - **Warning and alarm popups** (3.33) in the hub look when the hub is on: the Farol frame, a colored
   stripe for the level (alert, attention, information), an icon for the kind of warning and the text as title + detail;
   the alarm shows the time in big numbers, the name and Local/Server, with a brighter border while it rings.

@@ -202,7 +202,7 @@ return {
         T.ok(not H.env.FarolWhereSearch.farolBox.fill.parts[1]:IsShown())
     end },
 
-    { "3.54 hub pages (professions, characters) get the new cards; the warning/alarm popups keep their frame", function(T, Mock)
+    { "3.54 hub pages (professions, characters) get the new cards; a popup never uses the docked panels", function(T, Mock)
         local H = Login(Mock, { hubNew = true })
         H:slash("central"); H.ns.Hub.Select("profs")
         local page = H.env.FarolHub.pages.profs
@@ -210,7 +210,7 @@ return {
         H.ns.Hub.Select("chars"); T.ok(H.env.FarolHub.pages.chars.table.farolNew, "characters table card")
         H.ns.Hub.SetLook(false); T.ok(not page.cards[1].farolNew, "back to the usual cards")
         H.ns.Hub.SetLook(true); T.ok(page.cards[1].farolNew)
-        -- janelinha de aviso: usa o Kit.Panel mas não é encaixada → moldura de sempre
+        -- janelinha de aviso: não é encaixada; desde a 3.81 a moldura moderna é própria (farolPop)
         local popup = H.env.CreateFrame("Frame", "FarolTestPopup", H.env.UIParent)
         H.ns.Hub.Kit.Popup(popup, true, 300, 100)
         T.ok(not popup.farolPanels.pbg.new, "popup panel unchanged"); T.ok(popup.farolPanels.pbg.bg:IsShown())

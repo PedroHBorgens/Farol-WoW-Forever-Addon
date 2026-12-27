@@ -630,6 +630,23 @@ local function Scenario(T, Mock, locale)
         Pp.talentPoints = 1; Pp.bagFree = { [0] = 0, 0, 0, 0, 1 }; Pp:update(1); check(Pp, "FarolWarnPopup", "popup several warnings")
         Pp:slash("alarme add 07:30 Raide"); Pp:update(1); Pp.clock.hour, Pp.clock.min = 7, 30; Pp:update(1)
         check(Pp, "FarolAlarmPopup", "alarm popup")
+        -- 3.81: uma linha por item, nas duas Centrais, com nomes compridos e mais itens do que cabem
+        for _, new in ipairs({ true, false }) do
+            local Q = Mock.new({ locale = locale }); Q:login({ items = { fps = true }, hub = true, hubNew = new })
+            Q:update(1); Q.ns.Warnings.Respond(false)
+            local W, look = Q.ns.Warnings, new and "modern " or "classic "
+            for _, w in ipairs({ 0, 520, 900 }) do
+                W.SetPopupWidth(w)
+                for _, kind in ipairs({ "prof", "ranks", "supply", "restFull", "goals" }) do
+                    local rows = {}
+                    for i = 1, 7 do rows[i] = { name = "Item " .. string.rep("comprido ", i), value = kind ~= "goals" and "Grau 10 de 12" or nil, icon = 136248 } end
+                    W.Example("x", kind, W.Card(kind, rows)); check(Q, "FarolWarnPopup", look .. kind .. w)
+                end
+                W.Notice("Bolsas quase cheias: 2 espaços livres. Há 13 espaços com lixo (38s 14c) para vender.", "bags")
+                W.Notice(Q.ns.T("warn_water"), "water"); check(Q, "FarolWarnPopup", look .. "three warnings " .. w)
+                W.Respond(false)
+            end
+        end
         T.eq(#bad, 0, locale .. ": " .. table.concat(bad, "\n    "))
     end)
     undo()

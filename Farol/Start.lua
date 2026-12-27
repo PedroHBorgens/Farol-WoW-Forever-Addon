@@ -6,6 +6,7 @@
   Nada liga sozinho: só o clique do jogador muda alguma coisa. "Ligar o recomendado" liga cinco funções de uma vez e
   tem "Desfazer" (só na sessão). Abre sozinha uma única vez, na primeira abertura da Central numa instalação nova
   (FarolDB.startPending, gravado pelo Core); quem atualiza o Farol nunca a vê abrir sozinha.
+  3.79: um assunto de cada vez (Start.GROUPS), com uma frase por função, onde ela aparece e "Abrir".
   Só lê e mostra; nada é enviado e não há pedido ao servidor.
 ]]
 
@@ -15,8 +16,10 @@ local Start = {}
 ns.Start = Start
 
 local W = 770                       -- largura da área da Central
-local COL_W, GAP = 381, 8
-local CARD_H, ROW_H, ROW_TOP = 210, 29, -31 -- 5 linhas por cartão (3.39); 6 desde a 3.64 (linhas de 29 px)
+local GAP = 8
+local CARD_H = 428                  -- cartão das funções (e a prévia do objetivo)
+local ROW_H, ROW_TOP = 55, -34 -- até 7 linhas por assunto
+local SIDE = 190                    -- coluna dos assuntos
 local INTRO_H = 66
 
 local STRINGS = {
@@ -25,31 +28,37 @@ local STRINGS = {
         st_intro       = "Quase tudo vem desligado: você escolhe.",
         st_count       = "%d de %d ligadas",
         st_on          = "ligado",
-        st_off         = "desligado",
         st_turn_on     = "Ligar",
         st_turn_off    = "Desligar",
-        st_g_central   = "Na Central",       st_g_central_sub = "janelas e registros",
-        st_g_warn      = "Avisos e resumos", st_g_warn_sub = "na tela e no chat",
-        st_g_bar       = "Barra e Início",   st_g_bar_sub = "mais itens em Configurações",
-        st_g_general   = "Geral",            st_g_general_sub = "outras opções",
-        st_combat      = "Registro de combate",      st_combat_d = "suas 50 últimas lutas",
-        st_qrec        = "Missões concluídas",       st_qrec_d = "guarda o que você entrega",
-        st_goals       = "Metas de ouro e nível",    st_goals_d = "quanto falta, no seu ritmo",
-        st_keep        = "Lembretes dos guardados",  st_keep_d = "no comerciante e na hora",
-        st_pause       = "Lembrete de pausa",        st_pause_d = "a cada %s min",
-        st_water       = "Lembrete de beber água",   st_water_d = "a cada %s min",
-        st_supply      = "Munição e reagentes",      st_supply_d = "quando estiverem acabando",
-        st_qready      = "Missões prontas",          st_qready_d = "ao chegar na cidade",
-        st_goldh       = "Ouro por hora",            st_goldh_d = "ritmo da sessão",
-        st_xph         = "XP por hora",              st_xph_d = "e tempo até o nível",
-        st_tasks       = "Tarefas do dia e semana",  st_tasks_d = "zeram sozinhas no reset",
-        st_sources     = "De onde vem XP e ouro",    st_sources_d = "missões, monstros, saques",
-        st_summary     = "Resumo ao entrar",         st_summary_d = "como foi a última sessão",
-        st_colorblind  = "Cores para daltonismo",    st_colorblind_d = "azul, amarelo e laranja",
-        st_bar_more    = "Mais itens e pacotes prontos em Configurações.",
+        st_combat      = "Registro de combate",
+        st_qrec        = "Missões concluídas",
+        st_goals       = "Metas de ouro e nível",
+        st_keep        = "Lembretes dos guardados",
+        st_pause       = "Lembrete de pausa",
+        st_water       = "Lembrete de beber água",
+        st_supply      = "Munição e reagentes",
+        st_qready      = "Missões prontas",
+        st_goldh       = "Ouro por hora",
+        st_xph         = "XP por hora",
+        st_tasks       = "Tarefas do dia e semana",
+        st_sources     = "De onde vem XP e ouro",
+        st_summary     = "Resumo ao entrar",
+        st_colorblind  = "Cores para daltonismo",
         st_settings    = "Ir para Configurações",
         st_undo        = "Desfazer",
         st_undone      = "Desfeito: as funções voltaram como estavam.",
+        -- 3.79: funções por assunto (frase inteira = go_why_*; onde aparece = st_w_*)
+        st_s_chars = "Personagens", st_s_progress = "Progresso", st_s_gold = "Ouro", st_s_fight = "Lutas", st_s_day = "Dia a dia",
+        st_subject     = "%s · %d de %d",
+        st_open        = "Abrir",
+        st_w_bar = "na barra", st_w_hub = "na Central", st_w_home = "na Início", st_w_warn = "aviso na tela",
+        st_w_chat = "no chat", st_w_tip = "no tooltip da barra", st_w_all = "em todo o Farol",
+        go_why_goals    = "Na barra: quanto falta para a sua meta de ouro ou de nível.",
+        go_why_keep     = "Lembra os itens guardados no comerciante e quando já dá para usar.",
+        go_why_pause    = "Lembra você de fazer uma pausa a cada %s minutos de jogo.",
+        go_why_water    = "Lembra você de beber água a cada %s minutos de jogo.",
+        go_why_colorblind = "Troca verde e vermelho por azul e laranja nos textos e barras.",
+        news_subjects   = "Funções por assunto: a página Funções mostra um assunto de cada vez, com o que cada função faz e onde ela aparece",
         go_title       = "O que você quer do Farol?",
         go_level       = "Subir de nível",      go_level_d = "Acompanhe o ritmo do XP e não esqueça missões prontas.",
         go_gold        = "Juntar ouro",         go_gold_d = "Veja quanto entra, de onde vem e para onde vai.",
@@ -97,31 +106,36 @@ local STRINGS = {
         st_intro       = "Almost everything starts off: you choose.",
         st_count       = "%d of %d on",
         st_on          = "on",
-        st_off         = "off",
         st_turn_on     = "Turn on",
         st_turn_off    = "Turn off",
-        st_g_central   = "In the hub",       st_g_central_sub = "windows and logs",
-        st_g_warn      = "Warnings and summaries", st_g_warn_sub = "on screen and in chat",
-        st_g_bar       = "Bar and Home",     st_g_bar_sub = "more items in Settings",
-        st_g_general   = "General",          st_g_general_sub = "other options",
-        st_combat      = "Combat log",               st_combat_d = "your last 50 fights",
-        st_qrec        = "Completed quests",         st_qrec_d = "keeps what you turn in",
-        st_goals       = "Gold and level goals",     st_goals_d = "how much is left, at your pace",
-        st_keep        = "Kept item reminders",      st_keep_d = "at vendors and when ready",
-        st_pause       = "Break reminder",           st_pause_d = "every %s min",
-        st_water       = "Drink water reminder",     st_water_d = "every %s min",
-        st_supply      = "Ammo and reagents",        st_supply_d = "when they are running low",
-        st_qready      = "Quests ready",             st_qready_d = "reminds you in town",
-        st_goldh       = "Gold per hour",            st_goldh_d = "this session's pace",
-        st_xph         = "XP per hour",              st_xph_d = "and time to level",
-        st_tasks       = "Daily and weekly tasks",   st_tasks_d = "they reset on their own",
-        st_sources     = "Where XP and gold come from", st_sources_d = "quests, monsters, loot",
-        st_summary     = "Summary when you log in",  st_summary_d = "how your last session went",
-        st_colorblind  = "Colorblind colors",        st_colorblind_d = "blue, yellow and orange",
-        st_bar_more    = "More items and ready-made packs in Settings.",
+        st_combat      = "Combat log",
+        st_qrec        = "Completed quests",
+        st_goals       = "Gold and level goals",
+        st_keep        = "Kept item reminders",
+        st_pause       = "Break reminder",
+        st_water       = "Drink water reminder",
+        st_supply      = "Ammo and reagents",
+        st_qready      = "Quests ready",
+        st_goldh       = "Gold per hour",
+        st_xph         = "XP per hour",
+        st_tasks       = "Daily and weekly tasks",
+        st_sources     = "Where XP and gold come from",
+        st_summary     = "Summary when you log in",
+        st_colorblind  = "Colorblind colors",
         st_settings    = "Go to Settings",
         st_undo        = "Undo",
         st_undone      = "Undone: the features are back as they were.",
+        st_s_chars = "Characters", st_s_progress = "Progress", st_s_gold = "Gold", st_s_fight = "Fights", st_s_day = "Day to day",
+        st_subject     = "%s · %d of %d",
+        st_open        = "Open",
+        st_w_bar = "on the bar", st_w_hub = "in the hub", st_w_home = "on Home", st_w_warn = "warning on screen",
+        st_w_chat = "in chat", st_w_tip = "in the bar tooltip", st_w_all = "all over Farol",
+        go_why_goals    = "On the bar: how much is left for your gold or level goal.",
+        go_why_keep     = "Reminds you of kept items at vendors and when you can use them.",
+        go_why_pause    = "Reminds you to take a break every %s minutes of play.",
+        go_why_water    = "Reminds you to drink water every %s minutes of play.",
+        go_why_colorblind = "Swaps green and red for blue and orange in texts and bars.",
+        news_subjects   = "Features by subject: the Features page shows one subject at a time, with what each feature does and where it appears",
         go_title       = "What do you want from Farol?",
         go_level       = "Level up",            go_level_d = "Follow your XP pace and never forget a ready quest.",
         go_gold        = "Make gold",           go_gold_d = "See how much comes in, from where, and where it goes.",
@@ -201,8 +215,7 @@ local function ItemFeature(id, icon, key)
         set = function(v) Call(ns.SetItemVisible, key, v) end }
 end
 
-local GROUPS = {
-    { key = "central", list = {
+local FEATURES = {
         { id = "combat", icon = "Interface\\Icons\\Ability_DualWield",
           get = function() local db = DB() return db and db.combatLog == true or false end,
           set = function(v) if Mod("Combat") then Call(ns.Combat.SetEnabled, v) end end },
@@ -226,8 +239,6 @@ local GROUPS = {
         { id = "checklist", icon = "Interface\\Icons\\INV_Misc_Note_04", -- 3.65: checklist da semana
           get = function() local db = DB() return db and db.checklist == true or false end,
           set = function(v) if Mod("Checklist") then Call(ns.Checklist.SetEnabled, v) end end },
-    } },
-    { key = "warn", list = {
         WarnFeature("pause", "Interface\\Icons\\Spell_Nature_Sleep", "pause", "pause"),
         WarnFeature("water", "Interface\\Icons\\INV_Drink_07", "water", "water"),
         { id = "supply", icon = "Interface\\Icons\\INV_Ammo_Arrow_02",
@@ -252,8 +263,6 @@ local GROUPS = {
         { id = "records", icon = "Interface\\Icons\\INV_Misc_Trophy_03", -- 3.64: recordes pessoais
           get = function() local db = DB() return db and db.recordLog == true or false end,
           set = function(v) if Mod("Records") then Call(ns.Records.SetEnabled, v) end end },
-    } },
-    { key = "bar", list = {
         ItemFeature("goldh", "Interface\\Icons\\INV_Misc_Coin_01", "goldh"),
         ItemFeature("xph", "Interface\\Icons\\Spell_Holy_HolyBolt", "xph"),
         ItemFeature("tasks", "Interface\\Icons\\INV_Scroll_03", "tasks"),
@@ -264,8 +273,6 @@ local GROUPS = {
         { id = "trades", icon = "Interface\\Icons\\Trade_BlackSmithing", -- 3.66: profissões da conta
           get = function() local db = DB() return db and db.tradeLog == true or false end,
           set = function(v) if Mod("Trades") then Call(ns.Trades.SetEnabled, v) end end },
-    } },
-    { key = "general", list = {
         { id = "timeline", icon = "Interface\\Icons\\INV_Misc_Coin_03", -- 3.38
           get = function() local db = DB() return db and db.timeline == true or false end,
           set = function(v) if Mod("Timeline") then Call(ns.Timeline.SetEnabled, v) end end },
@@ -284,11 +291,32 @@ local GROUPS = {
         { id = "colorblind", icon = "Interface\\Icons\\INV_Misc_Gem_Variety_01",
           get = function() local db = DB() return db and db.colorblind == true or false end,
           set = function(v) Call(ns.SetColorblind, v) end },
-    } },
 }
-Start.GROUPS = GROUPS
 local BY_ID = {}
-for _, group in ipairs(GROUPS) do for _, f in ipairs(group.list) do BY_ID[f.id] = f end end
+for _, f in ipairs(FEATURES) do BY_ID[f.id] = f end
+-- Assuntos (3.79, aprovado pelo dono): { função, onde aparece (st_w_*), seção do botão "Abrir" }. Função nova entra em
+-- FEATURES e num assunto (no máximo 7 por assunto; tests/test_start.lua confere) e ganha a frase go_why_<id>.
+local SUBJECTS = {
+    { "chars", { { "who", "home", "home" }, { "trades", "hub", "trades" }, { "recipes", "hub", "recipes" },
+        { "mail", "hub", "mail" }, { "reps", "hub", "reps" } } },
+    { "progress", { { "xph", "bar" }, { "goals", "bar", "goals" }, { "qrec", "hub", "quests" }, { "qready", "warn" },
+        { "timeline", "hub", "timeline" }, { "week", "home", "home" } } },
+    { "gold", { { "goldh", "bar" }, { "sources", "tip" }, { "spend", "hub", "spend" } } },
+    { "fight", { { "combat", "hub", "combat" }, { "supply", "warn" }, { "records", "home", "home" } } },
+    { "day", { { "tasks", "bar", "tasks" }, { "checklist", "hub", "checklist" }, { "keep", "warn", "keep" },
+        { "pause", "warn" }, { "water", "warn" }, { "summary", "chat" }, { "colorblind", "all" } } },
+}
+local GROUPS = {}
+for i, subject in ipairs(SUBJECTS) do
+    local group = { key = subject[1], list = {} }
+    for n, entry in ipairs(subject[2]) do
+        local f = BY_ID[entry[1]]
+        f.where, f.open, f.subject = entry[2], entry[3], i
+        group.list[n] = f
+    end
+    GROUPS[i] = group
+end
+Start.GROUPS, Start.FEATURES = GROUPS, FEATURES
 
 -- Objetivos (3.73, aprovado pelo dono): o jeito de jogar escolhe as funções. Só ligam, nunca desligam nada, e só
 -- depois da prévia confirmada. "basic" é o antigo "Ligar o recomendado" (3.36).
@@ -315,6 +343,13 @@ end
 function Start.IsOn(id) -- 3.40: a Busca na Central mostra "ligado" / "Ligar"
     local f = BY_ID[id]
     return f ~= nil and State(f)
+end
+
+-- A frase da função (com os minutos do lembrete, quando ela tem um).
+function Start.Why(id)
+    local f, text = BY_ID[id], T("go_why_" .. id)
+    if f and f.minutes then text = string.format(text, tostring(Minutes(f.minutes) or "--")) end
+    return text
 end
 
 function Start.Count()
@@ -439,41 +474,32 @@ function Start.Build(p)
     p.bar = Kit.Bar(p.intro, "progress")
     p.count = ns.Dim(p.intro:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
     p.count:SetPoint("TOPRIGHT", -12, -12); p.count:SetJustifyH("RIGHT")
-    p.groups = {}
-    p.rows = {}
-    for gi, group in ipairs(GROUPS) do
-        local x = ((gi - 1) % 2) * (COL_W + GAP)
-        local y = -(INTRO_H + GAP) - math.floor((gi - 1) / 2) * (CARD_H + GAP)
-        local card = Kit.Card(p, x, y, COL_W, CARD_H)
-        card.key = group.key
-        ns.Dim(card.sub)
-        card.sub:SetFontObject("GameFontHighlightSmall")
-        for ri, f in ipairs(group.list) do
-            local ry = ROW_TOP - (ri - 1) * ROW_H
-            local row = { f = f }
-            row.icon = card:CreateTexture(nil, "ARTWORK")
-            row.icon:SetSize(22, 22); row.icon:SetPoint("TOPLEFT", 12, ry - 4)
-            row.icon:SetTexture(f.icon); row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-            row.name = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-            row.name:SetPoint("TOPLEFT", 42, ry - 2)
-            row.name:SetWidth(COL_W - 42 - 100); row.name:SetJustifyH("LEFT")
-            row.desc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            row.desc:SetPoint("TOPLEFT", 42, ry - 18)
-            row.desc:SetWidth(COL_W - 42 - 100); row.desc:SetJustifyH("LEFT")
-            -- uma linha só (3.36): o teste de texto cortado mede; quebrar encostaria na linha de baixo
-            if row.name.SetWordWrap then row.name:SetWordWrap(false); row.desc:SetWordWrap(false) end
-            -- 3.46: interruptor (dourado = ligado); o clique segue o caminho de sempre (Start.Toggle)
-            row.button = Kit.Toggle(card, "FarolStart_" .. f.id, function() Start.Toggle(f.id) end)
-            row.button:SetPoint("TOPRIGHT", -12, ry - 4)
-            p.rows[#p.rows + 1] = row
+    -- 3.79: assuntos à esquerda; à direita só as funções do assunto aberto (uma linha por função, criadas uma vez).
+    local card = Kit.Card(p, 0, -(INTRO_H + GAP), W, CARD_H)
+    p.card = card
+    p.subjects, p.rows = {}, {}
+    p.subject = p.subject or 1
+    for g in ipairs(GROUPS) do
+        local b = Button(card, "FarolStartSubject" .. g, SIDE, function() Start.SetSubject(g) end)
+        b:SetHeight(26); b:SetPoint("TOPLEFT", 12, ROW_TOP - 4 - (g - 1) * 32)
+        p.subjects[g] = b
+    end
+    for _, f in ipairs(FEATURES) do
+        local row = { f = f }
+        row.icon = card:CreateTexture(nil, "ARTWORK")
+        row.icon:SetSize(30, 30); row.icon:SetTexture(f.icon); row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        row.name = card:CreateFontString(nil, "OVERLAY", "GameFontNormal"); row.name:SetJustifyH("LEFT")
+        row.where = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")); row.where:SetJustifyH("LEFT")
+        row.where:SetPoint("LEFT", row.name, "RIGHT", 6, 0)
+        row.desc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.desc:SetJustifyH("LEFT"); row.desc:SetJustifyV("TOP")
+        -- 3.46: interruptor (dourado = ligado); o clique segue o caminho de sempre (Start.Toggle)
+        row.button = Kit.Toggle(card, "FarolStart_" .. f.id, function() Start.Toggle(f.id) end)
+        if f.open then
+            row.open = Button(card, "FarolStartOpen_" .. f.id, 64, function() ns.Hub.Select(f.open) end)
+            row.open:SetPoint("RIGHT", row.button, "LEFT", -8, 0); Kit.Skin(row.open, "normal")
         end
-        -- 3.63: com 5 linhas a dica não cabe embaixo; ela vira o subtítulo do cartão (st_g_bar_sub)
-        if group.key == "bar" and #group.list < 5 then
-            card.more = ns.Dim(card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-            card.more:SetPoint("TOPLEFT", 12, ROW_TOP - #group.list * ROW_H - 6)
-            card.more:SetWidth(COL_W - 24); card.more:SetJustifyH("LEFT")
-        end
-        p.groups[gi] = card
+        p.rows[#p.rows + 1] = row
     end
     p.settings = Button(p, "FarolStartSettings", 170, function() if ns.Hub then ns.Hub.Select("settings") end end)
     -- 3.72: todos os comandos por assunto (página da Central fora da lateral)
@@ -498,7 +524,7 @@ end
 local PICK_ROW, PICK_TOP, PICK_MAX = 56, -64, 5
 function Start.BuildPick(p)
     local Kit = ns.Hub.Kit
-    local c = Kit.Card(p, 0, -(INTRO_H + GAP), W, 2 * CARD_H + GAP)
+    local c = Kit.Card(p, 0, -(INTRO_H + GAP), W, CARD_H)
     p.preview = c
     c.about = c:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     c.about:SetPoint("TOPLEFT", 12, -38); c.about:SetJustifyH("LEFT")
@@ -537,6 +563,16 @@ function Start.BuildPick(p)
     c:Hide()
 end
 
+-- Assunto aberto (só na sessão); Focus = o assunto de uma função (destino da Busca).
+function Start.SetSubject(g)
+    if not page or not GROUPS[g] then return end
+    page.subject, page.pick = g, nil
+    Start.Refresh(page)
+end
+function Start.Focus(id)
+    if BY_ID[id] then Start.SetSubject(BY_ID[id].subject) end
+end
+
 -- Abre a prévia do objetivo; clicar de novo no mesmo fecha.
 function Start.Pick(key)
     if not page or not GOAL[key] then return end
@@ -547,7 +583,7 @@ end
 local function RefreshPick(p)
     local c, pick = p.preview, p.pick
     local open = pick ~= nil
-    for _, card in ipairs(p.groups) do if open then card:Hide() else card:Show() end end
+    if open then p.card:Hide() else p.card:Show() end
     for _, x in ipairs({ p.settings, p.cmds, p.introText }) do if open then x:Hide() else x:Show() end end
     if not open then c:Hide() return end
     c:Show()
@@ -561,7 +597,7 @@ local function RefreshPick(p)
         row.button:Hide(); row.already:Hide()
         if f then
             row.icon:SetTexture(f.icon)
-            row.name:SetText(T("st_" .. id)); row.why:SetText(T("go_why_" .. id))
+            row.name:SetText(T("st_" .. id)); row.why:SetText(Start.Why(id))
             if State(f) then
                 on = on + 1
                 row.already:SetText(ns.C.good .. T("go_already") .. "|r"); row.already:Show()
@@ -584,8 +620,8 @@ local function RefreshPick(p)
     c.note:SetText(T(n > 0 and "go_note" or on == #goal.list and "go_all_on" or "go_none"))
 end
 
--- 3.57: na Central moderna a página ganha a área inteira. Com espaço para 4 cartões de 381 px, os 4 ficam lado a
--- lado; senão, 2 × 2 com cartões mais largos. Sem número válido = o tamanho de sempre (770 px, 2 × 2).
+-- 3.57: na Central moderna a página ganha a área inteira: com espaço, as funções vão em 2 colunas. Sem número válido =
+-- o tamanho de sempre (770 px, 1 coluna).
 function Start.Layout(p, w)
     p = p or page
     if not p then return end
@@ -593,8 +629,9 @@ function Start.Layout(p, w)
     if not w or w ~= w or w < W or w > 1e5 then w = W end
     w = math.floor(w)
     p.W = w
-    local cols = w >= 4 * COL_W + 3 * GAP and 4 or 2
-    local cw = math.floor((w - (cols - 1) * GAP) / cols)
+    local left = 12 + SIDE + 16
+    local cols = w - left >= 1000 and 2 or 1
+    local cw = math.floor((w - left - 12 - (cols - 1) * 24) / cols)
     local Kit = ns.Hub.Kit
     p.intro:SetWidth(w); p.preview:SetWidth(w)
     for _, row in ipairs(p.preview.rows) do row.name:SetWidth(w - 60 - 120); row.why:SetWidth(w - 60 - 120) end
@@ -602,21 +639,29 @@ function Start.Layout(p, w)
     for i, b in ipairs(p.goals) do
         b:ClearAllPoints(); b:SetPoint("TOPLEFT", 12 + (i - 1) * (gw + 6), -31); b:SetWidth(gw)
     end
-    for gi, card in ipairs(p.groups) do
-        local x = ((gi - 1) % cols) * (cw + GAP)
-        local y = -(INTRO_H + GAP) - math.floor((gi - 1) / cols) * (CARD_H + GAP)
-        card:ClearAllPoints(); card:SetPoint("TOPLEFT", x, y); card:SetWidth(cw)
-        if card.more then card.more:SetWidth(cw - 24) end
+    p.card:SetWidth(w)
+    p.cols = cols
+    for _, group in ipairs(GROUPS) do
+        for i, f in ipairs(group.list) do
+            for _, row in ipairs(p.rows) do
+                if row.f == f then
+                    local x = left + ((i - 1) % cols) * (cw + 24)
+                    local y = ROW_TOP - math.floor((i - 1) / cols) * ROW_H
+                    row.icon:ClearAllPoints(); row.icon:SetPoint("TOPLEFT", x, y - 8)
+                    row.name:ClearAllPoints(); row.name:SetPoint("TOPLEFT", x + 40, y - 6)
+                    row.desc:ClearAllPoints(); row.desc:SetPoint("TOPLEFT", x + 40, y - 23); row.desc:SetWidth(cw - 40 - 156)
+                    row.button:ClearAllPoints(); row.button:SetPoint("TOPLEFT", x + cw - 70, y - 12)
+                end
+            end
+        end
     end
-    for _, row in ipairs(p.rows) do row.name:SetWidth(cw - 42 - 100); row.desc:SetWidth(cw - 42 - 100) end
-    local lines = math.ceil(#p.groups / cols)
-    local fy = -(INTRO_H + GAP) - lines * (CARD_H + GAP) - 2
+    local fy = -(INTRO_H + GAP) - CARD_H - GAP - 2
     p.settings:ClearAllPoints(); p.settings:SetPoint("TOPLEFT", 0, fy)
     p.cmds:ClearAllPoints(); p.cmds:SetPoint("TOPLEFT", 178, fy)
     p.undo:ClearAllPoints(); p.undo:SetPoint("TOPLEFT", w - 110, fy)
     if ns.Hub.New and ns.Hub.New() then
         pcall(Kit.Look, p.intro, true); pcall(Kit.Look, p.preview, true)
-        for _, card in ipairs(p.groups) do pcall(Kit.Look, card, true) end
+        pcall(Kit.Look, p.card, true)
     end
 end
 
@@ -630,23 +675,27 @@ function Start.Refresh(p)
     p.count:SetText(string.format(T("st_count"), on, total))
     local r, g, b = Kit.ColorOf(ns.C.good)
     Kit.SetBar(p.bar, 12, -57, (p.W or W) - 24, total > 0 and on / total or 0, true, r, g, b)
+    p.card.title:SetText(T("hub_start"))
     for gi, group in ipairs(GROUPS) do
-        local card = p.groups[gi]
-        card.title:SetText(T("st_g_" .. group.key))
-        card.sub:SetText(T("st_g_" .. group.key .. "_sub"))
-        if card.more then card.more:SetText(T("st_bar_more")) end
+        local n = 0
+        for _, f in ipairs(group.list) do if State(f) then n = n + 1 end end
+        p.subjects[gi]:SetText(string.format(T("st_subject"), T("st_s_" .. group.key), n, #group.list))
+        Kit.Skin(p.subjects[gi], gi == p.subject and "primary" or "normal")
     end
     for _, row in ipairs(p.rows) do
         local f = row.f
-        local state = State(f)
+        local state, open = State(f), f.subject == p.subject
         row.name:SetText(T("st_" .. f.id))
-        local desc = T("st_" .. f.id .. "_d")
-        if f.minutes then desc = string.format(desc, tostring(Minutes(f.minutes) or "--")) end
-        local status = state and (ns.C.good .. T("st_on")) or (ns.C.dim .. T("st_off"))
-        row.desc:SetText(status .. "|r · " .. ns.C.dim .. desc .. "|r")
+        row.where:SetText("· " .. T("st_w_" .. f.where))
+        row.desc:SetText(Start.Why(f.id))
         row.button:SetOn(state)
         row.button.farolTip = T("st_" .. f.id)
         if state then row.name:SetTextColor(1, 0.82, 0) else row.name:SetTextColor(0.92, 0.9, 0.84) end
+        for _, x in ipairs({ row.icon, row.name, row.where, row.desc, row.button }) do if open then x:Show() else x:Hide() end end
+        if row.open then
+            row.open:SetText(T("st_open"))
+            if open and state then row.open:Show() else row.open:Hide() end
+        end
     end
     for _, b in ipairs(p.goals) do
         b:SetText(T("go_" .. b.key))

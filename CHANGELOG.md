@@ -2,6 +2,22 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.79.0 — Features by subject
+- The **Features** page used to show all 24 features at once, grouped by where they appear. Now it has five subjects on the
+  left — **Characters, Progress, Gold, Fights, Day to day** — and shows only the features of the one you pick. Each subject
+  says how many are on ("Gold · 1 of 3").
+- Every feature now has a **whole sentence** that says what it does, **where it appears** (on the bar, in the hub, on Home,
+  warning on screen, in chat...) and, when it is on and has a screen, an **Open** button.
+- Clicking a feature in Search opens its subject.
+- For everyone (approved by the owner). No feature was removed and nothing turns on or off when you update; the goals ("What
+  do you want from Farol?"), the preview and Undo work as before.
+- PT: a página **Funções** mostrava as 24 funções de uma vez, separadas por onde aparecem. Agora são cinco assuntos à
+  esquerda — **Personagens, Progresso, Ouro, Lutas, Dia a dia** — e só as funções do assunto escolhido. Cada assunto diz
+  quantas estão ligadas ("Ouro · 1 de 3"). Cada função tem uma **frase inteira** do que faz, **onde aparece** (na barra, na
+  Central, na Início, aviso na tela, no chat...) e, ligada e com tela própria, o botão **Abrir**. Clicar numa função na
+  Busca abre no assunto dela. Nenhuma função foi retirada e nada liga ou desliga ao atualizar; os objetivos, a prévia e o
+  Desfazer continuam iguais.
+
 ## 3.78.0 — Sister screens together
 - In the hub, screens about the same subject now share **one side bar entry, with tabs at the top of the screen**:
   **Professions** (This character · All characters · Recipes · Shopping list), **Tasks** (This character · All characters)

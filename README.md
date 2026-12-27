@@ -774,7 +774,7 @@ hub, going back to separate windows asks for a second click (3.44).
 - A side bar with every section: Home · Features · Characters · Timeline · Goals · Quests · Professions · Tasks · Notes ·
   Kept items · Where is the item · Reputations · Mail · Recipes · Dungeons · Combat · Loot · Alarms · Warnings · Settings, and your character's name and level at the bottom.
 - **Features** (3.36): the features that start off, in one place, each with what it does, whether it is on or
-  off and a **Turn on** / **Turn off** button — in the hub (combat log, completed quests record, kept item reminders,
+  off and a switch (by subject since 3.79) — in the hub (combat log, completed quests record, kept item reminders,
   mail, recipes), warnings (break, drink water, ammo and reagents, quests ready), the bar (gold per hour, XP per hour,
   tasks, gold and level goals) and general (where XP and gold come from, login summary, reputations, colorblind colors). On top, **What do you want
   from Farol?** turns on a set of features for your way of playing (3.73, see [below](#what-do-you-want-from-farol-since-373)), and **Go to Settings** opens the rest. A **new install** opens the hub on this page the
@@ -878,6 +878,10 @@ hub, going back to separate windows asks for a second click (3.44).
   and **Gold and progress** (Timeline · Spending). A dimmed tab is a feature that is off: click it to read what it does and
   turn it on there. The entry opens the last tab you used in the session; Search, commands, the bar and Home cards go
   straight to the right tab. Nothing was removed.
+- **Features by subject (3.79):** the Features page has five subjects on the left — **Characters**, **Progress**, **Gold**,
+  **Fights** and **Day to day** — and shows only the features of the one you pick, each with a sentence about what it does,
+  where it appears (on the bar, in the hub, on Home, warning on screen, in chat...), its switch and, when it is on and has
+  a screen, an **Open** button. Nothing was removed.
 - **Modern hub (3.53–3.57; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default
   only in a new install; if you already used Farol it stays off until you turn it on. Rounded window and cards with a
   soft shadow, line icons, cards with a title band and thinner bars. Since 3.54 **every hub screen** uses it: rounded

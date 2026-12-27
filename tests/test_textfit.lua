@@ -44,6 +44,11 @@ local function myWarn(H, check, tag)
 end
 
 -- 3.77: Geral por assunto (cada um), com o perfil do personagem e o "Esquecer" pedindo confirmação
+local function subjects(H, check, tag) -- 3.79: página Funções, um assunto de cada vez
+    for g = 1, #H.ns.Start.GROUPS do H.ns.Start.SetSubject(g); check(H, "FarolHub", "features " .. g .. tag) end
+    H.ns.Start.SetSubject(1)
+end
+
 local function mySet(H, check, tag)
     local MS = H.ns.MySet
     local set = H.env.FarolOptions.detailControls
@@ -408,7 +413,7 @@ local function Scenario(T, Mock, locale)
         H:click(H.env.FarolHubNavprofs); check(H, "FarolHub", "hub profs")
         H:click(H.env.FarolHubNavchars); check(H, "FarolHub", "hub chars")
         -- 3.36: Primeiros passos com tudo desligado, com o recomendado ligado (e o Desfazer) e com tudo ligado
-        H:click(H.env.FarolHubNavstart); check(H, "FarolHub", "hub start")
+        H:click(H.env.FarolHubNavstart); check(H, "FarolHub", "hub start"); subjects(H, check, " hub")
         for _, look in ipairs({ true, false }) do -- 3.73: prévia de cada objetivo nas duas Centrais; o básico aplicado
             H.ns.Hub.SetLook(look); H.ns.Hub.Select("start")
             for _, goal in ipairs({ "level", "gold", "chars", "fight", "basic" }) do
@@ -421,7 +426,7 @@ local function Scenario(T, Mock, locale)
         check(H, "FarolHub", "hub start basics on")
         H:click(H.env.FarolStartGoal_basic); check(H, "FarolHub", "hub start goal already on"); H:click(H.env.FarolStartPickBack)
         for _, r in ipairs(H.env.FarolHub.pages.start.rows) do if not r.button.farolOn then H:click(r.button) end end
-        H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on")
+        H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start all on"); subjects(H, check, " all on")
         for _, look in ipairs({ false, true }) do -- 3.72: página Comandos, os 6 assuntos nas duas Centrais
             H.ns.Hub.SetLook(look)
             H.ns.Hub.Select("start"); check(H, "FarolHub", "hub start with Commands")
@@ -478,7 +483,7 @@ local function Scenario(T, Mock, locale)
         T.eq(H.env.FarolDB.hub, true); detail.hubAsk = nil; H.ns.RefreshOptions()
         H:click(H.env.FarolHubCollapse)
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "collapsed hub " .. sec[1]) end
-        for _, key in ipairs({ "home", "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "collapsed hub " .. key) end
+        for _, key in ipairs({ "home", "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "collapsed hub " .. key) end; subjects(H, check, " collapsed")
         H.ns.Search.Open("missoes"); check(H, "FarolHub", "collapsed hub search")
         H:click(H.env.FarolHubCollapse); H.ns.Hub.Select("settings")
         -- 3.53: visual novo — a Início em várias larguras (2, 3 e 4 colunas), recolhida, e as outras telas com zoom
@@ -501,7 +506,7 @@ local function Scenario(T, Mock, locale)
             H.ns.Hub.SetSize(size[1], size[2])
             local tag = " " .. size[1] .. "x" .. size[2]
             for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "new look " .. sec[1] .. tag) end
-            for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look " .. key .. tag) end
+            for _, key in ipairs({ "chars", "profs", "start" }) do H.ns.Hub.Select(key); check(H, "FarolHub", "new look " .. key .. tag) end; subjects(H, check, tag)
             -- 3.58: materiais da receita escolhida
             H.ns.Hub.Select("recipes")
             if H.env.FarolRecipesRow1:IsShown() then

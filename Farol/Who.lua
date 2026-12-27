@@ -28,7 +28,7 @@ local STRINGS = {
         who_usage      = "uso: /farol quem [ligar||desligar]",
         help_who       = "  /farol quem           - qual personagem tem mais coisa esperando: correio, descanso, fabricar",
         news_who       = "Quem jogar agora: cartão na Início da Central que mostra qual dos seus personagens tem mais coisa esperando (correio vencendo, descanso cheio, algo pronto para fabricar) — desligado (ligue em /farol quem ligar)",
-        st_who         = "Quem jogar agora",      st_who_d = "personagem com algo esperando",
+        st_who         = "Quem jogar agora",
     },
     en = {
         who_title      = "Who to play next",
@@ -49,7 +49,7 @@ local STRINGS = {
         who_usage      = "usage: /farol who [on||off]",
         help_who       = "  /farol who            - which character has the most waiting: mail, rest, crafting",
         news_who       = "Who to play next: a card on the hub's Home showing which of your characters has the most waiting (mail about to expire, full rest, something ready to craft) — off (turn it on with /farol who on)",
-        st_who         = "Who to play next",      st_who_d = "a character with something waiting",
+        st_who         = "Who to play next",
     },
 }
 for lang, entries in pairs(STRINGS) do

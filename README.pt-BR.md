@@ -787,7 +787,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   Anotações · Guardados · Onde está o item · Reputações · Correio · Receitas · Masmorras · Combates · Saques · Alarmes · Avisos · Configurações, e o nome e o nível do
   personagem embaixo.
 - **Funções** (3.36): as funções que vêm desligadas num lugar só, cada uma com o que faz, se está ligada ou
-  desligada e um botão **Ligar** / **Desligar** — na Central (registro de combate, registro de missões concluídas,
+  desligada e um interruptor (por assunto desde a 3.79) — na Central (registro de combate, registro de missões concluídas,
   lembretes dos guardados, correio, receitas), avisos (pausa, beber água, munição e reagentes, missões prontas),
   barra (ouro por hora, XP por hora, tarefas, metas de ouro e nível) e geral (de onde vem o XP e o ouro, resumo ao entrar, reputações, cores para
   daltonismo). No topo, **O que você quer do Farol?** liga um conjunto de funções para o seu jeito de jogar
@@ -897,6 +897,10 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   personagens) e **Ouro e progresso** (Linha do tempo · Gastos). Aba apagada = função desligada: clique para ler o que ela
   faz e ligar ali mesmo. O botão abre a última aba usada na sessão; Busca, comandos, a barra e os cartões da Início vão
   direto à aba certa. Nada foi retirado.
+- **Funções por assunto (3.79):** a página Funções tem cinco assuntos à esquerda — **Personagens**, **Progresso**, **Ouro**,
+  **Lutas** e **Dia a dia** — e mostra só as funções do assunto escolhido, cada uma com uma frase do que faz, onde aparece
+  (na barra, na Central, na Início, aviso na tela, no chat...), o interruptor e, quando ligada e com tela própria, o botão
+  **Abrir**. Nada foi retirado.
 - **Central moderna (3.53–3.57; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou
   `/farol central visual on|off`. Vem ligado só em instalação nova; quem já usava o Farol continua na Central clássica
   até ligar. Janela e cartões arredondados com sombra leve, ícones de linha, cartões com faixa de título e barras mais

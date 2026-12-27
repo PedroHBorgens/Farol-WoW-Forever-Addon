@@ -443,6 +443,12 @@ days**:
 Choose **30, 60 or 90 days** at the top; hover a day for its details. Days you did not play stay empty. Nothing is
 saved while it is off; turning it off keeps what was saved, and **Clear history** (asks first) deletes it.
 
+**A day that does not match (since 3.80.3):** versions up to 3.80.1 could note a false gain or loss on a loading screen.
+When the gold noted on a day does not match the account balance (its end-of-day gold minus the day before), a notice at
+the top of the Timeline shows both numbers. **Fix** (asks first) changes only "Other" of that day, and the daily gold
+record if it came from it; **Ignore** keeps the day as it is and does not ask again; **Undo** works until you log out or
+`/reload`. Farol never changes a day by itself.
+
 ### Your week (since 3.61)
 
 **Off until you turn it on** (`/farol week on` or the switch in **Features**; it also turns the timeline on,

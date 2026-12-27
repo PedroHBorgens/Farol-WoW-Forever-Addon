@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.80.0 — Shorter tooltip
+- Hovering an item on the bar now shows **the item's name, its data and one hint line** ("Click: open Characters · Shift:
+  more") instead of up to five lines of fixed instructions. The data of each item did not change.
+- **Shift on an item** explains what it shows and lists the instructions (click, drag, right-click, help).
+- **The edge of the bar** now shows a short summary — gold, XP, bags, durability and the next reset. Hold Shift there to see
+  everything at once.
+- For everyone (approved by the owner). If you ticked **Full tooltip** in Appearance, you still see everything on every item.
+- Fixed: an XP reading the game blocked showed "Max level" in the tooltip; it now shows "--".
+- PT: parar o mouse num item da barra agora mostra **o nome do item, os dados dele e uma linha de instrução** ("Clique:
+  abrir Personagens · Shift: mais"), no lugar de até cinco linhas fixas. Os dados de cada item não mudaram. **Shift no
+  item** explica o que ele mostra e lista as instruções (clique, arrastar, clique direito, ajuda). **A borda da barra**
+  mostra um resumo curto — ouro, XP, bolsas, durabilidade e o próximo reset; com Shift, ela mostra tudo de uma vez. Quem
+  marcou **Tooltip completo** em Aparência continua vendo tudo em qualquer item. Corrigido: XP que o jogo bloqueou aparecia
+  como "Nível máximo" no tooltip; agora aparece "--".
+
 ## 3.79.0 — Features by subject
 - The **Features** page used to show all 24 features at once, grouped by where they appear. Now it has five subjects on the
   left — **Characters, Progress, Gold, Fights, Day to day** — and shows only the features of the one you pick. Each subject

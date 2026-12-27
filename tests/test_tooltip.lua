@@ -1,6 +1,6 @@
--- Tooltip por item: cada informação mostra só o seu; Shift / opção / fundo da barra mostram tudo;
+-- Tooltip por item: cada informação mostra só o seu (3.80: nome, dados e uma linha); a opção ou Shift no fundo = tudo;
 -- listas limitadas a 5; arrastar e clique direito continuam funcionando sobre os itens.
--- Per-item tooltip: each item shows its own; Shift / option / bar background show everything; lists capped at 5.
+-- Per-item tooltip: each item shows its own; the option or Shift on the background show everything; lists capped at 5.
 
 local function cellOf(H, key)
     for _, cell in ipairs(H.env.FarolFrame._fontStrings) do
@@ -22,6 +22,13 @@ local function background(H)
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 
+local function full(H)
+    H.shift = true
+    local text = background(H)
+    H.shift = false
+    return text
+end
+
 return {
     -- Os casos usam um reino e um nome fixos nos dados salvos; na passada "Forever real" eles seguem com essa
     -- identidade (o resto do comportamento real, como o ouro 0 ao sair, continua valendo). Ver test_forever_real.lua.
@@ -31,32 +38,65 @@ return {
         local gold = hover(H, "gold")
         T.has(gold, "Ouro = 123g 45s 67c"); T.has(gold, "Ouro por hora")
         T.hasnt(gold, "Latência"); T.hasnt(gold, "Durabilidade"); T.hasnt(gold, "Amigos")
-        T.has(gold, "Segure Shift para ver todas as informações.")
+        T.has(gold, "Shift: mais"); T.hasnt(gold, "Arraste"); T.hasnt(gold, "/farol ajuda")
         local durab = hover(H, "durab")
         T.has(durab, "Durabilidade (menor peça) = 15%"); T.has(durab, "[Elmo] = 50%")
         T.hasnt(durab, "Ouro =")
         local ms = hover(H, "ms")
         T.has(ms, "Latência = local 40 ms / mundo 60 ms"); T.has(ms, "FPS = 60")
         local _, gLines = string.gsub(gold, " / ", "")
-        local _, fLines = string.gsub(background(H), " / ", "")
+        local _, fLines = string.gsub(full(H), " / ", "")
         T.ok(gLines < fLines / 2, "item tooltip is less than half of the full one")
     end },
 
-    { "Shift, the option, or the bar background show the full tooltip", function(T, Mock)
+    { "Shift explains the item; the option, or Shift on the background, show the full tooltip", function(T, Mock)
         local H = Mock.new():login(); H:update(1)
         H.shift = true
         local text = hover(H, "gold")
-        T.has(text, "Latência ="); T.has(text, "Durabilidade"); T.hasnt(text, "Segure Shift")
+        T.hasnt(text, "Latência ="); T.hasnt(text, "Shift"); T.has(text, H.ns.T("desc_gold"))
+        T.has(text, "Clique: abrir Personagens."); T.has(text, "Arraste para mover."); T.has(text, "Clique direito: opções"); T.has(text, "/farol ajuda")
+        T.has(background(H), "Latência =", "Shift on the background = full"); T.hasnt(background(H), "Segure Shift")
         H.shift = false
-        T.has(background(H), "Latência =", "background = full")
         H:slash("aparencia tooltip")
         T.eq(H.env.FarolDB.tooltipFull, true)
-        T.has(hover(H, "gold"), "Latência =", "option = always full")
+        T.has(hover(H, "gold"), "Latência =", "option = always full"); T.has(hover(H, "gold"), "Clique: abrir Personagens.")
+        T.has(background(H), "Latência =")
         H:slash("aparencia tooltip"); T.eq(H.env.FarolDB.tooltipFull, false)
         H:slash("aparencia")
         T.eq(H:text(H.env.FarolApp_tooltipFull.label), "Tooltip completo (todas as informações em qualquer item)")
         H:check(H.env.FarolApp_tooltipFull, true); T.eq(H.env.FarolDB.tooltipFull, true)
         H:slash("aparencia padrao"); T.eq(H.env.FarolDB.tooltipFull, false, "restore defaults")
+    end },
+
+    { "3.80 one title, the data and one hint line; the background shows a short summary", function(T, Mock)
+        for _, loc in ipairs({ "ptBR", "enUS" }) do
+            local H = Mock.new({ locale = loc }):login(); H:update(1)
+            for _, key in ipairs(H.ns.ITEM_ORDER) do
+                local G = H.env.GameTooltip
+                G.lines = {}; H.ns.ShowTooltip(nil, key)
+                T.ok(#G.lines >= 2, key)
+                local first, second = H.strip(G.lines[1]), H.strip(G.lines[2])
+                T.ok(first:gsub("^%s+", "") ~= second:gsub("^%s+", ""), key .. ": the name is not repeated")
+                T.ok(H.strip(G.lines[#G.lines]):find("Shift: ", 1, true), key .. ": hint on the last line")
+                for i = 1, #G.lines - 1 do T.ok(not G.lines[i]:find("Shift", 1, true), key .. ": only one hint") end
+                H.shift = true; G.lines = {}; H.ns.ShowTooltip(nil, key); H.shift = false
+                T.has(table.concat(G.lines, "/"), H.ns.T("desc_" .. key), key .. ": Shift explains it")
+            end
+        end
+        local H = Mock.new():login(); H:update(1)
+        local bg = background(H)
+        for _, s in ipairs({ "Ouro = 123g", "Experiência = ", "Bolsas (livres / total)", "Durabilidade (menor peça) = 15%", "Reset diário em",
+                             "Segure Shift para ver todas as informações.", "Arraste para mover.", "Clique direito", "/farol ajuda" }) do T.has(bg, s) end
+        T.hasnt(bg, "Latência"); T.ok(#H.env.GameTooltip.lines <= 12)
+        H.env.IsPlayerAtEffectiveMaxLevel = function() return true end
+        T.has(background(H), "Experiência = Nível máximo"); H.env.IsPlayerAtEffectiveMaxLevel = nil
+        -- o próximo reset é o que chega primeiro; leituras que falham nunca quebram o resumo
+        H.env.C_DateAndTime.GetSecondsUntilWeeklyReset = function() return 60 end
+        T.has(background(H), "Reset semanal em")
+        for _, name in ipairs({ "GetMoney", "UnitXP", "UnitXPMax", "GetServerTime" }) do H.env[name] = function() error("blocked") end end
+        H.env.C_DateAndTime.GetSecondsUntilWeeklyReset = function() return 0 / 0 end
+        H.env.C_DateAndTime.GetSecondsUntilDailyReset = function() error("blocked") end
+        bg = background(H); T.has(bg, "Bolsas"); T.has(bg, "Clique direito"); T.has(bg, "Experiência = --"); T.hasnt(bg, "Nível máximo"); T.hasnt(bg, "Reset "); T.hasnt(bg, "nan")
     end },
 
     { "the open tooltip refreshes for the same item", function(T, Mock)
@@ -108,7 +148,7 @@ return {
         end
         H:update(1)
         for _, key in ipairs(H.ns.ITEM_ORDER) do
-            if cellOf(H, key) then T.has(hover(H, key), "Hold Shift to see all information.", key) end
+            if cellOf(H, key) then T.has(hover(H, key), "Shift: more", key) end
         end
     end },
 }

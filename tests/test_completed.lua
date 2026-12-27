@@ -8,7 +8,7 @@ local function all(H) return H.strip(table.concat(H.msgs, "\n")) end
 local function own(H) return H.env.FarolDB.completed[H.realm] and H.env.FarolDB.completed[H.realm][H.playerName] end
 local function tip(H)
     H.env.GameTooltip.lines = {}
-    H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+    H:fullTip()
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 local function ids(n) local t = {} for i = 1, n do t[i] = i end return t end

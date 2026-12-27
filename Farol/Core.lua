@@ -78,7 +78,7 @@ local DEFAULTS = {
     serverTime = false, -- relógio mostra o horário do servidor em vez do local
     summary = true,     -- mostrar o resumo da última sessão ao entrar no jogo
     goldTotal = false,  -- item Ouro mostra também o total de todos os seus personagens do reino
-    tooltipFull = false, -- false = cada item mostra só o seu tooltip (Shift mostra tudo); true = sempre completo
+    tooltipFull = false, -- false = tooltip curto (3.80; Shift no item = explicação); true = sempre completo
     runSummary = true,  -- resumo no chat ao sair de uma masmorra ou raide (Runs.lua)
     questRecord = false, -- registrar missões entregues (Completed.lua): regra 8, só o jogador liga
     combatLog = false, -- registro de combate (Combat.lua, 3.35): regra 8, só o jogador liga
@@ -423,6 +423,8 @@ local STRINGS = {
         news_off_warn = " — desligado (ligue em Menu > Avisos)",
         tt_rightclick_more = "Clique direito: opções (mais %d informações para ligar).",
         tt_shift_full = "Segure Shift para ver todas as informações.",
+        tt_shift_more = "Shift: mais",
+        news_shorttip = "Tooltip mais curto: o nome do item, os dados dele e uma linha de instrução; Shift explica o item (o completo continua em Aparência)",
         tt_more      = "e mais %d",
         welcome1     = "Boas-vindas! A barra começa só com o básico: %s.",
         welcome_hub  = "as janelas abrem na Central do Farol (/farol central abre). Prefere janelas soltas? /farol central off.",
@@ -814,6 +816,8 @@ local STRINGS = {
         news_off_warn = " — off (turn it on in Menu > Warnings)",
         tt_rightclick_more = "Right-click: options (%d more items you can turn on).",
         tt_shift_full = "Hold Shift to see all information.",
+        tt_shift_more = "Shift: more",
+        news_shorttip = "Shorter tooltip: the item's name, its data and one hint line; Shift explains the item (the full one is still in Appearance)",
         tt_more      = "and %d more",
         welcome1     = "Welcome! The bar starts with the basics only: %s.",
         welcome_hub  = "windows open in the Farol hub (/farol hub opens it). Prefer separate windows? /farol hub off.",
@@ -2882,7 +2886,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3684,10 +3688,18 @@ TIP.junk = function()
     if junk.pending > 0 then GameTooltip:AddLine(string.format(ns.TN("tt_junk_pending", junk.pending), junk.pending), 0.6, 0.6, 0.6) end
 end
 
-TIP.xp = function()
-    local cur, max, rested = Safe(GetXPInfo)
-    if not cur then AddPair(T("tt_xp"), T("tt_maxlevel")) return end
+-- Linha do XP; leitura que falhou ou veio bloqueada = "--" (só "Nível máximo" quando o jogo respondeu isso).
+function Profiles.TipXP()
+    local ok, cur, max, rested = pcall(GetXPInfo)
+    if ok and cur == nil then AddPair(T("tt_xp"), T("tt_maxlevel")) return end
+    if not ok or IsSecret(cur) or IsSecret(max) then AddPair(T("tt_xp"), "--") return end
     AddPair(T("tt_xp"), string.format("%d / %d (%d%%)", cur, max, math.floor(cur / max * 100)))
+    return cur, max, rested
+end
+
+TIP.xp = function()
+    local cur, max, rested = Profiles.TipXP()
+    if not cur then return end
     if rested and rested > 0 then
         AddPair(T("tt_rested"), string.format("%d (%d%%)", rested, math.floor(rested / max * 100)))
     end
@@ -3804,25 +3816,10 @@ local TIP_ORDER = { "perf", "place", "hearth", " ", "durab", " ", "gold", "alts"
                     "rep", "junk", "supply", "prof", "goals", "farm", "quests", "qdone", "reset", "tasks", "notes", "keep", "playtime", "run", "social" }
 local TIP_NEEDS_ITEM = { hearth = "hearth", rep = "rep", junk = "junk", supply = "ammo", prof = "prof", reset = "reset", tasks = "tasks", notes = "notes", keep = "keep", goals = "goals", farm = "farm", quests = "quests", qdone = "qdone", run = "run" }
 
-local function FillTooltip(key, full)
-    GameTooltip:AddLine(ICON .. " Farol", 0.2, 0.8, 1)
-    if full or not key then -- tooltip completo: Shift, a opção, ou o mouse no fundo da barra
-        do
-            for _, section in ipairs(TIP_ORDER) do
-                if section == " " then
-                    GameTooltip:AddLine(" ")
-                elseif not TIP_NEEDS_ITEM[section] or db.items[TIP_NEEDS_ITEM[section]] then
-                    pcall(TIP[section])
-                end
-            end
-        end
-    else
-        for _, section in ipairs(TIP_SECTIONS[key] or {}) do pcall(TIP[section]) end
-    end
-    GameTooltip:AddLine(" ")
+-- Instruções completas (3.80: só no tooltip completo, com Shift e no fundo da barra).
+function Profiles.TipHints(key)
     local click = key and ns.BarClick and ns.BarClick.TipLine(key) -- 3.76
     if click then GameTooltip:AddLine(click, 1, 0.82, 0) end
-    if not full then GameTooltip:AddLine(T("tt_shift_full"), 0.6, 0.6, 0.6) end
     GameTooltip:AddLine(db.locked and T("tt_locked") or T("tt_drag"), 0.6, 0.6, 0.6)
     local itemsOn, itemsTotal = ItemCounts()
     GameTooltip:AddLine(itemsOn < itemsTotal and string.format(T("tt_rightclick_more"), itemsTotal - itemsOn)
@@ -3830,7 +3827,60 @@ local function FillTooltip(key, full)
     GameTooltip:AddLine(T("tt_help"), 0.6, 0.6, 0.6)
 end
 
--- Qual item está sob o mouse (nil = fundo da barra). Shift ou a opção "Tooltip completo" mostram tudo.
+-- Tooltip completo: a opção "Tooltip completo", ou Shift no fundo da barra.
+function Profiles.TipFull(key)
+    GameTooltip:AddLine(ICON .. " Farol", 0.2, 0.8, 1)
+    for _, section in ipairs(TIP_ORDER) do
+        if section == " " then
+            GameTooltip:AddLine(" ")
+        elseif not TIP_NEEDS_ITEM[section] or db.items[TIP_NEEDS_ITEM[section]] then
+            pcall(TIP[section])
+        end
+    end
+    GameTooltip:AddLine(" ")
+    Profiles.TipHints(key)
+end
+
+-- Fundo da barra (3.80): resumo curto. Cada leitura em separado: uma que falhe não tira as outras.
+function Profiles.TipSummary()
+    GameTooltip:AddLine(ICON .. " Farol", 0.2, 0.8, 1)
+    local money = Profiles.Money()
+    AddPair(T("tt_gold"), money and FormatMoney(money) or "--")
+    pcall(Profiles.TipXP)
+    pcall(TIP.bags)
+    if durability.lowest then
+        AddPair(T("tt_durab"), string.format("%s%d%%|r", ColorHighIsGood(durability.lowest, 50, 20), math.floor(durability.lowest)))
+    end
+    local daily, weekly = Safe(GetResetTimes)
+    local isDaily = daily and not (weekly and weekly < daily)
+    if daily or weekly then
+        AddPair(T(isDaily and "tt_reset_daily" or "tt_reset_weekly"), FormatCountdown(isDaily and daily or weekly))
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(T("tt_shift_full"), 0.6, 0.6, 0.6)
+    Profiles.TipHints()
+end
+
+-- Itens cujos dados já começam com o próprio nome ("Metas", "Missões — 8 / 20"): sem repetir o título.
+Profiles.TIP_TITLED = { hearth = true, goals = true, farm = true, quests = true, qdone = true }
+
+-- Um item (3.80): o nome dele, os dados e uma linha de instrução. Shift = a explicação do item e as instruções.
+function Profiles.TipItem(key, shift)
+    if not Profiles.TIP_TITLED[key] then
+        GameTooltip:AddLine("|TInterface\\Icons\\" .. (ITEM_ICONS[key] or "") .. ":16:16|t " .. T("name_" .. key), 0.2, 0.8, 1)
+    end
+    for _, section in ipairs(TIP_SECTIONS[key] or {}) do pcall(TIP[section]) end
+    if not shift then
+        local click = ns.BarClick and ns.BarClick.TipLine(key, true)
+        GameTooltip:AddLine((click and (click .. " · ") or "") .. T("tt_shift_more"), 0.6, 0.6, 0.6)
+        return
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine(T("desc_" .. key), 1, 1, 1, true)
+    Profiles.TipHints(key)
+end
+
+-- Qual item está sob o mouse (nil = fundo da barra). Tudo de uma vez só com a opção, ou Shift no fundo da barra.
 local tipKey
 local function ShiftDown()
     if not IsShiftKeyDown then return false end
@@ -3843,8 +3893,10 @@ local function ShowTooltip(_, key)
     tipKey, Profiles.tipBar = key, Profiles.cur
     GameTooltip:SetOwner(frame, "ANCHOR_BOTTOM")
     GameTooltip:ClearLines()
-    local full = db.tooltipFull or ShiftDown() or key == nil
-    pcall(FillTooltip, key, full)
+    local shift = ShiftDown()
+    if db.tooltipFull or (shift and not key) then pcall(Profiles.TipFull, key)
+    elseif key then pcall(Profiles.TipItem, key, shift)
+    else pcall(Profiles.TipSummary) end
     GameTooltip:Show()
 end
 ns.ShowTooltip = ShowTooltip

@@ -26,7 +26,7 @@ end
 
 local function tip(H)
     H.env.GameTooltip.lines = {}
-    H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+    H:fullTip()
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 

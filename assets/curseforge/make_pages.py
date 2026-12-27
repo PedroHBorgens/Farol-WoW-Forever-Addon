@@ -91,18 +91,18 @@ gitems = [("🔭",'<span class="g">60</span> fps'),("⚡",'<span class="y">172</
 grid = ('<div class="vbar" style="display:grid;grid-template-columns:repeat(3,auto);column-gap:14px;row-gap:6px;position:relative;padding-bottom:16px;font-size:12px;white-space:nowrap">'
         + "".join(item(e,h) for e,h in gitems)
         + '<span style="position:absolute;right:4px;bottom:0;color:#ccc;font-size:14px">◢</span></div>')
-tip = """<div class="tip" style="width:330px"><div style="color:#33ccff;font-weight:bold;margin-bottom:4px">Farol · Gold</div>
+tip = """<div class="tip" style="width:330px"><div style="color:#33ccff;font-weight:bold;margin-bottom:4px">💰 Gold</div>
 <div class="row"><span class="k">Gold</span><span>123g 45s 67c</span></div>
 <div class="row"><span class="k">Gold this session</span><span><span class="g">+</span>38g 12s</span></div>
 <div class="row"><span class="k">Gold per hour</span><span><span class="g">+</span>17g 6s</span></div>
 <div class="row"><span class="k">Gold on this account</span><span>1482g 10s</span></div>
 <div class="row"><span>&nbsp; Aldric (60)</span><span>1020g 50s <span class="dim">Today</span></span></div>
 <div class="row"><span>&nbsp; Mira (34)</span><span>338g 15s <span class="dim">Yesterday</span></span></div>
-<div class="dim" style="margin-top:6px">Hold Shift to see all information.</div></div>"""
+<div class="dim" style="margin-top:6px">Click: open Characters · Shift: more</div></div>"""
 page("farol-02-bar-items-layout-tooltip", f"""
 <div style="display:flex;flex-direction:column;gap:22px;align-items:flex-start">{hbar(BAR_ITEMS[:4])}{tip}</div>
 <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><div class="dim">Drag the corner ◢ — one line, one column or columns</div>{grid}</div>""",
-     "31 items, each with its own short tooltip (Shift: all)", "31 informações, cada uma com o seu tooltip curto (Shift: tudo)")
+     "31 items, each with its own short tooltip (Shift: more)", "31 informações, cada uma com o seu tooltip curto (Shift: mais)")
 
 # 3. Options menu + order
 names = ["FPS","Latency","Memory","Coordinates","Zone","Speed","Hearthstone","Durability","Bags","Junk in bags","Ammo & reagents","Kept items","Gold","Session gold","Gold per hour","Experience (XP)","XP per hour","Reputation","Professions","Goals (gold/level)","Farm (item goals)","Quests (quest log)","Completed quests","Clock","Resets (daily/weekly)","Tasks (daily/weekly)","Notes (notepad)","Session time","Dungeon / raid run","Friends online","Guild online"]
@@ -396,7 +396,7 @@ sxp = ('<div class="tip" style="width:440px"><div style="color:#33ccff;font-weig
        '<div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0"><i style="width:72%;background:#4da6ff"></i><i style="width:25%;background:#c07ad8"></i><i style="width:3%;background:#999"></i></div>'
        + srow("Quests (9 turned in)", "5.9k · 72%") + srow("Monsters", "2.0k · 25%") + srow("Other (places, professions)", "240 · 3%") + '</div>')
 mg = lambda sign, g, sv: f'<span class="{"g" if sign == "+" else "r"}">{sign}</span>{g}{sv}'
-sgold = ('<div class="tip" style="width:440px"><div style="color:#33ccff;font-weight:bold;margin-bottom:4px">Farol · Gold</div>'
+sgold = ('<div class="tip" style="width:440px"><div style="color:#33ccff;font-weight:bold;margin-bottom:4px">💰 Gold</div>'
          '<div class="row"><span class="k">Gold this session</span><span><span class="g">+</span>1<span class="gold">g</span> 12<span class="silver">s</span></span></div>'
          '<div class="k">Where the gold came from (session)</div>'
          + srow("Quest rewards", '<span class="g">+</span>84<span class="silver">s</span>') + srow("Monster loot", '<span class="g">+</span>31<span class="silver">s</span>')
@@ -1774,8 +1774,8 @@ bc_to = "".join(f'<div class="r"><i>{i}</i><em>{a}</em><span class="d" style="te
     ("🎯", "Goals, farm", "Goals"), ("📋", "Tasks", "Tasks"), ("🕐", "Clock", "Alarms"), ("👜", "Bags, junk", "Where is the item"),
     ("🛡️", "Durability", "its warning"), ("🪨", "Hearthstone", "its warning")))
 bc_html = ('<div class="bc"><div class="bar"><span>🖥️ 60 fps</span><span>🛡️ 84%</span><span class="on">💰 318g 40s</span><span>🎯 72%</span><span>📋 2/5</span><span>🕐 21:42</span></div>'
-    '<div class="two"><div class="tp"><b>Farol</b><div><span>Gold</span><span>318g 40s</span></div><div><span>This session</span><span>+24g 10s</span></div><div><span>All characters</span><span>1204g 85s</span></div>'
-    '<br><span class="c">Click: open Characters.</span><br><span class="g">Hold Shift to see all information.<br>Drag to move.<br>Right-click: options.</span></div><div class="ar">➜</div>'
+    '<div class="two"><div class="tp"><b>💰 Gold</b><div><span>Gold</span><span>318g 40s</span></div><div><span>This session</span><span>+24g 10s</span></div><div><span>All characters</span><span>1204g 85s</span></div>'
+    '<span class="g">Click: open Characters · Shift: more</span></div><div class="ar">➜</div>'
     f'<div class="hm mb" style="width:600px"><h6><span>One click on the bar opens...</span></h6><div class="to">{bc_to}</div></div></div></div>')
 page("farol-55-bar-click", bc_html, "Click an item on the bar to open its screen",
      "Clique num item da barra para abrir a tela dele", HCSS + TCSS + SCSS + STCSS + BCCSS)
@@ -1811,6 +1811,18 @@ page("farol-57-sister-screens", fm_html, "Sister screens together: one entry, ta
 F58CSS = ".f58{display:flex;gap:22px;justify-content:center;align-items:flex-start;margin-top:14px}.f58 .fsb{width:880px;box-shadow:0 10px 30px #000a}"
 page("farol-58-features-by-subject", f'<div class="f58">{ftbox("Day to day")}</div>',
      "Features by subject: what each one does and where", "Funções por assunto: o que cada uma faz e onde aparece", HCSS + TCSS + SCSS + STCSS + F58CSS)
+# 59 (3.80): tooltip mais curto (um item, Shift e o fundo da barra)
+T59CSS = BCCSS + """.t59{display:flex;gap:30px;justify-content:center;align-items:flex-start;margin-top:44px}.t59 figure{margin:0;width:350px}.t59 figcaption{color:#ffd100;font:bold 16px 'DejaVu Sans';text-align:center;margin-bottom:12px}
+.t59 .tp{width:auto;background:rgba(8,8,24,.94);border:1px solid #888;border-radius:5px;padding:12px 15px;color:#fff;font-size:13.5px;line-height:1.75}.t59 .tp b{color:#33ccff}.t59 .tp div{display:flex;justify-content:space-between}.t59 .tp div span:first-child{color:#ffd100}.t59 .tp p{margin:8px 0 6px}.t59 .tp .g{display:block;color:#a5a5a5;font-size:12.5px}"""
+def t59(cap, title, rows, end):
+    return f'<figure><figcaption>{cap}</figcaption><div class="tp"><b>{title}</b>' + "".join(f'<div><span>{a}</span><span>{b}</span></div>' for a, b in rows) + end + '</div></figure>'
+t59_gold = [("Gold", "318g 40s 12c"), ("Session gold", "+24g 10s"), ("Gold per hour", "+16g 5s")]
+def t59g(*l): return "".join(f'<span class="g">{x}</span>' for x in l)
+page("farol-59-shorter-tooltip", '<div class="t59">' + t59("Hover an item", "💰 Gold", t59_gold, t59g("Click: open Characters · Shift: more"))
+     + t59("Hold Shift on it", "💰 Gold", t59_gold, "<p>Your gold (and, optionally, all your characters' total).</p>" + t59g("Click: open Characters.", "Drag to move.", "Right-click: options.", "/farol help — main commands"))
+     + t59("Edge of the bar", "Farol", [("Gold", "318g 40s 12c"), ("Experience", "6200 / 10000 (62%)"), ("Bags (free / total)", "6 / 80"), ("Durability (lowest item)", "84%"), ("Daily reset in", "5h 12m")],
+         '<p></p>' + t59g("Hold Shift to see all information.", "Drag to move.", "Right-click: options.", "/farol help — main commands")) + '</div>',
+     "Shorter tooltip: the data first, one hint line", "Tooltip mais curto: os dados primeiro, uma linha de instrução", HCSS + TCSS + SCSS + STCSS + T59CSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -9,7 +9,7 @@ local function setup(Mock, opts)
 end
 
 local function tip(H)
-    H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+    H:fullTip()
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 

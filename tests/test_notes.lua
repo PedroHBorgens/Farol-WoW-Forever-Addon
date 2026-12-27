@@ -5,7 +5,7 @@
 local function chat(H) return H.strip(table.concat(H.msgs, "\n")) end
 local function tip(H)
     H.env.GameTooltip.lines = {}
-    H.env.FarolFrame._scripts.OnEnter(H.env.FarolFrame)
+    H:fullTip()
     return H.strip(table.concat(H.env.GameTooltip.lines, " / "))
 end
 local function typeIn(box, text) box:SetText(text); box._scripts.OnTextChanged(box, true) end

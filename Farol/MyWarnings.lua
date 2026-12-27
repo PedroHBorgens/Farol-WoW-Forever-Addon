@@ -191,11 +191,26 @@ local EXAMPLES = {
     pause = function(s) return string.format(T("warn_pause"), ns.FormatDuration(s.pauseMin * 60)) end,
     water = function() return T("warn_water") end,
 }
+local CARD_EXAMPLES = {
+    ammo = { "mw_x_ammo", "Interface\\Icons\\INV_Ammo_Arrow_02" }, reag = { "mw_x_reag", "Interface\\Icons\\INV_Misc_Dust_02" },
+    ranks = { "mw_x_spell", "Interface\\Icons\\INV_Misc_Book_09" }, prof = { "mw_x_prof", "Interface\\Icons\\INV_Misc_Food_15" },
+    restFull = { "mw_x_char" }, goals = { "mw_x_goal" },
+}
 function MyWarn.HasExample(key) return EXAMPLES[key] ~= nil end -- "XP e ouro das prontas" aparece na barra, sem janelinha
 function MyWarn.Example(key)
     if not EXAMPLES[key] then return false end
     local kind = (key == "ammo" or key == "reag") and "supply" or key
-    ns.Warnings.Example(string.format(T("mw_example_mark"), EXAMPLES[key](DB())), kind)
+    -- 3.81: os avisos com itens mostram a mesma linha por item do aviso de verdade
+    local card
+    local text, icon = CARD_EXAMPLES[key] and T(CARD_EXAMPLES[key][1]), CARD_EXAMPLES[key] and CARD_EXAMPLES[key][2]
+    if text then
+        local name, value = string.match(text, "^(.-):?%s+%(?([%d/]+)%)?$")
+        if key == "ranks" then value = string.format(T("wc_rank_v"), 1, 2)
+        elseif key == "restFull" and value then value = string.format(T("wc_level_v"), tonumber(value) or 0) end
+        card = ns.Warnings.Card(kind, { { name = name or text, value = value, icon = icon } })
+        if card then card.title = string.format(T("mw_example_mark"), card.title) end
+    end
+    ns.Warnings.Example(string.format(T("mw_example_mark"), EXAMPLES[key](DB())), kind, card)
     return true
 end
 

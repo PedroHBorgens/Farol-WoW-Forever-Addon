@@ -425,6 +425,7 @@ local STRINGS = {
         tt_shift_full = "Segure Shift para ver todas as informações.",
         tt_shift_more = "Shift: mais",
         news_shorttip = "Tooltip mais curto: o nome do item, os dados dele e uma linha de instrução; Shift explica o item (o completo continua em Aparência)",
+        news_warncards = "Avisos mais fáceis de ler na Central: uma linha por item (profissões, magias, munição, descanso, metas) e, na Central moderna, o mesmo visual das telas",
         tt_more      = "e mais %d",
         welcome1     = "Boas-vindas! A barra começa só com o básico: %s.",
         welcome_hub  = "as janelas abrem na Central do Farol (/farol central abre). Prefere janelas soltas? /farol central off.",
@@ -818,6 +819,7 @@ local STRINGS = {
         tt_shift_full = "Hold Shift to see all information.",
         tt_shift_more = "Shift: more",
         news_shorttip = "Shorter tooltip: the item's name, its data and one hint line; Shift explains the item (the full one is still in Appearance)",
+        news_warncards = "Easier to read warnings in the hub: one line per item (professions, spells, ammo, rested, goals) and, in the Modern hub, the same look as its screens",
         tt_more      = "and %d more",
         welcome1     = "Welcome! The bar starts with the basics only: %s.",
         welcome_hub  = "windows open in the Farol hub (/farol hub opens it). Prefer separate windows? /farol hub off.",
@@ -1510,10 +1512,10 @@ local function ValidProf(name, level, max)
     return max > 0
 end
 
-local function AddProf(list, name, level, max, primary)
+local function AddProf(list, name, level, max, primary, icon)
     if ValidProf(name, level, max) then
         list[#list + 1] = { name = name, level = math.floor(math.min(level, max)), max = math.floor(max),
-                            primary = primary and true or false }
+                            primary = primary and true or false, icon = icon } -- icon (3.81): só para mostrar
     end
 end
 
@@ -1538,8 +1540,9 @@ function Profiles.ReadProfessionsNow()
             local list = {}
             for _, slot in ipairs({ { p1, true }, { p2, true }, { cooking }, { firstAid }, { fishing } }) do
                 if type(slot[1]) == "number" then
-                    local okInfo, name, _, level, max = pcall(GetProfessionInfo, slot[1])
-                    if okInfo then AddProf(list, name, level, max, slot[2]) end
+                    local okInfo, name, icon, level, max = pcall(GetProfessionInfo, slot[1])
+                    if IsSecret(icon) then icon = nil end
+                    if okInfo then AddProf(list, name, level, max, slot[2], icon) end
                 end
             end
             if #list > 0 or not (GetNumSkillLines and GetSkillLineInfo) then return list, "GetProfessions" end
@@ -2347,7 +2350,7 @@ local function GetSupplies()
                 local kind = group.kind or "reagent"
                 local yellow, red = SupplyLimits(kind)
                 local state = (red > 0 and count < red) and "out" or ((yellow > 0 and count < yellow) and "low" or "ok")
-                list[#list + 1] = { key = group.key, kind = kind, count = count, yellow = yellow, red = red, state = state }
+                list[#list + 1] = { key = group.key, id = group.ids and group.ids[1], kind = kind, count = count, yellow = yellow, red = red, state = state }
             end
         end
     end
@@ -2919,7 +2922,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip", "news_warncards" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false

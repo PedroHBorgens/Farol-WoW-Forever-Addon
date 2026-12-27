@@ -835,6 +835,10 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   por grupo de itens ("3 de 8" ligados), Avisos em cartões por grupo com os números na própria linha, um cartão por
   ferramenta e Geral em cartões (Idioma, Perfis, Chat, Barra e relógio, Minimapa e acessibilidade; "Restaurar e
   apagar" à parte, em vermelho). As mesmas opções do menu de sempre, sincronizadas; fora da Central o menu fica igual.
+- **Uma linha por item** (3.81) nos avisos com vários itens (profissões no máximo do treinamento, magias de grau antigo,
+  munição e reagentes, personagens descansados, metas): o título traz a contagem, cada linha tem ícone e número, até 5
+  linhas ("+ N" para o resto, lista inteira ao passar o mouse). Na Central moderna, as janelinhas têm cantos arredondados
+  e os botões da Central.
 - **Janelinhas de aviso e de alarme** (3.33) no visual da Central quando a Central está ligada: moldura do
   Farol, faixa colorida do nível (alerta, atenção, informação), ícone do tipo de aviso e o texto em título + detalhe; o
   alarme mostra a hora em destaque, o nome e Local/Servidor, com a borda mais clara enquanto toca.

@@ -1751,6 +1751,26 @@ function Kit.Popup(frame, on, w, h, glow)
         frame.farolPopupIcon:SetSize(20, 20)
         frame.farolPopupIcon:SetTexture("Interface\\AddOns\\Farol\\Media\\Farol")
     end
+    -- 3.81: Central moderna = moldura arredondada; as peças lisas ficam transparentes (SetAlpha), nunca escondidas
+    local new, N, L = on and Hub.New() or false, Kit.NEW, frame.farolPop
+    if new and not L then
+        L = {}
+        L.shadow = Kit.Round(frame, "BACKGROUND", "Shadow", 12, 6, -8); L.shadow:Color(0, 0, 0, 0.6)
+        L.fill = Kit.Round(frame, "BACKGROUND", "Round", 8, 0, -6); L.fill:Color(N.bg[1], N.bg[2], N.bg[3], 1)
+        L.head = Kit.RoundAt(frame, "BACKGROUND", "Round", 8, -5); L.head:Color(N.pill[1], N.pill[2], N.pill[3], 1)
+        L.low = frame:CreateTexture(nil, "BACKGROUND", nil, -4) -- cantos de baixo da faixa: retos
+        Fill(L.low, N.pill[1], N.pill[2], N.pill[3], 1)
+        L.line = frame:CreateTexture(nil, "BORDER"); Fill(L.line, N.edge[1], N.edge[2], N.edge[3], 1)
+        L.edge = Kit.Round(frame, "BORDER", "RoundEdge", 8, 0, 1)
+        frame.farolPop = L
+    end
+    if L then
+        L.shadow:Shown(new); L.fill:Shown(new); L.head:Shown(new); L.edge:Shown(new)
+        if new then L.low:Show(); L.line:Show() else L.low:Hide(); L.line:Hide() end
+    end
+    if frame.title then
+        if new then frame.title:SetTextColor(N.gold[1], N.gold[2], N.gold[3]) else frame.title:SetTextColor(1, 0.82, 0) end
+    end
     if not on then
         frame.farolPopupIcon:Hide()
         Kit.ShowPanels(frame, false)
@@ -1769,6 +1789,17 @@ function Kit.Popup(frame, on, w, h, glow)
     Kit.ShowPanels(frame, true)
     frame.farolPopupIcon:ClearAllPoints(); frame.farolPopupIcon:SetPoint("TOPLEFT", 10, -6)
     frame.farolPopupIcon:Show()
+    if L then
+        for _, p in ipairs({ back, top }) do
+            for _, t in ipairs({ p.bg, p.top, p.bottom, p.left, p.right }) do t:SetAlpha(new and 0 or 1) end
+        end
+    end
+    if new then
+        L.head:Place(1, -1, w - 2, 31)
+        L.low:ClearAllPoints(); L.low:SetPoint("TOPLEFT", 1, -20); L.low:SetSize(math.max(1, w - 2), 12)
+        L.line:ClearAllPoints(); L.line:SetPoint("TOPLEFT", 1, -32); L.line:SetSize(math.max(1, w - 2), 1)
+        if glow then L.edge:Color(1, 0.82, 0.2, 1) else L.edge:Color(0.42, 0.34, 0.2, 1) end
+    end
 end
 
 -- Faixa colorida do nível do aviso (cor tirada da paleta ns.C, que respeita a opção de daltonismo).
@@ -3523,6 +3554,8 @@ function Hub.ApplyLook(frame)
     -- 3.54: as peças de todas as telas (cartões das páginas, botões, painéis da janela encaixada) mudam juntas
     for card in pairs(Kit.cards) do pcall(Kit.Look, card, new) end
     for b in pairs(Kit.skinned) do if b.farolSkin then pcall(Kit.Skin, b, b.farolSkin) end end
+    if ns.Warnings and ns.Warnings.Redraw then ns.Warnings.Redraw() end -- 3.81: janelinha aberta acompanha
+    if ns.Alarm and ns.Alarm.Redraw then ns.Alarm.Redraw() end
     for _, page in pairs(frame.pages or {}) do pcall(Kit.SkinTree, page, new) end
     if docked then
         pcall(Kit.SkinTree, docked, new)

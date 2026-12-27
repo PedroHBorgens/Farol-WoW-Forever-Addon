@@ -966,6 +966,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `PLAYER_ENTERING_WORLD` (deduzido dos valores do vídeo e reproduzido no simulador). `Profiles.Money()` segura o 0 se havia
   ouro (última leitura ou `db.chars`) até 5 s seguidos (`ZERO_WAIT`; recomeça em cada `PLAYER_ENTERING_WORLD`) e devolve a
   última leitura, ou `nil` se a sessão ainda não leu nada: quem usa `ns.Money()` trata `nil`. `tests/test_zerogold.lua`.
+- **Avisos com uma linha por item (3.81, aprovado pelo dono; Warnings.lua):** `Announce(texto, chave, tipo, card)`; `card` =
+  `Warnings.Card(tipo, linhas, total?)` = `{ title (wc_<tipo>, com plural), hint? (wc_<tipo>_h), rows = { {name, value?,
+  icon?} } (máx. 20), total }`, usado por `prof`, `ranks`, `supply`, `restFull` e `goals`. A frase de sempre continua no chat,
+  no histórico e nas janelas soltas; o cartão só aparece na Central (`DrawCard`/`HideCard`, até `CARD_ROWS` 5 linhas). Aviso
+  novo com vários itens: monte o cartão junto com a frase e um exemplo em `CARD_EXAMPLES` (MyWarnings.lua). Central moderna:
+  `Kit.Popup` desenha a moldura arredondada (`frame.farolPop`; as peças lisas ficam com alfa 0), botões por `Kit.Skin`, e
+  na lista os botões vão embaixo do texto (`RowButtons`). Trocar o visual com a janelinha aberta: `Warnings.Redraw`/
+  `Alarm.Redraw`. `tests/test_warncards.lua`.
 - **Dia que não bate com o saldo (3.80.3, aprovado pelo dono; Timeline.lua):** `Timeline.Mismatch()` = o dia mais recente em
   que `g` − `g` do dia anotado antes difere do `Net` em ≥ 1 de ouro **e** a correção diminui o `|og|` (personagem novo ou
   esquecido não acusa). Faixa no alto da janela (`DrawFix`, `FarolTimelineFix/Skip/Undo`): `Timeline.Fix(d)` soma a

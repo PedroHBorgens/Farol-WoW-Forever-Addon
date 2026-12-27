@@ -630,6 +630,17 @@ local function Scenario(T, Mock, locale)
         Pp.talentPoints = 1; Pp.bagFree = { [0] = 0, 0, 0, 0, 1 }; Pp:update(1); check(Pp, "FarolWarnPopup", "popup several warnings")
         Pp:slash("alarme add 07:30 Raide"); Pp:update(1); Pp.clock.hour, Pp.clock.min = 7, 30; Pp:update(1)
         check(Pp, "FarolAlarmPopup", "alarm popup")
+        -- 3.82: janela Aparência em cartões na Central moderna, e a de sempre na clássica
+        for _, new in ipairs({ true, false }) do
+            local A = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false, bar2 = true })
+            A:slash("aparencia"); check(A, "FarolAppearance", "appearance " .. tostring(new))
+            for _ = 1, 15 do A:click(A.env.FarolAppScaleUp) end
+            check(A, "FarolAppearance", "appearance 200% " .. tostring(new))
+            -- histórico com avisos repetidos e texto comprido
+            local h = A.env.FarolCharDB.warnHistory or {}; A.env.FarolCharDB.warnHistory = h
+            for i = 1, 9 do h[i] = { text = i % 3 == 0 and "Outro aviso" or string.rep("Aviso bem comprido ", 9), t = 1800000000 + i } end
+            A:slash("historico"); check(A, "FarolHub", "history " .. tostring(new))
+        end
         -- 3.81: uma linha por item, nas duas Centrais, com nomes compridos e mais itens do que cabem
         for _, new in ipairs({ true, false }) do
             local Q = Mock.new({ locale = locale }); Q:login({ items = { fps = true }, hub = true, hubNew = new })

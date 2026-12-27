@@ -197,22 +197,24 @@ page("farol-06-warnings-break-water-reminders", f'<div style="display:flex;flex-
      "Warnings: nothing cut, remind in 2–30 min", "Avisos inteiros (quebra de linha e tooltip), lembretes de pausa e água, lembrar em 2 a 30 min")
 
 # 7. Appearance
-def stepper(label, value): return f'<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span class="k" style="width:110px">{label}</span><span class="btn" style="padding:2px 9px">-</span><span style="width:52px;text-align:center">{value}</span><span class="btn" style="padding:2px 9px">+</span></div>'
-app = f"""<div class="win" style="width:470px"><div class="x">×</div><div class="t">Appearance</div>
-{stepper("Scale:","120%")}{stepper("Background:","40%")}{stepper("Text:","13")}{stepper("Icons:","18")}
-<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span class="k" style="width:110px">Layout:</span><span class="btn hl">One line</span><span class="btn">One column</span></div>
-<div class="dim" style="font-size:12px;margin-bottom:6px">or drag the grip at the bottom-right corner of the bar</div>
-<div class="ck"><span class="box">✓</span>Show icons on the bar</div>
-<div class="ck"><span class="box">✓</span>Show border</div><div class="ck"><span class="box">✓</span>Hide in combat</div>
-<div class="ck"><span class="box"></span>Hide in dungeons, raids, arenas and battlegrounds</div>
-<div class="ck"><span class="box">✓</span>Show the warning history button 📝</div>
-<div class="ck"><span class="box">✓</span>Show the loot button 👜</div>
-<div class="ck"><span class="box">✓</span>Show the notes button 📓</div>
-<div class="ck"><span class="box"></span>Full tooltip (all information on every item)</div>
-<div style="text-align:right;margin-top:8px"><span class="btn">Restore defaults</span></div></div>"""
+APPCSS = """<style>.ap{width:640px;flex:none;zoom:.92;background:#14110c;border:1px solid #6b5630;border-radius:10px;box-shadow:0 10px 30px #000a;color:#eadfc0;font-size:13.5px}
+.ap .h{margin:0;display:flex;align-items:center;gap:8px;padding:7px 12px;background:#2a2113;border-bottom:1px solid #3b3022;border-radius:9px 9px 0 0;color:#ffd75a;font:bold 15px 'DejaVu Serif',serif}
+.ap .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.ap .c{border:1px solid #3b3022;border-radius:8px;background:#1d1812;padding:0 12px 8px}
+.ap h4{margin:0 -12px 6px;padding:6px 12px;border-bottom:1px solid #3b3022;color:#ffd75a;font-size:13px}.ap .rw{display:flex;align-items:center;gap:7px;min-height:28px}.ap .rw em{color:#eadfc0;font-style:normal;margin-right:auto}
+.ap .rw i{font-style:normal;width:46px;text-align:center;font-weight:bold;color:#fff}.ap .b{border:1px solid #5c4a2b;background:#2b2214;color:#e8bf6b;border-radius:6px;padding:2px 10px;font-size:12px;font-weight:bold}
+.ap .p{background:#e8c259;border-color:#ffe08c;color:#120d03}.ap .s{width:30px;height:15px;border-radius:9px;background:#2a2418;border:1px solid #6e5c2e;position:relative}.ap .s:after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:6px;background:#7d7363}
+.ap .s.on{background:#d9a84d;border-color:#ffd759}.ap .s.on:after{left:17px;background:#fff5db}.ap .d{color:#b9b2a0;font-size:11.5px}</style>"""
+def ap_step(label, value): return f'<div class="rw"><em>{label}</em><span class="b">-</span><i>{value}</i><span class="b">+</span></div>'
+def ap_sw(label, on): return f'<div class="rw"><em>{label}</em><span class="s{" on" if on else ""}"></span></div>'
+app = f"""{APPCSS}<div class="ap"><div class="h"><img src="data:image/png;base64,{logo}" style="width:20px">Appearance<span style="margin-left:auto;color:#b9b2a0">×</span></div><div class="g">
+<div class="c"><h4>Size</h4>{ap_step("Scale","120%")}{ap_step("Text","13")}{ap_step("Icons","18")}{ap_step("Background","40%")}</div>
+<div class="c"><h4>Layout</h4><div class="rw"><span class="b p">One line</span><span class="b">One column</span></div><div class="d" style="margin:4px 0">Or drag the grip at the corner of the bar (bar unlocked).</div>{ap_sw("Show border",1)}{ap_sw("Show icons",1)}</div>
+<div class="c"><h4>Buttons and tooltip</h4>{ap_sw("Warning history",1)}{ap_sw("Loot",1)}{ap_sw("Notes",1)}{ap_sw("Full tooltip",0)}</div>
+<div class="c"><h4>Hide the bar</h4>{ap_sw("In combat",1)}{ap_sw("In dungeons and raids",0)}<div class="d">Also in arenas and battlegrounds.</div></div>
+<div style="grid-column:1/3;text-align:right"><span class="b">Restore defaults</span></div></div></div>"""
 small = hbar(BAR_ITEMS[:4], "font-size:12px;transform:scale(.9)")
-big = hbar(BAR_ITEMS[:4], "font-size:19px;background:#0004;border-color:#0000")
-page("farol-07-appearance-settings", f'{app}<div style="display:flex;flex-direction:column;gap:30px;align-items:flex-start"><div class="dim">Small · compact</div>{small}<div class="dim">Large · transparent</div>{big}</div>',
+big = hbar(BAR_ITEMS[:4], "font-size:17px;background:#0004;border-color:#0000")
+page("farol-07-appearance-settings", f'{app}<div style="display:flex;flex-direction:column;gap:30px;align-items:flex-start;zoom:.9"><div class="dim">Small · compact</div>{small}<div class="dim">Large · transparent</div>{big}</div>',
      "Make it yours: shape, size, background, hide in combat", "Do seu jeito: formato livre, tamanho do texto e ícones, fundo, esconder em combate")
 # 8. Progress: XP, reputation, resets
 pbar = hbar([("📖",'XP 46% <span class="blue">+12%</span>'),("⏳",'XP/h 18.4k · 42m'),REP_ITEM,("⛏️", 'Mining <span class="r">150/150</span>'),

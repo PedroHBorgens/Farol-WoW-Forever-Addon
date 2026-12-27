@@ -70,7 +70,7 @@ local STRINGS = {
         cbt_turn_off   = "Desligar",
         cbt_empty      = "Nenhuma luta registrada ainda: lute com um monstro e ela aparece aqui.",
         cbt_no_meter   = "O medidor de dano do jogo não está disponível neste cliente: o registro não tem de onde ler.",
-        cbt_clear      = "Limpar",
+        cbt_clear      = "Apagar",
         cbt_clear_ask  = "Apagar %d lutas?",
         cbt_clear_ask_1 = "Apagar %d luta?",
         cbt_on         = "registro de combate ligado: as próximas lutas aparecem em /farol combate.",
@@ -1054,7 +1054,7 @@ function Combat.HandleCommand(rest)
         Combat.SetEnabled(true)
     elseif arg == "desligar" or arg == "off" then
         Combat.SetEnabled(false)
-    elseif arg == "limpar" or arg == "clear" then
+    elseif arg == "limpar" or arg == "apagar" or arg == "clear" then
         Combat.Clear()
     else
         Print(T("cbt_usage"))

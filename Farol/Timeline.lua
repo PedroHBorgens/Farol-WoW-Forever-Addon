@@ -1166,7 +1166,7 @@ function Timeline.HandleCommand(rest)
         Timeline.SetEnabled(true)
     elseif arg == "desligar" or arg == "off" then
         Timeline.SetEnabled(false)
-    elseif arg == "limpar" or arg == "clear" then
+    elseif arg == "limpar" or arg == "apagar" or arg == "clear" then
         Timeline.Clear()
     elseif arg == "30" or arg == "60" or arg == "90" then
         Timeline.SetRange(tonumber(arg))

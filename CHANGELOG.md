@@ -2,6 +2,23 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.82.0 — Polish
+- **Appearance** window in four cards in the Modern hub: Size, Layout, Buttons and tooltip, Hide the bar. Same options, with
+  the hub's switches and buttons. The Classic hub and separate windows keep the usual window.
+- Easier to read: rare items in a **lighter blue** in the Farol windows, more room between titles and numbers (Goals, Runs,
+  Loot, Warnings, Completed quests) and rounded cards in Settings too (Modern hub).
+- Clearer texts: with the hub on, messages say "Settings > Warnings", the name on the screen; empty boxes in Completed quests,
+  Goals and Alarms have a hint inside.
+- **Repeated warnings** in a row, on the same day, share one line in the history: "... (3x)". Nothing saved changes.
+- The status at the top of the Alarms screen changes at once (it could take 5 seconds).
+- PT: janela **Aparência** em quatro cartões na Central moderna (Tamanho, Formato, Botões e tooltip, Esconder a barra), com as
+  mesmas opções; na Central clássica e nas janelas soltas ela continua a de sempre. Itens raros em **azul mais claro** nas
+  janelas do Farol, mais espaço entre títulos e números e cartões arredondados também nas Configurações (Central moderna).
+  Com a Central ligada, as mensagens dizem "Configurações > Avisos", o nome que está na tela; os botões que apagam dados
+  dizem sempre **"Apagar"** (os comandos aceitam "limpar" e "apagar") e os interruptores dizem **"Ligado/Desligado"**. As
+  caixas vazias de Missões concluídas, Metas e Alarmes têm um texto-guia. **Avisos repetidos** e seguidos, no mesmo dia,
+  viram uma linha só no histórico: "... (3x)"; nada salvo muda. O estado no alto da tela Alarmes muda na hora.
+
 ## 3.81.0 — Easier to read warnings
 - In the hub, warnings about several things now show **one line per item**, with its icon and number: professions at the
   training limit, lower-rank spells, ammo and reagents, characters with full rested XP and goals reached. The title counts

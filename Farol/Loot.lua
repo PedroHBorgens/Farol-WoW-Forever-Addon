@@ -35,7 +35,7 @@ local STRINGS = {
         loot_title    = "Últimos saques",
         loot_show     = "Mostrar:",
         loot_quality  = "Qualidade:",
-        loot_clear    = "Limpar",
+        loot_clear    = "Apagar",
         loot_empty    = "Nenhum item saqueado ainda.",
         loot_filtered = "Nenhum item com esse filtro.",
         loot_cleared  = "histórico de saques apagado.",
@@ -336,7 +336,7 @@ end
 local function QualityColor(q)
     if GetItemQualityColor then
         local ok, r, g, b = pcall(GetItemQualityColor, q)
-        if ok and r then return r, g, b end
+        if ok and r then return ns.ReadableColor(r, g, b) end
     end
     return 1, 1, 1
 end
@@ -727,14 +727,14 @@ DetailLayout = function(frame, shown, fit)
         local ok, text = pcall(date, "%H:%M", shown[1].t)
         if ok and type(text) == "string" then last = text end
     end
-    Kit.Stat(frame, "sum1", sx + 12, -30, 60, T("loot_stat_items"), tostring(#shown))
-    Kit.Stat(frame, "sum2", sx + 76, -30, 150, T("loot_stat_good"), ns.C.good .. good .. "|r")
-    Kit.Stat(frame, "sum3", sx + 234, -30, 66, T("loot_stat_last"), last)
+    Kit.Stat(frame, "sum1", sx + 12, -35, 60, T("loot_stat_items"), tostring(#shown))
+    Kit.Stat(frame, "sum2", sx + 76, -35, 150, T("loot_stat_good"), ns.C.good .. good .. "|r")
+    Kit.Stat(frame, "sum3", sx + 234, -35, 66, T("loot_stat_last"), last)
     local list = Kit.Panel(frame, "list", 8, -84, W - 16, H - 100)
     list.title:SetText(T("loot_title")); list.sub:SetText(T("loot_hint"))
     frame.hint:Hide(); frame.grip:Hide()
     for i, row in ipairs(frame.rows) do
-        local y = -112 - (i - 1) * 26
+        local y = -117 - (i - 1) * 26
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", 26, y)
         row:SetPoint("RIGHT", frame, "RIGHT", -28, 0)
@@ -743,7 +743,7 @@ DetailLayout = function(frame, shown, fit)
         local on = i <= fit and row:IsShown()
         for _, part in ipairs(card.parts) do if on then part:Show() else part:Hide() end end
     end
-    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 24, -116)
+    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 24, -121)
     frame.scrollInfo:ClearAllPoints(); frame.scrollInfo:SetPoint("TOPLEFT", 22, -(H - 44))
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -20, -(H - 50))
 end
@@ -784,7 +784,7 @@ RefreshWindow = function()
         if entry and i <= fit then
             row.link = entry.link
             row.icon:SetTexture(IconOf(entry.link))
-            row.text:SetText(entry.link)
+            row.text:SetText(ns.ReadableLink(entry.link))
             row.when = entry.t
             local info = ns.FormatWhen(entry.t)
             if entry.count > 1 then info = "x" .. entry.count .. "   " .. info end
@@ -835,7 +835,7 @@ end
 
 function Loot.HandleCommand(rest)
     local word = string.lower(string.match(rest or "", "^%s*(%a*)") or "")
-    if word == "limpar" or word == "clear" then
+    if word == "limpar" or word == "apagar" or word == "clear" then
         Loot.Clear()
     else
         Loot.ToggleWindow()

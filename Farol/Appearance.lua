@@ -58,6 +58,13 @@ local STRINGS = {
         app_bad_scale = "escala inválida: use de 50 a 200 (%).",
         app_bad_bg    = "fundo inválido: use de 0 a 100 (%).",
         app_usage     = "uso: /farol aparencia escala N || fundo N || texto N || icones N || linha || coluna || largura N || borda || icones || botao || botaosaques || combate || instancia || padrao",
+        app_c_size = "Tamanho", app_c_layout = "Formato", app_c_buttons = "Botões e tooltip", app_c_hide = "Esconder a barra",
+        app_m_scale = "Escala", app_m_bg = "Fundo", app_m_font = "Texto", app_m_icon = "Ícones",
+        app_m_border = "Mostrar borda", app_m_icons = "Mostrar ícones",
+        app_m_warnButton = "Histórico de avisos", app_m_lootButton = "Saques", app_m_notesButton = "Anotações",
+        app_m_tooltipFull = "Tooltip completo", app_m_hideCombat = "Em combate", app_m_hideInstance = "Em masmorras e raides",
+        app_m_layout_hint = "Ou arraste a alça no canto da barra (com ela destravada).",
+        app_m_hide_hint = "Também em arenas e campos de batalha.",
         opt_appearance = "Aparência...",
         help_appearance = "  /farol aparencia     - abrir a janela de aparência (escala, fundo, formato, esconder em combate)",
     },
@@ -96,6 +103,13 @@ local STRINGS = {
         app_bad_scale = "invalid scale: use 50 to 200 (%).",
         app_bad_bg    = "invalid background: use 0 to 100 (%).",
         app_usage     = "usage: /farol appearance scale N || bg N || text N || icons N || row || column || width N || border || icons || button || lootbutton || combat || instance || default",
+        app_c_size = "Size", app_c_layout = "Layout", app_c_buttons = "Buttons and tooltip", app_c_hide = "Hide the bar",
+        app_m_scale = "Scale", app_m_bg = "Background", app_m_font = "Text", app_m_icon = "Icons",
+        app_m_border = "Show border", app_m_icons = "Show icons",
+        app_m_warnButton = "Warning history", app_m_lootButton = "Loot", app_m_notesButton = "Notes",
+        app_m_tooltipFull = "Full tooltip", app_m_hideCombat = "In combat", app_m_hideInstance = "In dungeons and raids",
+        app_m_layout_hint = "Or drag the grip at the corner of the bar (bar unlocked).",
+        app_m_hide_hint = "Also in arenas and battlegrounds.",
         opt_appearance = "Appearance...",
         help_appearance = "  /farol appearance    - open the appearance window (scale, background, layout, hide in combat)",
     },
@@ -233,6 +247,7 @@ end
 ---------------------------------------------------------------------------
 
 local window
+local CHECK_ORDER = { "icons", "border", "warnButton", "lootButton", "notesButton", "tooltipFull", "hideCombat", "hideInstance" }
 
 local function StepperRow(frame, y, name, onStep)
     local row = {}
@@ -302,7 +317,7 @@ local function CreateWindow()
 
     frame.checks = {}
     local y = -218
-    for _, key in ipairs({ "icons", "border", "warnButton", "lootButton", "notesButton", "tooltipFull", "hideCombat", "hideInstance" }) do
+    for _, key in ipairs(CHECK_ORDER) do
         local check = CreateFrame("CheckButton", "FarolApp_" .. key, frame, "UICheckButtonTemplate")
         check:SetSize(24, 24)
         check:SetPoint("TOPLEFT", 20, y)
@@ -323,6 +338,81 @@ local function CreateWindow()
     ns.MakeToplevel(frame) -- abre na frente e vem para a frente ao clicar
     frame:Hide()
     return frame
+end
+
+-- 3.82: na Central moderna, as mesmas opções em quatro cartões (Tamanho, Formato, Botões e tooltip, Esconder a barra)
+-- com a moldura, os botões e os interruptores dela. Nos outros visuais a janela é a de sempre; trocar é reversível.
+local OLD_W, OLD_H, NEW_W, NEW_H = 520, 484, 640, 386
+local STEPPERS = { "scale", "font", "icon", "bg" }
+local OLD_STEP = { scale = -54, bg = -84, font = -114, icon = -144 }
+local CARDS = { -- chave, x, y, altura, caixinhas e onde a primeira começa
+    { "size", 12, -44, 152, {} },
+    { "layout", 324, -44, 152, { "border", "icons" }, -92 },
+    { "buttons", 12, -206, 136, { "warnButton", "lootButton", "notesButton", "tooltipFull" }, -32 },
+    { "hide", 324, -206, 136, { "hideCombat", "hideInstance" }, -32 },
+}
+local CARD_W = 304
+
+local function At(region, x, y) region:ClearAllPoints(); region:SetPoint("TOPLEFT", x, y) end
+
+local function Modern(frame, on)
+    local Kit = ns.Hub and ns.Hub.Kit
+    if not Kit or (not on and not frame.farolModern) then return end -- nunca ficou moderna: nada a desfazer
+    if on and not frame.modernHints then
+        frame.modernHints, frame.modernLines = {}, {}
+        for _, key in ipairs({ "hide" }) do
+            local fs = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
+            fs:SetJustifyH("LEFT"); fs:SetWidth(CARD_W - 24); frame.modernHints[key] = fs
+        end
+        for i = 1, #CARDS do frame.modernLines[i] = frame:CreateTexture(nil, "ARTWORK") end
+    end
+    frame.farolModern = on
+    frame.farolRoundPanels = nil -- a moldura (Kit.Popup) tem as peças arredondadas dela
+    frame:SetSize(on and NEW_W or OLD_W, on and NEW_H or OLD_H)
+    Kit.Popup(frame, on, NEW_W, NEW_H)
+    Kit.SkinTree(frame, on, nil, 1)
+    frame.title:ClearAllPoints()
+    if on then frame.title:SetPoint("TOPLEFT", 38, -9) else frame.title:SetPoint("TOP", 0, -18) end
+    frame.farolClose:ClearAllPoints(); frame.farolClose:SetPoint("TOPRIGHT", on and 0 or -6, on and 0 or -6)
+    for i, key in ipairs(STEPPERS) do
+        local row = frame[key]
+        local y = on and (-44 - 34 - (i - 1) * 28) or OLD_STEP[key]
+        At(row.label, 24, y)
+        At(row.down, on and 196 or 130, y + 4)
+        if on then row.label:SetTextColor(0.92, 0.9, 0.84) else row.label:SetTextColor(1, 0.82, 0) end
+    end
+    if on then
+        frame.farolRoundPanels = true
+        for i, card in ipairs(CARDS) do
+            local panel = Kit.Panel(frame, card[1], card[2], card[3], CARD_W, card[4])
+            panel.title:SetFontObject("GameFontNormal"); panel.title:SetText(T("app_c_" .. card[1])); panel.sub:SetText("")
+            local line, N = frame.modernLines[i], Kit.NEW.line
+            At(line, card[2] + 1, card[3] - 27); line:SetSize(CARD_W - 2, 1); Kit.Fill(line, N[1], N[2], N[3], 1); line:Show()
+            for n, key in ipairs(card[5]) do
+                local check = frame.checks[key]
+                At(check, card[2] + CARD_W - 40, card[3] + card[6] - (n - 1) * 26)
+                check.label:ClearAllPoints(); check.label:SetPoint("LEFT", check, "LEFT", -(CARD_W - 52), 0)
+            end
+            local hint = frame.modernHints[card[1]]
+            if hint then hint:SetText(T("app_m_" .. card[1] .. "_hint")); hint:Show() end
+        end
+        At(frame.modernHints.hide, 336, -206 - 92)
+        frame.layoutLabel:Hide()
+        At(frame.oneLine, 336, -44 - 34)
+        At(frame.layoutHint, 336, -44 - 62); frame.layoutHint:SetWidth(CARD_W - 24)
+    else
+        for _, line in ipairs(frame.modernLines or {}) do line:Hide() end
+        for _, hint in pairs(frame.modernHints or {}) do hint:Hide() end
+        frame.layoutLabel:Show()
+        At(frame.oneLine, 130, -170)
+        At(frame.layoutHint, 24, -198); frame.layoutHint:SetWidth(420)
+        for i, key in ipairs(CHECK_ORDER) do
+            local check = frame.checks[key]
+            At(check, 20, -218 - (i - 1) * 26)
+            check.label:ClearAllPoints(); check.label:SetPoint("LEFT", check, "RIGHT", 4, 0)
+        end
+    end
+    frame.reset:ClearAllPoints(); frame.reset:SetPoint("BOTTOMRIGHT", on and -12 or -24, on and 12 or 18)
 end
 
 RefreshWindow = function()
@@ -346,6 +436,15 @@ RefreshWindow = function()
     window.oneLine:SetText(T("app_oneline"))
     window.oneColumn:SetText(T("app_onecolumn"))
     window.layoutHint:SetText(T("app_layout_hint"))
+    local on = ns.Hub and ns.Hub.New and ns.Hub.New() or false
+    Modern(window, on)
+    if on then
+        for _, key in ipairs(STEPPERS) do window[key].label:SetText(T("app_m_" .. key)) end
+        for key, check in pairs(window.checks) do check.label:SetText(T("app_m_" .. key)) end
+        window.layoutHint:SetText(T("app_m_layout_hint"))
+        ns.Hub.Kit.Skin(window.oneLine, db.barWidth == 0 and "primary" or "normal")
+        ns.Hub.Kit.Skin(window.oneColumn, db.barWidth == 1 and "primary" or "normal")
+    end
     if db.barWidth == 0 then window.oneLine:LockHighlight() else window.oneLine:UnlockHighlight() end
     if db.barWidth == 1 then window.oneColumn:LockHighlight() else window.oneColumn:UnlockHighlight() end
 end

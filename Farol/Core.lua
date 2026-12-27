@@ -426,6 +426,7 @@ local STRINGS = {
         tt_shift_more = "Shift: mais",
         news_shorttip = "Tooltip mais curto: o nome do item, os dados dele e uma linha de instrução; Shift explica o item (o completo continua em Aparência)",
         news_warncards = "Avisos mais fáceis de ler na Central: uma linha por item (profissões, magias, munição, descanso, metas) e, na Central moderna, o mesmo visual das telas",
+        news_polish = "Acabamento: janela Aparência em cartões na Central moderna, itens raros em azul mais claro, avisos repetidos numa linha só e textos mais claros",
         tt_more      = "e mais %d",
         welcome1     = "Boas-vindas! A barra começa só com o básico: %s.",
         welcome_hub  = "as janelas abrem na Central do Farol (/farol central abre). Prefere janelas soltas? /farol central off.",
@@ -820,6 +821,7 @@ local STRINGS = {
         tt_shift_more = "Shift: more",
         news_shorttip = "Shorter tooltip: the item's name, its data and one hint line; Shift explains the item (the full one is still in Appearance)",
         news_warncards = "Easier to read warnings in the hub: one line per item (professions, spells, ammo, rested, goals) and, in the Modern hub, the same look as its screens",
+        news_polish = "Polish: the Appearance window in cards in the Modern hub, a lighter blue for rare items, repeated warnings on one line and clearer texts",
         tt_more      = "and %d more",
         welcome1     = "Welcome! The bar starts with the basics only: %s.",
         welcome_hub  = "windows open in the Farol hub (/farol hub opens it). Prefer separate windows? /farol hub off.",
@@ -1087,6 +1089,18 @@ function ns.TabChain(list)
 end
 -- Texto-guia (3.24): frase cinza dentro da caixa vazia ("Nova tarefa..."); some ao clicar ou digitar.
 -- Os scripts que a caixa já tem continuam valendo (HookScript chama os dois).
+-- 3.82: o azul dos itens raros do jogo (0070dd) quase some no fundo escuro das janelas do Farol: só aqui, mais claro.
+ns.RARE = { 0.3, 0.64, 1 }
+function ns.ReadableColor(r, g, b)
+    if type(r) == "number" and type(g) == "number" and type(b) == "number" and r < 0.05 and g > 0.4 and g < 0.48 and b > 0.8 then
+        return ns.RARE[1], ns.RARE[2], ns.RARE[3]
+    end
+    return r, g, b
+end
+function ns.ReadableLink(link) -- só para mostrar: o link guardado não muda
+    if type(link) ~= "string" then return link end
+    return (string.gsub(string.gsub(link, "|c[fF][fF]0070[dD][dD]", "|cff4da3ff"), "|cnIQ3:", "|cff4da3ff"))
+end
 function ns.UpdatePlaceholder(box)
     local hint = box and box.farolHint
     if not hint then return end
@@ -2922,7 +2936,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip", "news_warncards" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip", "news_warncards", "news_polish" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -3032,7 +3046,16 @@ function Profiles.ChatItems()
     items[#items + 1] = { text = T("chat_hint"), r = .6, g = .6, b = .6, onClick = function() end }
     return items
 end -- opções da aba Geral
-function Profiles.NewsLine(key)
+-- 3.82: o caminho na tela tem outro nome na Central ("Menu > Barra" = "Configurações > Itens da barra").
+function Profiles.MenuText(text)
+    if not (ns.Hub and ns.Hub.Enabled and ns.Hub.Enabled()) then return text end
+    local place = T("hub_settings") .. " > "
+    text = string.gsub(text, "Menu > " .. T("tab_bar"), function() return place .. T("tab_bar_hub") end)
+    return (string.gsub(text, "Menu > ", function() return place end))
+end
+ns.MenuText = Profiles.MenuText
+function Profiles.NewsLine(key) return Profiles.MenuText(Profiles.NewsLineRaw(key)) end
+function Profiles.NewsLineRaw(key)
     local item, warn = Profiles.NEWS_ITEM[key], Profiles.NEWS_WARN[key]
     if item and not db.items[item] then return T(key) .. T("news_off_bar") end
     if warn and db.warnings and not db.warnings[warn] then return T(key) .. T("news_off_warn") end
@@ -4672,7 +4695,10 @@ function Profiles.DetailLayout(set)
     W, H = math.floor(W), math.floor(H)
     local dx, footY = W - 770, -(H - 50 - 58)
     set.wideW, set.wideH, set.footY = W, H - 50, footY
-    for _, key in ipairs(Profiles.TABS) do set.pages[key]:SetSize(W, H - 50) end
+    for _, key in ipairs(Profiles.TABS) do
+        set.pages[key]:SetSize(W, H - 50)
+        set.pages[key].farolRoundPanels = true -- 3.82: cartões arredondados na Central moderna, como nas outras telas
+    end
     -- Barra
     local page = set.pages.bar
     -- 3.48 (aprovado pelo dono): abas com ícone nos botões da Central, "Qual barra você está editando?", "Começo

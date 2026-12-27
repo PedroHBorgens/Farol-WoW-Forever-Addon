@@ -194,7 +194,8 @@ depois de um `/reload` dentro desse minuto (isso evita alarmes falsos).
 
 ## Aparência
 
-Abra **Aparência...** no menu de opções (ou `/farol aparencia`):
+Abra **Aparência...** no menu de opções (ou `/farol aparencia`). Na Central moderna (3.82), as mesmas opções vêm em quatro
+cartões: Tamanho, Formato, Botões e tooltip, Esconder a barra.
 
 - **Escala** de 50% a 200% e **opacidade do fundo** de 0% a 100% (0% = só o texto flutuando na tela), com botões [-]/[+].
 - **Tamanho do texto** de 8 a 24 e **tamanho dos ícones** de 10 a 32, separados (a escala aumenta tudo junto). A barra
@@ -763,7 +764,7 @@ digitar. Abra com `/farol notas` ou **Anotações...** em Menu > Ferramentas.
 - À esquerda, a lista com uma caixinha para cada anotação: marque quando concluir. As concluídas vão para baixo, em
   cinza, e ficam até você apagar (nada zera sozinho).
 - À direita, o título e o texto da anotação escolhida; **✓ Concluída / Reabrir** e **Apagar**.
-- **Apagar** e **Limpar concluídas** perguntam antes (clique de novo para confirmar) e mostram **Desfazer** (só nesta
+- **Apagar** e **Apagar concluídas** perguntam antes (clique de novo para confirmar) e mostram **Desfazer** (só nesta
   sessão).
 - Item opcional na barra **Anotações** (desligado): `Notas 2/5` = 2 pendentes de 5; passe o mouse para ver as pendentes.
 - **Botão das anotações** ao lado da barra (desde a 3.25, desligado; Menu > Geral > **Aparência...** > "Mostrar botão
@@ -1010,7 +1011,7 @@ Uma janela separada que lista os itens que **você** saqueou ou recebeu, do mais
   **Ontem 21:27**, ou a data para os mais antigos (**08/11 21:12**). Passe o mouse para ver o tooltip do item, que
   também mostra a data completa ("Saqueado: domingo, 08/11/2026 às 21:12"); **Shift+clique** coloca o link na sua
   caixa de chat (você decide se envia).
-- O histórico é salvo **por personagem** (últimos 100 itens). **Limpar** pergunta antes ("Apagar 23 itens?") e o
+- O histórico é salvo **por personagem** (últimos 100 itens). **Apagar** pergunta antes ("Apagar 23 itens?") e o
   segundo clique, em até 5 segundos, apaga tudo. O mesmo vale para o Histórico de avisos e para as masmorras.
 
 Ele lê só as mensagens de saque do próprio jogo sobre **você** ("Você recebe saque: …"), usando os textos do

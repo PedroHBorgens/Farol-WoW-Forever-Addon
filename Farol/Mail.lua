@@ -601,7 +601,7 @@ local function QualityColor(id)
     if ns.Where and ns.Where.NameOf then q = select(2, ns.Where.NameOf(id)) end
     if not q or q == 1 or type(GetItemQualityColor) ~= "function" then return nil end
     local ok, r, g, b = pcall(GetItemQualityColor, q)
-    if ok and type(r) == "number" and type(g) == "number" and type(b) == "number" then return r, g, b end
+    if ok and type(r) == "number" and type(g) == "number" and type(b) == "number" then return ns.ReadableColor(r, g, b) end
     return nil
 end
 

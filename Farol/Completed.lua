@@ -719,15 +719,14 @@ local function CreateWindow()
     frame.search:SetPoint("TOPRIGHT", -30, -50)
     frame.search:SetAutoFocus(false)
     frame.search:SetMaxLetters(40)
-    frame.searchHint = ns.Dim(frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    frame.searchHint:SetPoint("LEFT", frame.search, "LEFT", 4, 0)
     frame.search:SetScript("OnTextChanged", function(self)
         search = Clean(self:GetText(), 40); offset = 0; RefreshWindow()
     end)
     frame.search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     frame.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    frame.search:SetScript("OnEditFocusGained", function() frame.searchHint:Hide() end)
     frame.search:SetScript("OnEditFocusLost", function() RefreshWindow() end)
+    -- 3.82: a frase-guia é da própria caixa; presa à janela, ficava atrás do fundo da caixa na Central moderna
+    frame.searchHint = ns.Placeholder(frame.search, "qd_search")
 
     frame.recorded = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.recorded:SetPoint("TOPLEFT", 24, -82)
@@ -908,7 +907,7 @@ DetailLayout = function(frame, info, total)
     sum.title:SetText(T("qd_sum")); sum.sub:SetText(T("qd_sum_sub"))
     local values = { tostring(info and #info.list or 0), tostring(TodayCount(info)), total and tostring(total) or "--" }
     local labels = { T("qd_stat_rec"), T("qd_stat_today"), T("qd_stat_total") }
-    for i = 1, 3 do Kit.Stat(frame, "sum" .. i, 498 + extra + (i - 1) * 86, -32, 84, labels[i], values[i]) end
+    for i = 1, 3 do Kit.Stat(frame, "sum" .. i, 498 + extra + (i - 1) * 86, -36, 84, labels[i], values[i]) end
     frame.recorded:Hide(); frame.totalText:Hide()
     local list = Kit.Panel(frame, "list", 8, -90, W - 16, H - 164)
     list.title:SetText(T("qd_list_title")); list.sub:SetText(T("qd_list_sub"))
@@ -944,8 +943,7 @@ RefreshWindow = function()
     window.title:SetText(T("qd_title"))
     window.charLabel:SetText(T("qd_char"))
     window.char:SetText(name and (name .. (isCurrent and (" — " .. T("qd_this")) or "")) or "--")
-    window.searchHint:SetText(T("qd_search"))
-    if window.search:GetText() == "" and not window.search:HasFocus() then window.searchHint:Show() else window.searchHint:Hide() end
+    ns.UpdatePlaceholder(window.search)
     window.recorded:SetText(string.format(T("qd_recorded"), info and #info.list or 0))
     local knownCount, allIDs = 0, info and info.a and #info.a or 0
     if info and info.a then for _, id in ipairs(info.a) do if Completed.NameOf(id) then knownCount = knownCount + 1 end end end

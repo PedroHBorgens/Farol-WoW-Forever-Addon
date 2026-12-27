@@ -218,7 +218,7 @@ local STRINGS = {
         hist_stat_saved = "Guardados", hist_stat_today = "Hoje", hist_stat_last = "Último",
         hist_ago        = "há %s", hist_list_sub = "mais novos primeiro", hist_today = "HOJE", hist_yesterday = "ONTEM",
         hist_empty      = "Nenhum aviso ainda.",
-        hist_clear      = "Limpar",
+        hist_clear      = "Apagar",
         hist_cleared    = "histórico de avisos apagado.",
         hist_button_tip = "Últimos avisos",
         hist_button_new = "%d novos — clique para ver",
@@ -607,7 +607,7 @@ local function ShowTip(owner, entry)
     end
     local desc = T(descKey)
     if desc ~= descKey then GameTooltip:AddLine(desc, 0.8, 0.8, 0.8, true) end
-    GameTooltip:AddLine(T("warn_tip_where"), 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine(ns.MenuText(T("warn_tip_where")), 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
 end
 Warnings.ShowTip = ShowTip
@@ -2319,26 +2319,6 @@ local function CreateHistoryWindow()
     return frame
 end
 
-RefreshHistory = function()
-    if not historyWindow or not historyWindow:IsShown() then return end
-    historyWindow.title:SetText(T("hist_title"))
-    historyWindow.clear:SetText(T("hist_clear")); historyWindow.clear.farolAsk = nil
-    local history = History()
-    historyWindow.empty:SetText(T("hist_empty"))
-    if #history == 0 then historyWindow.empty:Show() else historyWindow.empty:Hide() end
-    for i, row in ipairs(historyWindow.rows) do
-        local entry = history[#history - i + 1] -- mais novo primeiro
-        if entry then
-            local okd, when = pcall(date, "%d/%m %H:%M", entry.t)
-            row:SetText("|cffaaaaaa" .. (okd and type(when) == "string" and when or "--") .. "|r  " .. entry.text)
-            row:Show()
-        else
-            row:Hide()
-        end
-    end
-    if historyWindow.farolDocked then HistoryDetail(historyWindow, history) end
-end
-
 -- Dia de uma data ("20261127"); nil se inválida.
 local function DayKey(t)
     if type(t) ~= "number" or t ~= t then return nil end
@@ -2346,7 +2326,46 @@ local function DayKey(t)
     return ok and text or nil
 end
 
-HistoryDetail = function(frame, history)
+-- 3.82: avisos iguais e seguidos no mesmo dia aparecem numa linha só, com a contagem; o histórico salvo não muda.
+-- Do mais novo para o mais antigo: { { text, t = o mais novo do grupo, n } }.
+function Warnings.HistoryGroups(history)
+    local groups = {}
+    for i = #history, 1, -1 do
+        local entry, last = history[i], groups[#groups]
+        if last and last.text == entry.text and DayKey(last.t) == DayKey(entry.t) then last.n = last.n + 1
+        else groups[#groups + 1] = { text = entry.text, t = entry.t, n = 1 } end
+    end
+    return groups
+end
+-- "Culinária 225/225 (3x)": texto comprido termina em "..." antes da contagem, que nunca é cortada.
+local function SetCounted(row, group, prefix, width)
+    if group.n == 1 then row:SetText(prefix .. group.text) return end
+    if ns.Search and ns.Search.Fit then ns.Search.Fit(row, group.text, width - 40) else row:SetText(group.text) end
+    row:SetText(prefix .. (row:GetText() or group.text) .. " (" .. group.n .. "x)")
+end
+
+RefreshHistory = function()
+    if not historyWindow or not historyWindow:IsShown() then return end
+    historyWindow.title:SetText(T("hist_title"))
+    historyWindow.clear:SetText(T("hist_clear")); historyWindow.clear.farolAsk = nil
+    local history = History()
+    historyWindow.empty:SetText(T("hist_empty"))
+    if #history == 0 then historyWindow.empty:Show() else historyWindow.empty:Hide() end
+    local groups = Warnings.HistoryGroups(history) -- mais novo primeiro
+    for i, row in ipairs(historyWindow.rows) do
+        local entry = groups[i]
+        if entry then
+            local okd, when = pcall(date, "%d/%m %H:%M", entry.t)
+            SetCounted(row, entry, "|cffaaaaaa" .. (okd and type(when) == "string" and when or "--") .. "|r  ", 476 - 80)
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    if historyWindow.farolDocked then HistoryDetail(historyWindow, history, groups) end
+end
+
+HistoryDetail = function(frame, history, groups)
     local Kit = ns.Hub and ns.Hub.Kit
     if not Kit then return end
     local ok, now = pcall(time)
@@ -2363,16 +2382,16 @@ HistoryDetail = function(frame, history)
         local secs = math.max(60, now - newest.t)
         last = string.format(T("hist_ago"), ns.FormatDuration and ns.FormatDuration(secs) or tostring(secs))
     end
-    Kit.Stat(frame, "sum1", 20, -30, 110, T("hist_stat_saved"), tostring(#history))
-    Kit.Stat(frame, "sum2", 140, -30, 80, T("hist_stat_today"), tostring(todayCount))
-    Kit.Stat(frame, "sum3", 230, -30, 200, T("hist_stat_last"), last)
+    Kit.Stat(frame, "sum1", 20, -35, 110, T("hist_stat_saved"), tostring(#history))
+    Kit.Stat(frame, "sum2", 140, -35, 80, T("hist_stat_today"), tostring(todayCount))
+    Kit.Stat(frame, "sum3", 230, -35, 200, T("hist_stat_last"), last)
     frame.clear:ClearAllPoints(); frame.clear:SetPoint("TOPRIGHT", -20, -36)
     local list = Kit.Panel(frame, "list", 8, -84, W - 16, H - 92)
     list.title:SetText(T("hist_title")); list.sub:SetText(T("hist_list_sub"))
-    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -114)
-    local y, lastDay = -112, nil
+    frame.empty:ClearAllPoints(); frame.empty:SetPoint("TOPLEFT", 22, -118)
+    local y, lastDay = -117, nil
     for i, row in ipairs(frame.rows) do
-        local entry = history[#history - i + 1]
+        local entry = groups[i]
         local head = Kit.Text(frame, "day" .. i, "GameFontNormalSmall", 22, y, 200)
         local at = ns.Dim(Kit.Text(frame, "at" .. i, "GameFontHighlightSmall", 30, y, 50))
         head:SetText(""); at:SetText("")
@@ -2392,7 +2411,7 @@ HistoryDetail = function(frame, history)
             local okt, hm = pcall(date, "%H:%M", entry.t)
             at:SetText(okt and hm or "--")
             row:ClearAllPoints(); row:SetPoint("TOPLEFT", 84, y); row:SetWidth(W - 106)
-            row:SetText(entry.text)
+            SetCounted(row, entry, "", W - 106)
             y = y - 20
         end
     end

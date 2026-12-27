@@ -63,7 +63,7 @@ return {
         T.has(background(H), "Latência =")
         H:slash("aparencia tooltip"); T.eq(H.env.FarolDB.tooltipFull, false)
         H:slash("aparencia")
-        T.eq(H:text(H.env.FarolApp_tooltipFull.label), "Tooltip completo (todas as informações em qualquer item)")
+        T.eq(H:text(H.env.FarolApp_tooltipFull.label), "Tooltip completo")
         H:check(H.env.FarolApp_tooltipFull, true); T.eq(H.env.FarolDB.tooltipFull, true)
         H:slash("aparencia padrao"); T.eq(H.env.FarolDB.tooltipFull, false, "restore defaults")
     end },

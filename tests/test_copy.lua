@@ -11,16 +11,16 @@ return {
         for i = 1, 23 do loot(H, i) end
         H:slash("saque")
         local clear = H.env.FarolLootClear
-        T.eq(H:text(clear), "Limpar")
+        T.eq(H:text(clear), "Apagar")
         H:click(clear)
         T.eq(#H.env.FarolCharDB.items, 23, "nothing deleted yet"); T.eq(H:text(clear), "Apagar 23 itens?")
         H:update(6); H:click(clear)
         T.eq(#H.env.FarolCharDB.items, 23, "too late: asks again"); T.eq(H:text(clear), "Apagar 23 itens?")
         H:update(1); H:click(clear)
         T.eq(#H.env.FarolCharDB.items, 0); T.has(H:lastMsg(), "histórico de saques apagado")
-        T.eq(H:text(clear), "Limpar", "label back after the window refreshes")
+        T.eq(H:text(clear), "Apagar", "label back after the window refreshes")
         loot(H, 99); H:click(clear); T.eq(H:text(clear), "Apagar 1 item?", "singular")
-        loot(H, 100); T.eq(H:text(clear), "Limpar", "new loot cancels the question")
+        loot(H, 100); T.eq(H:text(clear), "Apagar", "new loot cancels the question")
         H:click(clear); T.eq(#H.env.FarolCharDB.items, 2, "asks again after the refresh")
         local en = Mock.new({ locale = "enUS" }):login(); loot(en, 1); loot(en, 2); en:slash("loot")
         en:click(en.env.FarolLootClear); T.eq(en:text(en.env.FarolLootClear), "Delete 2 items?")
@@ -29,9 +29,9 @@ return {
     { "empty lists clear at once (nothing to lose); dungeon history asks with the count", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }):login()
         H:slash("saque"); H:click(H.env.FarolLootClear)
-        T.eq(H:text(H.env.FarolLootClear), "Limpar", "nothing to ask")
+        T.eq(H:text(H.env.FarolLootClear), "Apagar", "nothing to ask")
         H:slash("historico"); H:click(H.env.FarolWarnHistoryClear)
-        T.eq(H:text(H.env.FarolWarnHistoryClear), "Limpar")
+        T.eq(H:text(H.env.FarolWarnHistoryClear), "Apagar")
         local runs = { list = {}, cur = nil }
         for i = 1, 3 do runs.list[i] = { n = "Cripta " .. i, k = "party", t = 1800000000 - i * 3600, s = 600, x = 0, g = 0, l = 0, r = 0, e = 0, d = 0 } end
         H = Mock.new({ locale = "ptBR" }):login(nil, { runs = runs })

@@ -128,7 +128,7 @@ local STRINGS = {
         hub_st_settings = "barra, avisos e geral",
         hub_st_search = "resultados em cartões: clique para ir ao lugar",
         hub_st_off = "desligado · nada é anotado",
-        hub_tog_on    = "On", hub_tog_off = "Off",
+        hub_tog_on    = "Ligado", hub_tog_off = "Desligado",
         hub_switch_log = "Registro",
         hub_tog_click_on  = "Clique para ligar.", hub_tog_click_off = "Clique para desligar.",
         hub_off_tip   = "Desligada: clique para ver e ligar.",
@@ -151,7 +151,7 @@ local STRINGS = {
         hub_now_alarm = "Próximo alarme", hub_now_out = "fora de masmorra ou raide", hub_now_none = "nenhum alarme ligado", hub_row_rings = "Toca",
         hub_quests_sub = "diário %d/%d", hub_row_ready = "Prontas para entregar", hub_row_value = "Valor das prontas",
         hub_value_up  = "sobe para o nível %d", hub_value_short = "nível %d: faltam %s XP",
-        hub_value_off = "ligue em Menu > Avisos", hub_tasks_sub = "até o reset",
+        hub_value_off = "ligue em Configurações > Avisos", hub_tasks_sub = "até o reset",
         hub_row_daily_n = "Diárias %d/%d", hub_row_weekly_n = "Semanais %d/%d", hub_tasks_empty = "Nenhuma tarefa ainda.", hub_tasks_click = "Clique aqui para criar uma.",
         hub_bags_used = "%d/%d ocupados", hub_card_remind = "Avisos e lembretes", hub_row_notes2 = "Anotações pendentes",
         hub_row_keep2 = "Itens guardados", hub_xp_next = " · próximo nível em ~%s",
@@ -367,7 +367,7 @@ local STRINGS = {
         hub_now_alarm = "Next alarm", hub_now_out = "not in a dungeon or raid", hub_now_none = "no alarm on", hub_row_rings = "Rings",
         hub_quests_sub = "log %d/%d", hub_row_ready = "Ready to turn in", hub_row_value = "Value of ready ones",
         hub_value_up  = "reaches level %d", hub_value_short = "level %d: %s XP short",
-        hub_value_off = "turn on in Menu > Warnings", hub_tasks_sub = "until reset",
+        hub_value_off = "turn on in Settings > Warnings", hub_tasks_sub = "until reset",
         hub_row_daily_n = "Daily %d/%d", hub_row_weekly_n = "Weekly %d/%d", hub_tasks_empty = "No tasks yet.", hub_tasks_click = "Click here to create one.",
         hub_bags_used = "%d/%d used", hub_card_remind = "Warnings and reminders", hub_row_notes2 = "Pending notes",
         hub_row_keep2 = "Kept items", hub_xp_next = " · next level in ~%s",
@@ -1442,7 +1442,7 @@ local function QuestRows()
             end
         else
             rows[#rows + 1] = { T("hub_row_value"), "" }
-            rows[#rows + 1] = { Dimmed("hub_value_off"), "" }
+            rows[#rows + 1] = { Dimmed("hub_value_off"), "", small = true }
         end
         if data.max and data.max > 0 then
             local pct = data.count / data.max
@@ -1682,7 +1682,7 @@ function Kit.Panel(frame, key, x, y, w, h)
     p.title:ClearAllPoints(); p.title:SetPoint("TOPLEFT", x + 12, y - 9)
     p.sub:ClearAllPoints(); p.sub:SetPoint("TOPRIGHT", frame, "TOPLEFT", x + w - 12, y - 12)
     -- 3.54: no visual novo, fundo e borda arredondados (texturas no próprio quadro, atrás dos textos e botões)
-    p.new = Hub.New() and frame.farolDocked == true
+    p.new = Hub.New() and (frame.farolDocked == true or frame.farolRoundPanels == true) -- 3.82: páginas das Configurações e Aparência
     if p.new and not p.round then
         local N = Kit.NEW
         p.round = { fill = Kit.RoundAt(frame, "BACKGROUND", "Round", 8, 1), edge = Kit.RoundAt(frame, "BORDER", "RoundEdge", 8, 1) }
@@ -1830,7 +1830,10 @@ local function PaintToggle(t)
     t.knob:SetPoint(on and "RIGHT" or "LEFT", t.edge, on and "RIGHT" or "LEFT", on and -2 or 2, 0)
     t.state:SetText(T(on and "hub_tog_on" or "hub_tog_off"))
     if on then t.state:SetTextColor(1, 0.84, 0.35) else t.state:SetTextColor(0.6, 0.57, 0.5) end
+    if t.state:IsShown() then t:SetWidth(Kit.ToggleW()) end -- sem a palavra (Editar Início), a largura é de quem usa
 end
+-- 3.82: largura do interruptor com a palavra ao lado ("Ligado"/"Desligado" pede mais espaço que "On"/"Off")
+function Kit.ToggleW() return T("hub_tog_off") == "Off" and 70 or 104 end
 
 -- Interruptor: clique chama onClick(novo estado); quem chama decide e depois chama :SetOn com o estado real.
 function Kit.Toggle(parent, name, onClick)
@@ -2968,7 +2971,7 @@ function Hub.UpdateHead(frame, tick)
         h.switch:ClearAllPoints(); h.switch:SetPoint("RIGHT", -(right + 8), 0)
         h.switch.farolTip = T("hub_switch_log"); h.switch:SetOn(not off); h.switch:Show()
         h.label:SetText(T("hub_switch_log")); h.label:Show()
-        right = right + 70 + 8 + 80
+        right = right + Kit.ToggleW() + 8 + 80
     else
         h.switch:Hide(); h.label:Hide()
     end
@@ -2984,7 +2987,7 @@ function Hub.UpdateHead(frame, tick)
         local hw = h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)
         local free = hw - 40 - 16 - math.max(TextWidth(h.title, 80) + 22, TextWidth(h.state, 160))
         local lw, tw = TextWidth(h.lookLabel, 160) + 6, TextWidth(h.textSize, 70) + 6
-        local base, buttons = 8 + 70 + 14, new and (24 + 6 + 24 + 10) or 0
+        local base, buttons = 8 + Kit.ToggleW() + 14, new and (24 + 6 + 24 + 10) or 0
         local showLabel = base + lw + buttons + (new and tw or 0) <= free
         local showPct = new and (base + (showLabel and lw or 0) + buttons + tw <= free)
         if showLabel then h.lookLabel:Show() else h.lookLabel:Hide() end
@@ -3532,6 +3535,13 @@ end
 
 -- Moldura, lateral e cabeçalho no visual novo (ou de volta ao de sempre). As peças só são criadas na 1ª vez que o
 -- jogador liga; quem nunca ligou não recebe nada.
+-- Janelas que ficam fora da Central mas seguem o visual dela: avisos, alarme (3.81) e Aparência (3.82).
+function Hub.RedrawLoose()
+    if ns.Warnings and ns.Warnings.Redraw then pcall(ns.Warnings.Redraw) end
+    if ns.Alarm and ns.Alarm.Redraw then pcall(ns.Alarm.Redraw) end
+    if ns.Appearance and ns.Appearance.Refresh then pcall(ns.Appearance.Refresh) end
+end
+
 function Hub.ApplyLook(frame)
     frame = frame or hub
     if not frame then return end
@@ -3554,8 +3564,7 @@ function Hub.ApplyLook(frame)
     -- 3.54: as peças de todas as telas (cartões das páginas, botões, painéis da janela encaixada) mudam juntas
     for card in pairs(Kit.cards) do pcall(Kit.Look, card, new) end
     for b in pairs(Kit.skinned) do if b.farolSkin then pcall(Kit.Skin, b, b.farolSkin) end end
-    if ns.Warnings and ns.Warnings.Redraw then ns.Warnings.Redraw() end -- 3.81: janelinha aberta acompanha
-    if ns.Alarm and ns.Alarm.Redraw then ns.Alarm.Redraw() end
+    Hub.RedrawLoose()
     for _, page in pairs(frame.pages or {}) do pcall(Kit.SkinTree, page, new) end
     if docked then
         pcall(Kit.SkinTree, docked, new)
@@ -3606,6 +3615,8 @@ function Hub.SetLook(value)
         Hub.ApplyLook(hub)
         Hub.ApplySide(hub)
         if hub:IsShown() then ApplyScale(Hub.Scale()); Hub.Refresh() end
+    else
+        Hub.RedrawLoose() -- a Central ainda não foi aberta nesta sessão
     end
 end
 
@@ -3838,6 +3849,7 @@ function Hub.SetEnabled(value)
         if hub and hub:IsShown() then hub:Hide() end
         Print(T("hub_off"))
     end
+    Hub.RedrawLoose() -- 3.82: as que estão abertas trocam de visual
     if ns.RefreshOptions then ns.RefreshOptions() end
 end
 

@@ -48,7 +48,7 @@ return {
         local H = Mock.new({ locale = "enUS" }):login({ lootButton = false })
         T.ok(not H.env.FarolLootButton or not H.env.FarolLootButton:IsShown(), "saved option respected")
         H:slash("appearance")
-        T.eq(H:text(H.env.FarolApp_lootButton.label), "Show the loot button")
+        T.eq(H:text(H.env.FarolApp_lootButton.label), "Loot")
         H:click(H.env.FarolAppReset)
         T.eq(H.env.FarolDB.lootButton, true)
         T.ok(H.env.FarolLootButton:IsShown())

@@ -123,7 +123,8 @@ end
 
 local function TotalGold()
     local money = ns.Money and ns.Money()
-    if not Num(money, 0, MAX) or not state.startMoney then return 0 end
+    if not Num(money, 0, MAX) then return 0 end
+    if not state.startMoney then state.startMoney, state.lastMoney = money, money end -- login sem leitura (3.80.2)
     return money - state.startMoney
 end
 

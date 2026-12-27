@@ -226,4 +226,23 @@ return {
         T.ok(not W.title:IsShown(), "no title inside the hub")
         T.has(H:text(W.fights[1].title), "Guerreiro do Pântano")
     end },
+
+    { "3.80.2: a blocked amount still counts the hit; damage with no counted hit shows --, never 0 of 0", function(T, Mock)
+        local H = setup(Mock); H:slash("combate ligar")
+        local old = H.env.issecretvalue
+        H.env.issecretvalue = function(v) return v == 15 or v == "secret" end
+        H:event("PLAYER_REGEN_DISABLED")
+        H:event("UNIT_COMBAT", "target", "WOUND", "CRITICAL", 15, 1); H.now = H.now + 1
+        H:event("UNIT_COMBAT", "target", "WOUND", "", 15, 1); H:event("UNIT_COMBAT", "target", "secret", "", 5, 1)
+        addFight(H, 1); H:event("PLAYER_REGEN_ENABLED"); H.now = H.now + 1; H:update(1)
+        T.eq(list(H)[1].u.hit, 2); T.eq(list(H)[1].u.crit, 1)
+        H.msgs = {}; H:slash("diagnostico")
+        T.has(all(H), "Golpes que o jogo informou nesta sessão: 3 · no seu alvo 2 · bloqueados 1 · só o valor bloqueado 2")
+        H.env.issecretvalue = old
+        -- luta com dano e nenhum golpe informado
+        H:event("PLAYER_REGEN_DISABLED"); addFight(H, 2); H:event("PLAYER_REGEN_ENABLED"); H.now = H.now + 1; H:update(1)
+        T.eq(list(H)[1].u.hit, 0)
+        H:slash("combate"); H:update(1)
+        T.ok(not hasText(H.env.FarolCombat, "0 de 0"), "no 0 of 0")
+    end },
 }

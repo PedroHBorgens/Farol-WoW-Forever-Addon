@@ -7,7 +7,7 @@
   FarolDB.whereChars[reino][nome] = { t = quando as bolsas foram lidas, kt = quando o banco foi lido (nil = nunca),
       b = { [id] = quantidade } (bolsas), k = { [id] = quantidade } (banco), e = { [id] = quantidade } (vestido) }
       (20 reinos x 60 personagens; até 600 itens diferentes nas bolsas e no banco, 30 vestidos; só os próprios)
-  FarolDB.whereNames[id] = { n = nome (<= 40 letras), q = qualidade, t = quando foi visto } (máx. 4000, os mais recentes)
+  FarolDB.whereNames[id] = { n = nome (<= 80 letras), q = qualidade, t = quando foi visto } (máx. 4000, os mais recentes)
 
   Sempre ligado (decisão do dono, 3.41.1: não há como desligar e não está nos Primeiros passos); a linha no tooltip
   do item é uma opção à parte, desligada (db.itemWhereTip).
@@ -26,7 +26,7 @@ local MAX_ITEMS, MAX_EQUIP = 600, 30
 local MAX_DICT = 4000
 local MAX_ID = 10000000
 local MAX_COUNT = 1000000
-local NAME_MAX = 40
+local NAME_MAX = 80 -- 3.80.2 (era 40: cortava nomes compridos)
 local SCAN_DELAY = 2       -- segundos depois de uma mudança nas bolsas
 local BANK_DELAY = 0.5
 local ROWS = 16
@@ -403,7 +403,14 @@ local FIELDS = { b = "b", k = "k", e = "e", m = "m" }
 
 local function NameOf(id)
     local saved = Names()[id]
-    if saved then return saved.n, saved.q end
+    if saved then
+        -- 3.80.2: nome gravado cortado em 40 letras por versões antigas: usa o do jogo quando ele responde
+        if #saved.n >= 40 then
+            local live, q = LiveName(id)
+            if live and #live > #saved.n then saved.n = live; return live, q or saved.q end
+        end
+        return saved.n, saved.q
+    end
     local name, quality = LiveName(id)
     if name then return name, quality end
     return string.format(T("wh_unknown"), id), nil
@@ -838,6 +845,9 @@ local function Lines(results)
     return lines
 end
 
+-- Largura a mais da coluna do personagem na linha de item (3.80.2): parte do espaço que sobra na Central moderna.
+local function InfoExtra() return math.min(130, math.floor(ext / 2)) end
+
 local function ShowRow(row, line)
     row.kind, row.r = line.kind, line.r
     for _, fs in ipairs(row.cols) do fs:Hide() end
@@ -845,22 +855,29 @@ local function ShowRow(row, line)
     if line.kind == "item" then
         local r = line.r
         row.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(r.id) or nil); row.icon:Show()
-        row.name:SetWidth(280 + ext); row.name:SetFontObject("GameFontHighlight")
-        row.name:SetText(r.n)
+        local nw = 280 + ext - InfoExtra()
+        row.name:SetWidth(nw); row.name:SetFontObject("GameFontHighlight")
+        local cut = ns.Search and ns.Search.Fit
+        if cut then cut(row.name, r.n, nw) else row.name:SetText(r.n) end
         local cr, cg, cb = QualityColor(r.q)
         if cr then row.name:SetTextColor(cr, cg, cb) else row.name:SetTextColor(1, 1, 1) end
         row.name:Show()
-        local info
         if #r.chars == 1 then
             local who = r.chars[1]
-            info = who.name
-            if who.k == who.total then info = info .. " · " .. T("wh_in_k")
-            elseif who.e == who.total then info = info .. " · " .. T("wh_in_e")
-            elseif who.m == who.total then info = info .. " · " .. T("wh_in_m") end
+            local place = ""
+            if who.k == who.total then place = " · " .. T("wh_in_k")
+            elseif who.e == who.total then place = " · " .. T("wh_in_e")
+            elseif who.m == who.total then place = " · " .. T("wh_in_m") end
+            -- 3.80.2: se não couber, quem encolhe é o nome; o lugar (banco/vestido/correio) aparece sempre
+            row.info:SetText(place)
+            local ok, pw = pcall(row.info.GetStringWidth, row.info)
+            pw = place ~= "" and ok and type(pw) == "number" and pw == pw and math.ceil(pw * 1.05) or 0
+            if cut then cut(row.info, who.name, 78 + InfoExtra() - pw, true) else row.info:SetText(who.name) end
+            row.info:SetText((row.info:GetText() or who.name) .. place)
         else
-            info = string.format(ns.TN("wh_chars", #r.chars), #r.chars)
+            row.info:SetText(string.format(ns.TN("wh_chars", #r.chars), #r.chars))
         end
-        row.info:SetText(info); row.info:Show()
+        row.info:Show()
         row.total:SetText(Num(r.total)); row.total:Show()
     elseif line.kind == "craft" then
         row.name:SetWidth(LIST_W + ext - 80); row.name:SetFontObject("GameFontHighlightSmall"); row.name:SetTextColor(1, 0.84, 0.35)
@@ -920,7 +937,7 @@ RefreshWindow = function()
     local lw, sx = LIST_W + ext, SIDE_X + ext
     for _, row in ipairs(frame.rows) do
         row:SetWidth(lw - 22)
-        row.info:ClearAllPoints(); row.info:SetPoint("LEFT", row, "LEFT", 314 + ext, 0)
+        row.info:ClearAllPoints(); row.info:SetPoint("LEFT", row, "LEFT", 314 + ext - InfoExtra(), 0); row.info:SetWidth(78 + InfoExtra())
         row.total:ClearAllPoints(); row.total:SetPoint("LEFT", row, "LEFT", 396 + ext, 0)
         for c, col in ipairs(COLS) do
             local fs = row.cols[c]

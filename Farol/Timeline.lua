@@ -757,7 +757,15 @@ local function DrawChart(frame, P, top, split)
             maxPos, maxNeg = math.max(maxPos, pos), math.max(maxNeg, neg)
         end
     end
-    local zeroY = top - 22 - POS_H
+    -- 3.80.2: ganhos e gastos na MESMA escala (antes, -38g podia sair menor que +6g): a linha do zero desce ou sobe
+    -- conforme o maior de cada lado, dentro da mesma altura do gráfico; cada lado usado tem pelo menos 6 px.
+    local area = POS_H + NEG_H
+    local posH = area
+    if maxNeg > 1 then posH = math.floor(math.max(6, math.min(area - 6, area * maxPos / (maxPos + maxNeg)))) end
+    local unit = math.max(maxPos / posH, maxNeg / math.max(1, area - posH)) -- cobre por pixel
+    if maxNeg <= 1 then unit = maxPos / posH end
+    local zeroY = top - 22 - posH
+    local footY = top - 22 - area
     frame.zero:ClearAllPoints(); frame.zero:SetPoint("TOPLEFT", CX, zeroY); frame.zero:SetSize(CW, 1)
     Fill(frame.zero, 0.66, 0.6, 0.47, 1); frame.zero:Show()
     local lastBadge, nb = -1000, 0
@@ -771,7 +779,7 @@ local function DrawChart(frame, P, top, split)
         if e then
             local y = zeroY
             local function Up(key, v, rgb)
-                local h = v / maxPos * POS_H
+                local h = v / unit
                 local t = col.parts[key]
                 if h >= 0.5 then
                     y = y + h
@@ -790,7 +798,7 @@ local function DrawChart(frame, P, top, split)
                 if net > 0 then Up("s", net, C.s) else neg = -net end
             end
             if neg > 0 then
-                local h = math.max(1, neg / maxNeg * NEG_H)
+                local h = math.max(1, neg / unit)
                 local t = col.parts.neg
                 t:ClearAllPoints(); t:SetPoint("TOPLEFT", x + (cw - bw) / 2, zeroY - 1); t:SetSize(bw, h)
                 Fill(t, C.neg[1], C.neg[2], C.neg[3], 1); t:Show()
@@ -821,18 +829,18 @@ local function DrawChart(frame, P, top, split)
         if text and x - lastX >= 56 and x <= endX - 30 then
             nl = nl + 1
             local fs = ns.Dim(Pool(frame, frame.labels, nl, "GameFontHighlightSmall"))
-            fs:ClearAllPoints(); fs:SetPoint("TOPLEFT", x, zeroY - NEG_H - 6); fs:SetText(text); fs:Show()
+            fs:ClearAllPoints(); fs:SetPoint("TOPLEFT", x, footY - 6); fs:SetText(text); fs:Show()
             lastX = x
         end
     end
     nl = nl + 1
     local today = ns.Dim(Pool(frame, frame.labels, nl, "GameFontHighlightSmall"))
-    today:ClearAllPoints(); today:SetPoint("TOPRIGHT", frame, "TOPLEFT", CX + CW, zeroY - NEG_H - 6)
+    today:ClearAllPoints(); today:SetPoint("TOPRIGHT", frame, "TOPLEFT", CX + CW, footY - 6)
     today:SetText(T("tl_today")); today:Show()
     -- Legenda
     local items = split and { { C.q, "tl_leg_q" }, { C.l, "tl_leg_l" }, { C.s, "tl_leg_s" }, { C.o, "tl_leg_o" }, { C.neg, "tl_leg_neg" } }
         or { { C.s, "tl_leg_pos" }, { C.neg, "tl_leg_neg" } }
-    local lx, ly = CX, zeroY - NEG_H - 26
+    local lx, ly = CX, footY - 26
     for i, it in ipairs(items) do
         local l = frame.legend[i]
         l.sw:ClearAllPoints(); l.sw:SetPoint("TOPLEFT", lx, ly - 2); Fill(l.sw, it[1][1], it[1][2], it[1][3], 1); l.sw:Show()

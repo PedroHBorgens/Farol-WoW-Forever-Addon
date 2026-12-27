@@ -446,11 +446,17 @@ local dead         -- você morreu durante a luta
 local AVOID = { MISS = true, DODGE = true, PARRY = true, BLOCK = true, RESIST = true, EVADE = true, IMMUNE = true,
     DEFLECT = true, REFLECT = true, ABSORB = true }
 
+Combat.seen = { all = 0, secret = 0, amount = 0, target = 0 } -- só na memória (/farol diagnostico)
+
 function Combat.OnUnitCombat(unit, action, flag, amount)
     if not counts or not Combat.Enabled() then return end
-    for _, v in ipairs({ unit or "", action or "", flag or "", amount or 0 }) do
-        if ns.IsSecret and ns.IsSecret(v) then return end -- bloqueado pelo jogo: não conta
+    local seen = Combat.seen
+    seen.all = seen.all + 1
+    for _, v in ipairs({ unit or "", action or "", flag or "" }) do
+        if ns.IsSecret and ns.IsSecret(v) then seen.secret = seen.secret + 1; return end -- bloqueado pelo jogo: não conta
     end
+    -- 3.80.2: só o valor bloqueado não impede de contar o golpe (o valor serve só para achar a cópia do evento)
+    if ns.IsSecret and ns.IsSecret(amount) then seen.amount = seen.amount + 1; amount = nil end
     if type(unit) ~= "string" or type(action) ~= "string" then return end
     local now = Call(GetTime) or 0
     local key = unit .. action .. tostring(flag) .. tostring(amount) .. now
@@ -459,7 +465,9 @@ function Combat.OnUnitCombat(unit, action, flag, amount)
     local crit = flag == "CRITICAL"
     if unit == "target" then
         local hostile = Call(UnitCanAttack, "player", "target")
-        if hostile ~= true then return end
+        -- resposta bloqueada pelo jogo: conta (é o alvo de uma luta); "não" ou sem resposta: não conta
+        if not (ns.IsSecret and ns.IsSecret(hostile)) and hostile ~= true then return end
+        seen.target = seen.target + 1
         if action == "WOUND" then
             counts.hit = counts.hit + 1
             if crit then counts.crit = counts.crit + 1 end
@@ -860,7 +868,7 @@ local function Layout(frame, f)
     -- Positivo
     local py = top - 78
     local pos = K.Panel(frame, "pos", x, py, half, 214)
-    pos.title:SetText(ns.C.good .. "▲|r " .. T("cbt_pos")); pos.sub:SetText(T("cbt_pos_sub"))
+    pos.title:SetText(ns.C.good .. "+|r " .. T("cbt_pos")); pos.sub:SetText(T("cbt_pos_sub"))
     local total = math.max(1, f.d)
     for i, row in ipairs(frame.spells) do
         local s = f.sp[i]
@@ -878,18 +886,21 @@ local function Layout(frame, f)
             row:Hide(); K.SetBar(bar, x + 12, py - 50, half - 24, 0, false)
         end
     end
+    -- 3.80.2: houve dano mas nenhum golpe foi contado = o jogo não informou ("--", nunca "0 de 0")
     local u = f.u
+    local mine = u and (u.hit + u.miss > 0 or f.d == 0) and u or nil
+    local taken = u and (u.got + u.avoid > 0 or f.tk == 0) and u or nil
     local ly = py - 32 - 4 * 28 - 4
     if #f.sp == 0 then
         PlaceRow(frame.lines[1], x + 12, py - 32, half - 24, ns.C.dim .. T("cbt_no_spells") .. "|r", "")
     else
-        PlaceRow(frame.lines[1], x + 12, ly, half - 24, T("cbt_crits"), u and string.format(T("cbt_crits_v"), u.crit, u.hit) or T("cbt_none"))
+        PlaceRow(frame.lines[1], x + 12, ly, half - 24, T("cbt_crits"), mine and string.format(T("cbt_crits_v"), u.crit, u.hit) or T("cbt_none"))
     end
-    PlaceRow(frame.lines[2], x + 12, ly - 20, half - 24, T("cbt_avoid"), u and tostring(u.avoid) or T("cbt_none"))
+    PlaceRow(frame.lines[2], x + 12, ly - 20, half - 24, T("cbt_avoid"), taken and tostring(u.avoid) or T("cbt_none"))
     -- Negativo
     local nx = x + half + 6
     local neg = K.Panel(frame, "neg", nx, py, half, 214)
-    neg.title:SetText(ns.C.bad .. "▼|r " .. T("cbt_neg")); neg.sub:SetText(T("cbt_neg_sub"))
+    neg.title:SetText(ns.C.bad .. "-|r " .. T("cbt_neg")); neg.sub:SetText(T("cbt_neg_sub"))
     local maxHit = math.max(1, f.hits[1] and f.hits[1].a or 1)
     for i, row in ipairs(frame.hits) do
         local h = f.hits[i]
@@ -916,10 +927,10 @@ local function Layout(frame, f)
     local hy = py - 32 - 3 * 42 - 4
     if #f.hits == 0 then
         PlaceRow(frame.lines[3], nx + 12, py - 32, half - 24, ns.C.dim .. T("cbt_no_hits") .. "|r", "")
-        PlaceRow(frame.lines[4], nx + 12, hy, half - 24, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
+        PlaceRow(frame.lines[4], nx + 12, hy, half - 24, T("cbt_missed"), mine and tostring(u.miss) or T("cbt_none"))
     else
-        PlaceRow(frame.lines[3], nx + 12, hy, half - 24, T("cbt_missed"), u and tostring(u.miss) or T("cbt_none"))
-        PlaceRow(frame.lines[4], nx + 12, hy - 20, half - 24, T("cbt_blocked"), u and tostring(u.blk) or T("cbt_none"))
+        PlaceRow(frame.lines[3], nx + 12, hy, half - 24, T("cbt_missed"), mine and tostring(u.miss) or T("cbt_none"))
+        PlaceRow(frame.lines[4], nx + 12, hy - 20, half - 24, T("cbt_blocked"), mine and tostring(u.blk) or T("cbt_none"))
     end
     -- Participantes
     local ay = py - 222

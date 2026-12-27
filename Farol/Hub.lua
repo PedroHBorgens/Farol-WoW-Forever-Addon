@@ -162,7 +162,7 @@ local STRINGS = {
         hub_row_durab = "Durabilidade",
         hub_row_bags  = "Bolsas",
         hub_row_junk  = "Lixo",
-        hub_row_hearth = "Pedra de Regresso",
+        hub_row_hearth = "Pedra",
         hub_row_last  = "Último aviso",
         hub_row_none  = "nenhum aviso recente",
         hub_row_gold  = "Ouro da conta (este reino)",
@@ -922,7 +922,7 @@ local function XPBar()
         local ok, value = pcall(GetXPExhaustion)
         rested = ok and Num(value, 0, 1e9) or 0
     end
-    return math.min(1, xp / max), math.min(1, rested / max), level
+    return math.min(1, xp / max), math.min(1.5, rested / max), level -- 150% = descanso cheio
 end
 
 -- Página Início (3.34): "Esta sessão" no topo e seis cartões com linhas e barras (Metas, Agora, Missões, Tarefas e
@@ -982,7 +982,12 @@ local function SetHome(card, entries, sub)
             row.left:SetFontObject(e.small and "GameFontHighlightSmall" or "GameFontHighlight")
             row.left:SetText(e[1] or ""); row.right:SetText(e[2] or "")
             row.left:Show(); row.right:Show()
-            if e.name then -- nome digitado pelo jogador: o valor fica com a largura dele e o nome com o resto ("...")
+            if e.full then -- 3.80.2: o valor aparece inteiro; quem encolhe é o rótulo
+                local ok, rw = pcall(row.right.GetStringWidth, row.right)
+                rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.18) + 4 or 80
+                rw = math.max(1, math.min(rw, w - 64))
+                row.right:SetWidth(rw); row.left:SetWidth(math.max(1, w - 28 - rw))
+            elseif e.name then -- nome digitado pelo jogador: o valor fica com a largura dele e o nome com o resto ("...")
                 local ok, rw = pcall(row.right.GetStringWidth, row.right)
                 rw = (ok and type(rw) == "number" and rw == rw) and math.ceil(rw * 1.12) + 6 or 80
                 rw = math.max(1, math.min(rw, w - 60))
@@ -1492,7 +1497,7 @@ local function GearRows()
         rows[#rows + 1] = { T("hub_row_bags"), T("hub_none") }
     end
     rows[#rows + 1] = { T("hub_row_junk"), Value("junk") }
-    rows[#rows + 1] = { T("hub_row_hearth"), Value("hearth", true) }
+    rows[#rows + 1] = { T("hub_row_hearth"), Value("hearth", true), full = true }
     return rows
 end
 

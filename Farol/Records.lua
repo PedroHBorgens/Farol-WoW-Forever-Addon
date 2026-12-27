@@ -377,6 +377,24 @@ function Records.OnDay(day, silent)
 end
 
 -- Números da sessão (ouro ganho e XP desde que entrou).
+-- 3.80.3: o ouro de um dia já anotado mudou (correção na Linha do tempo). Se o recorde de ouro era desse dia, procura o
+-- melhor entre os dias guardados; `restore` = o recorde de antes (Desfazer). Devolve o recorde trocado, sem avisar nada.
+function Records.DayChanged(d, restore)
+    if not Records.Enabled() then return nil end
+    local recs = Recs()
+    local old = recs.dayGold
+    if old and old.d ~= d then old = nil end
+    if old then recs.dayGold = nil end
+    local days = ns.Timeline and ns.Timeline.Days and ns.Timeline.Days() or {}
+    for _, day in ipairs(days) do
+        if old or day.d == d then Records.OnDay(day, true) end
+    end
+    local back = restore and CleanEntry("dayGold", restore)
+    if back and (not recs.dayGold or recs.dayGold.v <= back.v) then recs.dayGold = back end
+    cache = nil
+    return old
+end
+
 function Records.OnSession(silent)
     if not Records.Enabled() then return end
     local p = ns.SessionClock and Int(ns.SessionClock(), 1, 4e9)

@@ -966,6 +966,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   `PLAYER_ENTERING_WORLD` (deduzido dos valores do vídeo e reproduzido no simulador). `Profiles.Money()` segura o 0 se havia
   ouro (última leitura ou `db.chars`) até 5 s seguidos (`ZERO_WAIT`; recomeça em cada `PLAYER_ENTERING_WORLD`) e devolve a
   última leitura, ou `nil` se a sessão ainda não leu nada: quem usa `ns.Money()` trata `nil`. `tests/test_zerogold.lua`.
+- **Dia que não bate com o saldo (3.80.3, aprovado pelo dono; Timeline.lua):** `Timeline.Mismatch()` = o dia mais recente em
+  que `g` − `g` do dia anotado antes difere do `Net` em ≥ 1 de ouro **e** a correção diminui o `|og|` (personagem novo ou
+  esquecido não acusa). Faixa no alto da janela (`DrawFix`, `FarolTimelineFix/Skip/Undo`): `Timeline.Fix(d)` soma a
+  diferença só em `og`; `IgnoreFix(d)` grava `k = true` no dia (validado no `CleanDay`); `UndoFix` (`Timeline.lastFix`, só
+  na sessão). `Records.DayChanged(d, restaurar)` refaz o recorde `dayGold` se era daquele dia. Nunca corrige sozinho.
+  `AccountGold` sem leitura do ouro usa o último salvo do personagem. `tests/test_goldfix.lua`.
 - **Símbolos que a fonte do jogo não tem (3.80.2):** ▲ ▼ ✓ saem como quadradinho; use +/- ou uma textura. O ícone
   `INV_Misc_Trophy_03` não existe no WoW Forever. `ns.ITEM_ICONS` guarda só o nome (falta `Interface\\Icons\\`).
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,

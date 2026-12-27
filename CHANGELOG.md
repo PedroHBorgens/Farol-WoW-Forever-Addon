@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.80.3 — Fix a day with wrong gold
+- New in the Timeline: when the gold noted on a day does not match the account balance, a notice at the top shows both
+  numbers, with **Fix** (asks first), **Ignore** and **Undo**. It repairs days saved with a false gain or loss by versions
+  up to 3.80.1. Only "Other" of that day changes, and the daily gold record if it came from it. Nothing changes by itself,
+  and the notice only appears when there is a day to check (it needs an earlier noted day to compare with).
+- Fixed: while the game had not answered the gold yet (loading screen), the account gold could leave the current character
+  out for a few seconds.
+- PT: novo na Linha do tempo: quando o ouro anotado num dia não bate com o saldo da conta, um aviso no alto mostra os dois
+  valores, com **Corrigir** (pergunta antes), **Ignorar** e **Desfazer**. Conserta dias gravados com ganho ou gasto falso
+  por versões até a 3.80.1. Só muda "Outros" daquele dia, e o recorde de ouro por dia se ele veio de lá. Nada muda
+  sozinho, e o aviso só aparece quando há um dia a conferir (precisa de um dia anterior anotado para comparar). Corrigido
+  também: enquanto o jogo não informava o ouro (tela de carregamento), o ouro da conta podia ficar alguns segundos sem o
+  personagem atual.
+
 ## 3.80.2 — Gold and display fixes
 - Fixed: **wrong gold** in dungeon runs and in the timeline. On loading screens the game can answer "0 gold" for a moment,
   and the whole wallet was counted as a gain or a loss. Farol now keeps the last good reading and accepts 0 only after 5

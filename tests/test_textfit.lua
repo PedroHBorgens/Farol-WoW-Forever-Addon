@@ -549,6 +549,30 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.SetHomeFull(false)
         E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline off")
         E:slash("linha ligar"); E.ns.Hub.Select("timeline"); check(E, "FarolTimeline", "hub timeline just turned on")
+        -- 3.80.3: o dia que não bate com o saldo (aviso, pergunta, aviso + Desfazer, só o Desfazer), nas 3 interfaces
+        local function FixDays()
+            local list = {}
+            for i = 3, 1, -1 do -- antes de hoje: o de hoje segue o ouro ao vivo
+                local t = E.ns.Timeline.clock and E.ns.Timeline.clock() or os.time()
+                list[#list + 1] = { d = tonumber(os.date("%Y%m%d", t - i * 86400)), g = 2147483647 - i, qg = 0, lg = 0, sg = 0,
+                    og = i < 3 and -1234567890 or 0, x = 0, n = 0, r = 0, u = 0, p = 60 }
+            end
+            E.env.FarolDB.timelineDays, E.ns.Timeline.lastFix = list, nil
+            E.ns.Timeline.Refresh()
+        end
+        local function FixStates(what)
+            FixDays(); check(E, "FarolTimeline", what .. " gold does not match")
+            T.ok(E.env.FarolTimelineFix:IsShown(), what .. ": strip shown")
+            E:click(E.env.FarolTimelineFix); check(E, "FarolTimeline", what .. " really fix?")
+            E:click(E.env.FarolTimelineFix); check(E, "FarolTimeline", what .. " one fixed, one left")
+            T.ok(E.env.FarolTimelineUndo:IsShown() and E.env.FarolTimelineFix:IsShown(), what .. ": both")
+            E:click(E.env.FarolTimelineSkip); check(E, "FarolTimeline", what .. " only undo")
+        end
+        E.ns.Hub.Select("timeline"); FixStates("classic hub")
+        E.ns.Hub.SetLook(true)
+        for _, w in ipairs({ 1000, 1300, 1800 }) do E.ns.Hub.SetSize(w, w == 1000 and 682 or 900); FixStates("modern hub " .. w) end
+        E.ns.Hub.SetSize(1000, 682); E.ns.Hub.SetLook(false)
+        E.env.FarolDB.timelineDays, E.ns.Timeline.lastFix = {}, nil
         E:slash("linha desligar")
         E.ns.Hub.Select("where"); check(E, "FarolWhere", "hub where (new install, little noted)")
         E.ns.Hub.Select("reps"); check(E, "FarolRep", "hub reps off")

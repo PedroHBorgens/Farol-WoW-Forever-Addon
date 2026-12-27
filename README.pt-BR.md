@@ -448,6 +448,12 @@ números, até **90 dias**:
 Escolha **30, 60 ou 90 dias** no alto; passe o mouse num dia para ver os detalhes. Dias sem jogar ficam vazios. Nada é
 gravado enquanto está desligada; desligar mantém o que já foi gravado, e **Apagar histórico** (pergunta antes) apaga.
 
+**Um dia que não bate (desde a 3.80.3):** versões até a 3.80.1 podiam anotar um ganho ou gasto falso numa tela de
+carregamento. Quando o ouro anotado num dia não bate com o saldo da conta (o ouro no fim dele menos o do dia anterior),
+um aviso no alto da Linha do tempo mostra os dois valores. **Corrigir** (pergunta antes) muda só "Outros" daquele dia, e
+o recorde de ouro por dia se ele veio de lá; **Ignorar** deixa o dia como está e não pergunta de novo; **Desfazer** vale
+até você sair do jogo ou usar `/reload`. O Farol nunca muda um dia sozinho.
+
 ### Sua semana (desde a 3.61)
 
 **Desligado até você ligar** (`/farol semana ligar` ou o interruptor nos **Funções**; liga também a linha do

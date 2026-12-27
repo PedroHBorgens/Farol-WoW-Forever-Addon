@@ -67,6 +67,15 @@ local STRINGS = {
         tl_cleared     = "linha do tempo apagada.",
         tl_usage       = "uso: /farol linha [ligar||desligar||limpar]",
         st_timeline    = "Linha do tempo",
+        -- 3.80.3: dia cujo ouro anotado não bate com o saldo da conta
+        tl_fix_title   = "%s: o ouro não bate com o saldo da conta",
+        tl_fix_vals    = "Anotado: %s     Pelo saldo: %s",
+        tl_fix_do      = "Corrigir",              tl_fix_ask = "Corrigir mesmo?",
+        tl_fix_skip    = "Ignorar",               tl_fix_undo = "Desfazer",
+        tl_fix_done    = "%s: ouro do dia corrigido",
+        tl_fix_skipped = "%s: aviso ignorado",
+        tl_fix_now     = "Saldo do dia: %s",
+        tl_fix_tip     = "Compara o ouro da conta no fim deste dia com o do dia anotado antes dele. Corrigir muda só \"Outros\" deste dia. Se você gastou ou ganhou mesmo esse ouro, use Ignorar.",
         -- 3.61: resumo da semana
         wk_title       = "Sua semana",            wk_sub = "últimos 7 dias",
         wk_gold        = "Ouro ganho",            wk_vs = "Semana anterior",
@@ -138,6 +147,14 @@ local STRINGS = {
         tl_cleared     = "timeline cleared.",
         tl_usage       = "usage: /farol timeline [on||off||clear]",
         st_timeline    = "Timeline",
+        tl_fix_title   = "%s: gold does not match the balance",
+        tl_fix_vals    = "Noted: %s     By the balance: %s",
+        tl_fix_do      = "Fix",                   tl_fix_ask = "Really fix?",
+        tl_fix_skip    = "Ignore",                tl_fix_undo = "Undo",
+        tl_fix_done    = "%s: gold of the day fixed",
+        tl_fix_skipped = "%s: notice ignored",
+        tl_fix_now     = "Day balance: %s",
+        tl_fix_tip     = "Compares the account gold at the end of this day with the day noted before it. Fix only changes \"Other\" of this day. If you really spent or earned that gold, use Ignore.",
         -- 3.61: week summary
         wk_title       = "Your week",             wk_sub = "last 7 days",
         wk_gold        = "Gold earned",           wk_vs = "Week before",
@@ -219,6 +236,7 @@ local function CleanDay(e)
     c.u = Int(e.u, 0, 100) or 0
     c.v = Int(e.v, 1, 100)
     c.p = Int(e.p, 0, 86400) or 0
+    if e.k == true then c.k = true end -- 3.80.3: o jogador mandou ignorar a diferença deste dia
     return c
 end
 
@@ -265,7 +283,7 @@ local function AccountGold()
         local ok, n, r = pcall(ns.CurrentCharacter)
         if ok then me, myRealm = n, r end
     end
-    local total, any = 0, false
+    local total, any, mine = 0, false, nil
     if db and type(db.chars) == "table" then
         for realm, names in pairs(db.chars) do
             if type(names) == "table" then
@@ -273,12 +291,15 @@ local function AccountGold()
                     if not (realm == myRealm and name == me) and type(info) == "table" then
                         local g = Num(info.gold, 0, MAXG)
                         if g then total = total + g; any = true end
+                    elseif type(info) == "table" then
+                        mine = Num(info.gold, 0, MAXG)
                     end
                 end
             end
         end
     end
-    local money = Num(ns.Money and ns.Money(), 0, MAXG)
+    -- 3.80.3: ouro ainda não lido (tela de carregamento) = o último salvo deste personagem, nunca "sem ouro"
+    local money = Num(ns.Money and ns.Money(), 0, MAXG) or mine
     if money then total = total + money; any = true end
     return any and math.floor(math.min(total, MAXG)) or nil
 end
@@ -370,6 +391,7 @@ function Timeline.Clear()
     local db = DB()
     if not db then return end
     db.timelineDays = {}
+    Timeline.lastFix = nil
     base = nil
     Print(T("tl_cleared"))
     if Timeline.Enabled() then pcall(Timeline.Sample) end
@@ -419,6 +441,84 @@ function Timeline.Period(n)
     if P.best and Net(P.best.e) <= 0 then P.best = nil end
     if P.worst and Net(P.worst.e) >= 0 then P.worst = nil end
     return P
+end
+
+---------------------------------------------------------------------------
+-- 3.80.3: dia que não bate com o saldo. O resultado de um dia tem de ser o ouro da conta no fim dele menos o do dia
+-- anotado antes. Versões até a 3.80.1 podiam contar a carteira inteira como gasto ou ganho em "Outros" (leitura de 0
+-- na tela de carregamento). O Farol só mostra a diferença; quem corrige (ou ignora) é o jogador.
+---------------------------------------------------------------------------
+
+local FIX_MIN = 10000 -- diferenças menores que 1 de ouro não são mostradas
+
+-- O dia mais recente que não bate: { d, net = anotado, real = pelo saldo, diff } ou nil. Só vale quando a correção
+-- diminui o "Outros": personagem esquecido ou novo muda o saldo sem mexer no "Outros" e não é erro do dia.
+function Timeline.Mismatch()
+    if not Timeline.Enabled() then return nil end
+    local days = Days()
+    for i = #days, 2, -1 do
+        local e, before = days[i], days[i - 1]
+        if e.g and before.g and not e.k and before.d < e.d then
+            local net, real = Net(e), e.g - before.g
+            local diff = real - net
+            local other = e.og or 0
+            if math.abs(diff) >= FIX_MIN and math.abs(other + diff) < math.abs(other) then
+                return { d = e.d, net = net, real = real, diff = diff }
+            end
+        end
+    end
+    return nil
+end
+
+local function DayOf(d)
+    for _, e in ipairs(Days()) do if e.d == d then return e end end
+end
+
+local function FixChanged()
+    Timeline.WeekTouch()
+    Timeline.Refresh()
+    if ns.Hub and ns.Hub.Refresh then pcall(ns.Hub.Refresh) end
+end
+
+-- d = o dia mostrado na tela: se outro dia tomou o lugar dele, não faz nada.
+function Timeline.Fix(d)
+    pcall(Timeline.Sample) -- o dia de hoje: saldo e origens lidos no mesmo instante
+    local m = Timeline.Mismatch()
+    if not m or m.d ~= d then Timeline.Refresh() return false end
+    local e = DayOf(d)
+    e.og = Int(e.og + m.diff, -MAXG, MAXG) or e.og
+    local fix = { d = d, diff = m.diff }
+    if ns.Records and ns.Records.DayChanged then
+        local ok, old = pcall(ns.Records.DayChanged, d)
+        if ok then fix.rec = old end
+    end
+    Timeline.lastFix = fix
+    FixChanged()
+    return true
+end
+
+function Timeline.IgnoreFix(d)
+    local m = Timeline.Mismatch()
+    if not m or m.d ~= d then Timeline.Refresh() return false end
+    DayOf(d).k = true
+    Timeline.lastFix = { d = d, skip = true }
+    FixChanged()
+    return true
+end
+
+function Timeline.UndoFix()
+    local fix = Timeline.lastFix
+    Timeline.lastFix = nil
+    local e = fix and DayOf(fix.d)
+    if not e then Timeline.Refresh() return false end
+    if fix.skip then
+        e.k = nil
+    else
+        e.og = Int(e.og - fix.diff, -MAXG, MAXG) or e.og
+        if ns.Records and ns.Records.DayChanged then pcall(ns.Records.DayChanged, fix.d, fix.rec) end
+    end
+    FixChanged()
+    return true
 end
 
 ---------------------------------------------------------------------------
@@ -691,6 +791,27 @@ local function CreateWindow()
         if fs.SetWordWrap then fs:SetWordWrap(false) end
         frame.legend[i] = { sw = sw, fs = fs }
     end
+    -- 3.80.3: o dia que não bate com o saldo
+    local function FixTip(self)
+        if not GameTooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(T("tl_fix_tip"), 1, 1, 1, true)
+        GameTooltip:Show()
+    end
+    for i, k in ipairs({ "Fix", "Skip", "Undo" }) do
+        local b = CreateFrame("Button", "FarolTimeline" .. k, frame, "UIPanelButtonTemplate")
+        b:SetSize(i == 1 and 124 or 84, 22)
+        b:SetScript("OnEnter", FixTip)
+        b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+        b:Hide()
+        frame["fix" .. k] = b
+    end
+    frame.fixFix:SetScript("OnClick", function(self)
+        local d = self.day
+        if d then ns.ConfirmClick(self, 1, "tl_fix_ask", function() Timeline.Fix(d) end) end
+    end)
+    frame.fixSkip:SetScript("OnClick", function(self) if self.day then Timeline.IgnoreFix(self.day) end end)
+    frame.fixUndo:SetScript("OnClick", function() Timeline.UndoFix() end)
     -- Desligado
     frame.offText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     frame.offText:SetJustifyH("LEFT"); frame.offText:SetJustifyV("TOP")
@@ -860,6 +981,63 @@ local function Row(frame, key, x, y, w, vw, label, value)
     K.Text(frame, key .. ".v", "GameFontHighlight", x + w - vw, y, vw, "RIGHT"):SetText(value)
 end
 
+-- Hora de um dia AAAAMMDD (meio-dia), para escrever a data dele.
+local function DayTime(d)
+    local ok, t = pcall(time, { year = math.floor(d / 10000), month = math.floor(d / 100) % 100, day = d % 100, hour = 12 })
+    return ok and t or 0
+end
+
+local FIX_H = 46 -- faixa de cima (40) + espaço
+
+-- Faixa "o ouro anotado não bate com o saldo" (ou o Desfazer). Devolve a altura usada (0 = nada a mostrar).
+local function DrawFix(frame, K, top, w)
+    local m, last = Timeline.Mismatch(), Timeline.lastFix
+    if last and not DayOf(last.d) then last = nil; Timeline.lastFix = nil end
+    local fix, skip, undo = frame.fixFix, frame.fixSkip, frame.fixUndo
+    local p = frame.farolPanels and frame.farolPanels.fix
+    if not m and not last then
+        if p then for _, part in ipairs(p.parts) do part:Hide() end end
+        K.Text(frame, "fix.t", "GameFontHighlight", 22, top, 100):Hide()
+        K.Text(frame, "fix.v", "GameFontHighlightSmall", 22, top, 100):Hide()
+        fix:Hide(); skip:Hide(); undo:Hide()
+        fix.farolAsk, fix.day = nil, nil
+        return 0
+    end
+    p = K.Panel(frame, "fix", 10, top, w, 40)
+    for _, part in ipairs(p.parts) do part:Show() end
+    p.title:SetText(""); p.sub:SetText("")
+    local x = 10 + w - 12 -- botões da direita para a esquerda
+    for _, b in ipairs({ undo, skip, fix }) do
+        local on
+        if b == undo then on = last ~= nil else on = m ~= nil end
+        if on then
+            x = x - b:GetWidth()
+            b:ClearAllPoints(); b:SetPoint("TOPLEFT", x, top - 9); b:Show()
+            x = x - 6
+        else
+            b:Hide()
+        end
+    end
+    skip:SetText(T("tl_fix_skip")); undo:SetText(T("tl_fix_undo"))
+    local day = m and m.d or nil
+    local asked = fix.farolAsk and fix.day == day and Now() and Now() - fix.farolAsk <= 5
+    if not asked then fix.farolAsk = nil; fix:SetText(T("tl_fix_do")) end
+    fix.day, skip.day = day, day
+    if K.Skin and frame.farolInHub then K.Skin(fix, "primary") end
+    local head, vals
+    if m then
+        head = "|TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:14:14|t " .. ns.C.warn
+            .. string.format(T("tl_fix_title"), DateText(DayTime(m.d))) .. "|r"
+        vals = string.format(T("tl_fix_vals"), Delta(m.net), Delta(m.real))
+    else
+        head = string.format(T(last.skip and "tl_fix_skipped" or "tl_fix_done"), DateText(DayTime(last.d)))
+        vals = string.format(T("tl_fix_now"), Delta(Net(DayOf(last.d))))
+    end
+    K.Text(frame, "fix.t", "GameFontHighlight", 22, top - 6, x - 26):SetText(head)
+    K.Text(frame, "fix.v", "GameFontHighlightSmall", 22, top - 23, x - 26):SetText(vals)
+    return FIX_H
+end
+
 RefreshWindow = function()
     if not window or not window:IsShown() then return end
     local frame = window
@@ -872,6 +1050,8 @@ RefreshWindow = function()
     local top = frame.farolInHub and -10 or -44
     if not Timeline.Enabled() or not K then
         frame.clear:Hide()
+        frame.fixFix:Hide(); frame.fixSkip:Hide(); frame.fixUndo:Hide()
+        if not frame.farolInHub then frame:SetHeight(566) end
         frame.offText:ClearAllPoints(); frame.offText:SetPoint("TOPLEFT", 30, top - 40); frame.offText:SetWidth(700)
         frame.offText:SetText(T("tl_off_text")); frame.offText:Show()
         if K then
@@ -887,13 +1067,18 @@ RefreshWindow = function()
     -- 3.56: o espaço que a Central deu (padrão 770 x 530): o gráfico ganha a largura e a altura que sobram
     local W, H = 770, 530
     if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    K.ShowPanels(frame, true)
+    -- 3.80.3: a faixa do dia que não bate empurra o resto: a janela solta cresce; na Central o gráfico encolhe
+    local fixH = DrawFix(frame, K, top, W - 20)
+    top = top - fixH
+    if not frame.farolInHub then frame:SetHeight(566 + fixH) end
     local ext, eh = W - 770, math.min(300, H - 530)
+    if frame.farolInHub and fixH > 0 then eh = eh - (fixH - 24) end
     local e1, e2 = math.floor(ext / 2), ext - math.floor(ext / 2)
     local step = 182 + math.floor(ext / 4)
     CW, POS_H = 712 + ext, 96 + eh
     local P = Timeline.Period(range)
     local split = ns.Sources and ns.Sources.Enabled and ns.Sources.Enabled() or false
-    K.ShowPanels(frame, true)
     local off = frame.farolPanels and frame.farolPanels.off
     if off then for _, part in ipairs(off.parts) do part:Hide() end end
     -- Painel de cima: período, números e o gráfico

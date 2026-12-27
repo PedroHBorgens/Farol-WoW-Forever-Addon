@@ -2,6 +2,27 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.80.2 — Gold and display fixes
+- Fixed: **wrong gold** in dungeon runs and in the timeline. On loading screens the game can answer "0 gold" for a moment,
+  and the whole wallet was counted as a gain or a loss. Farol now keeps the last good reading and accepts 0 only after 5
+  seconds in a row. Values already saved by older versions are not changed.
+- Fixed: the timeline chart draws gains and spending on the same scale (a big loss could look smaller than a small gain).
+- Fixed: Fights showed "0 of 0 hits" when the game did not report the hits; it now shows "--", and hits whose amount is
+  blocked are counted.
+- Fixed: rested XP on the Home page goes up to 150% (it stopped at 100%).
+- Fixed: missing icons (personal records and search results) and empty squares in Fights and on the note "Done" button.
+- Fixed: cut texts — character and place in "Where is the item", item names over 40 letters, the "next" column in
+  Reputations and the Hearthstone place on the Home page.
+- `/farol diagnostic` now shows how many 0 gold readings were ignored and, with the combat log on, the hits reported.
+- PT: corrigido o **ouro errado** nas masmorras e na linha do tempo: na tela de carregamento o jogo pode responder "0 de
+  ouro" por um instante, e a carteira inteira virava ganho ou gasto. O Farol agora mantém a última leitura e só aceita 0
+  depois de 5 segundos seguidos. Valores já gravados por versões antigas não mudam. Corrigidos também: gráfico da linha do
+  tempo com ganhos e gastos na mesma escala; Combates mostra "--" (e não "0 de 0") quando o jogo não informa os golpes, e
+  conta golpes com o valor bloqueado; descanso até 150% na Início; ícones que faltavam (recordes e Busca) e quadradinhos
+  vazios (Combates e botão "Concluída" das anotações); textos cortados em Onde está o item, Reputações e Início. O
+  `/farol diagnostico` mostra quantas leituras de 0 foram ignoradas e, com o registro de combate ligado, os golpes
+  informados.
+
 ## 3.80.1 — Easier to read gold buttons
 - Fixed: in the Modern hub, the text of selected (gold) buttons looked blurry. The game's font shadow is now off there, the
   text is darker and the gold is lighter. Applies to every tab and button of the hub.

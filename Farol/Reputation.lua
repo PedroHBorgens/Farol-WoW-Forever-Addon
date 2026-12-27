@@ -599,13 +599,13 @@ local LIST_W, SIDE_X, SIDE_W = 470, 488, 272
 local MAX_ROWS = 40
 local ext, fit = 0, ROWS
 local BASE_COLS = {
-    name = { 4, 132 }, lv = { 140, 74 }, bar = { 218, 52 }, prog = { 274, 70 }, today = { 348, 40 }, next = { 392, 52 },
+    name = { 4, 124 }, lv = { 130, 72 }, bar = { 204, 52 }, prog = { 258, 70 }, today = { 330, 40 }, next = { 372, 74 },
 }
 local FILTERS = { "all", "today", "week" }
 local FILTER_KEY = { all = "rp_f_all", today = "rp_f_today", week = "rp_f_week" }
 -- Colunas das linhas (x dentro da linha, largura, fonte, alinhamento)
 local COLS = {
-    name = { 4, 132 }, lv = { 140, 74 }, bar = { 218, 52 }, prog = { 274, 70 }, today = { 348, 40 }, next = { 392, 52 },
+    name = { 4, 124 }, lv = { 130, 72 }, bar = { 204, 52 }, prog = { 258, 70 }, today = { 330, 40 }, next = { 372, 74 },
 }
 
 local function Kit() return ns.Hub and ns.Hub.Kit end

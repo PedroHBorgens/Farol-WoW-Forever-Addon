@@ -207,6 +207,7 @@ local function Label(key)
     return text
 end
 
+local GEAR = "Interface\\Icons\\INV_Misc_Gear_01" -- opções sem ícone próprio (3.80.2: antes, "?")
 local function Sections(q)
     local out = {}
     local function Add(text, sub, icon, go, extra, desc)
@@ -232,7 +233,7 @@ local function Sections(q)
         end
     end
     for _, key in ipairs(ns.ITEM_ORDER or {}) do
-        Add(T("name_" .. key), T("sr_s_bar"), ns.ITEM_ICONS and ns.ITEM_ICONS[key], function()
+        Add(T("name_" .. key), T("sr_s_bar"), ns.ITEM_ICONS and ns.ITEM_ICONS[key] and "Interface\\Icons\\" .. ns.ITEM_ICONS[key], function()
             OpenTab("bar")
             if ns.MyBar then ns.MyBar.Focus(key) end -- 3.74: na lista ou no grupo dele em "Adicionar item"
         end, nil,
@@ -240,7 +241,7 @@ local function Sections(q)
     end
     for _, key in ipairs(WARN_KEYS) do
         if Has("warn_opt_" .. key) then
-            Add(Label("warn_opt_" .. key), T("sr_s_warn"), nil, function()
+            Add(Label("warn_opt_" .. key), T("sr_s_warn"), ns.Warnings and ns.Warnings.KIND_ICON[key] or GEAR, function()
                 OpenTab("warnings")
                 if ns.MyWarn then ns.MyWarn.Focus(key) end -- 3.75: na lista ou no grupo dele em "Adicionar aviso"
             end, nil,
@@ -249,7 +250,7 @@ local function Sections(q)
     end
     for _, opt in ipairs(GENERAL_OPTS) do
         if Has(opt[1]) then
-            Add(Label(opt[1]), T("sr_s_general"), nil, function()
+            Add(Label(opt[1]), T("sr_s_general"), GEAR, function()
                 OpenTab("general")
                 if ns.MySet then ns.MySet.Focus(opt[2]) end -- 3.77: no assunto dela
             end)

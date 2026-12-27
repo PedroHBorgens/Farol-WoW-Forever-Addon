@@ -32,6 +32,8 @@ local STRINGS = {
         dg_blocked     = "bloqueado",
         dg_money       = "Ouro agora: %s",
         dg_money_none  = "Ouro agora: -- (o jogo não informou)",
+        dg_zero_held   = "Ouro 0 ignorado em telas de carregamento nesta sessão: %d",
+        dg_fight       = "Golpes que o jogo informou nesta sessão: %d · no seu alvo %d · bloqueados %d · só o valor bloqueado %d",
         dg_logout_zero = "Último logout: o jogo informou ouro 0 → mantido o valor anterior %s(proteção ativa)|r",
         dg_logout_ok   = "Último logout: o ouro foi lido normalmente %s(ok)|r",
         dg_logout_none = "Último logout: ainda sem registro (saia do jogo ou use /reload uma vez)",
@@ -81,6 +83,8 @@ local STRINGS = {
         dg_blocked     = "blocked",
         dg_money       = "Gold now: %s",
         dg_money_none  = "Gold now: -- (not reported by the game)",
+        dg_zero_held   = "Gold 0 ignored on loading screens this session: %d",
+        dg_fight       = "Hits the game reported this session: %d · on your target %d · blocked %d · only the amount blocked %d",
         dg_logout_zero = "Last logout: the game reported 0 gold → the previous value was kept %s(protection active)|r",
         dg_logout_ok   = "Last logout: gold was read normally %s(ok)|r",
         dg_logout_none = "Last logout: nothing recorded yet (log out or use /reload once)",
@@ -462,6 +466,7 @@ function Diag.Report()
         if not money then return T("dg_money_none") end
         return string.format(T("dg_money"), ns.FormatMoney(money))
     end)
+    Line(function() return string.format(T("dg_zero_held"), ns.ZeroHeld()) end)
     Line(function()
         local last = type(FarolCharDB) == "table" and FarolCharDB.diag
         if type(last) ~= "table" then return T("dg_logout_none") end
@@ -493,6 +498,12 @@ function Diag.Report()
         end)
     end
     if ns.Sources then Line(ns.Sources.DiagLine) end
+    if ns.Combat and ns.Combat.Enabled() then -- 3.80.2: por que uma luta fica sem contagem de golpes
+        Line(function()
+            local c = ns.Combat.seen
+            return string.format(T("dg_fight"), c.all, c.target, c.secret, c.amount)
+        end)
+    end
     if ns.Combat then Line(ns.Combat.DiagLine) end
     Line(Diag.MemoryLine)
     Line(function()

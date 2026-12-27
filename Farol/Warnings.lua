@@ -709,7 +709,7 @@ local KIND_ICON = {
     pause = "Interface\\Icons\\Spell_Nature_TimeStop", water = "Interface\\Icons\\INV_Drink_07",
     rep = "Interface\\Icons\\INV_Misc_Ribbon_01", -- reputação subiu (Reputation.lua, 3.41)
     mail = "Interface\\Icons\\INV_Letter_02", -- cartas expirando (Mail.lua, 3.42)
-    record = "Interface\\Icons\\INV_Misc_Trophy_03", -- novo recorde (Records.lua, 3.64)
+    record = "Interface\\Icons\\INV_Crown_01", -- novo recorde (Records.lua, 3.64)
 }
 Warnings.KIND_ICON = KIND_ICON
 local KIND_LEVEL = { durab = "bad", supply = "bad", ammo = "bad", reag = "bad", bags = "warn", questFull = "warn", tasks = "warn",

@@ -241,7 +241,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 - **Onde está o item (3.39, Where.lua):** **sempre ligado** (decisão do dono, 3.41.1: sem opção `itemWhere`, sem
   botão/comando de desligar, fora dos Primeiros passos; `itemWhere` salvo é descartado) + `db.itemWhereTip` (desligado) e `FarolDB.whereChars[reino][nome]
   = { t, kt?, b = {[id] = qtd}, k = {...}, e = {...} }` (bolsas/banco/vestido; 20 reinos × 60 nomes, 600 itens por
-  mapa, 30 vestidos; banco sem `kt` = nunca visto e é descartado) + `whereNames[id] = { n ≤ 40, q?, t }` (máx. 4000, os
+  mapa, 30 vestidos; banco sem `kt` = nunca visto e é descartado) + `whereNames[id] = { n ≤ 80, q?, t }` (máx. 4000, os
   mais recentes). Bolsas por `ns.ReadBagSlot` 2 s depois de `BAG_UPDATE`/`PLAYER_EQUIPMENT_CHANGED`; banco só entre
   `BANKFRAME_OPENED`/`CLOSED` (`Keep.BankBags`/`Keep.NumSlots` exportados); vestido por `GetInventoryItemID("player",
   1..19)` (erro = mantém o anotado); leitura com 0 espaços não apaga. Tooltip: o gancho é o do Keep (`Keep.HookTooltip`
@@ -962,6 +962,12 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   borrado. `NEW_SKIN.primary` tem `flat = true`: `Kit.Skin` tira a sombra (`TextShadow`, devolve ao trocar de pele) e as
   cores de dentro do texto (`PlainText`). Texto escuro em fundo claro: sempre sem sombra. Nada no rodapé com `y` fixo: use
   o `footY` (a barrinha "wcount" ficava no meio da tela).
+- **Ouro 0 no carregamento (3.80.2, vídeo do dono):** o jogo pode responder `GetMoney() == 0` por um instante no
+  `PLAYER_ENTERING_WORLD` (deduzido dos valores do vídeo e reproduzido no simulador). `Profiles.Money()` segura o 0 se havia
+  ouro (última leitura ou `db.chars`) até 5 s seguidos (`ZERO_WAIT`; recomeça em cada `PLAYER_ENTERING_WORLD`) e devolve a
+  última leitura, ou `nil` se a sessão ainda não leu nada: quem usa `ns.Money()` trata `nil`. `tests/test_zerogold.lua`.
+- **Símbolos que a fonte do jogo não tem (3.80.2):** ▲ ▼ ✓ saem como quadradinho; use +/- ou uma textura. O ícone
+  `INV_Misc_Trophy_03` não existe no WoW Forever. `ns.ITEM_ICONS` guarda só o nome (falta `Interface\\Icons\\`).
 - **Barra e Início mais leves (3.62.1; no jogo a 3.62.0 deu 1,6 MB/min só com a barra e 2,7 com a Início parada,
   culpados `Quests.Read`, `ReadProfessions`, `Hearth.BindLocation`/`BarText`, `FormatWhen`):** `ReadProfessions`
   (Core) guarda a lista em `Profiles.profCache` (compartilhada: só ler; leitura `nil` não é guardada) até

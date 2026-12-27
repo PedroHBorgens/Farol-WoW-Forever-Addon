@@ -260,7 +260,7 @@ local FEATURES = {
         { id = "week", icon = "Interface\\Icons\\INV_Misc_PocketWatch_01", -- 3.61: cartão "Sua semana" na Início
           get = function() local db = DB() return db and db.weekCard == true or false end,
           set = function(v) if Mod("Timeline") then Call(ns.Timeline.SetWeek, v) end end },
-        { id = "records", icon = "Interface\\Icons\\INV_Misc_Trophy_03", -- 3.64: recordes pessoais
+        { id = "records", icon = "Interface\\Icons\\INV_Crown_01", -- 3.64: recordes pessoais
           get = function() local db = DB() return db and db.recordLog == true or false end,
           set = function(v) if Mod("Records") then Call(ns.Records.SetEnabled, v) end end },
         ItemFeature("goldh", "Interface\\Icons\\INV_Misc_Coin_01", "goldh"),

@@ -2432,6 +2432,27 @@ ns.ReadBagSlot, ns.LastBag = ReadSlot, LastBag -- busca de item pelo nome nas me
 -- resumo da sessão.
 -- É o único lugar que chama GetMoney (um teste confere). Ao sair, também anota se o jogo informou 0 tendo ouro antes
 -- (Profiles.logoutZero), para o /farol diagnostico mostrar que a proteção agiu.
+-- 3.80.2 (vídeo do dono): na tela de carregamento (entrar/sair de masmorra) o jogo também pode responder 0 por um
+-- instante; a carteira inteira virava "gasto" e depois "ganho" nas masmorras e na linha do tempo. Um 0 com ouro antes só
+-- vale depois de ZERO_WAIT s seguidos respondendo 0; até lá, a última leitura (ou nil, se a sessão ainda não leu nada e o
+-- personagem tinha ouro salvo). PLAYER_ENTERING_WORLD recomeça a espera (o carregamento pode durar mais que ela).
+Profiles.ZERO_WAIT = 5
+Profiles.zeroHeld = 0 -- quantas vezes o 0 foi segurado nesta sessão (/farol diagnostico)
+function Profiles.SavedGold()
+    local ok, name, realm = pcall(CurrentCharacter)
+    local list = ok and name and db and type(db.chars) == "table" and db.chars[realm]
+    local entry = type(list) == "table" and list[name]
+    return type(entry) == "table" and type(entry.gold) == "number" and entry.gold or 0
+end
+function Profiles.HoldZero()
+    local okTime, now = pcall(GetTime)
+    if not okTime or type(now) ~= "number" or now ~= now then return true end
+    if not Profiles.zeroSince then
+        Profiles.zeroSince = now
+        Profiles.zeroHeld = Profiles.zeroHeld + 1
+    end
+    return now - Profiles.zeroSince < Profiles.ZERO_WAIT
+end
 function Profiles.Money()
     local ok, money = pcall(GetMoney)
     local valid = ok and type(money) == "number" and not IsSecret(money) and money == money and money >= 0 and money <= 1e12
@@ -2440,10 +2461,22 @@ function Profiles.Money()
         return Profiles.lastMoney
     end
     if not valid then return nil end
-    if not Profiles.loggingOut then Profiles.lastMoney = money end
+    if money == 0 and not db then return nil end -- os dados salvos ainda não carregaram: não dá para conferir o 0
+    if money == 0 and not Profiles.loggingOut and Profiles.lastMoney ~= 0
+        and (Profiles.lastMoney or Profiles.SavedGold()) > 0 then
+        if Profiles.HoldZero() then return Profiles.lastMoney end
+    elseif money > 0 then
+        Profiles.zeroSince = nil
+    end
+    if not Profiles.loggingOut then
+        Profiles.lastMoney = money
+        -- a sessão começou sem leitura (0 segurado no login): conta a partir da primeira que vale
+        if session.startTime and not session.startMoney then session.startMoney = money end
+    end
     return money
 end
 
+ns.ZeroHeld = function() return Profiles.zeroHeld end
 ns.Money = function() return Profiles.Money() end -- leitura segura do ouro (Runs/Goals)
 
 local function GetSessionMoney()
@@ -5394,6 +5427,7 @@ frame:SetScript("OnEvent", function(self, event, arg1, arg2)
     end
 
     if event == "PLAYER_ENTERING_WORLD" then
+        Profiles.zeroSince = nil -- 3.80.2: o ouro 0 do carregamento nunca conta como já confirmado
         -- Perfil próprio: se o nome do personagem só chegou agora, troca para ele.
         if Profiles.mode == "char" and Profiles.Activate() then Profiles.Refresh() end
         pcall(ShowLastSummary, arg1, arg2) -- antes de StartSession: o registro é da sessão anterior

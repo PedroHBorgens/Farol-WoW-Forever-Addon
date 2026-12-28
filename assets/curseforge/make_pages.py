@@ -1827,6 +1827,26 @@ page("farol-59-shorter-tooltip", '<div class="t59">' + t59("Hover an item", "�
      + t59("Edge of the bar", "Farol", [("Gold", "318g 40s 12c"), ("Experience", "6200 / 10000 (62%)"), ("Bags (free / total)", "6 / 80"), ("Durability (lowest item)", "84%"), ("Daily reset in", "5h 12m")],
          '<p></p>' + t59g("Hold Shift to see all information.", "Drag to move.", "Right-click: options.", "/farol help — main commands")) + '</div>',
      "Shorter tooltip: the data first, one hint line", "Tooltip mais curto: os dados primeiro, uma linha de instrução", HCSS + TCSS + SCSS + STCSS + T59CSS)
+# 60. Ficha do personagem (3.83)
+FSCSS = """.fs{width:1090px;zoom:.92;background:#14110c;border:1px solid #6b5630;border-radius:12px;color:#eadfc0;font-size:13.5px;padding:14px 18px;box-shadow:0 10px 30px #000a}
+.fs .hd{display:flex;align-items:center;gap:12px;margin-bottom:11px}.fs .nm{font-size:21px;font-weight:bold;color:#ffd75a}.fs .bt{border:1px solid #5c4a2b;background:#2b2214;color:#e8bf6b;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:bold}
+.fs .wy{border:1px solid #8a6d2f;background:#2a2113;border-radius:8px;padding:8px 14px;margin-bottom:11px}.fs .wy b{color:#ffd75a}
+.fs .gr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}.fs .cd{border:1px solid #3b3022;border-radius:9px;background:#1d1812;height:176px;padding:0 13px;position:relative}
+.fs h5{margin:0 -13px 7px;padding:7px 13px;border-bottom:1px solid #3b3022;color:#ffd75a;font-size:13.5px}.fs h5 small{float:right;font-weight:normal;font-size:11.5px;color:#b9b2a0}
+.fs .ln{display:flex;justify-content:space-between;line-height:25px}.fs .ln b{color:#fff}.fs .ln b.ok{color:#66e066}.fs .ln b.at{color:#ffd75a}.fs .ba{height:5px;background:#66e066;border-radius:3px;margin:1px 0 3px}.fs .cd>.bt{position:absolute;left:13px;bottom:10px}"""
+def fsl(l, v, c=""): return f'<div class="ln"><span>{l}</span><b class="{c}">{v}</b></div>'
+def fsc(t, sub, body, go=""): return f'<div class="cd"><h5>{t}<small>{sub}</small></h5>{body}{f"""<span class="bt">{go}</span>""" if go else ""}</div>'
+fs_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; All</span><span class="nm">Mira</span><span>Level 42</span>'
+    '<b style="margin-left:auto">86g 12s</b><span class="bt">&lt;</span><span class="bt">&gt;</span></div>'
+    '<div class="wy"><b>Waiting for you:</b> mail expires in 2 days · fully rested (150%) · train Alchemy</div><div class="gr">'
+    + fsc("Rest and place", "", fsl("Rested XP", "full (150%)", "ok") + '<div class="ba"></div>' + fsl("Seen", "Yesterday") + fsl("Hearthstone", "Harbor Town"))
+    + fsc("Professions", "", fsl("Alchemy", "225/225 · train", "at") + fsl("Herbalism", "214/225") + fsl("Noted recipes", "48"), "Open Professions")
+    + fsc("Mail", "3 letters", fsl("First to expire", "in 2 days", "at") + fsl("Different items", "14") + fsl("Gold", "12g 40s"), "Open Mail")
+    + fsc("Tasks", "2 left", fsl("Daily", "1 of 3") + fsl("Weekly", "2 of 2", "ok"), "Open Checklist")
+    + fsc("Saved instances", "", fsl("Old Crypt", "3 of 5 bosses") + fsl("Resets in", "1d 6h"))
+    + fsc("Items", "", fsl("Different items", "86") + fsl("Bank seen", "Yesterday"), "See its items") + '</div></div>')
+page("farol-60-character-sheet", fs_html, "Click a character: everything about it on one screen",
+     "Clique num personagem: tudo dele numa tela só", FSCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.83.0 — Character sheet
+- In the hub, **click a character** to see everything Farol noted about it on one screen: what is waiting, rest and
+  Hearthstone, professions, mail, tasks, saved instances and items. Arrows go to the next character; "< All" goes back.
+- Open it from Characters, from the hub search and from the Who to play next card.
+- A card whose feature is off says so and offers "Turn on"; nothing turns on by itself.
+- "See its items" opens Where is the item with only that character's items ("Show everyone" goes back).
+- Characters list: very long names, places and saved instances end in "..." instead of running over other text.
+- No new side bar entry; nothing new is saved or sent.
+- PT: **ficha do personagem**: na Central, clique num personagem e veja numa tela só o que o Farol anotou dele: o que está
+  esperando, descanso e Pedra de Regresso, profissões, correio, tarefas, instâncias salvas e itens. As setas trocam de
+  personagem e "< Todos" volta para a lista. Também abre pela Busca e pelo cartão Quem jogar agora. Cartão de função
+  desligada diz isso e oferece "Ligar"; nada liga sozinho. "Ver os itens dele" abre o Onde está o item só com os itens
+  daquele personagem. Na lista, nomes muito compridos terminam em "..." em vez de passar por cima de outro texto. A lateral
+  não ganha botão, e nada novo é salvo ou enviado.
+
 ## 3.82.0 — Polish
 - **Appearance** window in four cards in the Modern hub: Size, Layout, Buttons and tooltip, Hide the bar. Same options, with
   the hub's switches and buttons. The Classic hub and separate windows keep the usual window.

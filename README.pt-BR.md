@@ -815,6 +815,10 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
 - **Personagens** (3.28): tabela dos seus personagens deste reino (nível, ouro, descanso com barra, onde está a Pedra de
   Regresso, quando foram vistos), as instâncias salvas (chefes, tempo para resetar) e quem está com o descanso cheio ou
   quando vai estar.
+  - **Ficha do personagem** (3.83): clique num personagem para ver numa tela só tudo o que o Farol anotou dele — o que está
+    esperando, descanso e Pedra de Regresso, profissões, correio, tarefas, instâncias salvas e itens. `<` e `>` trocam de
+    personagem, **< Todos** volta. Ela também abre pela Busca da Central e pelo cartão Quem jogar agora. O cartão de uma
+    função desligada oferece **Ligar**; **Ver os itens dele** abre o Onde está o item só com os itens daquele personagem.
   - **Esquecer personagem** (3.37): excluiu algum no jogo? Clique no **X** vermelho da linha. Uma confirmação abre logo
     abaixo, com o que sai do Farol (ouro, nível, descanso, instâncias salvas, Pedra de Regresso, perfil de barras,
     missões concluídas); **Esquecer** tira e **Desfazer** (só nesta sessão) devolve tudo. Quem não aparece há mais de

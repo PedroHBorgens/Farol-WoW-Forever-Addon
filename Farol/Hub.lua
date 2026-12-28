@@ -3414,6 +3414,7 @@ end
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
 function Hub.Select(key)
     if ns.Sheet then ns.Sheet.Forget() end -- 3.83: trocar de seção (ou clicar em Personagens) volta para a lista
+    if ns.ItemSheet then ns.ItemSheet.Forget() end -- 3.84: idem para a ficha do item
     if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
         if docked then Release(docked, true) end
         current = key

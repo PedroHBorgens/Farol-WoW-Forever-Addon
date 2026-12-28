@@ -211,6 +211,49 @@ local function Button(parent, name, w, text, onClick, tip)
     return b
 end
 
+-- Os seis cartões, cada um com um botão embaixo (também usados pela ficha do item, ItemSheet.lua).
+function Sheet.AddCards(f, defs, titles, names, refresh)
+    local Hub = ns.Hub
+    f.cards = {}
+    for i, def in ipairs(defs) do
+        local card = Hub.SheetKit.Card(f, 0, 0, 248, CARD_H, titles .. def.key, nil)
+        card.def = def
+        if card.SetHighlightTexture then card:SetHighlightTexture("") end -- o cartão não é um botão; só o de baixo
+        card.go = Button(card, names .. def.key, 170, nil, function()
+            if card.farolOff then
+                Try(ns[def.mod] and ns[def.mod].SetEnabled, true) -- o caminho de sempre do módulo; só no clique
+                refresh()
+            elseif card.farolAct then
+                Try(card.farolAct)
+                refresh()
+            elseif def.open then
+                def.open()
+            end
+        end)
+        card.go:SetPoint("BOTTOMLEFT", 12, 10)
+        f.cards[i] = card
+    end
+end
+
+-- rows[chave](...) devolve linhas, subtítulo, estado ("off" = desligada, "none" = sem botão) e ação { texto, função }.
+function Sheet.DrawCards(f, rows, open, ...)
+    local Hub = ns.Hub
+    for _, card in ipairs(f.cards) do
+        local def = card.def
+        local ok, list, sub, state, act = pcall(rows[def.key], ...)
+        if not ok then list, sub, state, act = { { "--", "" } }, nil, nil, nil end -- um cartão com problema não derruba os outros
+        card.farolOff, card.farolAct = state == "off", act and act[2] or nil
+        Hub.SheetKit.Set(card, list or { Dim(T("fc_off")) }, sub)
+        if card.farolOff then
+            card.go:SetText(T("fc_on")); Hub.Kit.Skin(card.go, "primary"); card.go:Show()
+        elseif state ~= "none" and (act or def.open) then
+            card.go:SetText(act and act[1] or T(open .. def.key)); Hub.Kit.Skin(card.go, "normal"); card.go:Show()
+        else
+            card.go:Hide()
+        end
+    end
+end
+
 local function Build(page)
     local Hub = ns.Hub
     local f = CreateFrame("Frame", "FarolSheet", page)
@@ -235,30 +278,16 @@ local function Build(page)
     f.why = f.strip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.why:SetPoint("TOPLEFT", 12, -23); f.why:SetJustifyH("LEFT")
     if f.why.SetWordWrap then f.why:SetWordWrap(false) end
-    f.cards = {}
-    for i, def in ipairs(CARDS) do
-        local card = Hub.SheetKit.Card(f, 0, 0, 248, CARD_H, "fc_c_" .. def.key, nil)
-        card.def = def
-        if card.SetHighlightTexture then card:SetHighlightTexture("") end -- o cartão não é um botão; só o de baixo
-        card.go = Button(card, "FarolSheetGo_" .. def.key, 170, nil, function()
-            if card.farolOff then
-                Try(ns[def.mod] and ns[def.mod].SetEnabled, true) -- o caminho de sempre do módulo; só no clique
-                Hub.Refresh()
-            elseif def.open then
-                def.open()
-            end
-        end)
-        card.go:SetPoint("BOTTOMLEFT", 12, 10)
-        f.cards[i] = card
-    end
+    Sheet.AddCards(f, CARDS, "fc_c_", "FarolSheetGo_", function() Hub.Refresh() end)
     Sheet.Layout(page, page.W or 770)
     return f
 end
 
 -- 3 colunas em toda largura (a página nunca tem menos que o tamanho de sempre).
 function Sheet.Layout(page, W)
-    local f = page.sheet
-    if not f then return end
+    if page.sheet then Sheet.Place(page.sheet, W) end
+end
+function Sheet.Place(f, W)
     local Hub = ns.Hub
     f.W = W
     f:SetSize(W, TOP + STRIP_H + GAP * 2 + CARD_H * 2)
@@ -317,22 +346,12 @@ function Sheet.Show(page)
     end
     f.strip.title:SetText(title)
     Hub.SheetKit.FitParts(f.why, text, W - 24, f.strip)
-    for _, card in ipairs(f.cards) do
-        local def = card.def
-        local ok, rows, sub, state = pcall(ROWS[def.key], c, realm)
-        if not ok then rows, sub, state = { { "--", "" } }, nil, nil end -- um cartão com problema não derruba os outros
-        card.farolOff = state == "off"
-        Hub.SheetKit.Set(card, rows or { Dim(T("fc_off")) }, sub)
-        if card.farolOff then
-            card.go:SetText(T("fc_on")); Hub.Kit.Skin(card.go, "primary"); card.go:Show()
-        elseif def.open and state ~= "none" then
-            card.go:SetText(T("fc_open_" .. def.key)); Hub.Kit.Skin(card.go, "normal"); card.go:Show()
-        else
-            card.go:Hide()
-        end
-    end
+    Sheet.DrawCards(f, ROWS, "fc_open_", c, realm)
     return true
 end
+
+-- Peças para a ficha do item (ItemSheet.lua)
+Sheet.Util = { Try = Try, On = On, When = When, Dim = Dim, Good = Good, Warn = Warn, Button = Button }
 
 function Sheet.Current() return current end
 function Sheet.Forget() current = nil end -- outra seção (ou o botão da lateral): volta para a lista

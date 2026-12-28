@@ -316,6 +316,7 @@ local function CreateRow(frame, i)
     row.info:SetPoint("TOPLEFT", 32, -18); row.info:SetJustifyH("LEFT")
     if row.info.SetWordWrap then row.info:SetWordWrap(false) end
     row:SetScript("OnClick", function(self)
+        if self.entry and ns.ItemSheet and ns.ItemSheet.Open(self.entry.id) then return end -- 3.84: na Central, a ficha dele
         if self.entry and ns.Where and ns.Where.Open then
             local name = self.entry.name
             pcall(ns.Where.Open, string.sub(name, 1, 1) == "#" and "" or name)
@@ -329,7 +330,7 @@ local function CreateRow(frame, i)
         GameTooltip:AddLine(e.lack > 0 and string.format(T("sh_lack"), e.lack) or T("sh_done"), 1, 0.82, 0.2)
         GameTooltip:AddLine(Shop.Detail(e, 8), 0.85, 0.85, 0.85, true)
         if #e.plans > 0 then GameTooltip:AddLine(table.concat(e.plans, ", "), 0.75, 0.75, 0.75, true) end
-        GameTooltip:AddLine(T("sh_click"), 0.6, 0.6, 0.6)
+        GameTooltip:AddLine(T(ns.Hub and ns.Hub.Enabled() and "fi_click_shop" or "sh_click"), 0.6, 0.6, 0.6)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -461,7 +462,7 @@ RefreshWindow = function()
     local foot = ns.Dim(K.Text(frame, "foot", "GameFontHighlightSmall", 24, top - 36 - shown * ROW_H - 8, LIST_W + ext - 36))
     if foot.SetWordWrap then foot:SetWordWrap(true) end
     local lines = {}
-    if #list.items == 0 then lines[#lines + 1] = T("sh_empty") else lines[#lines + 1] = T("sh_click") end
+    if #list.items == 0 then lines[#lines + 1] = T("sh_empty") else lines[#lines + 1] = T(ns.Hub and ns.Hub.Enabled() and "fi_click_shop" or "sh_click") end
     if list.unknown > 0 then lines[#lines + 1] = string.format(ns.TN("sh_unknown", list.unknown), list.unknown) end
     foot:SetText(table.concat(lines, "\n"))
     -- Resumo

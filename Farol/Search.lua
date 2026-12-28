@@ -278,14 +278,7 @@ local function Items(q, linkId)
                     local name = r.n
                     out[#out + 1] = { text = name, sub = string.format(T("sr_s_where"), tostring(r.total or 0)),
                         icon = ItemIcon(r.id), score = s, go = function()
-                            if not ns.Hub then return end
-                            ns.Hub.Select("where")
-                            local box = _G.FarolWhereSearch
-                            if box then
-                                box:SetText(name)
-                                local fn = box:GetScript("OnTextChanged")
-                                if fn then pcall(fn, box, false) end
-                            end
+                            if ns.ItemSheet then ns.ItemSheet.Open(r.id) end -- 3.84: a ficha do item
                         end }
                 end
             end

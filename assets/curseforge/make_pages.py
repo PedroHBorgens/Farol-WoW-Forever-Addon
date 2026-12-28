@@ -1847,6 +1847,18 @@ fs_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; All</span><spa
     + fsc("Items", "", fsl("Different items", "86") + fsl("Bank seen", "Yesterday"), "See its items") + '</div></div>')
 page("farol-60-character-sheet", fs_html, "Click a character: everything about it on one screen",
      "Clique num personagem: tudo dele numa tela só", FSCSS)
+# 61. Ficha do item (3.84), no desenho da 60
+is_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; Back</span><span class="nm">Soft Leather</span>'
+    '<b style="margin-left:auto">37 in total</b></div>'
+    '<div class="wy"><b>You have 37 of this item:</b> 11 missing for the shopping list · 12 in the mail</div><div class="gr">'
+    + fsc("Where it is", "2 characters", fsl("Mira", "25") + fsl("bags 20 · bank 5 · Yesterday", "") + fsl("Tom", "12") + fsl("mail 12", ""))
+    + fsc("Who can make it", "", fsl("Tom", "180/225") + fsl("Leatherworking", "") + fsl("Materials for", "4", "ok"), "Open Recipes")
+    + fsc("Used in", "3 recipes", fsl("Leather Bag", "6 each") + fsl("Simple Boots", "4 each") + fsl("Simple Gloves", "3 each"), "Open Recipes")
+    + fsc("Farm goal", "this character", fsl("Have", "25 of 40") + '<div class="ba" style="width:62%;background:#ffd75a"></div>' + fsl("Missing", "15", "at"), "Open Goals")
+    + fsc("Kept for later", "", fsl("This item is not kept.", ""), "Keep this item")
+    + fsc("Shopping list", "", fsl("Needed", "48") + fsl("Have", "37") + fsl("Missing", "11", "at"), "Open Shopping list") + '</div></div>')
+page("farol-61-item-sheet", is_html, "Click an item: everything about it on one screen",
+     "Clique num item: tudo dele numa tela só", FSCSS)
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

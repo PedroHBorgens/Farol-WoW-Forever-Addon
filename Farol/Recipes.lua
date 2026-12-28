@@ -655,6 +655,26 @@ function Recipes.Crafters(item)
     return out
 end
 
+-- 3.84 (ficha do item): os mesmos, com a profissão: { {name, prof = "Alquimia", level = "180/225"} }.
+function Recipes.Makers(item)
+    item = Int(item, 1, MAX_ID)
+    local out = {}
+    if not item or not Recipes.Enabled() then return out end
+    for _, c in ipairs(RealmChars()) do
+        local best
+        for _, prof in pairs(c.info.p) do
+            for _, made in pairs(prof.r) do
+                if made == item then
+                    if not best or (prof.n or "") < (best.n or "") then best = prof end
+                    break
+                end
+            end
+        end
+        if best then out[#out + 1] = { name = c.name, prof = best.n or "", level = best.s and best.m and best.s .. "/" .. best.m or "" } end
+    end
+    return out
+end
+
 -- "Aldric, Mira +2"
 local function WhoText(who, max)
     local shown = {}

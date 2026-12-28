@@ -2,6 +2,20 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.84.0 — Item sheet
+- In the hub, **click an item** to see everything Farol noted about it on one screen: where it is, who can make it, which
+  recipes use it, your farm goal, whether it is kept for later and the shopping list. A line at the top sums it up.
+- Open it from Where is the item, from the hub search and from the Shopping list; "< Back" returns to where you were.
+- **Create goal** and **Keep this item** right there, only when you click. A card whose feature is off offers "Turn on".
+- Separate windows keep the list of characters under the item, as before.
+- No new side bar entry; no new kind of saved data and nothing sent. Farol never buys, sells or moves items.
+- PT: **ficha do item**: na Central, clique num item e veja numa tela só o que o Farol anotou dele: onde está, quem sabe
+  fazer, em que receitas é usado, a sua meta de farm, se está guardado e a lista de compras. Uma linha no topo resume.
+  Abre por Onde está o item, pela Busca e pela Lista de compras; "< Voltar" volta para onde você estava. Dá para **criar
+  meta** e **guardar o item** ali mesmo, só com o seu clique. Cartão de função desligada oferece "Ligar". As janelas soltas
+  continuam com a lista de personagens embaixo do item. A lateral não ganha botão, nenhum tipo novo de dado é salvo e nada
+  é enviado. O Farol nunca compra, vende ou move itens.
+
 ## 3.83.0 — Character sheet
 - In the hub, **click a character** to see everything Farol noted about it on one screen: what is waiting, rest and
   Hearthstone, professions, mail, tasks, saved instances and items. Arrows go to the next character; "< All" goes back.

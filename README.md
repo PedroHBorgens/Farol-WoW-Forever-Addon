@@ -625,7 +625,7 @@ Recipes; also `/farol shopping`) joins in **one list** every material your **"I 
 counts (never twice). Each item shows **how many you need, how many you have and how many are missing**, counting bags,
 bank, equipped gear and mail of **all your characters** on the realm, and **where** they are ("You 9 · Mira 8
 (bank)"). Missing items come first; if one of your characters can craft a missing item, it says so. Click an item to
-open **Where is the item** on it. **Create farm goals** makes a farm goal for each missing item (`/farol shopping
+open its **item sheet** in the hub (or **Where is the item**, with separate windows). **Create farm goals** makes a farm goal for each missing item (`/farol shopping
 goals`). Farol never buys, sells or moves anything, and shows no auction prices. Nothing new is saved: the list is
 counted from your plans, farm goals and what Farol already noted.
 
@@ -636,6 +636,10 @@ counted from your plans, farm goals and what Farol already noted.
 are playing, so Farol **notes** what each of your characters has — **bags** and **equipped** gear a couple of seconds
 after they change, the **bank** only while you have it open (open it once on each character) — and searches all of them:
 
+- **Item sheet (3.84):** in the hub, click an item to see everything Farol noted about it on one screen: where it is, who
+  can make it, which recipes use it, your farm goal, whether it is kept and the shopping list. It also opens from the hub
+  search and the Shopping list; **< Back** returns there. **Create goal** and **Keep this item** only act when you click.
+  With separate windows, the click still opens the characters under the item.
 - Type part of a name (or `/farol where wool`, or Shift-click an item into `/farol where `): each item shows the total,
   and a click opens one line per character with bags, bank, equipped and when it was last seen. Filters: All, Bags,
   Bank, Equipped. With [Mail](#mail-since-342) on, what is in the mail shows up too (a **Mail** column); with

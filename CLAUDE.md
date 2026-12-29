@@ -1074,7 +1074,7 @@ lua5.1 tests/run.lua        # ~900 testes (2 passadas); deve terminar com "0 fai
    - Nunca fechar/reabrir PR nem enviar commit vazio só para tentar disparar a verificação.
 5. Pacote para o CurseForge: ZIP com **uma única pasta `Farol` na raiz e mais nada** — `LICENSE.txt` fica
    **dentro** de `Farol/` (`Farol/LICENSE.txt`). Qualquer arquivo solto na raiz do ZIP faz o CurseForge rejeitar
-   ("This ZIP contains files at the top level"). O workflow gera esse pacote como *artifact* em cada execução;
+   ("This ZIP contains files at the top level"). O workflow gera esse pacote como *artifact* nas execuções da `main` e nas rodadas à mão (guardado por 7 dias; os PRs só testam);
    ao montar à mão: `cp LICENSE Farol/LICENSE.txt` e zipar só a pasta `Farol`. Conferir com `unzip -Z1`.
 6. Sessões automatizadas não conseguem apagar branches no GitHub; isso é feito pela interface do GitHub.
 

@@ -1,11 +1,18 @@
 name: Tests
 
-# Roda os testes a cada push e pull request, e gera o pacote do addon pronto para instalar.
-# Runs the tests on every push and pull request, and builds an install-ready add-on package.
+# Roda os testes em cada pull request e em cada push na main, e gera o pacote do addon pronto para instalar.
+# Runs the tests on every pull request and every push to main, and builds an install-ready add-on package.
+# Push em outras branches não roda: o pull request já roda os mesmos testes (economiza a cota do GitHub Actions).
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+# Um commit novo no mesmo pull request cancela a execução antiga, que ficou desatualizada.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Segurança: só leitura; as ações são fixadas pelo SHA do commit (o Dependabot as atualiza).
 permissions:
@@ -61,9 +68,11 @@ jobs:
           test -f dist/Farol/Farol_Mainline.toc
           test -z "$(find dist -name '.*')"
 
+      # O pacote só é guardado na main (ou quando rodado à mão), por 7 dias: os pull requests só testam.
       - name: Upload package
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (fixado pelo SHA)
         with:
           name: Farol-${{ steps.version.outputs.version }}
           path: dist/
-          retention-days: 30
+          retention-days: 7

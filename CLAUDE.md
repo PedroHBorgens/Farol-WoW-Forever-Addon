@@ -1160,3 +1160,26 @@ vira interruptores e digita texto) e `FAROL_VIDEO=modern` no `youtube_audio.py`;
 compras, Quem jogar agora, Recordes, Checklist, medição); importa o `modern.py` (desenhos; `modern.render(nome, ...)`
 grava o HTML, só roda no `__main__`) e usa `FAROL_VIDEO=news`. Próximo vídeo de novidades: copie o `news.py`.
 `.html`/`.mp4`/prévias não são versionados.
+
+## GitHub econômico (plano grátis)
+
+O dono usa o plano **grátis** do GitHub e não tem verba para pagar mais. Nos repositórios **privados**, o GitHub
+Actions tem uma cota por mês (2.000 minutos e 0,5 GB de armazenamento); nos públicos, os runners padrão são grátis.
+Toda mudança em workflow, Dependabot ou arquivos versionados segue estas regras:
+
+- **Gatilhos:** `push` só na `main` (`branches: [main]`) + `pull_request` + `workflow_dispatch` se precisar.
+  Nunca `push` em todas as branches: o pull request já roda os mesmos testes.
+- **`concurrency`** em todo workflow, cancelando a execução antiga nos pull requests
+  (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
+- **`paths-ignore`** para o que o workflow não testa (`**.md`, `docs/**` e pastas de outros projetos).
+- **Artifacts:** só quando alguém vai baixar (execuções da `main` ou rodadas à mão), sempre com `retention-days`
+  de no máximo 7. Pull request só testa, não guarda nada.
+- **Agendamentos (`schedule`):** no máximo uma vez por mês.
+- **Dependabot:** `groups` para juntar atualizações (pacotes que andam juntos num PR só); intervalo mensal, exceto
+  as dependências do servidor, que podem ser semanais.
+- **Cache** (`cache:` do `actions/setup-*`) pode usar: tem cota própria e não conta nos 0,5 GB.
+- **Nada de arquivo grande no git:** vídeos, builds, ZIPs e exportações ficam no `.gitignore`. Use Releases, Drive ou
+  itch.io para eles.
+- **Publicar sites e jogos** no Cloudflare Pages ou itch.io, não por Actions em repositório privado.
+- **Rodar os testes no computador antes do push**, para o GitHub só confirmar.
+- Antes de criar um workflow novo, pergunte ao dono se ele é mesmo necessário, e diga quanto ele gasta.

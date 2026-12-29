@@ -1209,8 +1209,9 @@ as leituras do jogo voltam 0 ou vazio no logout e nada salvo pode se perder.
 lua5.1 tests/run.lua
 ```
 
-O GitHub Actions roda os testes a cada push e pull request (`.github/workflows/tests.yml`) e anexa a cada
-execução um pacote `Farol-<versão>` pronto para instalar (aba Actions → a execução → *Artifacts*). Cada execução também
+O GitHub Actions roda os testes em cada pull request e em cada push na `main` (`.github/workflows/tests.yml`). As
+execuções da `main` (e as rodadas à mão, em *Run workflow*) anexam um pacote `Farol-<versão>` pronto para instalar, guardado
+por 7 dias (aba Actions → a execução → *Artifacts*). Cada execução também
 faz uma verificação de segurança automática (`lua5.1 tests/security.lua`): nada de segredos, e-mails ou pastas pessoais
 no repositório, o próprio workflow (ações fixadas pelo commit, permissão só de leitura, sem segredos), só arquivos de
 addon no pacote e a mesma versão em todos os `.toc`; também roda os testes em Lua 5.4 três vezes e confere o pacote.
@@ -1221,7 +1222,7 @@ O texto da página está em [`assets/curseforge-description.md`](assets/cursefor
 projeto em [`assets/farol-icon-400.png`](assets/farol-icon-400.png); as imagens (ilustrações) estão em
 [`assets/curseforge/`](assets/curseforge/). Envie um ZIP que tenha na raiz **só** a pasta `Farol` (com o
 `LICENSE.txt` dentro dela — qualquer arquivo solto na raiz é recusado), e selecione a versão do jogo do WoW Forever
-(1.60.1). Cada execução do GitHub Actions monta esse pacote para você (*Artifacts*).
+(1.60.1). Cada execução do GitHub Actions na `main` monta esse pacote para você (*Artifacts*).
 
 O ícone do jogo (`Farol/Media/Farol.tga`, que aparece na lista de AddOns) é uma arte original feita para este projeto.
 

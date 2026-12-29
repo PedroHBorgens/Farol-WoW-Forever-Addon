@@ -1177,8 +1177,9 @@ and once ("forever-real") the way WoW Forever really answers — empty realm, a 
 lua5.1 tests/run.lua
 ```
 
-GitHub Actions runs them on every push and pull request (`.github/workflows/tests.yml`) and attaches an
-install-ready `Farol-<version>` package to each run (Actions tab → the run → *Artifacts*). Each run also does an
+GitHub Actions runs them on every pull request and every push to `main` (`.github/workflows/tests.yml`). Runs on
+`main` (and manual runs, *Run workflow*) attach an install-ready `Farol-<version>` package, kept for 7 days (Actions tab →
+the run → *Artifacts*). Each run also does an
 automatic security check (`lua5.1 tests/security.lua`): no secrets, e-mails or personal folders in the repository,
 the workflow itself (actions pinned by commit, read-only permissions, no secrets), only add-on files in the package
 and the same version in every `.toc`; it also runs the tests on Lua 5.4 three times and checks the package layout.
@@ -1189,7 +1190,7 @@ The page text is in [`assets/curseforge-description.md`](assets/curseforge-descr
 avatar in [`assets/farol-icon-400.png`](assets/farol-icon-400.png); the screenshots (illustrations) are in
 [`assets/curseforge/`](assets/curseforge/). Upload a ZIP whose root contains **only** the `Farol` folder (with
 `LICENSE.txt` inside it — any file loose at the root is rejected), and select the WoW Forever game version (1.60.1).
-Each GitHub Actions run builds that package for you (*Artifacts*).
+Each GitHub Actions run on `main` builds that package for you (*Artifacts*).
 
 The in-game icon (`Farol/Media/Farol.tga`, shown in the AddOns list) is original artwork made for this project.
 

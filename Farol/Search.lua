@@ -194,7 +194,7 @@ end
 local GENERAL_OPTS = { { "opt_summary", "summary" }, { "opt_servertime", "serverTime" }, { "opt_goldtotal", "goldTotal" },
     { "opt_barclick", "barClick" }, { "opt_minimap", "minimap" }, { "opt_minimap_lock", "minimapLock" },
     { "opt_colorblind", "colorblind" }, { "opt_sources", "sources" }, { "opt_hub", "hub" }, { "opt_hubsearch", "hubSearch" },
-    { "opt_hub_allnav", "hubAllNav" }, { "opt_chat", "chat" }, { "opt_lang", "lang" }, { "opt_profile", "profile" },
+    { "opt_hub_allnav", "hubAllNav" }, { "ky_title", "keys" }, { "opt_chat", "chat" }, { "opt_lang", "lang" }, { "opt_profile", "profile" },
     { "cp_card", "share" }, { "opt_forget", "forget" }, { "opt_reset", "reset" }, { "opt_session_reset", "sessionReset" },
     { "opt_app_more", "appearanceAll" } }
 local WARN_KEYS = { "durab", "bags", "talents", "ranks", "prof", "restFull", "ammo", "reag", "pause", "water", "tasks",

@@ -1887,6 +1887,20 @@ page("farol-63-names-open-the-sheet", nm_html, "A line under a name: click to op
      "Linha embaixo do nome: clique e abra a ficha", FSCSS + """
 .bkp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.bkp .cp{color:#cfd6e6;font-weight:bold;margin:0 0 5px 2px;font-size:13px}.fs.bkp .cd{height:180px}
 .bkp h5{font-size:15px}.fs.bkp h5 small{line-height:22px}.nmp i{font-style:normal;border-bottom:1px solid #d9b45a;padding-bottom:1px}.nmp .ln{line-height:32px;font-size:15px}""")
+# 64. Teclas da Central e da Busca (3.87)
+def key(t): return f'<kbd>{t}</kbd>'
+ky_html = ('<div class="ky"><div class="k1"><div>' + key("Ctrl") + "+" + key("F") + '</div><p>Open the hub<small>The same key closes it</small></p></div>'
+    '<div class="k1"><div>' + key("F8") + '</div><p>Search the hub<small>The cursor is already in the box</small></p></div>'
+    '<div class="fs kh"><div class="cd"><div class="kb">dark ink<b></b></div>'
+    + fsl("Dark Ink", "item") + fsl("Item sheet", "Mira 3, Tom 1") + fsl("/farol where", "command") + '</div></div>'
+    '<p class="kn">You choose the keys in Esc &gt; Options &gt; Keybindings &gt; AddOns &gt; Farol. Farol sets none.</p></div>')
+page("farol-64-keys", ky_html, "One key opens the hub, another one searches",
+     "Uma tecla abre a Central, outra já busca", FSCSS + """
+.ky{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;width:900px;margin:14px auto 0}.k1{background:#14100a;border:1px solid #7a6230;border-radius:10px;padding:18px;text-align:center;color:#d9b45a;font-size:22px}
+.k1 kbd{display:inline-block;min-width:44px;padding:9px 14px;margin:0 6px;border-radius:8px;background:#2a2418;border:1px solid #d9b45a;border-bottom-width:4px;color:#fff;font:bold 22px sans-serif}
+.k1 p{margin:14px 0 0;font-size:19px;font-weight:bold;color:#ffd75a}.k1 small{display:block;color:#cfc6b0;font-size:14px;font-weight:normal;margin-top:3px}
+.kh{grid-column:1/3;width:auto!important}.fs.kh .cd{height:auto;padding:14px 16px}.kb{border:1px solid #d9b45a;border-radius:6px;background:#050403;color:#fff;font-size:16px;padding:7px 12px;margin-bottom:8px}.kb b{display:inline-block;width:2px;height:17px;background:#ffd75a;margin-left:3px;vertical-align:-3px}
+.kn{grid-column:1/3;margin:0;text-align:center;color:#cfd6e6;font-size:15px}""")
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

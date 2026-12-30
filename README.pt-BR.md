@@ -889,6 +889,9 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Teclas da Central e da Busca (3.87):** em Esc → Opções → Teclas de atalho → AddOns → Farol, escolha uma tecla para
+  abrir e fechar a Central e outra para abrir já com o cursor na caixa de busca. O Farol não define nenhuma tecla; as que
+  você escolheu aparecem em Configurações → Geral → Central.
 - **Nomes que abrem a ficha (3.86):** na Central, nome com uma linha fina embaixo abre a ficha do item ou do personagem:
   saques, correio, guardados, metas de farm, materiais das receitas, checklist, profissões da conta e outros. O resto da
   linha faz o mesmo de sempre, e Shift + clique nos saques continua colocando o link na sua caixa de chat.

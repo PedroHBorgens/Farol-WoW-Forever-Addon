@@ -5,6 +5,8 @@
   todas as barras (só nesta sessão), Shift + clique abre os avisos; arrastar move o botão em volta do minimapa.
   Nos clientes que têm a lista de addons ao lado do minimapa (AddonCompartment), o .toc aponta para
   Farol_OnAddonCompartmentClick/Enter/Leave, que fazem o mesmo. Nenhuma comunicação com outros addons.
+  3.87: as teclas de atalho da Central e da Busca (Bindings.xml) também ficam aqui (ns.Keys). O Farol só lê a tecla
+  escolhida para mostrar o nome dela; nunca define nem muda uma tecla.
   FarolDB.minimap = { show = true, locked = false, angle = 0..360 }, validado ao carregar.
 ]]
 
@@ -39,6 +41,12 @@ local STRINGS = {
         mm_usage      = "uso: /farol minimapa on||off || /farol minimapa travar||destravar",
         help_minimap  = "  /farol minimapa      - mostrar/esconder ou travar o botão do Farol no minimapa",
         news_minimap  = "botão no minimapa (clique: menu; clique direito: mostrar/esconder as barras)",
+        ky_title      = "Teclas de atalho",
+        ky_line       = "Teclas: Central = %s, Busca = %s",
+        ky_none       = "nenhuma",
+        ky_tip        = "Tecla: %s",
+        ky_search_hub = "a busca fica na Central. Para ligar a Central: /farol central ligar.",
+        news_keys     = "teclas para abrir a Central e a Busca, à sua escolha (Esc > Opções > Teclas de atalho > AddOns > Farol)",
     },
     en = {
         mm_left       = "Click: open the menu",
@@ -58,6 +66,12 @@ local STRINGS = {
         mm_usage      = "usage: /farol minimap on||off || /farol minimap lock||unlock",
         help_minimap  = "  /farol minimap       - show/hide or lock Farol's minimap button",
         news_minimap  = "minimap button (click: menu; right-click: show/hide the bars)",
+        ky_title      = "Key bindings",
+        ky_line       = "Keys: Hub = %s, Search = %s",
+        ky_none       = "none",
+        ky_tip        = "Key: %s",
+        ky_search_hub = "the search is in the hub. To turn the hub on: /farol hub on.",
+        news_keys     = "keys to open the hub and the search, chosen by you (Esc > Options > Keybindings > AddOns > Farol)",
     },
 }
 for lang, entries in pairs(STRINGS) do
@@ -112,9 +126,65 @@ function MinimapButton.Click(button)
     end
 end
 
+---------------------------------------------------------------------------
+-- Teclas de atalho da Central e da Busca (3.87)
+---------------------------------------------------------------------------
+
+local Keys = {}
+ns.Keys = Keys
+
+-- Nome da tecla que o jogador escolheu nas opções do jogo; nil sem tecla ou se o jogo não responder.
+function Keys.Of(action)
+    if type(GetBindingKey) ~= "function" then return nil end
+    local ok, key = pcall(GetBindingKey, action)
+    if not ok or ns.IsSecret(key) or type(key) ~= "string" or key == "" then return nil end
+    if type(GetBindingText) == "function" then
+        local good, text = pcall(GetBindingText, key)
+        if good and not ns.IsSecret(text) and type(text) == "string" and text ~= "" then key = text end
+    end
+    key = string.gsub(key, "[|%c]", "")
+    return key ~= "" and #key <= 60 and key or nil
+end
+
+function Keys.Line()
+    return string.format(T("ky_line"), Keys.Of("FAROL_HUB") or T("ky_none"), Keys.Of("FAROL_SEARCH") or T("ky_none"))
+end
+
+-- A letra da própria tecla ainda pode chegar como texto digitado: o cursor só vai para a caixa 2 quadros depois.
+local waiter, frames = CreateFrame("Frame"), 0
+local function FocusLater()
+    frames = frames - 1
+    if frames > 0 then return end
+    ns.Sleep(waiter)
+    local hub = ns.Hub.Current() and ns.Hub.Frame()
+    if hub and hub.searchBox and hub.searchBox:IsShown() then
+        hub.searchBox:SetFocus()
+        hub.searchBox:HighlightText() -- já havia uma busca: digitar troca o texto
+    end
+end
+
+-- Funções chamadas pelo Bindings.xml.
+function Farol_ToggleHub()
+    if not ns.GetDB() then return end
+    if ns.Hub.Enabled() then ns.Hub.Toggle() else ns.OpenOptions("bar") end
+end
+
+function Farol_OpenSearch()
+    if not ns.GetDB() then return end
+    if not ns.Hub.Enabled() then Print(T("ky_search_hub")) return end
+    if not ns.Search.Enabled() then Print(T("sr_off")) return end
+    if not ns.Hub.Current() then ns.Hub.Open("home") end -- já aberta: fica na tela em que está
+    frames = 2
+    ns.Wake(waiter, FocusLater, "Keys")
+end
+BINDING_NAME_FAROL_HUB = "Abrir a Central / Open the hub"
+BINDING_NAME_FAROL_SEARCH = "Buscar na Central / Search the hub"
+
 local function FillTooltip(locked)
     GameTooltip:AddLine("Farol", 0.2, 0.8, 1)
     GameTooltip:AddLine(T(ns.Hub and ns.Hub.Enabled() and "mm_left_hub" or "mm_left"), 1, 1, 1)
+    local key = Keys.Of("FAROL_HUB")
+    if key then GameTooltip:AddLine(string.format(T("ky_tip"), key), 0.6, 0.6, 0.6) end
     GameTooltip:AddLine(T("mm_right"), 1, 1, 1)
     GameTooltip:AddLine(T("mm_shift"), 1, 1, 1)
     if locked ~= nil then GameTooltip:AddLine(locked and T("mm_locked") or T("mm_drag"), 0.6, 0.6, 0.6) end

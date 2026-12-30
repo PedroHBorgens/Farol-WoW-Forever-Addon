@@ -481,6 +481,7 @@ local STRINGS = {
         gen_desc_hub = "Central: as janelas do Farol abrem aqui dentro, em cartões. Desligado = janelas soltas: cada uma abre sozinha.",
         gen_desc_hubSearch = "Busca na Central: a caixa no topo procura seções, opções, itens, missões e comandos.",
         gen_desc_hubAllNav = "Lateral completa: mostra na lateral também as seções das funções desligadas. Desmarcado, elas ficam no \"+ Mais funções\".",
+        gen_desc_keys = "Você escolhe em Esc > Opções > Teclas de atalho > AddOns > Farol. O Farol não define nenhuma tecla.",
         opt_hub_allnav = "Lateral completa",
         gen_desc_summary = "Resumo ao entrar: ouro, XP, reputação e saques da última sessão, no chat.",
         gen_desc_sources = "Separa o XP e o ouro em missões, monstros, saques e comerciante nos tooltips e no resumo.",
@@ -876,6 +877,7 @@ local STRINGS = {
         gen_desc_hub = "Hub: Farol windows open in here, in cards. Off = separate windows: each one opens on its own.",
         gen_desc_hubSearch = "Hub search: the box at the top finds sections, options, items, quests and commands.",
         gen_desc_hubAllNav = "Full side bar: also shows the sections of features that are off. Unchecked, they stay in \"+ More features\".",
+        gen_desc_keys = "You choose them in Esc > Options > Keybindings > AddOns > Farol. Farol sets no key.",
         opt_hub_allnav = "Full side bar",
         gen_desc_summary = "Summary on login: gold, XP, reputation and loot of the last session, in the chat.",
         gen_desc_sources = "Splits XP and gold into quests, monsters, loot and vendor in the tooltips and the summary.",
@@ -2936,7 +2938,7 @@ end
 -- Novidades em ordem; ao lançar algo novo, acrescente no FIM (quem atualizar vê só o que ainda não viu).
 local NEWS = { "news_rep", "news_reset", "news_lootdates", "news_summary", "news_breaks", "news_remind",
                "news_prof", "news_junk", "news_alts", "news_rested", "news_locks",
-               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip", "news_warncards", "news_polish", "news_sheet", "news_itemsheet", "news_back", "news_names" }
+               "news_tooltip", "news_supply", "news_bars", "news_profiles", "news_tasks", "news_menu", "news_goals", "news_runs", "news_minimap", "news_farm", "news_quests", "news_hearth", "news_packs", "news_colors", "news_qdone", "news_qdone_old", "news_qdone_link", "news_qdone_names", "news_diag", "news_sources", "news_chat", "news_notes", "news_questvalue", "news_notesbutton", "news_keep", "news_hub", "news_combat", "news_start", "news_forget", "news_timeline", "news_where", "news_search", "news_reputations", "news_mail", "news_recipes", "news_hubside", "news_hubgroups", "news_hubbuttons", "news_hubhead", "news_settings", "news_warntab", "news_toolstab", "news_gentab", "news_newlook", "news_newlook_all", "news_crafting", "news_measure", "news_week", "news_shop", "news_who", "news_records", "news_checklist", "news_trades", "news_share", "news_spend", "news_easy", "news_home", "news_homeall", "news_help", "news_focus", "news_mybar", "news_mywarn", "news_barclick", "news_mysettings", "news_families", "news_subjects", "news_shorttip", "news_warncards", "news_polish", "news_sheet", "news_itemsheet", "news_back", "news_names", "news_keys" }
 ns.NEWS = NEWS -- os testes conferem a lista inteira
 local onboarding                -- "welcome", "news" ou nil (decidido ao carregar os dados salvos)
 local onboardingShown = false
@@ -4835,10 +4837,13 @@ function Profiles.DetailGeneral(set, page, Card, Put, skin)
         -- criados aqui, fora da contagem de caixinhas do BuildControls
         set.hubAllNav = CreateCheck(page, 0, 0, function(value) ns.Hub.SetAllNav(value) end) -- 3.69
         set.summaryNow = CreateButton(page, 150, function() if ns.SummaryNow then ns.SummaryNow() end end)
+        set.keys = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight") -- 3.87: só mostra as teclas escolhidas
+        set.keys:SetJustifyH("LEFT"); set.keys:SetWordWrap(false)
         set.pflAccount = CreateButton(page, 110, function() Profiles.SetMode("account"); RefreshOptions() end)
         set.pflChar = CreateButton(page, 140, function() Profiles.SetMode("char"); RefreshOptions() end)
     end
     set.hubAllNav.label:SetText(T("opt_hub_allnav")); set.hubAllNav:SetChecked(db.hubAllNav == true)
+    set.keys:SetWidth((set.wideW or 770) - 272); ns.Search.Fit(set.keys, ns.Keys.Line(), (set.wideW or 770) - 272)
     set.summaryNow:SetText(T("hub_summary")); set.share:SetText(T("cp_button"))
     for code, button in pairs(set.langs) do skin(button, code == db.lang and "primary" or "normal") end
     set.langNote = string.format(T("gen_lang_auto"), CurrentLang() == "pt" and "Português" or "English")

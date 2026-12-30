@@ -10,7 +10,7 @@ local function open(Mock, extra, locale)
 end
 -- Toda opção da aba Geral de sempre, pelo nome do controle
 local CONTROLS = { "appearanceAll", "colorblind", "chat", "summary", "summaryNow", "barClick", "serverTime", "goldTotal", "sources",
-    "minimap", "minimapLock", "hub", "hubSearch", "hubAllNav", "pflAccount", "pflChar", "copy", "share", "reset", "sessionReset", "forget" }
+    "minimap", "minimapLock", "hub", "hubSearch", "hubAllNav", "keys", "pflAccount", "pflChar", "copy", "share", "reset", "sessionReset", "forget" }
 
 return {
     { "3.77 five subjects; only the open one shows, and no option is missing", function(T, Mock)

@@ -2,6 +2,19 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.87.0 — Keys for the hub and the search
+- Two new key bindings in Esc > Options > Keybindings > AddOns > Farol: **Open the hub** (the same key closes it) and
+  **Search the hub** (opens the hub with the cursor already in the search box).
+- Farol sets no key: you choose them in the game's options. The keys only open and close Farol screens.
+- Settings > General > Hub shows the keys you chose, and the tooltip of the minimap button shows the hub key.
+- With separate windows, the first key opens Farol's menu and the second one says in your chat that the search is in the hub.
+- Nothing new is saved or sent.
+- PT: duas teclas de atalho novas em Esc > Opções > Teclas de atalho > AddOns > Farol: **Abrir a Central** (a mesma tecla
+  fecha) e **Buscar na Central** (abre com o cursor já na caixa de busca). O Farol não define nenhuma tecla: você escolhe nas
+  opções do jogo, e elas só abrem e fecham telas do Farol. As teclas escolhidas aparecem em Configurações > Geral > Central
+  e a da Central também no tooltip do botão do minimapa. Com janelas soltas, a primeira tecla abre o menu do Farol e a segunda avisa no seu chat que
+  a busca fica na Central. Nada novo é salvo nem enviado.
+
 ## 3.86.0 — Names that open the sheet
 - In the hub, **a name with a thin line under it opens its sheet** when you click it.
 - Items: Recent loot, Mail, Kept items, Farm goals and the materials in Recipes open the **item sheet**.

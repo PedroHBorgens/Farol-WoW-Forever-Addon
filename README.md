@@ -869,6 +869,9 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **Keys for the hub and the search (3.87):** in Esc → Options → Keybindings → AddOns → Farol, choose a key to open and
+  close the hub and another one to open it with the cursor in the search box. Farol sets no key; the ones you chose appear
+  in Settings → General → Hub.
 - **Names that open the sheet (3.86):** in the hub, a name with a thin line under it opens the item sheet or the character
   sheet: loot, mail, kept items, farm goals, recipe materials, checklist, account professions and more. The rest of the row
   still does what it did, and Shift + click in the loot list still puts the link in your chat box.

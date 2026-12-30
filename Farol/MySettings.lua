@@ -35,7 +35,7 @@ MySet.GROUPS = {
     { "ms_look", { "appearanceAll", "colorblind" } },
     { "ms_lang", { "lang", "chat", "summary", "summaryNow", "sources" } },
     { "ms_bar", { "barClick", "serverTime", "goldTotal", "minimap", "minimapLock" } },
-    { "ms_hub", { "hub", "hubSearch", "hubAllNav" } },
+    { "ms_hub", { "hub", "hubSearch", "hubAllNav", "keys" } },
     { "ms_data", { "profile", "copy", "share", "reset", "sessionReset", "forget" } },
 }
 
@@ -105,7 +105,7 @@ function MySet.Layout(set, page, W, footY, Card, Put, Fill)
             for _, control in ipairs(Controls(set, key)) do
                 control:ClearAllPoints()
                 if before then control:SetPoint("LEFT", before, "RIGHT", 8, 0)
-                elseif control == set.chatLabel then control:SetPoint("TOPLEFT", 238, y - 9)
+                elseif control == set.chatLabel or control == set.keys then control:SetPoint("TOPLEFT", 238, y - 9)
                 else control:SetPoint("TOPLEFT", control.label and 234 or 238, y - 4) end
                 Show(control, open)
                 before = control

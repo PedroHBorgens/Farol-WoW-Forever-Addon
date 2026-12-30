@@ -395,7 +395,7 @@ Farol/
   Start.lua         Funções (3.36 Primeiros passos; nome novo na 3.69): página da Central com as 24 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
-  Bindings.xml      atalhos de teclado oficiais (só abrem janelas: histórico de avisos e anotações; nenhuma tecla definida)
+  Bindings.xml      atalhos de teclado oficiais (só abrem janelas: Central, Busca, histórico de avisos e anotações; nenhuma tecla definida)
   Media/Farol.tga   ícone original (64×64)
   Media/Toggle*.tga  arte do interruptor da Central (3.46: trilho 64×32 e bolinha 32×32, brancas, pintadas por cor)
   Media/Round*.tga, Shadow.tga, Icons.tga  visual novo (3.53): cantos arredondados, sombra e atlas de ícones de linha
@@ -415,7 +415,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   "Ontem" / "08/11"; longo = "domingo, 08/11/2026 às 21:12"; inválido = "--").
 - Cada módulo adiciona seus textos em `ns.STRINGS.pt` / `ns.STRINGS.en` e usa `T("chave")`.
 - **Globais:** só nomes começando com `Farol` (janelas/botões), `FarolDB`, `FarolCharDB`, `SLASH_FAROL1`,
-  `Farol_ToggleWarnHistory`, `Farol_ToggleNotes` (3.25), `Farol_OnAddonCompartmentClick/Enter/Leave` (citadas no `.toc`), `BINDING_*`. Nada de
+  `Farol_ToggleWarnHistory`, `Farol_ToggleNotes` (3.25), `Farol_ToggleHub`, `Farol_OpenSearch` (3.87), `Farol_OnAddonCompartmentClick/Enter/Leave` (citadas no `.toc`), `BINDING_*`. Nada de
   globais genéricos. O `test_globals` lê **todos** os `.lua` (lista `FILES`): arquivo novo entra nela.
 - **Perfis (3.x):** no disco, os campos de cada barra (`ns.BAR_KEYS`: posição, aparência, `items`, `order`…) ficam
   em `FarolDB.profiles.account.bars[N]`; `activeBar` e `dataVersion = 3` ao lado. No código, `db.items`, `db.scale`
@@ -984,6 +984,13 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Teclas da Central e da Busca (3.87, aprovado pelo dono: para todos; MinimapButton.lua, `ns.Keys`):** `Bindings.xml` ganhou
+  `FAROL_HUB` (`Farol_ToggleHub`: `Hub.Toggle`, ou o menu com janelas soltas) e `FAROL_SEARCH` (`Farol_OpenSearch`); o
+  `header="FAROL"` fica só na primeira. Nenhuma tecla vem definida (`SetBinding` continua proibido); `Keys.Of(ação)` só lê
+  `GetBindingKey`/`GetBindingText` (em `pcall`, validados) para a linha `keys` das Configurações › Geral › Central e o tooltip
+  do minimapa. A letra da própria tecla ainda pode chegar como texto: o foco vai para a caixa 2 quadros depois
+  (`ns.Wake(…, "Keys")`, dorme em seguida). Com a Central aberta, a tecla da Busca não troca de tela.
+  `tests/test_keys.lua`.
 - **Nomes que abrem a ficha (3.86, aprovado pelo dono: para todos, linha sempre visível; Hub.lua):**
   `Kit.Link(pai, fontString, "item"|"char", valor|nil, parte do texto?)` = linha fina embaixo do nome (`fs.farolLine`) + área
   de clique (`fs.farolLink`, `farolOverlay`) que abre a ficha; `nil`, id inválido, personagem sem ficha ou janelas soltas =
@@ -1174,6 +1181,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Ficha do item (clicar num item na Central) | 61 |
 | Botão Voltar no cabeçalho da Central | 62 |
 | Nomes que abrem a ficha (linha embaixo do nome) | 63 |
+| Teclas da Central e da Busca (atalhos, linha em Configurações › Geral › Central) | 64 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

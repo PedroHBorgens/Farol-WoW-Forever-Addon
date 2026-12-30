@@ -39,6 +39,7 @@ return {
 
     { "news line says the option is off and where to turn it on", function(T, Mock)
         local H = Mock.new():login({ items = { fps = true }, newsSeen = (function(l) for i, k in ipairs(l) do if k == "news_colors" then return i - 1 end end end)(Mock.new():login().ns.NEWS) })
+        H:slash("novidades tudo") -- 3.89: a lista inteira fica no comando
         T.has(all(H), "cores para daltonismo (azul, amarelo e laranja) e janelas mais legíveis — desligado (ligue em Menu > Geral)")
     end },
 
@@ -76,7 +77,7 @@ return {
 
     { "status colors come only from the palette (so the colorblind option reaches every module)", function(T)
         for _, file in ipairs({ "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua", "Goals.lua",
-                                "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Perf.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
+                                "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Perf.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "News.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }) do
             local f = io.open("Farol/" .. file, "r"); local code = f:read("*a"); f:close()
             for _, literal in ipairs({ "|cff40ff40", "|cff00ff00", "|cffffff3a", "|cffff4040", "|cffff3333", "|cffff6666", "|cff888888" }) do
                 T.ok(not code:find(literal, 1, true), file .. " uses " .. literal .. " (use ns.C.good/warn/bad/dim)")

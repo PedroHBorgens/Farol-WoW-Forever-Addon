@@ -96,6 +96,7 @@ return {
         H:slash("source off"); T.eq(H.env.FarolDB.sources, false); T.eq(set.sources._checked, false, "menu synced")
         H:slash("source maybe"); T.has(H:lastMsg(), "usage: /farol source on|off")
         local U = Mock.new({ locale = "ptBR" }); U:login({ items = { fps = true }, newsSeen = (function(l) for i, k in ipairs(l) do if k == "news_sources" then return i - 1 end end end)(H.ns.NEWS) })
+        U:slash("novidades tudo") -- 3.89: a lista inteira fica no comando
         T.has(chat(U), "de onde vem o XP e o ouro da sessão: missões, monstros, saque e comerciante (tooltip e resumo) — desligado (ligue em Menu > Geral)")
     end },
 

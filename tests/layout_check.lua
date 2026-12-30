@@ -186,6 +186,13 @@ function LC.Check(H, winName, opts)
       end
     end
   end
+  -- 3.89: na Início da Central clássica com a faixa de novidades (página um pouco menor), o lugar de verdade na janela
+  for _, box in ipairs(boxes) do
+    local f, r = box[1], box[2]
+    local x1, y1 = onWindow(f, r[1], r[2])
+    local x2, y2 = onWindow(f, r[1] + r[3], r[2] - r[4])
+    box[2] = { x1, y1, x2 - x1, y1 - y2 }
+  end
   for i = 1, #boxes do for j = i + 1, #boxes do
     local a, b = boxes[i], boxes[j]
     local ra, rb = a[2], b[2]

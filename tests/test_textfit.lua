@@ -715,7 +715,7 @@ local function Scenario(T, Mock, locale)
                 if new then B.ns.Hub.SetSize(w, 900) end
                 for _, col in ipairs({ false, true }) do
                     B.ns.Hub.SetCollapsed(col)
-                    local keys = { "search", "cmds" }
+                    local keys = { "search", "cmds", "news" }
                     for _, section in ipairs(B.ns.Hub.SECTIONS) do keys[#keys + 1] = section.key end
                     for _, key in ipairs(keys) do
                         B.ns.ItemSheet.Open(2318); B.ns.Hub.Select(key)
@@ -725,6 +725,34 @@ local function Scenario(T, Mock, locale)
                     end
                 end
                 B.ns.Hub.SetCollapsed(false)
+            end
+        end
+        -- 3.89: faixa de novidades na Início e todas as páginas de Novidades, com as funções desligadas e ligadas
+        for _, new in ipairs({ true, false }) do
+            for _, pending in ipairs({ 1, 90 }) do
+                local N = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false,
+                    newsSeen = 1e3, newsFrom = pending == 1 and 86 or 0, homeFull = true })
+                N.ns.Hub.Open("home")
+                for _, w in ipairs(new and { 1, 1000, 1800 } or { 1000 }) do
+                    if new then N.ns.Hub.SetSize(w, w == 1800 and 1200 or 600) end
+                    T.ok(N.env.FarolHub.pages.home.farolNews:IsShown())
+                    check(N, "FarolHub", "news strip " .. tostring(new) .. w)
+                    N.ns.Hub.SetHomeEdit(true); check(N, "FarolHub", "news strip edit " .. tostring(new) .. w); N.ns.Hub.SetHomeEdit(false)
+                end
+                N.ns.News.Open()
+                for _, on in ipairs({ false, true }) do
+                    if on then for _, f in ipairs(N.ns.Start.FEATURES) do if not N.ns.Start.IsOn(f.id) then N.ns.Start.Toggle(f.id) end end end
+                    for _, w in ipairs(new and { 1000, 1800 } or { 1000 }) do
+                        if new then N.ns.Hub.SetSize(w, w == 1800 and 1200 or 600) end
+                        local p = N.env.FarolHub.pages.news
+                        p.at = 0; N.ns.News.Refresh(p)
+                        for i = 1, 20 do
+                            check(N, "FarolHub", "news " .. tostring(new) .. w .. tostring(on) .. " page " .. i)
+                            if not p.older:IsShown() then break end
+                            N:click(p.older)
+                        end
+                    end
+                end
             end
         end
         -- 3.82: janela Aparência em cartões na Central moderna, e a de sempre na clássica

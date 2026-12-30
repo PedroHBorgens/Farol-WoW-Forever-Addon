@@ -4,7 +4,7 @@
 
 local MEDIA = "Interface\\AddOns\\Farol\\Media\\"
 local function Login(Mock, extra, opts)
-    local saved = { items = { fps = true }, hub = true, startPending = false }
+    local saved = { items = { fps = true }, hub = true, startPending = false, newsSeen = 1e6 } -- 3.89: sem a faixa de novidades
     for k, v in pairs(extra or {}) do saved[k] = v end
     return Mock.new(opts):login(saved)
 end
@@ -351,7 +351,7 @@ return {
         T.has(en.hub_look_on, "/farol hub visual off"); T.has(en.hub_look_usage, "/farol hub visual")
     end },
     { "3.57 modern hub, wide: settings, first steps, search and tasks spread into columns", function(T, Mock)
-        local saved = { items = { fps = true }, hub = true, startPending = false, hubNew = true }
+        local saved = { items = { fps = true }, hub = true, startPending = false, hubNew = true, newsSeen = 1e6 }
         local H = Mock.new():login(saved)
         H:slash("central")
         local Hub = H.ns.Hub

@@ -40,6 +40,7 @@ return {
         local H = setup(Mock, nil, { items = { fps = true, gold = true }, newsSeen = 0 })
         T.eq(H.env.FarolDB.items.hearth, false, "rule 8: updating never turns anything on")
         T.hasnt(H:bar(), "Vila do Farol")
+        H:slash("novidades tudo") -- 3.89: a lista inteira fica no comando
         T.has(all(H), "Pedra de Regresso na barra: onde está vinculada e quanto falta da recarga — desligado (ligue em Menu > Barra)")
         H:slash("mostrar regresso"); H:update(1)
         T.has(H:bar(), "Vila do Farol · pronta")

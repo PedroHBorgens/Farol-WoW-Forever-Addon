@@ -14,7 +14,7 @@ local ON_NEW_INSTALL = { hub = true, hubNew = true } -- hubNew: aprovado pelo do
 -- Padrões "ligado se não estiver salvo" (x ~= false) permitidos: arquivo → quantos.
 local DEFAULT_TRUE_PATTERNS = { ["Alarm.lua"] = 1, ["Loot.lua"] = 1, ["MinimapButton.lua"] = 1 }
 local FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua",
-                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Perf.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+                "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Perf.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "News.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function read(path)
     local file = io.open(path, "r")
@@ -93,6 +93,7 @@ return {
         -- Quem atualiza vê as novidades com "desligado" e onde ligar.
         local saved = { newsSeen = (function(l) for i, k in ipairs(l) do if k == "news_farm" then return i - 1 end end end)(H.ns.NEWS), items = { fps = true } }
         H = Mock.new():login(saved)
+        H:slash("novidades tudo") -- 3.89: a lista inteira fica no comando
         local text = H.strip(table.concat(H.msgs, "\n"))
         T.has(text, "metas de farm"); T.has(text, "desligado (ligue em Menu > Barra)")
         T.has(text, "diário de missões na barra")

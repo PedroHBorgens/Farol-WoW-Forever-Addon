@@ -8,7 +8,7 @@ local function rows(H, card)
 end
 local function byKey(page, key) for _, c in ipairs(page.cards) do if c.farolKey == key then return c end end end
 local function login(Mock, extra, locale)
-    local saved = { items = { fps = true }, hub = true, startPending = false }
+    local saved = { items = { fps = true }, hub = true, startPending = false, newsSeen = 1e6 } -- 3.89: sem a faixa de novidades
     for k, v in pairs(extra or {}) do saved[k] = v end
     local H = Mock.new({ locale = locale or "ptBR" }):login(saved)
     H:slash("central"); H:update(1)

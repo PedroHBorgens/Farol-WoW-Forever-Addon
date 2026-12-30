@@ -621,7 +621,7 @@ function Hub.HomeCount()
 end
 Hub.HOME_ROW, Hub.HOME_STRIP, Hub.HOME_EDIT_ROW = 142, 100, 94 -- alturas na Central moderna
 function Hub.HomeNeed(cols)
-    local top = (cols >= 3 and 116 or 154) + Hub.GAP
+    local top = (cols >= 3 and 116 or 154) + Hub.GAP + (ns.News and ns.News.StripHeight() or 0) -- 3.89: faixa de novidades
     local n, last = Hub.HomeCount()
     local rows = math.ceil(n / cols)
     local need = top + rows * (Hub.HOME_ROW + Hub.GAP) - Hub.GAP
@@ -1301,6 +1301,14 @@ local function LayoutHome(page)
     local new = Hub.New()
     local W = new and page:GetWidth() or BASE_W
     if type(W) ~= "number" or W ~= W or W <= 0 then W = BASE_W end
+    -- 3.89: faixa "N novidades" no alto, só até o jogador ver ou dispensar. Na Central clássica (tamanho fixo) a página
+    -- fica um pouco menor enquanto a faixa está lá.
+    local strip = ns.News and ns.News.StripHeight() or 0
+    if not new and page.SetScale then
+        local sc = CONTENT_H / (CONTENT_H + strip)
+        page:SetScale(sc); W = math.floor(BASE_W / sc); page:SetSize(W, math.floor(CONTENT_H / sc))
+    end
+    if ns.News then ns.News.LayoutStrip(page, W) end
     local function Stats(per, top)
         local sw = math.floor((W - 24) / per)
         for i, stat in ipairs(page.stats) do
@@ -1317,18 +1325,18 @@ local function LayoutHome(page)
         page.farolBarW = W - 24
     end
     if not new then
-        Place(page.hero, 0, 0, W, 108); Stats(4, -32); XP(-74, 10)
+        Place(page.hero, 0, -strip, W, 108); Stats(4, -32); XP(-74, 10)
         Fill(page.xpBack, 0.12, 0.12, 0.12, 1)
         -- 3.71: 3 linhas de 3 cartões inteiros cabem na área dos dados (538 px); no modo de edição, 4 linhas baixas
-        PlaceCells(HomeCells(page, 9), W, 3, -116, Hub.homeEdit and 90 or 135, 8, Hub.homeEdit and 90 or 84)
+        PlaceCells(HomeCells(page, 9), W, 3, -116 - strip, Hub.homeEdit and 90 or 135, 8, Hub.homeEdit and 90 or 84)
     else
         local cols, gap = Hub.HomeCols(W), Hub.GAP
         local per = cols >= 3 and 4 or 2
         local heroH = per == 4 and 116 or 154
-        Place(page.hero, 0, 0, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
+        Place(page.hero, 0, -strip, W, heroH); Stats(per, -38); XP(per == 4 and -84 or -122, 8)
         Fill(page.xpBack, 0.17, 0.145, 0.105, 1)
         local edit = Hub.homeEdit
-        PlaceCells(HomeCells(page), W, cols, -(heroH + gap), edit and Hub.HOME_EDIT_ROW or Hub.HOME_ROW, gap,
+        PlaceCells(HomeCells(page), W, cols, -(heroH + gap + strip), edit and Hub.HOME_EDIT_ROW or Hub.HOME_ROW, gap,
             edit and Hub.HOME_EDIT_ROW or Hub.HOME_STRIP)
     end
     Kit.Look(page.hero, new, "clock")
@@ -1916,7 +1924,7 @@ end
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
     notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22, perf = 24,
-    cmds = 17 }
+    cmds = 17, news = 23 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
     if not (tex and i) then return false end
@@ -2937,6 +2945,7 @@ Hub.HEAD_SET = {
 Hub.HEAD_CLEAR = { recipes = true, mail = true, reps = true, timeline = true, combat = true, checklist = true, trades = true, spend = true }
 
 Hub.HEAD_STATE = {
+    news = function() return Mod("News").HeadState() end, -- 3.89
     cmds = function() return string.format(T("hub_st_cmds"), Mod("Help").Count()) end, -- 3.72
     home = function() return T("hub_st_home") end,
     start = function() local on, total = Mod("Start").Count(); return string.format(T("hub_st_start"), on, total) end,
@@ -3473,6 +3482,12 @@ local function CreateHub()
         frame.pages.cmds:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
         ns.Help.Build(frame.pages.cmds)
     end
+    if ns.News then -- 3.89: página Novidades (fora da lateral; abre pela faixa da Início, Funções, Busca e comando)
+        frame.pages.news = CreateFrame("Frame", nil, frame.content)
+        frame.pages.news:SetPoint("TOPLEFT", 0, 0)
+        frame.pages.news:SetSize(WIDTH - SIDE_W - 24, CONTENT_H)
+        ns.News.Build(frame.pages.news)
+    end
 
     -- Rodapé.
     frame.footBack = frame:CreateTexture(nil, "BORDER")
@@ -3567,6 +3582,7 @@ function Hub.Refresh()
     elseif current == "profs" then pcall(RefreshProfs, hub.pages.profs)
     elseif current == "start" and ns.Start and hub.pages.start then pcall(ns.Start.Refresh, hub.pages.start)
     elseif current == "cmds" and ns.Help and hub.pages.cmds then pcall(ns.Help.Refresh, hub.pages.cmds)
+    elseif current == "news" and ns.News and hub.pages.news then pcall(ns.News.Refresh, hub.pages.news)
     elseif current == "search" and ns.Search and hub.pages.search then pcall(ns.Search.Refresh, hub.pages.search) end
     if ns.Search then pcall(ns.Search.RefreshBox, hub) end
     pcall(Hub.UpdateHead, hub)
@@ -3654,7 +3670,7 @@ function Hub.Select(key, how)
     end
     if ns.Sheet then ns.Sheet.Forget() end -- 3.83: trocar de seção (ou clicar em Personagens) volta para a lista
     if ns.ItemSheet then ns.ItemSheet.Forget() end -- 3.84: idem para a ficha do item
-    if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
+    if (key == "search" or key == "cmds" or key == "news") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
         if docked then Release(docked, true) end
         current = key
         Hub.PlaceContent(hub)
@@ -3780,7 +3796,7 @@ function Hub.ApplySize(frame)
             page:SetSize(math.floor(cw / sc), math.floor(ph / sc))
             pcall(key == "chars" and LayoutChars or LayoutProfs, page, math.floor(cw / sc))
             if page:IsShown() then pcall(key == "chars" and RefreshChars or RefreshProfs, page) end
-        elseif new and (key == "start" or key == "search" or key == "cmds") then
+        elseif new and (key == "start" or key == "search" or key == "cmds" or key == "news") then
             -- 3.57: Primeiros passos e Busca também ganham a área inteira (cartões lado a lado, mais linhas)
             local sc = math.min(1, cw / BASE_W, ch / CONTENT_H)
             if page.SetScale then page:SetScale(sc) end
@@ -3789,9 +3805,10 @@ function Hub.ApplySize(frame)
             page:SetSize(pw, ph)
             if key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, pw)
             elseif key == "cmds" then pcall(ns.Help.Layout, page, pw)
+            elseif key == "news" then pcall(ns.News.Layout, page, pw, ph)
             elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, pw, ph, true) end
             if page:IsShown() then
-                pcall((key == "start" and ns.Start or key == "cmds" and ns.Help or ns.Search).Refresh, page)
+                pcall((key == "start" and ns.Start or key == "cmds" and ns.Help or key == "news" and ns.News or ns.Search).Refresh, page)
             end
         else
             page:SetSize(BASE_W, CONTENT_H)
@@ -3805,6 +3822,7 @@ function Hub.ApplySize(frame)
             if key == "chars" then pcall(LayoutChars, page, BASE_W) elseif key == "profs" then pcall(LayoutProfs, page, BASE_W)
             elseif key == "start" and ns.Start and ns.Start.Layout then pcall(ns.Start.Layout, page, BASE_W)
             elseif key == "cmds" then pcall(ns.Help.Layout, page, BASE_W)
+            elseif key == "news" then pcall(ns.News.Layout, page, BASE_W, CONTENT_H); if page:IsShown() then pcall(ns.News.Refresh, page) end
             elseif key == "search" and ns.Search and ns.Search.Layout then pcall(ns.Search.Layout, page, BASE_W, CONTENT_H) end
         end
     end
@@ -4260,6 +4278,10 @@ function Hub.HandleCommand(rest)
     if word == "passos" or word == "start" or word == "funcoes" or word == "features" then
         if Hub.Enabled() then Hub.Open("start") else Hub.SetEnabled(true); Hub.Select("start") end
         return
+    end
+    if word == "novidades" or word == "news" then
+        if not Hub.Enabled() then Hub.SetEnabled(true) end
+        ns.News.Open() return -- 3.89
     end
     if word == "comandos" or word == "commands" then ns.Help.Open() return end -- 3.72
     local value = SWITCH[word]

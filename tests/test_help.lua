@@ -91,7 +91,7 @@ return {
             H:click(H.env.FarolHelpTab4)
             T.has(H:text(p.rows[1].cmd), "/farol onde"); T.has(H:text(p.rows[1].desc), "onde está o item")
             T.ok(p.rows[4].cmd:IsShown() and not p.rows[5].cmd:IsShown())
-            H:update(3); H:click(H.env.FarolHelpBack); T.eq(H.ns.Hub.Current(), "start")
+            H:update(3); H:click(H.env.FarolHubHeadBack); T.eq(H.ns.Hub.Current(), "start")
             H:slash("central comandos"); T.eq(H.ns.Hub.Current(), "cmds")
         end
         local S = login(Mock, { hub = false }, "enUS")

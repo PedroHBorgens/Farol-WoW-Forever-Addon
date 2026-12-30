@@ -1700,7 +1700,7 @@ hp_rows = "".join(f'<div class="cm"><b>{c}</b><span>{d}</span></div>' for c, d i
     ("/farol loot [clear]", "open the recent loot window (or clear the history)"),
     ("/farol mail", "mailbox: letters with items or gold and when they expire")))
 hp_html = ('<div style="display:flex;gap:24px;align-items:flex-start;justify-content:center;margin-top:-10px">' + hp_chat
-    + f'<div class="hm hp" style="width:540px"><h6>Commands <span class="ebn">Back to Features</span></h6><div class="tabs">{hp_tabs}</div>{hp_rows}</div></div>')
+    + f'<div class="hm hp" style="width:540px"><h6>Commands <span class="ebn">&lt; Features</span></h6><div class="tabs">{hp_tabs}</div>{hp_rows}</div></div>')
 page("farol-51-short-help", hp_html, "Short help: the essentials first, the right command when you mistype",
      "Ajuda curta: o essencial primeiro, e o comando certo quando você erra", HPCSS)
 # 52 (3.73): O que você quer do Farol? (objetivos e prévia)
@@ -1836,7 +1836,7 @@ FSCSS = """.fs{width:1090px;zoom:.92;background:#14110c;border:1px solid #6b5630
 .fs .ln{display:flex;justify-content:space-between;line-height:25px}.fs .ln b{color:#fff}.fs .ln b.ok{color:#66e066}.fs .ln b.at{color:#ffd75a}.fs .ba{height:5px;background:#66e066;border-radius:3px;margin:1px 0 3px}.fs .cd>.bt{position:absolute;left:13px;bottom:10px}"""
 def fsl(l, v, c=""): return f'<div class="ln"><span>{l}</span><b class="{c}">{v}</b></div>'
 def fsc(t, sub, body, go=""): return f'<div class="cd"><h5>{t}<small>{sub}</small></h5>{body}{f"""<span class="bt">{go}</span>""" if go else ""}</div>'
-fs_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; All</span><span class="nm">Mira</span><span>Level 42</span>'
+fs_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; Characters</span><span class="nm">Mira</span><span>Level 42</span>'
     '<b style="margin-left:auto">86g 12s</b><span class="bt">&lt;</span><span class="bt">&gt;</span></div>'
     '<div class="wy"><b>Waiting for you:</b> mail expires in 2 days · fully rested (150%) · train Alchemy</div><div class="gr">'
     + fsc("Rest and place", "", fsl("Rested XP", "full (150%)", "ok") + '<div class="ba"></div>' + fsl("Seen", "Yesterday") + fsl("Hearthstone", "Harbor Town"))
@@ -1848,7 +1848,7 @@ fs_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; All</span><spa
 page("farol-60-character-sheet", fs_html, "Click a character: everything about it on one screen",
      "Clique num personagem: tudo dele numa tela só", FSCSS)
 # 61. Ficha do item (3.84), no desenho da 60
-is_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; Back</span><span class="nm">Soft Leather</span>'
+is_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; Shopping list</span><span class="nm">Soft Leather</span>'
     '<b style="margin-left:auto">37 in total</b></div>'
     '<div class="wy"><b>You have 37 of this item:</b> 11 missing for the shopping list · 12 in the mail</div><div class="gr">'
     + fsc("Where it is", "2 characters", fsl("Mira", "25") + fsl("bags 20 · bank 5 · Yesterday", "") + fsl("Tom", "12") + fsl("mail 12", ""))
@@ -1859,6 +1859,21 @@ is_html = ('<div class="fs"><div class="hd"><span class="bt">&lt; Back</span><sp
     + fsc("Shopping list", "", fsl("Needed", "48") + fsl("Have", "37") + fsl("Missing", "11", "at"), "Open Shopping list") + '</div></div>')
 page("farol-61-item-sheet", is_html, "Click an item: everything about it on one screen",
      "Clique num item: tudo dele numa tela só", FSCSS)
+# 62. Botão Voltar no cabeçalho da Central (3.85)
+def bkw(n, back, title, st, body, go=""):
+    b = f'<span class="bk">&lt; {back}</span>' if back else ""
+    g = f'<span class="bt">{go}</span>' if go else ""
+    return f'<div><div class="cp">{n}</div><div class="cd"><h5>{b}{title}<small>{st}</small></h5>{body}{g}</div></div>'
+bk_html = ('<div class="fs bkp">'
+    + bkw("1. You are on the Shopping list", "", "Shopping list", "1 plan · 11 missing", fsl('<u>Soft Leather</u>', "37 of 48", "at") + fsl("Coarse Thread", "20 of 20", "ok") + fsl("Dark Ink", "3 of 6", "at"))
+    + bkw("2. Click an item: the button says where it goes back", "Shopping list", "Soft Leather", "37 in total", fsl("<u>Mira</u>", "25") + fsl("<u>Tom</u>", "12") + fsl("Who can make it", "Tom"), "Open Recipes")
+    + bkw("3. Open the recipes: back to the item", "Soft Leather", "Recipes", "2 characters", fsl("Leather Bag", "Tom") + fsl("Simple Boots", "Tom") + fsl("Minor Potion", "Mira"))
+    + bkw("4. Or click a name: also back to the item", "Soft Leather", "Tom", "Level 42", fsl("Waiting", "12 items in the mail", "at") + fsl("Leatherworking", "180/225") + fsl("Rested XP", "150%", "ok"), "Open Mail")
+    + '</div>')
+page("farol-62-back-button", bk_html, "A Back button that says where it goes",
+     "Um botão Voltar que diz para onde vai", FSCSS + """
+.bkp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.bkp .cp{color:#cfd6e6;font-weight:bold;margin:0 0 5px 2px;font-size:13px}.fs.bkp .cd{height:180px}
+.bkp h5{font-size:15px}.fs.bkp h5 small{line-height:22px}.bk{border:1px solid #d9b45a;background:#3a2d16;color:#ffd75a;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:10px}.bkp u{color:#ffd75a}""")
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

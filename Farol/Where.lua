@@ -1033,7 +1033,18 @@ function Where.ToggleWindow()
     if window:IsShown() then window:Hide() else window:Show() end
 end
 
+-- 3.85: o que a lista mostra, para o Voltar da Central devolver igual (só na sessão).
+function Where.Place() return { who = onlyWho, query = query, filter = filter, selected = selected, offset = offset } end
+function Where.SetPlace(p)
+    if not (p and window) then return end
+    onlyWho, query, filter, selected, offset = p.who, p.query, p.filter, p.selected, p.offset
+    window.search:SetText(query)
+    pcall(RefreshWindow)
+end
+
 function Where.Open(text, who)
+    local hub = ns.Hub
+    if hub and hub.Current() == "where" and ((ns.ItemSheet and ns.ItemSheet.Current()) or who ~= onlyWho) then hub.Step() end
     if ns.ItemSheet then ns.ItemSheet.Forget() end
     window = window or CreateWindow()
     onlyWho = type(who) == "string" and who or nil

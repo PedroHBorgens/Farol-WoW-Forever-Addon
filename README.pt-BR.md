@@ -648,7 +648,7 @@ personagem) — e procura em todos:
 
 - **Ficha do item (3.84):** na Central, clique num item para ver numa tela só tudo o que o Farol anotou dele: onde está,
   quem sabe fazer, em que receitas é usado, a sua meta de farm, se está guardado e a lista de compras. Ela também abre pela
-  Busca e pela Lista de compras; **< Voltar** volta para lá. **Criar meta** e **Guardar este item** só agem com o seu clique.
+  Busca e pela Lista de compras, e clicar no nome de um personagem abre a ficha dele. **Criar meta** e **Guardar este item** só agem com o seu clique.
   Com janelas soltas, o clique continua abrindo os personagens embaixo do item.
 - Digite parte do nome (ou `/farol onde lã`, ou Shift + clique num item depois de `/farol onde `): cada item mostra o
   total e, ao clicar, uma linha por personagem com bolsas, banco, vestido e quando foi visto. Filtros: Todos, Bolsas,
@@ -821,7 +821,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   quando vai estar.
   - **Ficha do personagem** (3.83): clique num personagem para ver numa tela só tudo o que o Farol anotou dele — o que está
     esperando, descanso e Pedra de Regresso, profissões, correio, tarefas, instâncias salvas e itens. `<` e `>` trocam de
-    personagem, **< Todos** volta. Ela também abre pela Busca da Central e pelo cartão Quem jogar agora. O cartão de uma
+    personagem. Ela também abre pela Busca da Central e pelo cartão Quem jogar agora. O cartão de uma
     função desligada oferece **Ligar**; **Ver os itens dele** abre o Onde está o item só com os itens daquele personagem.
   - **Esquecer personagem** (3.37): excluiu algum no jogo? Clique no **X** vermelho da linha. Uma confirmação abre logo
     abaixo, com o que sai do Farol (ouro, nível, descanso, instâncias salvas, Pedra de Regresso, perfil de barras,
@@ -889,6 +889,9 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Botão Voltar (3.85):** quando um clique leva de uma tela da Central para outra, um botão ao lado do título diz para onde
+  volta ("< Lista de compras", "< Couro Macio"). Ele lembra os últimos 10 passos e devolve cada tela como estava (item ou
+  personagem aberto, busca, filtro, aba das Configurações). Escolher uma tela na lateral começa de novo. Nada é salvo.
 - **A barra leva ao lugar (3.76):** clique com o botão esquerdo num item da barra para abrir a tela que explica aquele
   número: o ouro abre Personagens (ou Gastos ou a Linha do tempo, se você usa), as metas abrem Metas, o relógio abre
   Alarmes, as bolsas abrem Onde está o item, e durabilidade, munição e Pedra de Regresso abrem o aviso delas. Clique de

@@ -897,7 +897,7 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   as palavras das próprias linhas da ajuda (idioma em uso primeiro), sem acentos (`Search.Fold`), distância ≤ 2 (≤ 1 até
   4 letras) ou começo com 3+ letras; **só sugere, nunca executa**; igual ao comando = resto errado, mostra a linha dele.
   `/farol` só mostra/esconde a barra sem nada depois. Página `pages.cmds` (fora da lateral, como a da busca:
-  `Hub.Select("cmds")`; `Help.Build/Layout/Refresh`, abas `FarolHelpTab1..6`, `FarolHelpBack`), aberta pelo
+  `Hub.Select("cmds")`; `Help.Build/Layout/Refresh`, abas `FarolHelpTab1..6`), aberta pelo
   `FarolStartCommands` da página Funções e por `/farol central comandos`.
 - **O que você quer do Farol? (3.73, aprovado pelo dono; Start.lua):** `Start.GOALS` = 5 objetivos (`level`, `gold`,
   `chars`, `fight`, `basic` = o antigo `Start.RECOMMENDED`, que não existe mais, nem `p.rec`/`Start.Recommended`) com até
@@ -984,9 +984,19 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Botão Voltar (3.85, aprovado pelo dono: para todos; Hub.lua):** `trail` = até 10 passos, só na sessão, cada um
+  `Hub.Place()` = `{ key, item?, char?, where? (Where.Place), text? (busca), tab? (Configurações) }`. `Hub.Select(chave, how)`:
+  `nil` = guarda a tela de agora como passo; `"new"` = caminho novo (lateral, "+ Mais funções", Central reaberta; a Início
+  sempre); `"keep"` = não mexe (abas irmãs, o próprio Voltar). Tela que troca o que mostra **sem** `Hub.Select` (ficha aberta
+  de dentro da lista) chama `Hub.Step()` antes. `Hub.BackStep()` só lê (pula busca desligada, personagem esquecido vira a
+  lista); `Hub.Back()` encurta o caminho e devolve o estado (`Where.SetPlace`, `Search.SetQuery`, `ItemSheet.Put`,
+  `Sheet.Put`). Botão `FarolHubHeadBack` no cabeçalho (`PlaceBack` no `UpdateHead`: nome com "...", só "<" sem espaço).
+  Cabeçalho estreito: some "Registro", encolhe o Apagar, título curto `hub_short_<chave>`, estado com "..." (inteiro no "?").
+  **Nenhuma tela da Central tem botão próprio de voltar para outra seção.** Linha do `SetHome` com `char` aceita `hit` =
+  altura do clique. `tests/test_back.lua`.
 - **Ficha do item (3.84, aprovado pelo dono: para todos; ItemSheet.lua):** dentro da janela `FarolWhere` encaixada na Central
   (sem seção nem botão novos). `ItemSheet.Open(id)` (só na Central; senão devolve `false` e quem chama segue o caminho de
-  sempre) guarda o item e a seção de onde veio (só na sessão; "< Voltar" volta para ela); `ItemSheet.Show(frame, W)` é
+  sempre) guarda o item (só na sessão; desde a 3.85 quem volta é o `Hub.Back`); `ItemSheet.Show(frame, W)` é
   chamado no `RefreshWindow` do Where (true = ficha no lugar da lista). `Hub.Select` e `Where.Open` chamam
   `ItemSheet.Forget()`. Os cartões vêm de `Sheet.AddCards`/`Sheet.DrawCards`/`Sheet.Place` (iguais aos da ficha do
   personagem); `ROWS[chave](d)` pode devolver uma 4ª coisa, `{ texto, função }`, para o botão do cartão ("Criar meta",
@@ -1154,6 +1164,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Tooltip mais curto (item, Shift e fundo da barra; também 02 e 55) | 59 |
 | Ficha do personagem (clicar num personagem na Central) | 60 |
 | Ficha do item (clicar num item na Central) | 61 |
+| Botão Voltar no cabeçalho da Central | 62 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

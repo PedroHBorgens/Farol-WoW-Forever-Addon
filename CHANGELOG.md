@@ -2,6 +2,23 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.88.0 — Performance screen
+- New **Performance** screen, off by default: how the game is running in this session, in cards.
+- **Smoothness**: FPS now, average, lowest and a graph of the last 5 minutes. **Freezes**: when, how long and where (fight,
+  dungeon, city, open world). **Connection**: now, average and peak. **Addons**: the heaviest ones by memory and, when the
+  game tells it, by share of the time.
+- A plain-words diagnosis at the top. It is an estimate, and the screen says so.
+- Temperature and usage of your processor and graphics card are not there: the game doesn't tell them to any addon.
+- With it on, clicking FPS, latency or memory on the bar opens the screen. Turn it on in Features > General or with
+  `/farol performance on`.
+- Farol only reads and shows: no game setting is changed, the measurements are not saved and nothing is sent.
+- PT: tela nova **Desempenho** (desligada): como o jogo está rodando nesta sessão. Fluidez (FPS agora, média, mínimo e gráfico
+  dos últimos 5 minutos), Travadas (quando, quanto tempo e onde), Conexão (agora, média e pico) e Addons (os que mais pesam em
+  memória e, se o jogo informar, em tempo), com um diagnóstico em palavras simples no alto — uma estimativa, dito na tela.
+  Temperatura e uso do processador e da placa de vídeo não aparecem: o jogo não informa isso a nenhum addon. Com ela ligada,
+  clicar no FPS, na latência ou na memória da barra abre a tela. Ligue em Funções > Geral ou com `/farol desempenho ligar`. O
+  Farol só lê e mostra: não muda configurações do jogo, não salva as medições e não envia nada.
+
 ## 3.87.0 — Keys for the hub and the search
 - Two new key bindings in Esc > Options > Keybindings > AddOns > Farol: **Open the hub** (the same key closes it) and
   **Search the hub** (opens the hub with the cursor already in the search box).

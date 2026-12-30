@@ -988,7 +988,7 @@ FTS = {"Characters": (1, [("👥", "Who to play next", "on Home", "A Home card w
         ("☕", "Break reminder", "warning on screen", "Reminds you to take a break every 120 minutes of play.", 0),
         ("💧", "Drink water reminder", "warning on screen", "Reminds you to drink water every 45 minutes of play.", 0),
         ("🗒️", "Summary when you log in", "in chat", "Tells you how your last session went.", 2),
-        ("🎨", "Colorblind colors", "all over Farol", "Swaps green and red for blue and orange in texts and bars.", 0)])}
+        ]), "General": (0, 2)} # 3.88: Desempenho e cores para daltonismo
 def ftbox(cur, side=False): # 3.79: página Funções, um assunto por vez (1 = ligada com "Open", 2 = ligada)
     gs = "".join(f'<span class="{"on" if n == cur else ""}">{n} · {on} of {len(l) if isinstance(l, list) else l}</span>' for n, (on, l) in FTS.items())
     rows = "".join(f'<div class="r"><i>{i}</i><em><b class="{"y" if st else ""}">{n}</b> <s>· {w}</s><small>{d}</small></em>' + ('<span class="k6n">Open</span>' if st == 1 else '') + tog(bool(st)) + '</div>'
@@ -1901,6 +1901,26 @@ page("farol-64-keys", ky_html, "One key opens the hub, another one searches",
 .k1 p{margin:14px 0 0;font-size:19px;font-weight:bold;color:#ffd75a}.k1 small{display:block;color:#cfc6b0;font-size:14px;font-weight:normal;margin-top:3px}
 .kh{grid-column:1/3;width:auto!important}.fs.kh .cd{height:auto;padding:14px 16px}.kb{border:1px solid #d9b45a;border-radius:6px;background:#050403;color:#fff;font-size:16px;padding:7px 12px;margin-bottom:8px}.kb b{display:inline-block;width:2px;height:17px;background:#ffd75a;margin-left:3px;vertical-align:-3px}
 .kn{grid-column:1/3;margin:0;text-align:center;color:#cfd6e6;font-size:15px}""")
+# 65. Desempenho (3.88)
+def pfs(l, v, c="ok"): return f'<div class="pst"><small>{l}</small><b class="{c}">{v}</b></div>'
+def pfr(a, b, c, k=""): return f'<div class="pr {k}"><span>{a}</span><b>{b}</b><b>{c}</b></div>'
+def pfn(a, *v): return f'<div class="pr p4"><span>{a}</span>' + "".join(f"<b>{x}</b>" for x in v) + '</div>'
+pf_v = [62, 63, 61, 62, 60, 58, 61, 62, 63, 62, 61, 44, 38, 41, 47, 56, 60, 62, 61, 62, 63, 62, 60, 61, 62, 62, 34, 31, 42, 58, 61, 62, 63, 62, 61, 62, 60, 61, 62, 61]
+pf_g = '<div class="pg">' + "".join(f'<i style="height:{v}px;background:{"#66e066" if v >= 50 else "#ffd75a"}"></i>' for v in pf_v) + '</div>'
+pf_html = ('<div class="fs pf"><div class="cd dg"><h5>How it is running<small>estimate · measuring for 42 min</small></h5>'
+    '<p class="at">The screen froze 9 times, mostly in a city or inn. The average is 58 FPS.</p>'
+    '<p class="ok">Stable connection: 48 ms on average.</p><p class="ok">Addons: about 6.2% of the game&#39;s time. The biggest is Map Helper.</p></div>'
+    + '<div class="cd"><h5>Smoothness<small>last 5 min · top 70 FPS</small></h5><div class="ps">' + pfs("FPS now", "61") + pfs("Average", "58") + pfs("Lowest", "31", "at") + '</div>' + pf_g + '</div>'
+    + '<div class="cd"><h5>Connection<small>in milliseconds</small></h5>' + pfn("", "now", "average", "peak").replace("p4", "p4 h") + pfn("Home", "38", "41", "72") + pfn("World", "45", "48", "95") + '<p class="nt">World = where you are playing. Lower is better.</p></div>'
+    + '<div class="cd"><h5>Freezes<small>9 this session</small></h5>' + pfr("Harbor Town · in a city or inn", "21:42", "0.8 s") + pfr("Old Crypt · in a dungeon or raid", "21:30", "0.4 s") + pfr("Harbor Town · in a city or inn", "21:12", "1.1 s") + '</div>'
+    + '<div class="cd"><h5>Addons<small>of the time · memory</small></h5>' + pfr("Map Helper", "3.1%", "24.0 MB") + pfr("Auction Notes", "1.4%", "61.5 MB") + pfr("Farol", "0.3%", "6.1 MB") + '</div>'
+    '<p class="pf0">Processor temperature and usage are not here: the game doesn&#39;t tell them to any addon.</p></div>')
+page("farol-65-performance", pf_html, "See how the game is running on your PC",
+     "Veja como o jogo está rodando no seu PC", FSCSS + """
+.fs.pf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;width:1000px}.pf .cd{height:auto;min-height:128px;padding-bottom:9px}.pf .dg{grid-column:1/3;min-height:0}.pf h5{font-size:15px}
+.pf p{margin:0;font-size:15px;line-height:24px}.pf .ok{color:#66e066}.pf .at{color:#ffd75a}.pf p.nt{color:#b9b2a0;font-size:13px;margin-top:8px}.pf p.pf0{grid-column:1/3;color:#b9b2a0;font-size:13.5px;text-align:center}
+.ps{display:flex}.pst{flex:1}.pst small{display:block;color:#b9b2a0;font-size:12px}.pst b{font-size:21px}.pg{display:flex;align-items:flex-end;height:64px;gap:2px;margin-top:6px}.pg i{flex:1;border-radius:1px}
+.pr{display:grid;grid-template-columns:1fr 62px 80px;line-height:27px;font-size:14.5px}.pr b{text-align:right;color:#fff}.pr.p4{grid-template-columns:1fr 80px 80px 80px}.pr.p4 b{color:#66e066}.pr.h b{color:#b9b2a0;font-weight:normal;font-size:12px}""")
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

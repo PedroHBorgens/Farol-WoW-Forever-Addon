@@ -27,8 +27,8 @@ local function warnTab(H) return H.env.FarolOptions.detailControls end
 
 return {
     { "3.76 each item opens its section; the same item closes it", function(T, Mock)
-        local H = login(Mock); local Hub = H.ns.Hub
-        for item, section in pairs({ gold = "chars", goals = "goals", tasks = "tasks", notes = "notes", clock = "alarms",
+        local H = login(Mock, { perfLog = true }); local Hub = H.ns.Hub -- 3.88: FPS abre Desempenho só ligado
+        for item, section in pairs({ fps = "perf", gold = "chars", goals = "goals", tasks = "tasks", notes = "notes", clock = "alarms",
             bags = "where", quests = "quests", prof = "profs", durab = "settings" }) do
             if cellOf(H, item) then
                 click(H, item); T.eq(Hub.Current(), section, item)

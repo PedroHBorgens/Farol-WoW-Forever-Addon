@@ -494,7 +494,7 @@ each, validated on load; forgetting a character removes its copy (with Undo); `c
 
 ### What do you want from Farol? (since 3.73)
 
-Not sure which of the 24 features to turn on? The **Features** page starts with five choices:
+Not sure which of the 25 features to turn on? The **Features** page starts with five choices:
 
 | Choice | Turns on |
 |---|---|
@@ -848,7 +848,7 @@ hub, going back to separate windows asks for a second click (3.44).
   bigger text. Farol remembers your choice (expanded for whoever updates).
 - **Side bar in groups (3.45):** Home and Features on top, then **Characters** (characters, professions,
   reputations, gold and progress), **Progress** (goals, quests, dungeons, combat), **Items** (where is the item, kept
-  items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings); **Settings** stays at the bottom. A feature
+  items, loot, mail) and **Day to day** (tasks, notes, alarms, warnings, performance); **Settings** stays at the bottom. A feature
   that is off shows dimmed with "off": it still opens (with its Turn on button) and nothing turns on by itself. Your
   character's name and level moved to the bottom line, next to the version.
 - **Clearer buttons (3.46):** inside the hub, turning a feature on or off is a **switch** (gold with the knob on the
@@ -869,6 +869,10 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **Performance (3.88, off by default):** how the game is running in this session: FPS (now, average, lowest and a 5-minute
+  graph), freezes (when and where), connection and the heaviest addons, with a plain-words diagnosis (an estimate). The game
+  doesn't tell addons the temperature or usage of your processor, so they are not there. Nothing measured is saved.
+  `/farol performance on`.
 - **Keys for the hub and the search (3.87):** in Esc → Options → Keybindings → AddOns → Farol, choose a key to open and
   close the hub and another one to open it with the cursor in the search box. Farol sets no key; the ones you chose appear
   in Settings → General → Hub.
@@ -905,7 +909,7 @@ hub, going back to separate windows asks for a second click (3.44).
   turn it on there. The entry opens the last tab you used in the session; Search, commands, the bar and Home cards go
   straight to the right tab. Nothing was removed.
 - **Features by subject (3.79):** the Features page has five subjects on the left — **Characters**, **Progress**, **Gold**,
-  **Fights** and **Day to day** — and shows only the features of the one you pick, each with a sentence about what it does,
+  **Fights**, **Day to day** and **General** — and shows only the features of the one you pick, each with a sentence about what it does,
   where it appears (on the bar, in the hub, on Home, warning on screen, in chat...), its switch and, when it is on and has
   a screen, an **Open** button. Nothing was removed.
 - **Modern hub (3.53–3.57; called "new look" until 3.56):** switch "Modern hub" in the Home header, or `/farol hub visual on|off`. On by default

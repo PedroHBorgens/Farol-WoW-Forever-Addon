@@ -13,7 +13,7 @@
 local Mock = {}
 
 local ADDON_DIR = "Farol/"
-local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
+local ADDON_FILES = { "Core.lua", "Alarm.lua", "Loot.lua", "Warnings.lua", "Appearance.lua", "Order.lua", "MyBar.lua", "MyWarnings.lua", "BarClick.lua", "MySettings.lua", "Tasks.lua", "Notes.lua", "Goals.lua", "Farm.lua", "Keep.lua", "Quests.lua", "Hearth.lua", "Runs.lua", "Combat.lua", "Completed.lua", "Sources.lua", "Timeline.lua", "Where.lua", "Reputation.lua", "Mail.lua", "Recipes.lua", "Shop.lua", "Who.lua", "Records.lua", "Checklist.lua", "Trades.lua", "Spend.lua", "Perf.lua", "Share.lua", "Sheet.lua", "ItemSheet.lua", "Search.lua", "Help.lua", "Diag.lua", "Hub.lua", "Start.lua", "MinimapButton.lua" }
 
 local function noop() end
 
@@ -256,6 +256,11 @@ function Mock.new(opts)
     if Mock.REAL then
         env.UpdateAddOnMemoryUsage = function() end
         env.GetAddOnMemoryUsage = function(name) return name == "Farol" and 1536.25 or 0 end
+        -- Tempo por addon (confirmado no WoW Forever com /run, 3.88): ms por quadro — jogo, todos os addons, Farol.
+        env.C_AddOnProfiler = { IsEnabled = function() return true end,
+            GetApplicationMetric = function() return 14.006999228899 end,
+            GetOverallMetric = function() return 0.91596527374103 end,
+            GetAddOnMetric = function(name) return name == "Farol" and 0.042223976912277 or 0 end }
     end
     env.UnitName = function(unit) if unit == "player" then return H.playerName, H.surname end return nil end
     env.GetRealmName = function() return H.realm end

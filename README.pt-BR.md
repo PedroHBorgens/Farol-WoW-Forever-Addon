@@ -502,7 +502,7 @@ apaga todas as cópias (pede 2 vezes).
 
 ### O que você quer do Farol? (desde a 3.73)
 
-Não sabe quais das 24 funções ligar? A página **Funções** começa com cinco objetivos:
+Não sabe quais das 25 funções ligar? A página **Funções** começa com cinco objetivos:
 
 | Objetivo | O que liga |
 |---|---|
@@ -866,7 +866,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   alça ◢: mesmo espaço, texto maior. O Farol lembra a sua escolha (aberta para quem atualiza).
 - **Barra lateral em grupos (3.45):** Início e Funções no alto, depois **Personagens** (personagens,
   profissões, reputações, ouro e progresso), **Progresso** (metas, missões, masmorras, combate), **Itens** (onde
-  está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos); **Configurações** fica
+  está o item, guardados, saques, correio) e **Dia a dia** (tarefas, anotações, alarmes, avisos, desempenho); **Configurações** fica
   no pé. Função desligada aparece apagada, com "off": continua abrindo (com o botão Ligar) e nada liga sozinho. O nome e
   o nível do personagem foram para a linha de baixo, ao lado da versão.
 - **Botões mais claros (3.46):** dentro da Central, ligar ou desligar uma função é um **interruptor** (dourado com a
@@ -889,6 +889,10 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Desempenho (3.88, vem desligado):** como o jogo está rodando nesta sessão: FPS (agora, média, mínimo e gráfico de 5
+  minutos), travadas (quando e onde), conexão e os addons que mais pesam, com um diagnóstico em palavras simples (uma
+  estimativa). O jogo não informa aos addons a temperatura nem o uso do processador, por isso eles não aparecem. Nada do que
+  é medido fica salvo. `/farol desempenho ligar`.
 - **Teclas da Central e da Busca (3.87):** em Esc → Opções → Teclas de atalho → AddOns → Farol, escolha uma tecla para
   abrir e fechar a Central e outra para abrir já com o cursor na caixa de busca. O Farol não define nenhuma tecla; as que
   você escolheu aparecem em Configurações → Geral → Central.
@@ -926,7 +930,7 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   faz e ligar ali mesmo. O botão abre a última aba usada na sessão; Busca, comandos, a barra e os cartões da Início vão
   direto à aba certa. Nada foi retirado.
 - **Funções por assunto (3.79):** a página Funções tem cinco assuntos à esquerda — **Personagens**, **Progresso**, **Ouro**,
-  **Lutas** e **Dia a dia** — e mostra só as funções do assunto escolhido, cada uma com uma frase do que faz, onde aparece
+  **Lutas**, **Dia a dia** e **Geral** — e mostra só as funções do assunto escolhido, cada uma com uma frase do que faz, onde aparece
   (na barra, na Central, na Início, aviso na tela, no chat...), o interruptor e, quando ligada e com tela própria, o botão
   **Abrir**. Nada foi retirado.
 - **Central moderna (3.53–3.57; chamada de "visual novo" até a 3.56):** interruptor "Central moderna" no cabeçalho da Início, ou

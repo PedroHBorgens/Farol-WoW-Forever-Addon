@@ -510,6 +510,7 @@ local SECTIONS = {
     { key = "checklist", icon = "Interface\\Icons\\INV_Misc_Note_04", frame = "FarolChecklist", open = function() ns.Checklist.ToggleWindow() end }, -- 3.65
     { key = "trades", icon = "Interface\\Icons\\Trade_BlackSmithing", frame = "FarolTrades", open = function() ns.Trades.ToggleWindow() end }, -- 3.66
     { key = "spend", icon = "Interface\\Icons\\INV_Misc_Coin_04", frame = "FarolSpend", open = function() ns.Spend.ToggleWindow() end }, -- 3.68
+    { key = "perf", icon = "Interface\\Icons\\INV_Gizmo_02", frame = "FarolPerf", open = function() ns.Perf.ToggleWindow() end }, -- 3.88
     { key = "runs", icon = "Interface\\Icons\\INV_Misc_Key_03", frame = "FarolRuns", open = function() ns.Runs.ToggleWindow() end },
     { key = "combat", icon = "Interface\\Icons\\Ability_DualWield", frame = "FarolCombat", open = function() ns.Combat.ToggleWindow() end },
     { key = "loot", icon = "Interface\\Icons\\INV_Misc_Bag_10", frame = "FarolLoot", open = function() ns.Loot.ToggleWindow() end },
@@ -525,7 +526,7 @@ Hub.NAV_GROUPS = {
     { "hub_grp_chars", { "chars", "profs", "reps", "timeline" } },
     { "hub_grp_progress", { "goals", "quests", "runs", "combat" } },
     { "hub_grp_items", { "where", "keep", "loot", "mail" } },
-    { "hub_grp_day", { "tasks", "notes", "alarms", "warnings" } },
+    { "hub_grp_day", { "tasks", "notes", "alarms", "warnings", "perf" } },
 }
 Hub.PINNED = "settings"
 -- Telas irmãs (3.78, aprovado pelo dono): um botão na lateral (a 1ª chave) e uma aba por seção no alto da tela. As
@@ -545,7 +546,7 @@ function Hub.TabName(key) return Named("hub_tab_", key) end
 -- Seções de funções com interruptor: desligada = apagada na lateral (continua clicável; a seção mostra o "Ligar").
 Hub.OFF_OPTION = { timeline = "timeline", quests = "questRecord", reps = "repLog", mail = "mailLog",
     recipes = "recipeLog", shop = "recipeLog", combat = "combatLog", checklist = "checklist",
-    trades = "tradeLog", spend = "spendLog" }
+    trades = "tradeLog", spend = "spendLog", perf = "perfLog" }
 local BY_KEY, BY_FRAME = {}, {}
 for _, section in ipairs(SECTIONS) do
     BY_KEY[section.key] = section
@@ -1914,7 +1915,7 @@ end
 -- seguem o tamanho do quadro, e os ícones de linha das seções (Media/Icons: atlas 8 x 4 de 32 px).
 Hub.ICON_CELLS = { home = 1, start = 2, chars = 3, profs = 4, recipes = 5, reps = 6, timeline = 7, goals = 8,
     quests = 9, runs = 10, combat = 11, where = 12, search = 12, keep = 13, loot = 14, mail = 15, tasks = 16,
-    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22,
+    notes = 17, alarms = 18, warnings = 19, settings = 20, clock = 21, coin = 22, spark = 23, shop = 14, checklist = 16, trades = 4, spend = 22, perf = 24,
     cmds = 17 }
 function Kit.Icon(tex, key)
     local i = Hub.ICON_CELLS[key]
@@ -2925,6 +2926,7 @@ Hub.HEAD_SET = {
     checklist = function(v) Mod("Checklist").SetEnabled(v) end, -- 3.65
     trades   = function(v) Mod("Trades").SetEnabled(v) end, -- 3.66
     spend    = function(v) Mod("Spend").SetEnabled(v) end, -- 3.68
+    perf     = function(v) Mod("Perf").SetEnabled(v) end, -- 3.88
     mail     = function(v) Mod("Mail").SetEnabled(v) end,
     reps     = function(v) Mod("Reputation").SetEnabled(v) end,
     timeline = function(v) Mod("Timeline").SetEnabled(v) end,
@@ -2945,6 +2947,7 @@ Hub.HEAD_STATE = {
         return TN("hub_st_recipes", r) .. " · " .. TN("hub_st_noted", c)
     end,
     spend = function() return Mod("Spend").HeadState() end, -- 3.68
+    perf = function() return Mod("Perf").HeadState() end, -- 3.88
     trades = function() -- 3.66
         local d = Mod("Trades").Table()
         return TN("hub_st_trades", #d.chars) .. " · " .. TN("tr_missing", d.train)

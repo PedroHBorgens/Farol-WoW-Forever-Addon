@@ -524,7 +524,7 @@ return {
                 last = y; n = n + 1
             end
         end
-        T.eq(n + 1, 19, "3.78: sister screens share a button, plus the pinned one")
+        T.eq(n + 1, 20, "3.78: sister screens share a button, plus the pinned one")
         T.eq(H.env.FarolHubNavsettings._anchorPoint, "BOTTOMLEFT", "settings pinned at the bottom")
         -- desligadas: apagadas, com "off", clicáveis e com tooltip
         local mail = H.env.FarolHubNavmail

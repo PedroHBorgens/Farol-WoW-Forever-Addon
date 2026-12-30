@@ -165,7 +165,8 @@ return {
         local where
         for _, row in ipairs(page(H).cards[2].rows) do if row:IsShown() and H:text(row.sub):find("Onde está") then where = row end end
         T.ok(where, "Where row"); H:click(where)
-        T.ok(H.env.FarolWhere.farolDocked); T.eq(H.env.FarolWhereSearch:GetText(), "Tecido de lã", "Where filtered")
+        T.ok(H.env.FarolWhere.farolDocked); T.eq(H.ns.ItemSheet.Current(), 7101, "3.84: the item's sheet")
+        H:click(H.env.FarolItemSheetBack); T.eq(H.ns.Hub.Current(), "search", "Back = the results")
         type_(H, "xyzqw")
         T.ok(page(H).empty:IsShown()); T.has(H:text(page(H).title), 'Nada encontrado para "xyzqw".')
         T.has(H:text(page(H).empty.text), "Confira a ortografia")

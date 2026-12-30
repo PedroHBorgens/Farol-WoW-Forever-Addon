@@ -657,6 +657,22 @@ local function Scenario(T, Mock, locale)
                     F.ns.Sheet.Open(name); T.ok(F.env.FarolSheet:IsShown()); check(F, "FarolHub", "sheet " .. tostring(new) .. w .. name)
                 end
                 F.ns.Where.Open("", long); check(F, "FarolHub", "where only one " .. w)
+                -- 3.84: ficha do item: vazia, cheia (muitos personagens, receitas, meta, guardado, lista) e com nome comprido
+                F.ns.ItemSheet.Open(987654); check(F, "FarolHub", "item empty " .. tostring(new) .. w)
+                local names, mats = rawget(fdb, "whereNames"), rawget(fdb, "recipeMats")
+                names[2318] = { n = "Item Com Um Nome bem comprido de verdade para caber na ficha do item", q = 3, t = now }
+                local wc = rawget(fdb, "whereChars"); wc[realm] = wc[realm] or {}
+                for _, many in ipairs({ 2, 5, 9 }) do
+                    for i = 1, many do wc[realm][(i == 1 and "Maximiliano Vasconcelos " or "Longo ") .. i] = { t = now - 86400 * 40, kt = now - 86400 * 50, b = { [2318] = 99999 }, k = { [2318] = 88888 }, e = { [2318] = 1 } } end
+                    local recs = {}
+                    for i = 1, many do recs[i] = 2318; rawget(fdb, "recipeNames")[i] = { n = "Receita de nome comprido numero " .. i, t = now }; mats[i] = { t = now, m = { { i = 2318, q = 1000 } } } end
+                    for i = 1, many do rawget(fdb, "recipeChars")[realm]["Longo " .. i] = { t = now, p = { [171] = { n = "Engenharia Avançada", s = 300, m = 300, t = now, r = recs } } } end
+                    F.ns.Recipes.Touch(); F.ns.Recipes.SetPlan(1, 999); F.ns.Recipes.SetPlan(2, 999)
+                    if many == 9 then F.ns.Farm.Set(2318, "x", 100000); F.ns.Keep.Set(2318, "x", "Motivo comprido escrito pelo jogador aqui", { k = "p", v = 300, p = "Engenharia Avançada" }) end
+                    F.ns.ItemSheet.Open(2318); T.ok(F.env.FarolItemSheet:IsShown()); check(F, "FarolHub", "item sheet " .. tostring(new) .. w .. many)
+                end
+                for i = 1, 9 do wc[realm][(i == 1 and "Maximiliano Vasconcelos " or "Longo ") .. i] = nil; rawget(fdb, "recipeChars")[realm]["Longo " .. i] = nil end
+                F.env.FarolCharDB.farm = {}; fdb.keep = {}; F.ns.Recipes.Touch()
             end
             for _, m in ipairs({ "Mail", "Trades", "Checklist" }) do F.ns[m].SetEnabled(false) end
             F.ns.Sheet.Open(long); check(F, "FarolHub", "sheet all off " .. tostring(new))

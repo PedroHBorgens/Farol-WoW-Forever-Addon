@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Sheet, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Sheet, ItemSheet, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -383,6 +383,7 @@ Farol/
   Share.lua         copiar configurações (3.67: exportar/importar barras, avisos, alarmes e opções num código de texto,
                     com prévia, Aplicar e Desfazer; leitor próprio que nunca executa nada; /farol exportar|importar)
   Sheet.lua         ficha do personagem (3.83: tudo de um personagem numa tela, dentro de Personagens na Central)
+  ItemSheet.lua     ficha do item (3.84: tudo de um item numa tela, dentro de Onde está o item na Central)
   Shop.lua          lista de compras (3.62, vem com o registro de receitas: materiais dos planos de fabricar + metas de
                     farm numa lista, precisa/tem/falta de todos os personagens; seção "shop" da Central; /farol compras)
   Search.lua        Busca na Central (3.40, ligada: caixa no topo da Central, resultado em cartões que levam ao lugar;
@@ -983,6 +984,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Ficha do item (3.84, aprovado pelo dono: para todos; ItemSheet.lua):** dentro da janela `FarolWhere` encaixada na Central
+  (sem seção nem botão novos). `ItemSheet.Open(id)` (só na Central; senão devolve `false` e quem chama segue o caminho de
+  sempre) guarda o item e a seção de onde veio (só na sessão; "< Voltar" volta para ela); `ItemSheet.Show(frame, W)` é
+  chamado no `RefreshWindow` do Where (true = ficha no lugar da lista). `Hub.Select` e `Where.Open` chamam
+  `ItemSheet.Forget()`. Os cartões vêm de `Sheet.AddCards`/`Sheet.DrawCards`/`Sheet.Place` (iguais aos da ficha do
+  personagem); `ROWS[chave](d)` pode devolver uma 4ª coisa, `{ texto, função }`, para o botão do cartão ("Criar meta",
+  "Guardar este item": `Farm.Set`/`Keep.Set`, só no clique). `Recipes.Makers(id)` = quem sabe fazer, com a profissão. Nada
+  salvo. Com janelas soltas o clique abre a lista embaixo da linha. `tests/test_itemsheet.lua`.
 - **Acabamento (3.82, aprovado pelo dono: para todos):** Aparência na Central moderna em 4 cartões (`Modern(frame, on)` no
   `RefreshWindow`, reversível; opção nova entra em `CHECK_ORDER`, em `CARDS` e ganha `app_m_<chave>`). `frame.farolRoundPanels`
   = `Kit.Panel` arredondado fora de janela encaixada (páginas das Configurações, Aparência). `Hub.RedrawLoose()` = janelas
@@ -1144,6 +1153,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Funções por assunto (página Funções da Central; também 28) | 58 |
 | Tooltip mais curto (item, Shift e fundo da barra; também 02 e 55) | 59 |
 | Ficha do personagem (clicar num personagem na Central) | 60 |
+| Ficha do item (clicar num item na Central) | 61 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

@@ -704,6 +704,8 @@ local function QualityColor(q)
     return nil
 end
 
+Where.Short, Where.QualityColor = Num, QualityColor -- 3.84: também usados pela ficha do item (ItemSheet.lua)
+
 local function CreateRow(frame, i)
     local row = CreateFrame("Button", "FarolWhereRow" .. i, frame)
     row:SetSize(LIST_W - 22, ROW_H - 2)
@@ -725,6 +727,8 @@ local function CreateRow(frame, i)
     for c, col in ipairs(COLS) do row.cols[c] = Fs("GameFontHighlight", col[1] - 24, col[2], col[3]) end
     row:SetScript("OnClick", function(self)
         if self.kind == "item" and self.r then
+            -- 3.84: na Central o clique abre a ficha do item; com janelas soltas, a lista de personagens embaixo da linha
+            if frame.farolInHub and ns.ItemSheet and ns.ItemSheet.Open(self.r.id) then return end
             selected = selected ~= self.r.id and self.r.id or nil
             pcall(RefreshWindow)
         end
@@ -933,9 +937,10 @@ RefreshWindow = function()
     HideAll(frame)
     local top = frame.farolInHub and -10 or -44
     if not K then return end
-    K.ShowPanels(frame, true)
     local W, H = 770, 530
     if frame.farolInHub then W, H = K.Area(frame, 770, 530) end
+    if ns.ItemSheet and ns.ItemSheet.Show(frame, W) then frame.search:Hide() return end -- 3.84: a ficha no lugar da lista
+    K.ShowPanels(frame, true)
     ext = W - 770
     fit = math.max(ROWS, math.min(MAX_ROWS, math.floor((H + top + 10 - 126) / ROW_H)))
     if not frame.farolInHub then fit = ROWS end
@@ -984,7 +989,7 @@ RefreshWindow = function()
     else
         local count = clean ~= "" and string.format(ns.TN("wh_count", #results), #results, clean)
             or string.format(ns.TN("wh_all", #results), #results)
-        foot:SetText(count .. " · " .. T("wh_click"))
+        foot:SetText(count .. " · " .. T(frame.farolInHub and "fi_click" or "wh_click"))
     end
     -- Anotado: quando as bolsas e o banco de cada personagem foram vistos
     local seen = K.Panel(frame, "seen", sx, top, SIDE_W, 280)
@@ -1029,6 +1034,7 @@ function Where.ToggleWindow()
 end
 
 function Where.Open(text, who)
+    if ns.ItemSheet then ns.ItemSheet.Forget() end
     window = window or CreateWindow()
     onlyWho = type(who) == "string" and who or nil
     if onlyWho then filter = "all" end

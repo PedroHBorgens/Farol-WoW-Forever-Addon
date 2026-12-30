@@ -634,7 +634,7 @@ N"** e das suas **metas de farm** — o mesmo material em dois planos é somado;
 item, vale o número maior (nunca conta duas vezes). Cada item mostra **quanto precisa, quanto tem e quanto falta**,
 somando bolsas, banco, o que está vestido e o correio de **todos os seus personagens** do reino, e **onde** está
 ("Você 9 · Mira 8 (banco)"). O que falta vem primeiro; se um personagem seu sabe fabricar o item que falta, aparece
-lá. Clique num item para abrir o **Onde está o item** nele. **Criar metas de farm** cria uma meta para cada item que
+lá. Clique num item para abrir a **ficha** dele na Central (ou o **Onde está o item**, com janelas soltas). **Criar metas de farm** cria uma meta para cada item que
 falta (`/farol compras metas`). O Farol nunca compra, vende nem move nada, e não mostra preços de leilão. Nada novo é
 gravado: a lista é contada a partir dos planos, das metas e do que o Farol já anotou.
 
@@ -646,6 +646,10 @@ que você está jogando, então o Farol **anota** o que cada um dos seus persona
 **vestido** alguns segundos depois de mudarem, o **banco** só enquanto você o deixa aberto (abra-o uma vez em cada
 personagem) — e procura em todos:
 
+- **Ficha do item (3.84):** na Central, clique num item para ver numa tela só tudo o que o Farol anotou dele: onde está,
+  quem sabe fazer, em que receitas é usado, a sua meta de farm, se está guardado e a lista de compras. Ela também abre pela
+  Busca e pela Lista de compras; **< Voltar** volta para lá. **Criar meta** e **Guardar este item** só agem com o seu clique.
+  Com janelas soltas, o clique continua abrindo os personagens embaixo do item.
 - Digite parte do nome (ou `/farol onde lã`, ou Shift + clique num item depois de `/farol onde `): cada item mostra o
   total e, ao clicar, uma linha por personagem com bolsas, banco, vestido e quando foi visto. Filtros: Todos, Bolsas,
   Banco, Vestido. Com o [Correio](#correio-desde-a-342) ligado, o que está no correio aparece também (coluna **Correio**);

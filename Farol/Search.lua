@@ -277,7 +277,7 @@ local function Items(q, linkId)
                 if s then
                     local name = r.n
                     out[#out + 1] = { text = name, sub = string.format(T("sr_s_where"), tostring(r.total or 0)),
-                        icon = ItemIcon(r.id), score = s, go = function()
+                        icon = ItemIcon(r.id), score = s, sheet = true, go = function()
                             if ns.ItemSheet then ns.ItemSheet.Open(r.id) end -- 3.84: a ficha do item
                         end }
                 end
@@ -395,7 +395,7 @@ local function Chars(q)
                     local level = type(info) == "table" and Int(info.level, 1, 200) or nil
                     local where = ns.RealmLabel and ns.RealmLabel(realm) or realm
                     out[#out + 1] = { text = name, sub = level and string.format(T("sr_s_char"), level, where) or where,
-                        icon = "Interface\\Icons\\INV_Misc_Coin_01", score = s,
+                        icon = "Interface\\Icons\\INV_Misc_Coin_01", score = s, sheet = realm == here,
                         go = function() if not (ns.Sheet and realm == here and ns.Sheet.Open(name)) then Section("chars")() end end }
                 end
             end
@@ -745,6 +745,7 @@ local function FillRow(row, e)
     if type(nameW) ~= "number" or nameW ~= nameW then nameW = ROW_W - 24 - right - 4 end
     row.name:SetWidth(nameW)
     Fit(row.name, e.text or "", nameW)
+    ns.Hub.Kit.Underline(row, row.name, e.sheet == true) -- 3.86: resultado que abre a ficha
     row.full = e.text
     row:Show()
 end

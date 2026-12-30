@@ -1874,6 +1874,19 @@ page("farol-62-back-button", bk_html, "A Back button that says where it goes",
      "Um botão Voltar que diz para onde vai", FSCSS + """
 .bkp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.bkp .cp{color:#cfd6e6;font-weight:bold;margin:0 0 5px 2px;font-size:13px}.fs.bkp .cd{height:180px}
 .bkp h5{font-size:15px}.fs.bkp h5 small{line-height:22px}.bk{border:1px solid #d9b45a;background:#3a2d16;color:#ffd75a;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:10px}.bkp u{color:#ffd75a}""")
+# 63. Nomes que abrem a ficha (3.86)
+def nm(t, c="#fff"): return f'<i style="color:{c}">{t}</i>'
+GRN = "#6fe06f"
+nm_html = ('<div class="fs bkp nmp">'
+    + bkw("Recent loot", "", "Recent loot", "3 items", fsl(nm("Soft Leather"), "x5") + fsl(nm("Dark Ink", GRN), "x1") + fsl(nm("Coarse Thread"), "x3"))
+    + bkw("Mail", "", "Mail", "2 letters", fsl(nm("Mira"), "in 2 days", "at") + fsl(nm("Soft Leather"), "x12") + fsl(nm("Tom"), "in 18 days"))
+    + bkw("Kept items and farm goals", "", "Kept items", "2 items", fsl(nm("Old Ring", GRN), "for level 40") + fsl(nm("Dark Ink", GRN), "for Alchemy") + fsl(nm("Soft Leather") + " 25/40", "farm goal", "at"))
+    + bkw("Checklist and account professions", "", "Weekly checklist", "3 characters", fsl(nm("Mira"), "2 left", "at") + fsl(nm("Tom"), "all done", "ok") + fsl(nm("Bento"), "1 left", "at"))
+    + '</div>')
+page("farol-63-names-open-the-sheet", nm_html, "A line under a name: click to open its sheet",
+     "Linha embaixo do nome: clique e abra a ficha", FSCSS + """
+.bkp{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}.bkp .cp{color:#cfd6e6;font-weight:bold;margin:0 0 5px 2px;font-size:13px}.fs.bkp .cd{height:180px}
+.bkp h5{font-size:15px}.fs.bkp h5 small{line-height:22px}.nmp i{font-style:normal;border-bottom:1px solid #d9b45a;padding-bottom:1px}.nmp .ln{line-height:32px;font-size:15px}""")
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

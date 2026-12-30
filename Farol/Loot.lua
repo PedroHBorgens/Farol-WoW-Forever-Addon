@@ -793,6 +793,7 @@ RefreshWindow = function()
             local kept = ns.Keep and ns.Farm and ns.Keep.Has((ns.Farm.ParseLink(entry.link)))
             row.keep:SetText(kept and ns.Keep.CHECK or T("loot_keep"))
             if kept then row.keep:Disable() else row.keep:Enable() end
+            ns.Hub.Kit.Link(row, row.text, "item", ns.Farm and (ns.Farm.ParseLink(entry.link)) or nil) -- 3.86
             row:Show()
         else
             row.link = nil

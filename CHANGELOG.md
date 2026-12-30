@@ -2,6 +2,24 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.86.0 — Names that open the sheet
+- In the hub, **a name with a thin line under it opens its sheet** when you click it.
+- Items: Recent loot, Mail, Kept items, Farm goals and the materials in Recipes open the **item sheet**.
+- Characters: Mail, Weekly checklist and Account professions open the **character sheet**.
+- The same line now marks the names that already opened a sheet (Where is the item, Shopping list, Characters, hub search,
+  Who to play next).
+- Item names keep their rarity color, and the tooltip adds "Click: open the sheet". **Back** returns to where you were.
+- Clicking the rest of the row does what it did before (open the letter, edit the kept item, create the profession goal),
+  and Shift + click in Recent loot still puts the link in your chat box.
+- Separate windows do not change. Nothing new is saved or sent.
+- PT: na Central, **nome com uma linha fina embaixo abre a ficha** com um clique. Itens: Últimos saques, Correio, Guardados,
+  Metas de farm e os materiais das Receitas. Personagens: Correio, Checklist da semana e Profissões da conta. A mesma linha
+  marca os nomes que já abriam a ficha (Onde está o item, Lista de compras, Personagens, Busca e Quem jogar agora). O nome do
+  item continua com a cor da raridade, o tooltip ganha "Clique: abrir a ficha" e o **Voltar** leva de volta à tela de antes.
+  Clicar no resto da linha faz o mesmo de sempre (abrir a carta, editar o item guardado, criar a meta de profissão), e
+  Shift + clique nos saques continua colocando o link na sua caixa de chat. As janelas soltas não mudam. Nada novo é salvo
+  nem enviado.
+
 ## 3.85.0 — Back button in the hub
 - One **Back** button, always in the same place: in the hub header, next to the title. It says where it goes ("< Shopping
   list", "< Soft Leather").

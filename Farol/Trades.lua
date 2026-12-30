@@ -835,6 +835,7 @@ Refresh = function()
             if item.first or i == 1 then
                 Fit(line.cols[1], c.current and (c.name .. " (" .. T("tr_you") .. ")") or c.name, widths[1])
             end
+            ns.Hub.Kit.Link(line, line.cols[1], "char", (item.first or i == 1) and c.name or nil) -- 3.86
             if p then
                 Fit(line.cols[2], p.n, widths[2])
                 line.cols[3]:SetText(p.s .. " / " .. p.m)

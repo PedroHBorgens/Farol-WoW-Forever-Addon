@@ -1230,6 +1230,7 @@ local function ShowMats(frame, K, e, top, height)
         if m then
             row.m = m
             Fit(row.name, m.name, SIDE_W - 130)
+            ns.Hub.Kit.Link(row, row.name, "item", m.i) -- 3.86
             local color = ns.C and (m.have >= m.need and ns.C.good or ns.C.bad) or ""
             row.count:SetText(color .. Num(m.have) .. "|r / " .. Num(m.need))
             row:Show()

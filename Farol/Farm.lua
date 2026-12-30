@@ -617,6 +617,7 @@ function Farm.SimpleRows(frame)
         row.set:ClearAllPoints(); row.set:SetPoint("TOPLEFT", 314, y)
         row.remove:ClearAllPoints(); row.remove:SetPoint("LEFT", row.set, "RIGHT", 4, 0)
         if row.icon then row.icon:Hide() end
+        if ns.Hub then ns.Hub.Kit.Link(frame, row.text, "item", nil) end
     end
 end
 
@@ -656,6 +657,7 @@ function Farm.DetailRows(frame, top, W)
             row.icon:Show()
             row.text:ClearAllPoints(); row.text:SetPoint("TOPLEFT", x + 44, y - 8); row.text:SetWidth(fw - 180)
             row.text:SetText(Short(status.name) .. " " .. Progress(status))
+            Kit.Link(frame, row.text, "item", status.entry.id, Short(status.name)) -- 3.86
             row.box:ClearAllPoints(); row.box:SetPoint("TOPLEFT", x + fw - 124, y - 4); row.box:SetWidth(54)
             row.set:Hide()
             row.remove:ClearAllPoints(); row.remove:SetPoint("TOPLEFT", x + fw - 34, y - 4)
@@ -676,6 +678,7 @@ function Farm.DetailRows(frame, top, W)
             ns.Dim(Kit.Text(frame, parts[3], "GameFontHighlightSmall", x + fw - 116, y - 35, 100, "RIGHT")):SetText(eta)
         else
             for _, part in ipairs(card.parts) do part:Hide() end
+            Kit.Link(frame, row.text, "item", nil)
             if row.icon then row.icon:Hide() end
             local bar = frame.farolBars and frame.farolBars["farm" .. i]
             if bar then bar.back:Hide(); bar.fill:Hide() end

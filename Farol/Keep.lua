@@ -1102,7 +1102,13 @@ local function CreateWindow()
     frame.farolDetail = function(on) -- Central do Farol: itens em cartões (Hub.Kit); fora dela, a janela de sempre
         local Kit = ns.Hub and ns.Hub.Kit
         if Kit then Kit.ShowPanels(frame, on) end
-        if not on then SimpleLayout(frame); for _, row in ipairs(frame.rows) do row.name:SetTextColor(1, 1, 1) end end
+        if not on then
+            SimpleLayout(frame)
+            for _, row in ipairs(frame.rows) do
+                row.name:SetTextColor(1, 1, 1)
+                if Kit then Kit.Link(row.pick, row.name, "item", nil) end
+            end
+        end
         RefreshWindow()
     end
     tinsert(UISpecialFrames, "FarolKeep") -- Esc fecha
@@ -1171,6 +1177,7 @@ DetailLayout = function(frame, list)
             row.have:SetText(ns.C.dim .. have .. (entry.r and (" · " .. entry.r) or "") .. "|r")
             local _, state = Keep.Status(entry)
             row.why:SetText(state)
+            Kit.Link(row.pick, row.name, "item", entry.id) -- 3.86: o nome abre a ficha; o resto da linha edita
         elseif row.icon then
             row.icon:Hide()
         end

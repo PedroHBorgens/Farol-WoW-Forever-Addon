@@ -740,6 +740,7 @@ end
 local function ShowRow(row, line)
     row.kind, row.letter, row.id, row.who = line.kind, nil, nil, nil
     row.name:Hide(); row.info:Hide(); row.when:Hide(); row.item:Hide(); row.count:Hide()
+    ns.Hub.Kit.Link(row, row.name, "char", nil); ns.Hub.Kit.Link(row, row.item, "item", nil)
     row.icon:ClearAllPoints()
     if line.kind == "letter" then
         local r = line.r
@@ -751,6 +752,7 @@ local function ShowRow(row, line)
         Fit(row.name, r.who, 120)
         if (r.me or r.letter == selected) and ns.C then row.name:SetText(ns.C.warn .. row.name:GetText() .. "|r") end
         row.name:Show()
+        ns.Hub.Kit.Link(row, row.name, "char", r.who) -- 3.86: o nome abre a ficha
         row.info:SetText(Content(r.letter)); row.info:Show()
         row.when:SetText(Expiry(r.letter.x)); row.when:Show()
     elseif line.kind == "money" then
@@ -765,6 +767,7 @@ local function ShowRow(row, line)
         local cr, cg, cb = QualityColor(line.id)
         if cr then row.item:SetTextColor(cr, cg, cb) else row.item:SetTextColor(1, 1, 1) end
         row.item:Show()
+        ns.Hub.Kit.Link(row, row.item, "item", line.id)
         row.count:SetText("x" .. line.count); row.count:Show()
     end
     row.icon:Show()

@@ -222,6 +222,7 @@ local function Sections(q)
     for _, section in ipairs(ns.Hub and ns.Hub.SECTIONS or {}) do
         Add(T("hub_" .. section.key), T("sr_s_section"), section.icon, Section(section.key))
     end
+    if ns.News then Add(T("hub_news"), T("sr_s_section"), "Interface\\Icons\\INV_Misc_Note_02", ns.News.Open) end -- 3.89
     if ns.Start and ns.Start.GROUPS then
         for _, group in ipairs(ns.Start.GROUPS) do
             for _, f in ipairs(group.list) do

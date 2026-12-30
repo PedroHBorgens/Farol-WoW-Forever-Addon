@@ -41,6 +41,10 @@ return {
 
     { "after an update: the news are listed once (only what is new for you)", function(T, Mock)
         local H = Mock.new():login({ items = { fps = true } }) -- já usava o addon (sem "newsSeen")
+        -- 3.89: com janelas soltas, só as 5 mais recentes; a lista inteira no /farol novidades tudo
+        T.has(chat(H), "novidades mais recentes (a maioria vem desligada"); T.hasnt(chat(H), "reputação na barra")
+        T.hasnt(chat(H), "bem-vindo")
+        H.msgs = {}; H:slash("novidades tudo")
         local text = chat(H)
         T.has(text, "novidades desde a sua última versão (a maioria vem desligada")
         T.has(text, "  • reputação na barra — desligado (ligue em Menu > Barra)\nFarol:   • contagem até os resets — desligado")
@@ -52,12 +56,13 @@ return {
         T.eq(lines, #H.ns.NEWS, "one news item per line")
         T.hasnt(text, "bem-vindo")
         T.eq(H.env.FarolDB.newsSeen, #H.ns.NEWS)
-        T.hasnt(chat(relog(H, Mock)), "novidades", "once")
+        T.hasnt(chat(relog(H, Mock)), "novidades mais recentes", "once")
         local P = Mock.new():login({ items = { fps = true }, newsSeen = 8 })
+        P.msgs = {}; P.ns.News.PrintList(true, 9)
         T.has(chat(P), "  • ouro de todos os personagens (/farol ouro)\nFarol:   • descanso dos seus personagens\nFarol:   • instâncias salvas (/farol instancias)\nFarol:   • tooltip menor")
         T.hasnt(chat(P), "reputação na barra", "older news are not repeated")
-        P.msgs = {}; P:slash("novidades")
-        T.has(chat(P), "reputação na barra", "/farol novidades shows all again")
+        P.msgs = {}; P:slash("novidades tudo")
+        T.has(chat(P), "reputação na barra", "/farol novidades tudo shows all again")
     end },
 
     { "tampered 'newsSeen' falls back safely", function(T, Mock)

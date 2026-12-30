@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Perf, Share, Sheet, ItemSheet, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Perf, Share, Sheet, ItemSheet, Search, Help, Diag, News,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -392,6 +392,8 @@ Farol/
                     /farol buscar)
   Help.lua          ajuda (3.72: /farol ajuda curta, por assunto e por comando; "Você quis dizer...?"; página Comandos da Central)
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
+  News.lua          novidades (3.89: página da Central com o que mudou em cada versão, faixa na Início depois de atualizar e
+                    chat curto; /farol novidades [tudo])
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
   Start.lua         Funções (3.36 Primeiros passos; nome novo na 3.69): página da Central com as 25 funções que vêm desligadas, Ligar/Desligar
@@ -986,6 +988,15 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Novidades (3.89, aprovado pelo dono: para todos; News.lua):** página `pages.news` (fora da lateral, como a de Comandos;
+  `News.Open`, `/farol novidades`, `/farol central novidades`, botão `FarolStartNews`, Busca) + faixa na Início
+  (`News.LayoutStrip`, chamada pelo `LayoutHome`; 46 px: entra no `Hub.HomeNeed` na moderna; na clássica a página da Início fica com
+  `SetScale` < 1 enquanto a faixa existe). `db.newsFrom` = quantas novidades já eram conhecidas (-1 = nada esperando; validado por
+  `News.CleanFrom`); abrir a página ou "Dispensar" zera (`Seen`), e as novas continuam marcadas até o fim da sessão (`from`, só na
+  memória). **Novidade nova:** a chave no fim do `NEWS` (Core) + `News.INFO[chave] = { v = versão, f/go/item/warn/tab/opt/look }`
+  (o que o botão faz) + `TEXT[chave]` = nome e frase em PT/EN (com `f`, pode usar os da página Funções); `tests/test_news.lua` confere.
+  Chat: com a Central, uma linha depois de atualizar; com janelas soltas, as 5 mais recentes; `novidades tudo` = tudo. Testes que
+  medem a Início num login "de quem atualizou" passam `newsSeen = 1e6`.
 - **Desempenho (3.88, aprovado pelo dono; Perf.lua):** `db.perfLog` (desligado; `Perf.SetEnabled`). Nada medido é salvo: tudo em
   `Perf.Data()` (só na sessão). **O jogo não informa a nenhum addon a temperatura nem o uso do processador, da placa de vídeo ou
   da memória do computador**: a tela diz isso (`pf_foot`); não prometer nem tentar contornar com programa externo. `Perf.OnFrame`
@@ -1100,7 +1111,7 @@ lua5.1 tests/run.lua        # ~900 testes (2 passadas); deve terminar com "0 fai
 2. Mudança + testes + README.md **e** README.pt-BR.md + `assets/curseforge-description.md` se for algo visível.
 3. Subir a versão em **todos os 4 `.toc`** (`## Version:`) e registrar no `CHANGELOG.md`. Função nova e visível:
    acrescentar uma chave **no fim** de `NEWS` (Core.lua) com o texto `news_*` em PT/EN — quem atualizar vê só o que
-   ainda não viu — e, se for item ou aviso, em `Profiles.NEWS_ITEM`/`NEWS_WARN` (regra 8: vem desligado). Item novo na barra: também `desc_<item>` em PT/EN (explicação ao passar o mouse; um teste confere) e uma
+   ainda não viu — com a entrada em `News.INFO`/`TEXT` (News.lua, 3.89) e, se for item ou aviso, em `Profiles.NEWS_ITEM`/`NEWS_WARN` (regra 8: vem desligado). Item novo na barra: também `desc_<item>` em PT/EN (explicação ao passar o mouse; um teste confere) e uma
    entrada em `TIP_SECTIONS` (quais seções `TIP.*` o tooltip daquele item mostra; um teste confere).
 4. Pull request. O `main` é protegido: o merge exige **`test`** aprovado. Esperar também o
    **`github-advanced-security`** (AI Scan / "Code scanning AI findings": análise de segurança por IA do GitHub,
@@ -1197,6 +1208,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Nomes que abrem a ficha (linha embaixo do nome) | 63 |
 | Teclas da Central e da Busca (atalhos, linha em Configurações › Geral › Central) | 64 |
 | Desempenho (seção da Central, `/farol desempenho`) | 65 |
+| Novidades (página da Central, faixa na Início; o botão em Funções também em 28) | 66 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

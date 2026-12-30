@@ -22,8 +22,8 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 
 - **Para ligar ou desligar:** clique com o botão direito na barra (ou `/farol menu`) — passe o mouse em cada item para
   ver o que ele mostra. Tudo o que vem ligado também pode ser desligado.
-- **Depois de uma atualização**, o Farol lista as novidades uma vez no seu chat e diz quais estão desligadas e onde
-  ligar (`/farol novidades` mostra de novo). Quem já usa o addon mantém exatamente o que escolheu.
+- **Depois de uma atualização**, o Farol diz uma vez quantas novidades há: uma faixa na Início abre a página **Novidades**, onde
+  dá para ligar cada uma (`/farol novidades` abre de novo; com janelas soltas, o chat mostra as 5 mais recentes). Quem já usa o addon mantém exatamente o que escolheu.
 
 ## Instalação
 
@@ -47,7 +47,7 @@ o addon nunca liga nada sozinho (um teste automático garante isso).
 | `/farol saque`      | Abre a janela de últimos saques |
 | `/farol saque limpar`| Apaga o histórico de saques deste personagem |
 | `/farol sessao zerar`| Recomeça ouro da sessão, ouro/h, XP/h, rep/h e tempo |
-| `/farol novidades`  | Mostra de novo as novidades das últimas versões |
+| `/farol novidades [tudo]` | O que mudou no Farol: abre a página Novidades (`tudo`: a lista inteira no chat) |
 | `/farol instancias` | Instâncias salvas (bloqueios de raide) deste e dos outros personagens |
 | `/farol resumo`     | Resumo da sessão atual (ouro, XP, reputação, saques, avisos) |
 | `/farol ouro`       | Ouro de todos os seus personagens deste reino |
@@ -889,6 +889,9 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Página Novidades (3.89):** depois de atualizar, uma faixa na Início diz quantas novidades há; a página lista da mais nova à
+  mais antiga, com uma frase, a versão e o botão para ligar ou ver cada uma. Também em Funções, na Busca e no
+  `/farol novidades` (`/farol novidades tudo` = a lista inteira no chat). Nada liga sozinho.
 - **Desempenho (3.88, vem desligado):** como o jogo está rodando nesta sessão: FPS (agora, média, mínimo e gráfico de 5
   minutos), travadas (quando e onde), conexão e os addons que mais pesam, com um diagnóstico em palavras simples (uma
   estimativa). O jogo não informa aos addons a temperatura nem o uso do processador, por isso eles não aparecem. Nada do que

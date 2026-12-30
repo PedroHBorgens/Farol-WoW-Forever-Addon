@@ -2,6 +2,21 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.89.0 — What's new page
+- New **What's new** page in the hub: every new thing in Farol, newest first, with its name, one sentence, the version and what you
+  can do: **Turn on**, **See**, or a note that it already works.
+- After an update, a strip at the top of Home says how many new things there are, with **See what's new** and **Dismiss**. It goes
+  away when you click either one.
+- Shorter chat: after an update there is one line instead of the whole list. `/farol news` opens the page; `/farol news all` still
+  lists everything in the chat.
+- Separate windows: the chat shows the 5 latest ones.
+- The page also opens from a button in Features and from the search. Nothing turns on by itself.
+- PT: página nova **Novidades** na Central: tudo o que mudou no Farol, do mais novo ao mais antigo, com o nome, uma frase, a versão
+  e o que dá para fazer (**Ligar**, **Ver** ou "já funciona"). Depois de atualizar, uma faixa no alto da Início diz quantas
+  novidades há, com **Ver novidades** e **Dispensar**; ela some ao clicar em um dos dois. Chat mais curto: uma linha depois de
+  atualizar; `/farol novidades` abre a página e `/farol novidades tudo` lista tudo no chat. Com janelas soltas, o chat mostra as
+  5 mais recentes. A página também abre por um botão em Funções e pela Busca. Nada liga sozinho.
+
 ## 3.88.0 — Performance screen
 - New **Performance** screen, off by default: how the game is running in this session, in cards.
 - **Smoothness**: FPS now, average, lowest and a graph of the last 5 minutes. **Freezes**: when, how long and where (fight,

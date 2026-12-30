@@ -517,10 +517,19 @@ function Start.Build(p)
     end)
     p.cmds:SetScript("OnLeave", function() GameTooltip:Hide() end)
     Kit.Skin(p.cmds, "normal")
+    -- 3.89: o que mudou no Farol (página da Central fora da lateral)
+    p.news = Button(p, "FarolStartNews", 130, function() if ns.News then ns.News.Open() end end)
+    p.news:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(T("nw_btn_tip"), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    p.news:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    Kit.Skin(p.news, "normal")
     p.undo = Button(p, "FarolStartUndo", 110, function() Start.Undo() end)
     Kit.Skin(p.settings, "normal"); Kit.Skin(p.undo, "normal")
     p.introText = ns.Dim(p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    p.introText:SetPoint("LEFT", p.cmds, "RIGHT", 12, 0); p.introText:SetJustifyH("LEFT")
+    p.introText:SetPoint("LEFT", p.news, "RIGHT", 12, 0); p.introText:SetJustifyH("LEFT")
     Start.BuildPick(p)
     p:SetScript("OnHide", function() p.pick = nil end) -- outra seção = fecha a prévia
     Start.Layout(p, W)
@@ -590,7 +599,7 @@ local function RefreshPick(p)
     local c, pick = p.preview, p.pick
     local open = pick ~= nil
     if open then p.card:Hide() else p.card:Show() end
-    for _, x in ipairs({ p.settings, p.cmds, p.introText }) do if open then x:Hide() else x:Show() end end
+    for _, x in ipairs({ p.settings, p.cmds, p.news, p.introText }) do if open then x:Hide() else x:Show() end end
     if not open then c:Hide() return end
     c:Show()
     local goal, n, on = GOAL[pick.key], 0, 0
@@ -664,6 +673,7 @@ function Start.Layout(p, w)
     local fy = -(INTRO_H + GAP) - CARD_H - GAP - 2
     p.settings:ClearAllPoints(); p.settings:SetPoint("TOPLEFT", 0, fy)
     p.cmds:ClearAllPoints(); p.cmds:SetPoint("TOPLEFT", 178, fy)
+    p.news:ClearAllPoints(); p.news:SetPoint("TOPLEFT", 316, fy)
     p.undo:ClearAllPoints(); p.undo:SetPoint("TOPLEFT", w - 110, fy)
     if ns.Hub.New and ns.Hub.New() then
         pcall(Kit.Look, p.intro, true); pcall(Kit.Look, p.preview, true)
@@ -708,10 +718,11 @@ function Start.Refresh(p)
         Kit.Skin(b, p.pick and p.pick.key == b.key and "primary" or "normal")
     end
     p.settings:SetText(T("st_settings"))
-    p.cmds:SetText(T("hp_btn"))
+    p.cmds:SetText(T("hp_btn")); p.news:SetText(T("hub_news"))
     p.undo:SetText(T("st_undo"))
     if undo and not p.pick then p.undo:Show() else p.undo:Hide() end
     RefreshPick(p)
+    if undo then p.introText:Hide() end -- 3.89: com o Desfazer não há lugar para a frase
 end
 
 -- Abre sozinha só uma vez, na primeira abertura da Central de uma instalação nova (startPending, Core).

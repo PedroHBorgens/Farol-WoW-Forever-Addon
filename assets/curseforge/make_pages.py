@@ -996,7 +996,7 @@ def ftbox(cur, side=False): # 3.79: página Funções, um assunto por vez (1 = l
     return f'<div class="fsb"><div class="gs">{gs}</div><div class="ls">{rows}</div></div>'
 st_main = ('<div class="hmain" style="display:block"><div class="stin"><div><b>What do you want from Farol?</b></div>'
     '<div style="display:flex;gap:6px;margin-top:6px"><span class="k6n">Level up</span><span class="k6n">Make gold</span><span class="k6n">Many characters</span><span class="k6n">Dungeons, fights</span><span class="k6n">Just the basics</span></div><div class="prog"><span style="width:28%"></span></div></div>'
-    + ftbox("Characters", True) + '<div style="display:flex;gap:8px;margin-top:8px"><span class="k6n">Go to Settings</span><span class="k6n">Commands</span></div></div>')
+    + ftbox("Characters", True) + '<div style="display:flex;gap:8px;margin-top:8px"><span class="k6n">Go to Settings</span><span class="k6n">Commands</span><span class="k6n">What&#39;s new</span></div></div>')
 navs = _navs[:1] + [("🧭", "Getting started", 0)] + _navs[1:2] + [("📈", "Timeline", 0)] + _navs[2:8] + [("🔍", "Where is the item", 0), ("🎖️", "Reputations", 0), ("✉️", "Mail", 0), ("📖", "Recipes", 0)] + _navs[8:9] + [("⚔️", "Combat", 0)] + _navs[9:]
 st_html = hub_small("Getting started", st_main, scale=.68).replace("Getting started", "Features").replace("5 of 18 features on", "5 features on") # 3.69: nome novo
 navs = _navs
@@ -1921,6 +1921,25 @@ page("farol-65-performance", pf_html, "See how the game is running on your PC",
 .pf p{margin:0;font-size:15px;line-height:24px}.pf .ok{color:#66e066}.pf .at{color:#ffd75a}.pf p.nt{color:#b9b2a0;font-size:13px;margin-top:8px}.pf p.pf0{grid-column:1/3;color:#b9b2a0;font-size:13.5px;text-align:center}
 .ps{display:flex}.pst{flex:1}.pst small{display:block;color:#b9b2a0;font-size:12px}.pst b{font-size:21px}.pg{display:flex;align-items:flex-end;height:64px;gap:2px;margin-top:6px}.pg i{flex:1;border-radius:1px}
 .pr{display:grid;grid-template-columns:1fr 62px 80px;line-height:27px;font-size:14.5px}.pr b{text-align:right;color:#fff}.pr.p4{grid-template-columns:1fr 80px 80px 80px}.pr.p4 b{color:#66e066}.pr.h b{color:#b9b2a0;font-weight:normal;font-size:12px}""")
+# 66. Novidades (3.89)
+def nwr(i, n, d, v, act, c=""): return (f'<div class="nr"><i>{i}</i><div><b>{n}</b><small>{d}</small></div><em>{v}</em>'
+    + (f'<span class="k6n {c}">{act}</span>' if c != "on" else f'<span class="nok">{act}</span>') + '</div>')
+nw_html = ('<div class="nw"><div class="nb ns"><span><b>3 new things</b> in Farol</span><span class="k6n p">See what&#39;s new</span><span class="k6n">Dismiss</span></div>'
+    '<div class="nb"><div class="nh">NEW FOR YOU</div>'
+    + nwr("🆕", "What&#39;s new page", "What changed in each version, with the button to turn it on or see it.", "3.89", "already works", "on")
+    + nwr("📊", "Performance", "FPS, freezes, connection and the heaviest addons.", "3.88", "Turn on", "p")
+    + nwr("⌨️", "Keys for the hub and the search", "Open the hub or the search with a key you choose.", "3.87", "See")
+    + '<div class="nh">EARLIER</div>'
+    + nwr("🔗", "Names that open the sheet", "A name with a line under it opens the item or character sheet.", "3.86", "already works", "on")
+    + nwr("👥", "Character sheet", "Click a character and see everything about it on one screen.", "3.83", "See")
+    + nwr("🪙", "Where the gold goes", "Estimates what you spend on repairs, purchases, flights and more.", "3.68", "Open")
+    + '</div><p>Nothing turns on by itself: only what you click.</p></div>')
+page("farol-66-whats-new", nw_html, "What's new: see it and turn it on right there", "Novidades: veja o que mudou e ligue ali mesmo", """
+.nw{width:980px;font-size:15px}.nb{background:#15110b;border:1px solid #7a6030;border-radius:9px;padding:8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.ns{display:flex;align-items:center;gap:10px;margin-bottom:12px}.ns span:first-child{flex:1}.ns b{color:#ffd75a}.nw .k6n{background:#2b2214;border:1px solid #8a6a2e;color:#ffd75a;font:bold 13px 'DejaVu Sans';padding:5px 12px;border-radius:5px;white-space:nowrap}.nw .k6n.p{background:#e6c25c;color:#1c1508}
+.nh{color:#b99a55;font-size:12px;letter-spacing:1px;margin:6px 0 0}.nr{display:grid;grid-template-columns:38px 1fr 60px 116px;align-items:center;border-bottom:1px solid #2a2216;padding:6px 0}
+.nr i{font-style:normal;font-size:21px}.nr b{color:#ffd75a}.nr small{display:block;color:#e8e2d0;font-size:13px;margin-top:2px}.nr em{font-style:normal;color:#8f8877;font-size:13px}.nr .k6n{text-align:center}.nok{color:#66e066;font-size:13px;text-align:center}
+.nw p{margin:8px 0 0;color:#b9b2a0;font-size:13px;text-align:right}""")
 import sys; sys.path.insert(0, OUT)
 import make_newlook; make_newlook.build(page, logo) # 37 (3.53): Central moderna
 import make_newlook_screens; make_newlook_screens.build(page, logo) # 38 (3.54): Central moderna em todas as telas

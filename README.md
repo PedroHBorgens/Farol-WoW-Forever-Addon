@@ -22,8 +22,8 @@ add-on never turns anything on by itself (an automated test checks this).
 
 - **To turn things on or off:** right-click the bar (or `/farol menu`) — hover each item to see what it shows.
   Everything that starts on can be turned off too.
-- **After an update**, Farol lists what is new once in your chat and says which ones are off and where to turn them on
-  (`/farol news` shows it again). If you already use the add-on, it keeps exactly what you chose.
+- **After an update**, Farol says once how many new things there are: a strip on Home opens the **What's new** page, where
+  you can turn each one on (`/farol news` opens it again; with separate windows, the chat shows the 5 latest). If you already use the add-on, it keeps exactly what you chose.
 
 ## Installation
 
@@ -47,7 +47,7 @@ add-on never turns anything on by itself (an automated test checks this).
 | `/farol loot`       | Open the recent loot window |
 | `/farol loot clear` | Clear this character's loot history |
 | `/farol session reset`| Restart session gold, gold/h, XP/h, rep/h and time |
-| `/farol news`       | Show again what is new in the latest versions |
+| `/farol news`       | What's new in Farol: opens the page (`/farol news all`: the full list in the chat) |
 | `/farol lockouts`   | Saved instances (raid lockouts) of this and your other characters |
 | `/farol summary`    | Summary of the current session (gold, XP, reputation, loot, warnings) |
 | `/farol gold`       | Gold of all your characters on this realm |
@@ -869,6 +869,9 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **What's new page (3.89):** after an update, a strip on Home says how many new things there are; the page lists them newest
+  first, with a sentence, the version and a button to turn each one on or see it. Also in Features, the search and
+  `/farol news` (`/farol news all` = the full list in the chat). Nothing turns on by itself.
 - **Performance (3.88, off by default):** how the game is running in this session: FPS (now, average, lowest and a 5-minute
   graph), freezes (when and where), connection and the heaviest addons, with a plain-words diagnosis (an estimate). The game
   doesn't tell addons the temperature or usage of your processor, so they are not there. Nothing measured is saved.

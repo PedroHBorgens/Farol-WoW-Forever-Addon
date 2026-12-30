@@ -984,6 +984,14 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Nomes que abrem a ficha (3.86, aprovado pelo dono: para todos, linha sempre visível; Hub.lua):**
+  `Kit.Link(pai, fontString, "item"|"char", valor|nil, parte do texto?)` = linha fina embaixo do nome (`fs.farolLine`) + área
+  de clique (`fs.farolLink`, `farolOverlay`) que abre a ficha; `nil`, id inválido, personagem sem ficha ou janelas soltas =
+  sem linha. Linha reaproveitada (listas com rolagem): chame também com `nil`. Shift/Ctrl + clique e ficha que não abriu vão
+  para o `OnClick` do pai; o tooltip é o do pai + `kit_link_tip`. `Kit.Underline(pai, fs, on)` = só a linha, onde a linha
+  inteira da lista já abre a ficha (Onde está o item, Lista de compras, Personagens, Busca com `sheet = true`, entradas do
+  `SetHome` com `char`). Chame **depois** de pôr o texto e a largura. Tela nova com nome de item ou de personagem: use um dos
+  dois, para a regra valer sempre. `tests/test_names.lua`.
 - **Botão Voltar (3.85, aprovado pelo dono: para todos; Hub.lua):** `trail` = até 10 passos, só na sessão, cada um
   `Hub.Place()` = `{ key, item?, char?, where? (Where.Place), text? (busca), tab? (Configurações) }`. `Hub.Select(chave, how)`:
   `nil` = guarda a tela de agora como passo; `"new"` = caminho novo (lateral, "+ Mais funções", Central reaberta; a Início
@@ -1165,6 +1173,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Ficha do personagem (clicar num personagem na Central) | 60 |
 | Ficha do item (clicar num item na Central) | 61 |
 | Botão Voltar no cabeçalho da Central | 62 |
+| Nomes que abrem a ficha (linha embaixo do nome) | 63 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

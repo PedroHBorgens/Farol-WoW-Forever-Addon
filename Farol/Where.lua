@@ -861,6 +861,7 @@ local function ShowRow(row, line)
     row.kind, row.r = line.kind, line.r
     for _, fs in ipairs(row.cols) do fs:Hide() end
     row.icon:Hide(); row.name:Hide(); row.info:Hide(); row.total:Hide()
+    ns.Hub.Kit.Underline(row, row.name, false)
     if line.kind == "item" then
         local r = line.r
         row.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(r.id) or nil); row.icon:Show()
@@ -871,6 +872,7 @@ local function ShowRow(row, line)
         local cr, cg, cb = QualityColor(r.q)
         if cr then row.name:SetTextColor(cr, cg, cb) else row.name:SetTextColor(1, 1, 1) end
         row.name:Show()
+        ns.Hub.Kit.Underline(row, row.name, true) -- 3.86: a linha inteira já abre a ficha
         if #r.chars == 1 then
             local who = r.chars[1]
             local place = ""

@@ -90,6 +90,8 @@ local STRINGS = {
         hub_help_tasks = "Suas tarefas do dia e da semana. Elas voltam a valer sozinhas no reset do jogo.",
         hub_help_notes = "Um bloco de notas da conta: até 10 anotações, para todos os personagens.",
         hub_help_keep = "Itens que você guardou para depois, com o motivo. O Farol lembra no comerciante e quando você já pode usar.",
+        kit_link_tip = "Clique: abrir a ficha.",
+        news_names = "Na Central, nome com uma linha embaixo abre a ficha do item ou do personagem",
         news_back = "Botão Voltar na Central: ele diz para onde volta e lembra os últimos 10 passos",
         hub_back_to = "Voltar para %s", hub_back_tip = "O Farol lembra os últimos 10 passos. Escolher uma tela na lateral começa de novo.",
         hub_help_where = "Em que personagem está cada item: bolsas, banco e o que está vestido. O banco só é anotado quando você abre o banco.",
@@ -308,6 +310,8 @@ local STRINGS = {
         hub_help_tasks = "Your daily and weekly tasks. They come back on their own at the game's reset.",
         hub_help_notes = "An account-wide notepad: up to 10 notes, for every character.",
         hub_help_keep = "Items you kept for later, with the reason. Farol reminds you at vendors and when you can use them.",
+        kit_link_tip = "Click: open the sheet.",
+        news_names = "In the hub, a name with a line under it opens the item sheet or the character sheet",
         news_back = "Back button in the hub: it says where it goes back to and remembers the last 10 steps",
         hub_back_to = "Back to %s", hub_back_tip = "Farol remembers the last 10 steps. Picking a screen on the side bar starts over.",
         hub_help_where = "Which character has each item: bags, bank and what they wear. The bank is only noted when you open it.",
@@ -1063,11 +1067,12 @@ local function SetHome(card, entries, sub)
                 -- 3.63: texto com nome do jogo (receita) que não cabe termina em "..." (o resto vai no chat)
                 if e.fit and ns.Search and ns.Search.Fit then pcall(ns.Search.Fit, row.left, e[1] or "", math.max(1, w - 24)) end
             end
+            Kit.Underline(card, row.left, e.char ~= nil)
             y = y - 18
         end
     end
     for i = hi + 1, #(card.farolHits or {}) do Hub.CharHit(card, i, nil) end
-    for i = ri + 1, HOME_ROWS do card.rows[i].left:Hide(); card.rows[i].right:Hide() end
+    for i = ri + 1, HOME_ROWS do card.rows[i].left:Hide(); card.rows[i].right:Hide(); Kit.Underline(card, card.rows[i].left, false) end
     for i = bi + 1, HOME_BARS do Kit.SetBar(Kit.Bar(card, "home" .. i), 12, -32, w - 24, 0, false) end
 end
 
@@ -1560,7 +1565,7 @@ local function ClearHome(card)
     card.title:SetText(T(card.titleKey)); card.sub:SetText("")
     for i = 1, #(card.farolHits or {}) do Hub.CharHit(card, i, nil) end
     FitPair(card.title, card.sub, (card.farolW or card:GetWidth()) - (card.farolPad or 0))
-    for _, row in ipairs(card.rows) do row.left:Hide(); row.right:Hide() end
+    for _, row in ipairs(card.rows) do row.left:Hide(); row.right:Hide(); Hub.Kit.Underline(card, row.left, false) end
     for i = 1, HOME_BARS do Hub.Kit.SetBar(Hub.Kit.Bar(card, "home" .. i), 12, -32, (card.farolW or 200) - 24, 0, false) end
 end
 
@@ -2305,6 +2310,90 @@ function Kit.Text(frame, key, template, x, y, w, justify)
     return fs
 end
 
+-- 3.86: nome com uma linha fina embaixo = clicar abre a ficha. Largura do texto na tela, sem passar do espaço dele.
+local function NameWidth(fs, name)
+    local text = name and fs:GetText()
+    if name then fs:SetText(name) end
+    local ok, w = pcall(fs.GetStringWidth, fs)
+    if name then fs:SetText(text) end
+    if not (ok and type(w) == "number" and w == w and w > 0) then return nil end
+    local ok2, room = pcall(fs.GetWidth, fs)
+    if ok2 and type(room) == "number" and room == room and room > 0 then w = math.min(w, room) end
+    return math.min(math.ceil(w), 2000)
+end
+
+-- Só a linha (onde a linha inteira da lista já abre a ficha). name = a parte do texto que fica sublinhada.
+function Kit.Underline(parent, fs, on, name)
+    local line = fs.farolLine
+    local w = on and Hub.Enabled() and NameWidth(fs, name) or nil
+    if not w then if line then line:Hide() end return nil end
+    if not line then
+        line = parent:CreateTexture(nil, "ARTWORK")
+        line:SetHeight(1)
+        line:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, 0)
+        Fill(line, 0.85, 0.7, 0.35, 0.8)
+        fs.farolLine = line
+    end
+    line:SetWidth(w); line:Show()
+    return w
+end
+
+-- Personagens com ficha; a lista é lida uma vez por quadro do jogo (uma tela pode ter 40 nomes).
+local known, knownAt
+local function HasSheet(name)
+    local now = GetTime and GetTime() or nil
+    if not known or now ~= knownAt then
+        known, knownAt = {}, now
+        local ok, list = pcall(ns.CharDetails)
+        for _, c in ipairs(ok and type(list) == "table" and list or {}) do if c.name then known[c.name] = true end end
+    end
+    return known[name] == true
+end
+
+-- Nome que abre a ficha: kind = "item" (value = número) ou "char" (value = nome); value nil = sem link. O resto da linha
+-- continua com o clique dela; com Shift/Ctrl o clique também é o dela (link do item no chat).
+function Kit.Link(parent, fs, kind, value, name)
+    local hit = fs.farolLink
+    local on = Hub.Enabled() and value ~= nil
+    if on and kind == "char" then on = HasSheet(value) elseif on then on = ns.ItemSheet ~= nil and ns.ItemSheet.Valid(value) end
+    local w = Kit.Underline(parent, fs, on, name)
+    if not w then if hit then hit:Hide() end return end
+    if not hit then
+        hit = CreateFrame("Button", nil, parent)
+        hit.farolOverlay = true -- fica sobre o nome (tests/layout_check.lua)
+        hit:SetPoint("LEFT", fs, "LEFT", 0, 0); hit:SetHeight(16)
+        hit:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        hit:SetScript("OnClick", function(self, button)
+            local mod = (IsShiftKeyDown and IsShiftKeyDown()) or (IsControlKeyDown and IsControlKeyDown())
+            if not mod then
+                GameTooltip:Hide()
+                if self.kind == "char" then if ns.Sheet and ns.Sheet.Open(self.value) then return end
+                elseif ns.ItemSheet and ns.ItemSheet.Open(self.value) then return end
+            end
+            local click = parent:GetObjectType() == "Button" and parent:GetScript("OnClick")
+            if click then click(parent, button) end
+        end)
+        hit:SetScript("OnEnter", function(self)
+            GameTooltip:Hide()
+            local enter = parent:GetScript("OnEnter")
+            if enter then enter(parent) end
+            if not GameTooltip:IsShown() then
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                if self.kind == "char" then GameTooltip:AddLine(self.value, 1, 0.82, 0)
+                elseif not (GameTooltip.SetItemByID and pcall(GameTooltip.SetItemByID, GameTooltip, self.value)) then
+                    GameTooltip:AddLine(ns.Where and ns.Where.NameOf(self.value) or "", 1, 1, 1)
+                end
+            end
+            GameTooltip:AddLine(T("kit_link_tip"), 1, 0.82, 0.2)
+            GameTooltip:Show()
+        end)
+        hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        fs.farolLink = hit
+    end
+    hit.kind, hit.value = kind, value
+    hit:SetWidth(w); hit:Show()
+end
+
 -- Número em destaque com o rótulo pequeno em cima ("Você tem" / "123g 45s").
 function Kit.Stat(frame, key, x, y, w, label, value)
     ns.Dim(Kit.Text(frame, key .. ".l", "GameFontHighlightSmall", x, y, w)):SetText(label or "")
@@ -2732,6 +2821,7 @@ local function RefreshChars(page)
             for _, cell in ipairs(cells) do cell:Show() end
             row.back:Show()
             row.open.charName = c.name
+            Hub.Kit.Underline(page.table, cells[1], true)
             row.open:ClearAllPoints(); row.open:SetPoint("TOPLEFT", 6, ry + 3); row.open:SetSize(W - 42, 22); row.open:Show()
             row.del.charName = c.name
             row.del:ClearAllPoints(); row.del:SetPoint("TOPLEFT", W - 32, ry + 2)
@@ -2751,7 +2841,7 @@ local function RefreshChars(page)
             end
         else
             for _, cell in ipairs(row.cells) do cell:Hide() end
-            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide(); row.del:Hide(); row.open:Hide()
+            row.back:Hide(); row.restBack:Hide(); row.restFill:Hide(); row.del:Hide(); row.open:Hide(); Hub.Kit.Underline(page.table, row.cells[1], false)
         end
     end
     local tableH = math.max(60 + 24, -ry + 6)

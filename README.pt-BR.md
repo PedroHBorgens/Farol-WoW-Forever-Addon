@@ -889,6 +889,9 @@ Central, voltar às janelas soltas pede um 2º clique (3.44).
   linha mostra o que os itens dizem agora. **+ Adicionar item** traz os desligados, por grupo, cada um com uma frase; o
   item adicionado entra no fim da barra. **Ver todos os itens** traz as caixinhas de sempre. Nada muda na sua barra ao
   atualizar, e as janelas soltas continuam com o menu de sempre.
+- **Nomes que abrem a ficha (3.86):** na Central, nome com uma linha fina embaixo abre a ficha do item ou do personagem:
+  saques, correio, guardados, metas de farm, materiais das receitas, checklist, profissões da conta e outros. O resto da
+  linha faz o mesmo de sempre, e Shift + clique nos saques continua colocando o link na sua caixa de chat.
 - **Botão Voltar (3.85):** quando um clique leva de uma tela da Central para outra, um botão ao lado do título diz para onde
   volta ("< Lista de compras", "< Couro Macio"). Ele lembra os últimos 10 passos e devolve cada tela como estava (item ou
   personagem aberto, busca, filtro, aba das Configurações). Escolher uma tela na lateral começa de novo. Nada é salvo.

@@ -869,6 +869,9 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **Names that open the sheet (3.86):** in the hub, a name with a thin line under it opens the item sheet or the character
+  sheet: loot, mail, kept items, farm goals, recipe materials, checklist, account professions and more. The rest of the row
+  still does what it did, and Shift + click in the loot list still puts the link in your chat box.
 - **Back button (3.85):** when a click takes you from one hub screen to another, a button next to the title says where it
   goes back to ("< Shopping list", "< Soft Leather"). It remembers the last 10 steps and brings each screen back as it was
   (open item or character, search, filter, settings tab). Picking a screen on the side bar starts over. Nothing is saved.

@@ -630,6 +630,7 @@ Refresh = function()
             head:ClearAllPoints(); head:SetPoint("TOPLEFT", x0 + NAME_W + (c - 1) * COL_W, headY)
             local label = ch.current and T("cl_you") or ch.name
             Fit(head.text, label, COL_W - 8)
+            ns.Hub.Kit.Link(head, head.text, "char", ch.name) -- 3.86
             head:Show()
         end
     end

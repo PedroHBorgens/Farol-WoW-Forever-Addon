@@ -304,6 +304,7 @@ function ItemSheet.Show(frame, W)
     return true
 end
 
+ItemSheet.Valid = ValidId -- 3.86: Kit.Link só põe a linha em item com ficha
 function ItemSheet.Current() return current end
 
 -- Outra seção (ou o botão da lateral): volta para a lista.

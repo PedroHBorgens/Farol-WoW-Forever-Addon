@@ -404,6 +404,7 @@ local function ShowRow(row, e, width)
     row.name:SetWidth(nameW)
     Fit(row.name, e.name, nameW)
     if e.lack == 0 then row.name:SetText(ns.C.dim .. row.name:GetText() .. "|r") end
+    ns.Hub.Kit.Underline(row, row.name, true) -- 3.86: a linha inteira já abre a ficha
     row.info:SetWidth(width - 40)
     Fit(row.info, Shop.Detail(e, 3), width - 40)
     row.name:Show(); row.lack:Show(); row.info:Show(); row.icon:Show()

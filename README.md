@@ -638,7 +638,7 @@ after they change, the **bank** only while you have it open (open it once on eac
 
 - **Item sheet (3.84):** in the hub, click an item to see everything Farol noted about it on one screen: where it is, who
   can make it, which recipes use it, your farm goal, whether it is kept and the shopping list. It also opens from the hub
-  search and the Shopping list; **< Back** returns there. **Create goal** and **Keep this item** only act when you click.
+  search and the Shopping list, and a click on a character's name opens their sheet. **Create goal** and **Keep this item** only act when you click.
   With separate windows, the click still opens the characters under the item.
 - Type part of a name (or `/farol where wool`, or Shift-click an item into `/farol where `): each item shows the total,
   and a click opens one line per character with bags, bank, equipped and when it was last seen. Filters: All, Bags,
@@ -805,8 +805,7 @@ hub, going back to separate windows asks for a second click (3.44).
   Hearthstone is bound, when they were last seen), their saved instances (bosses, time to reset) and who is fully
   rested or when they will be.
   - **Character sheet** (3.83): click a character to see everything Farol noted about it on one screen — what is waiting,
-    rest and Hearthstone, professions, mail, tasks, saved instances and items. `<` and `>` change character, **< All** goes
-    back. It also opens from the hub search and from the Who to play next card. A card whose feature is off offers
+    rest and Hearthstone, professions, mail, tasks, saved instances and items. `<` and `>` change character. It also opens from the hub search and from the Who to play next card. A card whose feature is off offers
     **Turn on**; **See its items** opens Where is the item with only that character's items.
   - **Forget a character** (3.37): deleted one in the game? Click the red **X** on its row. A confirmation opens right
     below the row listing what leaves Farol (gold, level, rested XP, saved instances, Hearthstone, bar profile,
@@ -870,6 +869,9 @@ hub, going back to separate windows asks for a second click (3.44).
   what the items read right now. **+ Add item** lists the ones that are off, by group, each with one sentence; the item
   you add goes to the end of the bar. **See all items** brings the usual checkboxes. Nothing on your bar changes when
   you update, and separate windows keep the usual menu.
+- **Back button (3.85):** when a click takes you from one hub screen to another, a button next to the title says where it
+  goes back to ("< Shopping list", "< Soft Leather"). It remembers the last 10 steps and brings each screen back as it was
+  (open item or character, search, filter, settings tab). Picking a screen on the side bar starts over. Nothing is saved.
 - **The bar takes you there (3.76):** left-click an item on the bar to open the screen that explains it: gold opens
   Characters (or Spending or the Timeline, if you use them), goals open Goals, the clock opens Alarms, bags open Where is
   the item, durability, ammo and Hearthstone open their warning. Click again to close. The tooltip says where the click

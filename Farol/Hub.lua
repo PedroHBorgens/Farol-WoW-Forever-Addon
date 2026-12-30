@@ -37,7 +37,7 @@ local STRINGS = {
         hub_nav_timeline = "Ouro e progresso",
         hub_tab_profs = "Este personagem", hub_tab_trades = "Todos os personagens",
         hub_tab_tasks = "Este personagem", hub_tab_checklist = "Todos os personagens",
-        hub_short_profs = "Este", hub_short_trades = "Todos", -- abas em janela estreita (o tooltip tem o nome inteiro)
+        hub_short_profs = "Este", hub_short_checklist = "Checklist", hub_short_trades = "Todos", -- abas em janela estreita (o tooltip tem o nome inteiro)
         news_families = "Telas irmãs juntas na Central: Profissões, Tarefas e Ouro e progresso agora têm abas, e a lateral ficou menor",
         hub_profs     = "Profissões",
         hub_tasks     = "Tarefas",
@@ -90,6 +90,8 @@ local STRINGS = {
         hub_help_tasks = "Suas tarefas do dia e da semana. Elas voltam a valer sozinhas no reset do jogo.",
         hub_help_notes = "Um bloco de notas da conta: até 10 anotações, para todos os personagens.",
         hub_help_keep = "Itens que você guardou para depois, com o motivo. O Farol lembra no comerciante e quando você já pode usar.",
+        news_back = "Botão Voltar na Central: ele diz para onde volta e lembra os últimos 10 passos",
+        hub_back_to = "Voltar para %s", hub_back_tip = "O Farol lembra os últimos 10 passos. Escolher uma tela na lateral começa de novo.",
         hub_help_where = "Em que personagem está cada item: bolsas, banco e o que está vestido. O banco só é anotado quando você abre o banco.",
         hub_help_reps = "Suas reputações, quanto subiu por dia e quando chega o próximo nível (uma estimativa pela média dos dias com ganho).",
         hub_help_mail = "Cartas com itens ou ouro de todos os personagens e quando expiram. Anotado só quando você abre a caixa de correio.",
@@ -253,7 +255,7 @@ local STRINGS = {
         hub_nav_timeline = "Gold and progress",
         hub_tab_profs = "This character", hub_tab_trades = "All characters",
         hub_tab_tasks = "This character", hub_tab_checklist = "All characters",
-        hub_short_profs = "This", hub_short_trades = "All",
+        hub_short_profs = "This", hub_short_checklist = "Checklist", hub_short_trades = "All",
         news_families = "Sister screens together in the hub: Professions, Tasks and Gold and progress now have tabs, and the side bar is shorter",
         hub_profs     = "Professions",
         hub_tasks     = "Tasks",
@@ -306,6 +308,8 @@ local STRINGS = {
         hub_help_tasks = "Your daily and weekly tasks. They come back on their own at the game's reset.",
         hub_help_notes = "An account-wide notepad: up to 10 notes, for every character.",
         hub_help_keep = "Items you kept for later, with the reason. Farol reminds you at vendors and when you can use them.",
+        news_back = "Back button in the hub: it says where it goes back to and remembers the last 10 steps",
+        hub_back_to = "Back to %s", hub_back_tip = "Farol remembers the last 10 steps. Picking a screen on the side bar starts over.",
         hub_help_where = "Which character has each item: bags, bank and what they wear. The bank is only noted when you open it.",
         hub_help_reps = "Your reputations, how much they went up per day and when the next level comes (an estimate from the average of days with gains).",
         hub_help_mail = "Letters with items or gold on every character and when they expire. Only noted when you open the mailbox.",
@@ -814,7 +818,7 @@ function Hub.Watch(frame)
         -- se soltar ela continuava aberta sozinha no meio da tela, e parecia que o X da Central não funcionava.
         if self:IsShown() then Release(self, true) return end
         Release(self, false)
-        if hub and hub:IsShown() then Hub.Select("home") end
+        if hub and hub:IsShown() then Hub.Select("home", "new") end
     end)
 end
 
@@ -967,7 +971,7 @@ local function HomeSig(card, w, entries, sub)
 end
 
 -- 3.83: área de clique sobre as linhas de um personagem (nome + motivo): abre a ficha dele (Sheet.lua).
-function Hub.CharHit(card, i, name, y)
+function Hub.CharHit(card, i, name, y, height)
     card.farolHits = card.farolHits or {}
     local hit = card.farolHits[i]
     if not name then if hit then hit:Hide() end return end
@@ -984,7 +988,7 @@ function Hub.CharHit(card, i, name, y)
         card.farolHits[i] = hit
     end
     hit.charName = name
-    hit:ClearAllPoints(); hit:SetPoint("TOPLEFT", 8, y + 2); hit:SetSize(math.max(1, (card.farolW or card:GetWidth()) - 16), 35)
+    hit:ClearAllPoints(); hit:SetPoint("TOPLEFT", 8, y + 2); hit:SetSize(math.max(1, (card.farolW or card:GetWidth()) - 16), height or 35)
     hit:Show()
 end
 
@@ -999,7 +1003,7 @@ local function SetHome(card, entries, sub)
     FitPair(card.title, card.sub, w - (card.farolPad or 0))
     local y, ri, bi, hi = card.farolTop or -32, 0, 0, 0
     for _, e in ipairs(entries) do
-        if e.char then hi = hi + 1; Hub.CharHit(card, hi, e.char, y) end
+        if e.char then hi = hi + 1; Hub.CharHit(card, hi, e.char, y, e.hit) end
         if e.bar then
             if bi < HOME_BARS then
                 bi = bi + 1
@@ -2971,9 +2975,21 @@ function Hub.BuildHead(frame)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
         GameTooltip:AddLine(T("hub_" .. tostring(current)), 1, 0.82, 0)
         GameTooltip:AddLine(T("hub_help_" .. tostring(current)), 1, 1, 1, true)
+        if h.farolState and h.farolState ~= h.state:GetText() then GameTooltip:AddLine(h.farolState, 0.75, 0.75, 0.75, true) end
         GameTooltip:Show()
     end)
     h.help:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    h.back = CreateFrame("Button", "FarolHubHeadBack", h, "UIPanelButtonTemplate") -- 3.85
+    h.back:SetSize(26, 22); h.back:SetPoint("LEFT", 8, 0); h.back:Hide()
+    h.back:SetScript("OnClick", function() GameTooltip:Hide(); Hub.Back() end)
+    h.back:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+        GameTooltip:AddLine(string.format(T("hub_back_to"), self.farolName or ""), 1, 0.82, 0)
+        GameTooltip:AddLine(T("hub_back_tip"), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    h.back:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    Kit.Skin(h.back, "normal")
     frame.head = h
 end
 
@@ -2985,6 +3001,31 @@ end
 
 -- 3.60.3: no relógio de 1 s (tick = true) o estado do cabeçalho só é recontado a cada HEAD_EVERY s (algumas contas
 -- percorrem listas inteiras: personagens, cartas, receitas); trocar de seção, ligar/desligar ou Refresh recontam na hora.
+-- 3.85: "< nome" antes do ícone. room = largura livre para o botão, o título e o estado; sem espaço fica só o "<" (o nome
+-- está no tooltip). Devolve quanto o ícone e o título andam para a direita.
+local BACK_MAX = 190
+local function PlaceBack(h, room)
+    local b, step = h.back, Hub.BackStep()
+    if not step then b:Hide(); b.farolName = nil; return 0 end
+    local name = Hub.StepName(step)
+    local need = math.max(TextWidth(h.title, 80) + 22, TextWidth(h.state, 100))
+    local free = math.min(BACK_MAX, room - need - 6)
+    local fs = b:GetFontString()
+    local full = "< " .. name
+    b.farolName = name
+    b:SetText(full)
+    local w = TextWidth(fs, 90) + 16
+    if w > free and free >= 80 then
+        ns.Search.Fit(fs, full, free - 20)
+        b:SetText(fs:GetText())
+        w = free
+    elseif w > free then
+        b:SetText("<"); w = 26
+    end
+    b:SetWidth(w); b:Show()
+    return w + 6
+end
+
 local HEAD_EVERY = 5
 local headCache = { key = nil, text = "", ticks = 0 }
 function Hub.UpdateHead(frame, tick)
@@ -3060,8 +3101,35 @@ function Hub.UpdateHead(frame, tick)
         h.look:Hide(); h.lookLabel:Hide(); h.bigger:Hide(); h.smaller:Hide(); h.textSize:Hide()
     end
     local w = (h.GetWidth and h:GetWidth() or (WIDTH - SIDE_W - 24)) - 40 - right - 16
+    -- 3.85: janela estreita: primeiro sai a palavra "Registro" (continua no tooltip do interruptor), depois o botão de
+    -- apagar fica só com a largura do texto
+    local want = TextWidth(h.title, 80) + 22 + (Hub.BackStep() and 32 or 0)
+    if key ~= "home" then
+        if w < math.max(want, TextWidth(h.state, 100)) and h.label:IsShown() then h.label:Hide(); w = w + 80 end
+        local cw = 170
+        if b and w < want then
+            cw = math.min(170, TextWidth(h.clear:GetFontString(), 130) + 12)
+            w = w + 170 - cw
+            h.switch:ClearAllPoints(); h.switch:SetPoint("RIGHT", -(cw + 16), 0)
+        end
+        h.clear:SetWidth(cw)
+        if w < want then h.title:SetText(Named("hub_short_", key)) end -- o nome curto da aba
+    end
+    local shift = PlaceBack(h, w)
+    w = w - shift
+    h.icon:ClearAllPoints()
+    if Hub.New() and h.iconHolder then
+        h.iconHolder:ClearAllPoints(); h.iconHolder:SetPoint("LEFT", 6 + shift, 0)
+        h.icon:SetPoint("CENTER", h.iconHolder, "CENTER", 0, 0)
+    else
+        h.icon:SetPoint("LEFT", 10 + shift, 0)
+    end
+    h.title:ClearAllPoints(); h.title:SetPoint("TOPLEFT", 40 + shift, -4)
+    h.state:ClearAllPoints(); h.state:SetPoint("TOPLEFT", 40 + shift, -19)
     -- 3.69: o título fica só com a largura dele e o "?" logo depois
     h.title:SetWidth(math.max(20, math.min(TextWidth(h.title, w), w - 22))); h.state:SetWidth(w)
+    h.farolState = h.state:GetText() -- inteiro no tooltip do "?"
+    if TextWidth(h.state, 0) > w then ns.Search.Fit(h.state, h.farolState or "", w, true) end
     h.help:Show()
 end
 
@@ -3073,7 +3141,7 @@ function Hub.BuildTabs(frame)
     for i = 1, 4 do
         local b = CreateFrame("Button", "FarolHubTab" .. i, bar, "UIPanelButtonTemplate")
         b:SetSize(120, 20)
-        b:SetScript("OnClick", function(self) Hub.Select(self.key) end)
+        b:SetScript("OnClick", function(self) Hub.Select(self.key, "keep") end) -- aba irmã: o caminho continua
         b:SetScript("OnEnter", function(self)
             local off = Hub.IsOff(self.key)
             GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
@@ -3210,7 +3278,7 @@ local function CreateHub()
         b.tag = ns.Dim(b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")) -- "off" (3.45)
         b.tag:SetPoint("RIGHT", -6, 0)
         b.key = section.key
-        b:SetScript("OnClick", function(self) Hub.Select(Hub.LastTab(self.key)) end)
+        b:SetScript("OnClick", function(self) Hub.Select(Hub.LastTab(self.key), "new") end)
         b:SetScript("OnEnter", function(self) -- recolhida (3.44) ou desligada (3.45): nome e o que fazer
             local off = Hub.NavOff(self.key)
             if not (Hub.Collapsed() or off) then return end
@@ -3231,7 +3299,7 @@ local function CreateHub()
     frame.more.icon:SetTexture("Interface\\PaperDollInfoFrame\\Character-Plus")
     frame.more.text = frame.more:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.more.text:SetPoint("LEFT", frame.more.icon, "RIGHT", 10, 0)
-    frame.more:SetScript("OnClick", function() Hub.Select("start") end)
+    frame.more:SetScript("OnClick", function() Hub.Select("start", "new") end)
     frame.more:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local list = Hub.HiddenList()
@@ -3412,7 +3480,85 @@ function Hub.Refresh()
 end
 
 -- Mostra uma seção: página própria ou a janela de sempre encaixada.
-function Hub.Select(key)
+-- Voltar (3.85, aprovado pelo dono: para todos): o caminho dentro da Central, só na sessão. Cada passo diz a tela e o que
+-- estava aberto nela (item, personagem, busca, aba). Clicar na lateral começa um caminho novo (o botão some).
+local trail = {}
+local TRAIL_MAX = 10
+
+function Hub.Place()
+    local p = { key = current, item = ns.ItemSheet and ns.ItemSheet.Current() or nil, char = ns.Sheet and ns.Sheet.Current() or nil }
+    if current == "where" and ns.Where and ns.Where.Place then
+        p.where = ns.Where.Place()
+    elseif current == "search" and ns.Search then
+        p.text = ns.Search.Query()
+    elseif current == "settings" then
+        local set = _G.FarolOptions and _G.FarolOptions.detailControls
+        p.tab = set and set.tab or nil
+    end
+    return p
+end
+
+-- Guarda a tela de agora como um passo (antes de abrir outra).
+function Hub.Step()
+    if not (hub and hub:IsShown()) then return end
+    trail[#trail + 1] = Hub.Place()
+    if #trail > TRAIL_MAX then table.remove(trail, 1) end
+end
+
+local function SamePlace(a, b)
+    return a.key == b.key and a.item == b.item and a.char == b.char
+        and (a.where and a.where.who) == (b.where and b.where.who)
+end
+
+-- O último passo que ainda vale e a posição dele (personagem esquecido vira a lista; busca desligada é pulada). Só lê: a
+-- tela pode estar no meio de uma troca; quem encurta o caminho é o Hub.Back.
+function Hub.BackStep()
+    local here = #trail > 0 and Hub.Place()
+    for i = #trail, 1, -1 do
+        local step = trail[i]
+        if step.char and not (ns.Sheet and ns.Sheet.Has(step.char)) then step.char = nil end
+        local gone = step.key == "search" and not (ns.Search and ns.Search.Enabled())
+        if not gone and not SamePlace(step, here) then return step, i end
+    end
+end
+
+function Hub.StepName(step)
+    if step.item then
+        local ok, name = pcall(ns.Where.NameOf, step.item)
+        return ok and type(name) == "string" and name or "#" .. step.item
+    end
+    return step.char or T("hub_" .. step.key)
+end
+
+function Hub.Back()
+    local step, at = Hub.BackStep()
+    if not step then return false end
+    for i = #trail, at, -1 do trail[i] = nil end
+    if step.key == "search" then ns.Search.SetQuery(step.text) end
+    Hub.Select(step.key, "keep")
+    if step.key == "where" then
+        ns.Where.SetPlace(step.where)
+        if step.item then ns.ItemSheet.Put(step.item) end
+    elseif step.key == "chars" and step.char then
+        ns.Sheet.Put(step.char)
+    elseif step.key == "settings" and step.tab then
+        local set = _G.FarolOptions and _G.FarolOptions.detailControls
+        if set and set.tab ~= step.tab then ns.OpenOptions(step.tab) end
+    end
+    Hub.UpdateHead(hub)
+    return true
+end
+
+-- how: nil = um passo a mais no caminho; "new" = caminho novo (lateral); "keep" = não mexe no caminho (abas, Voltar).
+function Hub.Select(key, how)
+    if hub and (hub.pages[key] or BY_KEY[key]) then
+        if how == "new" or (key == "home" and how ~= "keep") then -- a Início é sempre o começo
+            trail = {}
+        elseif how ~= "keep" then
+            local here = Hub.Place()
+            if here.key ~= key or here.item or here.char then Hub.Step() end
+        end
+    end
     if ns.Sheet then ns.Sheet.Forget() end -- 3.83: trocar de seção (ou clicar em Personagens) volta para a lista
     if ns.ItemSheet then ns.ItemSheet.Forget() end -- 3.84: idem para a ficha do item
     if (key == "search" or key == "cmds") and hub and hub.pages[key] then -- 3.40/3.72: páginas fora da barra lateral
@@ -3870,14 +4016,15 @@ end
 function Hub.Open(key)
     if not DB() then return end
     hub = hub or CreateHub()
-    if not hub:IsShown() then
+    local fresh = not hub:IsShown()
+    if fresh then
         ApplyScale(Hub.Scale()) -- a tela pode ter mudado (resolução / escala da interface) desde a última vez
         hub:Show()
     end
     -- Instalação nova (3.36): a primeira abertura da Central vai para "Primeiros passos", uma única vez.
     if (key == nil or key == "home") and not Hub.openedThisSession and ns.Start and ns.Start.TakePending() then key = "start" end
     Hub.openedThisSession = true
-    Hub.Select(key or "home")
+    Hub.Select(key or "home", fresh and "new" or nil)
 end
 
 function Hub.Current() return hub and hub:IsShown() and current or nil end

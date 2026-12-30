@@ -522,7 +522,7 @@ local function Go(text)
     current = text or ""
     if not ns.Hub then return end
     if CleanQuery(current) == "" then
-        if ns.Hub.Current() == "search" then ns.Hub.Select("home") end
+        if ns.Hub.Current() == "search" then ns.Hub.Select("home", "new") end
         return
     end
     ns.Hub.Select("search")
@@ -575,7 +575,7 @@ end
 -- Abre a Central já com a busca (comando ou outros módulos).
 function Search.Open(text)
     if not ns.Hub then return end
-    ns.Hub.Open("home")
+    if not ns.Hub.Current() then ns.Hub.Open("home") end -- já aberta: a busca é mais um passo (3.85)
     local hub = ns.Hub.Frame()
     if hub and hub.searchBox then
         local shown = text or ""
@@ -590,6 +590,11 @@ function Search.Open(text)
 end
 
 function Search.Query() return current end
+function Search.SetQuery(text) -- 3.85: o Voltar da Central devolve a busca daquele passo
+    pending, current = nil, text or ""
+    local hub = ns.Hub and ns.Hub.Frame()
+    if hub and hub.searchBox then hub.searchBox:SetText(CleanQuery(current)) end
+end
 
 ---------------------------------------------------------------------------
 -- Página do resultado
@@ -804,7 +809,7 @@ function Search.SetEnabled(value)
     if not db then return end
     db.hubSearch = value and true or false
     ns.Print(T(db.hubSearch and "sr_on" or "sr_off"))
-    if not db.hubSearch and ns.Hub and ns.Hub.Current() == "search" then ns.Hub.Select("home") end
+    if not db.hubSearch and ns.Hub and ns.Hub.Current() == "search" then ns.Hub.Select("home", "new") end
     if ns.Hub and ns.Hub.Refresh then pcall(ns.Hub.Refresh) end
     if ns.RefreshOptions then ns.RefreshOptions() end
 end

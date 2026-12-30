@@ -677,6 +677,28 @@ local function Scenario(T, Mock, locale)
             for _, m in ipairs({ "Mail", "Trades", "Checklist" }) do F.ns[m].SetEnabled(false) end
             F.ns.Sheet.Open(long); check(F, "FarolHub", "sheet all off " .. tostring(new))
         end
+        -- 3.85: o botão Voltar no cabeçalho de todas as telas, com nome comprido, na janela mais estreita e recolhida
+        for _, new in ipairs({ true, false }) do
+            local B = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false, mailLog = true,
+                checklist = true, tradeLog = true, recipeLog = true, timeline = true, questRecord = true, repLog = true, combatLog = true, spendLog = true })
+            rawget(B.ns.GetDB(), "whereNames")[2318] = { n = "Item Com Um Nome bem comprido de verdade para caber no botão", q = 3, t = os.time() }
+            B.ns.Hub.Open("home")
+            for _, w in ipairs(new and { 1, 1000, 1800 } or { 1000 }) do
+                if new then B.ns.Hub.SetSize(w, 900) end
+                for _, col in ipairs({ false, true }) do
+                    B.ns.Hub.SetCollapsed(col)
+                    local keys = { "search", "cmds" }
+                    for _, section in ipairs(B.ns.Hub.SECTIONS) do keys[#keys + 1] = section.key end
+                    for _, key in ipairs(keys) do
+                        B.ns.ItemSheet.Open(2318); B.ns.Hub.Select(key)
+                        T.ok(B.env.FarolHubHeadBack:IsShown() == (key ~= "home"), key)
+                        if w > 1 and (new or key ~= "settings") then check(B, "FarolHub", "back " .. tostring(new) .. w .. tostring(col) .. key)
+                        else check(B, "FarolHubHead", "back narrow " .. tostring(col) .. key) end
+                    end
+                end
+                B.ns.Hub.SetCollapsed(false)
+            end
+        end
         -- 3.82: janela Aparência em cartões na Central moderna, e a de sempre na clássica
         for _, new in ipairs({ true, false }) do
             local A = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false, bar2 = true })

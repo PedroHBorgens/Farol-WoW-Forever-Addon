@@ -2,6 +2,25 @@
 
 All notable changes to Farol. Versions follow the `## Version:` line of the `.toc` files.
 
+## 3.85.0 — Back button in the hub
+- One **Back** button, always in the same place: in the hub header, next to the title. It says where it goes ("< Shopping
+  list", "< Soft Leather").
+- It goes back **step by step** (the last 10), and the screen comes back as it was: the item or character that was open,
+  the search text, the filter of the list and the settings tab.
+- It only shows when there is somewhere to go back to. Picking a screen on the side bar, or Home, starts a new path.
+- In the item sheet, **click a character's name** to open their sheet.
+- It replaces the "< Back" of the item sheet, the "< All" of the character sheet and "Back to Features" of the Commands
+  page. To see all your characters, click Characters on the side bar.
+- In a very narrow hub, the section header no longer cuts the title.
+- Separate windows do not change. The path is kept only until you log out or reload: nothing is saved or sent.
+- PT: **botão Voltar na Central**, sempre no mesmo lugar (no cabeçalho, ao lado do título), dizendo para onde vai ("< Lista
+  de compras", "< Couro Macio"). Volta **passo a passo** (os últimos 10) e a tela volta como estava: item ou personagem
+  aberto, texto da busca, filtro da lista e aba das Configurações. Só aparece quando há para onde voltar; escolher uma tela
+  na lateral, ou a Início, começa um caminho novo. Na ficha do item, **clicar no nome de um personagem** abre a ficha dele.
+  Ele substitui o "< Voltar" da ficha do item, o "< Todos" da ficha do personagem e o "Voltar às Funções" da página
+  Comandos; para ver todos os personagens, clique em Personagens na lateral. Numa Central muito estreita, o cabeçalho não
+  corta mais o título. As janelas soltas não mudam. O caminho fica só até você sair ou recarregar: nada é salvo nem enviado.
+
 ## 3.84.0 — Item sheet
 - In the hub, **click an item** to see everything Farol noted about it on one screen: where it is, who can make it, which
   recipes use it, your farm goal, whether it is kept for later and the shopping list. A line at the top sums it up.

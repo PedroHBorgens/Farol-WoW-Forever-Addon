@@ -11,7 +11,7 @@ ns.Sheet = Sheet
 local STR = ns.STRINGS
 do
     local pt = {
-        fc_back = "< Todos", fc_prev_tip = "Personagem anterior", fc_next_tip = "Próximo personagem",
+        fc_prev_tip = "Personagem anterior", fc_next_tip = "Próximo personagem",
         fc_row_tip = "Clique: ver tudo deste personagem.", fc_hint = "clique: abrir a ficha",
         fc_waiting = "Esperando por você", fc_nothing = "Nada esperando neste personagem",
         fc_nothing_d = "Correio, descanso, tarefas e profissões em dia, pelo que o Farol anotou.",
@@ -35,7 +35,7 @@ do
         news_sheet = "Ficha do personagem: na Central, clique num personagem (em Personagens, na Busca ou em Quem jogar agora) e veja tudo dele numa tela só",
     }
     local en = {
-        fc_back = "< All", fc_prev_tip = "Previous character", fc_next_tip = "Next character",
+        fc_prev_tip = "Previous character", fc_next_tip = "Next character",
         fc_row_tip = "Click: see everything about this character.", fc_hint = "click: open the sheet",
         fc_waiting = "Waiting for you", fc_nothing = "Nothing waiting on this character",
         fc_nothing_d = "Mail, rest, tasks and professions are fine, from what Farol noted.",
@@ -259,10 +259,8 @@ local function Build(page)
     local f = CreateFrame("Frame", "FarolSheet", page)
     f:SetPoint("TOPLEFT", 0, 0)
     page.sheet = f
-    f.back = Button(f, "FarolSheetBack", 90, nil, function() Sheet.Close() end)
-    f.back:SetPoint("TOPLEFT", 0, 0)
     f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.name:SetPoint("TOPLEFT", 104, -3); f.name:SetJustifyH("LEFT")
+    f.name:SetPoint("TOPLEFT", 4, -3); f.name:SetJustifyH("LEFT")
     if f.name.SetWordWrap then f.name:SetWordWrap(false) end
     f.level = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.level:SetPoint("LEFT", f.name, "RIGHT", 8, 0); f.level:SetJustifyH("LEFT")
@@ -323,12 +321,11 @@ function Sheet.Show(page)
     f:Show()
     local _, realm = Try(ns.CurrentCharacter)
     local W = f.W
-    f.back:SetText(T("fc_back"))
     f.gold:SetText(Money(c.gold or 0))
     f.level:SetText(c.level and string.format(T("hub_level"), c.level) or "")
     local gw = (Try(f.gold.GetStringWidth, f.gold) or 100) * 1.15
     local lw = (Try(f.level.GetStringWidth, f.level) or 60) * 1.15
-    local room = math.max(60, W - 104 - 70 - gw - lw - 24)
+    local room = math.max(60, W - 4 - 70 - gw - lw - 24)
     f.name:SetWidth(room); ns.Search.Fit(f.name, c.name, room)
     f.name:SetWidth(math.min(room, math.ceil((Try(f.name.GetStringWidth, f.name) or room) * 1.18) + 2))
     if #List() > 1 then f.prev:Show(); f.next:Show() else f.prev:Hide(); f.next:Hide() end
@@ -356,8 +353,11 @@ Sheet.Util = { Try = Try, On = On, When = When, Dim = Dim, Good = Good, Warn = W
 function Sheet.Current() return current end
 function Sheet.Forget() current = nil end -- outra seção (ou o botão da lateral): volta para a lista
 
-function Sheet.Close()
-    current = nil
+function Sheet.Has(name) return type(name) == "string" and ByName(List(), name) ~= nil end
+
+-- Mostra a ficha na página já aberta, sem mexer no caminho (usado pelo Voltar da Central, 3.85).
+function Sheet.Put(name)
+    current = Sheet.Has(name) and name or nil
     ns.Hub.Refresh()
 end
 
@@ -376,8 +376,10 @@ end
 function Sheet.Open(name)
     local Hub = ns.Hub
     if not (Hub and Hub.Enabled and Hub.Enabled()) then return false end
-    if Hub.Frame and Hub.Frame() and Hub.Frame():IsShown() then Hub.Select("chars") else Hub.Open("chars") end
-    current = type(name) == "string" and ByName(List(), name) and name or nil
-    Hub.Refresh()
+    local shown = Hub.Frame and Hub.Frame() and Hub.Frame():IsShown()
+    local list = not shown or Hub.Current() == "chars"
+    if not shown then Hub.Open("chars") elseif not list then Hub.Select("chars") end
+    if list and current ~= name and (current or Sheet.Has(name)) then Hub.Step() end -- 3.85: o Voltar leva de volta à lista
+    Sheet.Put(name)
     return current ~= nil
 end

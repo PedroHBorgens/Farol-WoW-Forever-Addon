@@ -58,7 +58,7 @@ return {
             T.has(text(H, "shop"), "Não está na lista")
             for _, c in ipairs(s.cards) do T.ok(pcall(c:GetScript("OnEnter"), c)) end
             T.ok(pcall(s.hover:GetScript("OnEnter"), s.hover))
-            H:click(H.env.FarolItemSheetBack)
+            H:click(H.env.FarolHubHeadBack)
             T.ok(not open(H) and W.search:IsShown() and W.rows[1]:IsShown()); T.eq(W.search:GetText(), "couro", "same search")
             T.ok(clickItem(H, 4242)); T.has(text(H, "craft"), "Tor=180/225"); T.has(text(H, "craft"), "Curtume"); T.has(text(H, "craft"), "Materiais para=6")
         end
@@ -91,7 +91,7 @@ return {
         local H = setup(Mock); H.ns.Hub.Open("home"); H.ns.Recipes.SetPlan(900, 8)
         H.ns.Hub.Select("shop"); H:click(H.env.FarolShopRow1)
         T.ok(open(H)); T.eq(H.ns.ItemSheet.Current(), 2318); T.eq(H.ns.Hub.Current(), "where")
-        H:click(H.env.FarolItemSheetBack); T.eq(H.ns.Hub.Current(), "shop")
+        H:click(H.env.FarolHubHeadBack); T.eq(H.ns.Hub.Current(), "shop")
         H:click(H.env.FarolShopRow1); H.ns.Hub.Select("where"); T.ok(not open(H) and H.env.FarolWhere.rows[1]:IsShown(), "sidebar button = the list")
         H.ns.ItemSheet.Open(2318); H.ns.Hub.Select("home"); H.ns.Hub.Select("where"); T.ok(not open(H))
         H.ns.ItemSheet.Open(2318); H.ns.Where.Open("", "Mira"); T.ok(not open(H), "a character's items = the list")

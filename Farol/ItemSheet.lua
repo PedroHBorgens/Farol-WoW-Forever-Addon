@@ -12,7 +12,7 @@ ns.ItemSheet = ItemSheet
 local STR = ns.STRINGS
 do
     local pt = {
-        fi_back = "< Voltar", fi_total = "%s no total",
+        fi_total = "%s no total",
         fi_have = "Você tem %s deste item", fi_have0 = "Nenhum personagem tem este item",
         fi_ok = "Nada pendente, pelo que o Farol anotou.",
         fi_s_shop = "faltam %s para a lista de compras", fi_s_farm = "faltam %s para a meta de farm",
@@ -33,7 +33,7 @@ do
         news_itemsheet = "Ficha do item: na Central, clique num item (em Onde está o item, na Busca ou na Lista de compras) e veja tudo dele numa tela só",
     }
     local en = {
-        fi_back = "< Back", fi_total = "%s in total",
+        fi_total = "%s in total",
         fi_have = "You have %s of this item", fi_have0 = "No character has this item",
         fi_ok = "Nothing pending, from what Farol noted.",
         fi_s_shop = "%s missing for the shopping list", fi_s_farm = "%s missing for the farm goal",
@@ -60,7 +60,7 @@ end
 local U = ns.Sheet.Util
 local Try, On, When, Dim, Good, Warn = U.Try, U.On, U.When, U.Dim, U.Good, U.Warn
 local MAX_ID = 2147483647
-local current, back -- item da ficha e a seção de onde veio (só na sessão)
+local current -- item da ficha (só na sessão); de onde veio quem sabe é o caminho da Central (Hub.Back, 3.85)
 
 local function ValidId(id)
     return type(id) == "number" and id == id and id >= 1 and id <= MAX_ID and id == math.floor(id)
@@ -99,6 +99,9 @@ local function Seen(who)
     return t > 0 and When(t) or "--"
 end
 
+-- 3.85: o nome de um personagem deste reino é clicável e abre a ficha dele
+local function Known(name) return ns.Sheet.Has(name) and name or nil end
+
 local ROWS = {}
 
 function ROWS.where(d)
@@ -110,7 +113,7 @@ function ROWS.where(d)
             rows[#rows + 1] = Dim(string.format(T("fi_more"), #chars - 5))
             break
         end
-        rows[#rows + 1] = { who.name, Num(who.total), name = true }
+        rows[#rows + 1] = { who.name, Num(who.total), name = true, char = Known(who.name), hit = #chars <= 3 and 35 or 17 }
         if #chars <= 3 then rows[#rows + 1] = Dim(Places(who) .. " · " .. Seen(who)) end
     end
     return rows, string.format(ns.TN("wh_chars", #chars), #chars)
@@ -123,7 +126,7 @@ function ROWS.craft(d)
     local rows = {}
     for i, m in ipairs(makers) do
         if i > 4 then rows[#rows + 1] = Dim(string.format(T("fi_more"), #makers - 4)) break end
-        rows[#rows + 1] = { m.name, m.level, name = true }
+        rows[#rows + 1] = { m.name, m.level, name = true, char = Known(m.name), hit = #makers <= 2 and 35 or 17 }
         if #makers <= 2 then rows[#rows + 1] = Dim(m.prof) end
     end
     local can = Try(ns.Recipes.CanMake, d.id)
@@ -227,19 +230,17 @@ local function Build(frame)
     local f = CreateFrame("Frame", "FarolItemSheet", frame)
     f:SetPoint("TOPLEFT", 6, -4)
     frame.itemSheet = f
-    f.back = U.Button(f, "FarolItemSheetBack", 90, nil, function() ItemSheet.Close() end)
-    f.back:SetPoint("TOPLEFT", 0, 0)
     f.icon = f:CreateTexture(nil, "ARTWORK")
-    f.icon:SetSize(22, 22); f.icon:SetPoint("TOPLEFT", 102, 0)
+    f.icon:SetSize(22, 22); f.icon:SetPoint("TOPLEFT", 0, 0)
     f.name = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    f.name:SetPoint("TOPLEFT", 132, -3); f.name:SetJustifyH("LEFT")
+    f.name:SetPoint("TOPLEFT", 30, -3); f.name:SetJustifyH("LEFT")
     if f.name.SetWordWrap then f.name:SetWordWrap(false) end
     f.total = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.total:SetPoint("TOPRIGHT", -4, -4); f.total:SetJustifyH("RIGHT")
     -- o item inteiro no tooltip do próprio jogo, só leitura
     f.hover = CreateFrame("Frame", nil, f)
     f.hover.farolOverlay = true -- fica sobre o ícone e o nome (tests/layout_check.lua)
-    f.hover:SetPoint("TOPLEFT", 100, 0); f.hover:SetSize(260, 22); f.hover:EnableMouse(true)
+    f.hover:SetPoint("TOPLEFT", 0, 0); f.hover:SetSize(260, 22); f.hover:EnableMouse(true)
     f.hover:SetScript("OnEnter", function(self)
         local d = ItemSheet.data
         if not (d and GameTooltip) then return end
@@ -283,11 +284,10 @@ function ItemSheet.Show(frame, W)
     f:Show()
     local d = Read(current)
     ItemSheet.data = d
-    f.back:SetText(T("fi_back"))
     f.icon:SetTexture(ns.ItemIcon and ns.ItemIcon(d.id) or nil)
     f.total:SetText(string.format(T("fi_total"), Num(d.total)))
     local tw = (Try(f.total.GetStringWidth, f.total) or 100) * 1.18
-    local room = math.max(60, W - 132 - tw - 20)
+    local room = math.max(60, W - 30 - tw - 20)
     f.name:SetWidth(room); ns.Search.Fit(f.name, d.name, room)
     local cr, cg, cb = ns.Where.QualityColor(d.q)
     if cr then f.name:SetTextColor(cr, cg, cb) else f.name:SetTextColor(1, 0.82, 0) end
@@ -309,14 +309,15 @@ function ItemSheet.Current() return current end
 -- Outra seção (ou o botão da lateral): volta para a lista.
 function ItemSheet.Forget()
     if not current then return end
-    current, back = nil, nil
+    current = nil
     Refresh()
 end
 
-function ItemSheet.Close()
-    local to = back
-    current, back = nil, nil
-    if to then Hub().Select(to) else Refresh() end
+-- Mostra a ficha na janela já encaixada, sem mexer no caminho (usado pelo Voltar da Central, 3.85).
+function ItemSheet.Put(id)
+    if not ValidId(id) then return end
+    current = id
+    Refresh()
 end
 
 -- Abre a ficha de um item. Só na Central; com janelas soltas devolve false (quem chama segue o caminho de sempre).
@@ -324,13 +325,10 @@ function ItemSheet.Open(id)
     local H = Hub()
     if not (ValidId(id) and ns.Where and H and H.Enabled and H.Enabled()) then return false end
     local shown = H.Frame and H.Frame() and H.Frame():IsShown()
-    local from = shown and H.Current() or nil
-    if from ~= "where" then
-        if shown then H.Select("where") else H.Open("where") end
-    else
-        from = nil
-    end
-    current, back = id, from
-    Refresh()
+    local list = not shown or H.Current() == "where"
+    if not shown then H.Open("where") elseif not list then H.Select("where") end
+    if list and current ~= id then H.Step() end -- 3.85: o Voltar da Central leva de volta à lista
+    ItemSheet.Put(id)
+    H.UpdateHead()
     return true
 end

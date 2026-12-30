@@ -53,7 +53,7 @@ return {
             T.has(text(H, "mail"), "Correio/2 cartas"); T.has(text(H, "mail"), "em 2 dias"); T.has(text(H, "mail"), "Itens diferentes=2")
             T.has(text(H, "tasks"), "falta 1"); T.has(text(H, "tasks"), "Semanais=1 de 1"); T.has(text(H, "tasks"), "Falta: Transmutar")
             T.has(text(H, "locks"), "Cripta Antiga=3 de 5 chefes"); T.has(text(H, "items"), "Itens diferentes=2")
-            H:click(H.env.FarolSheetBack)
+            H:click(H.env.FarolHubHeadBack)
             T.ok(not s:IsShown() and page(H).table:IsShown() and page(H).locks:IsShown())
         end
     end },

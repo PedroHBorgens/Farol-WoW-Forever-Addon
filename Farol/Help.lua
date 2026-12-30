@@ -36,7 +36,6 @@ local STRINGS = {
         hp_see         = "/farol ajuda mostra os comandos principais.",
         hp_btn         = "Comandos",
         hp_btn_tip     = "Todos os comandos do Farol, por assunto",
-        hp_back        = "Voltar às Funções",
         hp_page_hint   = "Digite no chat do jogo. O que está entre [ ] é opcional.",
         help_help      = "  /farol ajuda [assunto||comando] - comandos principais, os de um assunto ou a explicação de um comando",
         news_help      = "Ajuda mais curta: /farol ajuda mostra o essencial, /farol ajuda tudo a lista completa; a Central tem a página Comandos (em Funções) e o Farol sugere o comando certo quando você erra o nome",
@@ -62,7 +61,6 @@ local STRINGS = {
         hp_see         = "/farol help shows the main commands.",
         hp_btn         = "Commands",
         hp_btn_tip     = "Every Farol command, by subject",
-        hp_back        = "Back to Features",
         hp_page_hint   = "Type them in the game chat. What is between [ ] is optional.",
         help_help      = "  /farol help [subject||command] - main commands, those of a subject or what a command does",
         news_help      = "Shorter help: /farol help shows the essentials, /farol help all the full list; the hub has a Commands page (in Features) and Farol suggests the right command when you mistype one",
@@ -244,7 +242,7 @@ local page
 
 function Help.Open()
     if not ns.Hub then return end
-    if ns.Hub.Enabled() then ns.Hub.Open("home") else ns.Hub.SetEnabled(true) end
+    if not ns.Hub.Enabled() then ns.Hub.SetEnabled(true) elseif not ns.Hub.Current() then ns.Hub.Open("home") end
     ns.Hub.Select("cmds")
 end
 
@@ -274,11 +272,8 @@ function Help.Build(p)
         if row.cmd.SetWordWrap then row.cmd:SetWordWrap(false); row.desc:SetWordWrap(false) end
         p.rows[i] = row
     end
-    p.back = CreateFrame("Button", "FarolHelpBack", p, "UIPanelButtonTemplate")
-    p.back:SetSize(170, 22)
-    p.back:SetScript("OnClick", function() ns.Hub.Select("start") end)
     p.hint = ns.Dim(p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"))
-    p.hint:SetPoint("LEFT", p.back, "RIGHT", 12, 0); p.hint:SetJustifyH("LEFT")
+    p.hint:SetJustifyH("LEFT")
     Help.Layout(p, W)
 end
 
@@ -294,7 +289,7 @@ function Help.Layout(p, w)
     end
     p.card:SetWidth(w)
     for _, row in ipairs(p.rows) do row.cmd:SetWidth(w - 24); row.desc:SetWidth(w - 24) end
-    p.back:ClearAllPoints(); p.back:SetPoint("TOPLEFT", 0, TOP + ROW_TOP - #p.rows * ROW_H - 16)
+    p.hint:ClearAllPoints(); p.hint:SetPoint("TOPLEFT", 4, TOP + ROW_TOP - #p.rows * ROW_H - 16)
     if ns.Hub.New and ns.Hub.New() then pcall(ns.Hub.Kit.Look, p.card, true) end
 end
 
@@ -320,6 +315,5 @@ function Help.Refresh(p)
             end
         end
     end
-    p.back:SetText(T("hp_back")); Kit.Skin(p.back, "normal")
     p.hint:SetText(T("hp_page_hint"))
 end

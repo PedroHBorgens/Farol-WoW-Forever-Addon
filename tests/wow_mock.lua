@@ -256,6 +256,11 @@ function Mock.new(opts)
     if Mock.REAL then
         env.UpdateAddOnMemoryUsage = function() end
         env.GetAddOnMemoryUsage = function(name) return name == "Farol" and 1536.25 or 0 end
+        -- Tempo por addon (confirmado no WoW Forever com /run, 3.88): ms por quadro — jogo, todos os addons, Farol.
+        env.C_AddOnProfiler = { IsEnabled = function() return true end,
+            GetApplicationMetric = function() return 14.006999228899 end,
+            GetOverallMetric = function() return 0.91596527374103 end,
+            GetAddOnMetric = function(name) return name == "Farol" and 0.042223976912277 or 0 end }
     end
     env.UnitName = function(unit) if unit == "player" then return H.playerName, H.surname end return nil end
     env.GetRealmName = function() return H.realm end

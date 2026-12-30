@@ -31,6 +31,16 @@ local function addons(H, list, app)
 end
 
 return {
+    { "3.88 the values the owner read in the game: addons 6.5% of the time, Farol 0.3%", function(T, Mock)
+        local H, P = on(Mock)
+        addons(H, { { "Farol", 17580.549804688, 0.042223976912277 } }, 14.006999228899)
+        H.env.C_AddOnProfiler.GetOverallMetric = function() return 0.91596527374103 end
+        H.env.GetNetStats = function() return 5.0879430770874, 0.12386014312506, 179, 153 end
+        run(H, 40, 60); H.ns.Hub.Open("perf")
+        T.eq(text(H, "ab1"), "0.3%"); T.eq(text(H, "ac1"), "17.2 MB"); T.has(P.Verdict()[3][2], "cerca de 6.5% do tempo")
+        T.eq(P.Data().home.now, 179); T.eq(P.Data().world.now, 153); T.has(P.Verdict()[2][2], "Conexão razoável: média de")
+    end },
+
     { "3.88 off by default: no clock, no reading; the screen and the chat explain how to turn it on", function(T, Mock)
         local H = Mock.new({ locale = "ptBR" }):login()
         T.eq(H.env.FarolDB.perfLog, false, "new install: off")

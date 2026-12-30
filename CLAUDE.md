@@ -993,8 +993,8 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   ≥ 0,25 s **e** ≥ 4× o quadro normal, fora de `LOADING_SCREEN_*` + 5 s; pedaços em até 2 s = uma só; quadro > 60 s = o
   computador dormiu. Gráfico = 60 colunas de 5 s. Conexão (`GetNetStats`) a cada 10 s. Addons (`Perf.ReadAddons`): só ao abrir a
   tela ou no botão, no máximo a cada 5 s e **nunca em luta** (`UpdateAddOnMemoryUsage` é caro); tempo por
-  `C_AddOnProfiler.GetAddOnMetric(nome, SessionAverageTime)` ÷ `GetApplicationMetric` (documentado na API moderna; **ainda não
-  confirmado no WoW Forever**), sem ele só a memória. `Perf.Verdict()` = até 3 frases (estimativa). Seção `perf` no grupo Dia a dia
+  `C_AddOnProfiler.GetAddOnMetric(nome, SessionAverageTime)` ÷ `GetApplicationMetric` (**confirmado no WoW Forever com `/run`**:
+  `IsEnabled()` = true, jogo 14,0 ms, addons 0,92 ms, Farol 0,042 ms; `C_AddOns.GetNumAddOns()` existe), sem ele só a memória. `Perf.Verdict()` = até 3 frases (estimativa). Seção `perf` no grupo Dia a dia
   (botão próprio, que só aparece ligado), ícone 24; Funções ganhou o 6º assunto `general` (Desempenho e daltonismo).
   FPS/latência/memória na barra abrem a tela só com ela ligada. `/farol desempenho [ligar|desligar|recomecar]`.
   `tests/test_perf.lua`.

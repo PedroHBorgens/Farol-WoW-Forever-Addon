@@ -237,6 +237,26 @@ local function SpendData(H)
     H.ns.Spend.Touch()
 end
 
+-- 3.88: Desempenho cheio: muitas travadas em zonas compridas, conexão ruim, muitos addons de nome comprido.
+local function PerfData(H)
+    H.ns.Perf.SetEnabled(true)
+    H.inCombat = nil
+    H.env.C_AddOns = H.env.C_AddOns or {}
+    H.env.C_AddOns.GetNumAddOns = function() return 60 end
+    H.env.C_AddOns.IsAddOnLoaded = function() return true end
+    H.env.C_AddOns.GetAddOnInfo = function(i) return i == 1 and "Farol" or "AddonComUmNomeBemCompridoDeVerdadeNumero" .. i end
+    H.env.GetAddOnMemoryUsage = function() return 987654 end
+    H.env.C_AddOnProfiler = { IsEnabled = function() return true end, GetApplicationMetric = function() return 16 end,
+        GetOverallMetric = function() return 5 end, GetAddOnMetric = function() return 0.01 end }
+    H.env.GetNetStats = function() return 1, 2, 4321, 4321 end
+    H.env.GetRealZoneText = function() return "Uma Zona Com Um Nome Bem Comprido De Verdade" end
+    local d = H.ns.Perf.Data()
+    for _ = 1, 400 do for _ = 1, 9 do H.ns.Perf.OnFrame(nil, 0.1) end end
+    for _ = 1, 50 do H.ns.Perf.OnFrame(nil, 12.5); for _ = 1, 40 do H.ns.Perf.OnFrame(nil, 0.1) end end
+    assert(d.total == 50 and #d.hist == 60)
+    H.ns.Perf.ReadAddons()
+end
+
 local function RecipeData(H)
     local db = H.ns.GetDB()
     db.recipeLog, db.recipeTip = true, true
@@ -362,6 +382,11 @@ local function Scenario(T, Mock, locale)
         open("gastos", "FarolSpend", function() SpendData(H) end)
         H:slash("gastos"); H:click(H.env.FarolSpendClear); check(H, "FarolSpend", "spend clear asks")
         H.env.FarolSpend:Hide(); SpendData(H)
+        open("desempenho", "FarolPerf") -- 3.88: desligado
+        open("desempenho", "FarolPerf", function() H:slash("desempenho ligar") end) -- ligado, nada medido
+        open("desempenho", "FarolPerf", function() PerfData(H) end)
+        H:slash("desempenho"); H:click(H.env.FarolPerfRestart); check(H, "FarolPerf", "perf restart asks")
+        H.env.FarolPerf:Hide()
         -- 3.67: Copiar configurações (exportar; importar com prévia, aplicado com Desfazer, código inválido)
         open("exportar", "FarolShare")
         H:slash("importar"); check(H, "FarolShare", "share import empty")
@@ -466,7 +491,7 @@ local function Scenario(T, Mock, locale)
         H.ns.Hub.Select("home")
         local SECTIONS = { { "tasks", "FarolTasks" }, { "notes", "FarolNotes" }, { "keep", "FarolKeep" }, { "goals", "FarolGoals" },
             { "quests", "FarolCompleted" }, { "runs", "FarolRuns" }, { "combat", "FarolCombat" }, { "loot", "FarolLoot" }, { "alarms", "FarolAlarms" },
-            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "checklist", "FarolChecklist" }, { "trades", "FarolTrades" }, { "spend", "FarolSpend" }, { "settings", "FarolOptions" } }
+            { "warnings", "FarolWarnHistory" }, { "timeline", "FarolTimeline" }, { "where", "FarolWhere" }, { "reps", "FarolRep" }, { "mail", "FarolMail" }, { "recipes", "FarolRecipes" }, { "shop", "FarolShop" }, { "checklist", "FarolChecklist" }, { "trades", "FarolTrades" }, { "spend", "FarolSpend" }, { "perf", "FarolPerf" }, { "settings", "FarolOptions" } }
         for _, sec in ipairs(SECTIONS) do H.ns.Hub.Select(sec[1]); check(H, sec[2], "hub " .. sec[1]) end
         -- 3.32: as 4 abas da Configurações em cartões
         H.ns.Hub.Select("settings")
@@ -593,6 +618,9 @@ local function Scenario(T, Mock, locale)
         E.ns.Hub.Select("spend"); check(E, "FarolSpend", "hub spend off")
         E:slash("gastos ligar"); E.ns.Hub.Select("spend"); check(E, "FarolSpend", "hub spend empty")
         E:slash("gastos desligar")
+        E.ns.Hub.Select("perf"); check(E, "FarolPerf", "hub perf off")
+        E:slash("desempenho ligar"); E.ns.Hub.Select("perf"); check(E, "FarolPerf", "hub perf empty")
+        E:slash("desempenho desligar")
         E:slash("checklist desligar")
         E:slash("receitas ligar"); E.ns.Hub.Select("recipes"); check(E, "FarolRecipes", "hub recipes just turned on (nothing read)")
         E.ns.Hub.Select("shop"); check(E, "FarolShop", "hub shop empty")
@@ -680,7 +708,7 @@ local function Scenario(T, Mock, locale)
         -- 3.85: o botão Voltar no cabeçalho de todas as telas, com nome comprido, na janela mais estreita e recolhida
         for _, new in ipairs({ true, false }) do
             local B = Mock.new({ locale = locale }):login({ items = { fps = true }, hub = true, hubNew = new, startPending = false, mailLog = true,
-                checklist = true, tradeLog = true, recipeLog = true, timeline = true, questRecord = true, repLog = true, combatLog = true, spendLog = true })
+                checklist = true, tradeLog = true, recipeLog = true, timeline = true, questRecord = true, repLog = true, combatLog = true, spendLog = true, perfLog = true })
             rawget(B.ns.GetDB(), "whereNames")[2318] = { n = "Item Com Um Nome bem comprido de verdade para caber no botão", q = 3, t = os.time() }
             B.ns.Hub.Open("home")
             for _, w in ipairs(new and { 1, 1000, 1800 } or { 1000 }) do

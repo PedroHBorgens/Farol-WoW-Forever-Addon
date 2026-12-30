@@ -326,7 +326,7 @@ antigas deste guia ainda falam em "estilo simples" (= janelas soltas), "estilo d
 ```
 Farol/
   Farol*.toc        4 arquivos (.toc); mesma versão em todos; ordem de carga: Core, Alarm, Loot, Warnings,
-                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Share, Sheet, ItemSheet, Search, Help, Diag,
+                    Appearance, Order, MyBar, MyWarnings, BarClick, MySettings, Tasks, Notes, Goals, Farm, Keep, Quests, Hearth, Runs, Combat, Completed, Sources, Timeline, Where, Reputation, Mail, Recipes, Shop, Who, Records, Checklist, Trades, Spend, Perf, Share, Sheet, ItemSheet, Search, Help, Diag,
                     Hub, Start, MinimapButton
   Core.lua          barras (até 3, grade de células), 31 itens, tooltip, menu de opções, comandos /farol, dados salvos
   Alarm.lua         alarmes do relógio, soneca, janela e janelinha
@@ -380,6 +380,8 @@ Farol/
   Spend.lua         para onde vai o ouro (3.68, desligado: gastos por categoria pela janela do jogo aberta — consertos,
                     compras, treinamento, voos, correio, leilão, outros —, sessão/hoje/7/30 dias; uma ESTIMATIVA, dita
                     na janela, no tooltip e no chat; seção "spend" da Central; /farol gastos)
+  Perf.lua          desempenho (3.88, desligado: FPS, travadas, conexão e addons desta sessão, com diagnóstico estimado; seção
+                    "perf" da Central; /farol desempenho; nada medido é salvo)
   Share.lua         copiar configurações (3.67: exportar/importar barras, avisos, alarmes e opções num código de texto,
                     com prévia, Aplicar e Desfazer; leitor próprio que nunca executa nada; /farol exportar|importar)
   Sheet.lua         ficha do personagem (3.83: tudo de um personagem numa tela, dentro de Personagens na Central)
@@ -392,7 +394,7 @@ Farol/
   Diag.lua          /farol diagnostico: leituras cruas do jogo, último logout e contagem de eventos; medir (3.60) (só leitura)
   Hub.lua           Central do Farol (3.27, estilo detalhado, `db.hub` desligado): barra lateral, página Início em
                     cartões, Personagens, Profissões; as janelas de sempre encaixadas (/farol central)
-  Start.lua         Funções (3.36 Primeiros passos; nome novo na 3.69): página da Central com as 24 funções que vêm desligadas, Ligar/Desligar
+  Start.lua         Funções (3.36 Primeiros passos; nome novo na 3.69): página da Central com as 25 funções que vêm desligadas, Ligar/Desligar
                     pelo caminho de cada módulo, "Ligar o recomendado" com Desfazer (/farol central passos)
   MinimapButton.lua botão próprio no minimapa (sem bibliotecas) + entrada AddonCompartment do .toc (/farol minimapa)
   Bindings.xml      atalhos de teclado oficiais (só abrem janelas: Central, Busca, histórico de avisos e anotações; nenhuma tecla definida)
@@ -984,6 +986,18 @@ assets/             ícones, texto do CurseForge, imagens de divulgação (asset
   salvo. `Hub.SheetKit` = peças da Início (`Card`, `Set`, `FitParts`). Entrada do `SetHome` com `char = nome` ganha área de clique
   (`Hub.CharHit`). `Where.Open(texto, nome)` = só os itens dele (`FarolWhereEveryone` volta). `farolOverlay = true` = área de
   clique sem texto sobre textos (o `layout_check` aceita). `tests/test_sheet.lua`.
+- **Desempenho (3.88, aprovado pelo dono; Perf.lua):** `db.perfLog` (desligado; `Perf.SetEnabled`). Nada medido é salvo: tudo em
+  `Perf.Data()` (só na sessão). **O jogo não informa a nenhum addon a temperatura nem o uso do processador, da placa de vídeo ou
+  da memória do computador**: a tela diz isso (`pf_foot`); não prometer nem tentar contornar com programa externo. `Perf.OnFrame`
+  (`ns.Wake(…, "Perf")`, só com a opção ligada) apenas soma números a cada quadro; tabela nova só numa travada. Travada = quadro
+  ≥ 0,25 s **e** ≥ 4× o quadro normal, fora de `LOADING_SCREEN_*` + 5 s; pedaços em até 2 s = uma só; quadro > 60 s = o
+  computador dormiu. Gráfico = 60 colunas de 5 s. Conexão (`GetNetStats`) a cada 10 s. Addons (`Perf.ReadAddons`): só ao abrir a
+  tela ou no botão, no máximo a cada 5 s e **nunca em luta** (`UpdateAddOnMemoryUsage` é caro); tempo por
+  `C_AddOnProfiler.GetAddOnMetric(nome, SessionAverageTime)` ÷ `GetApplicationMetric` (documentado na API moderna; **ainda não
+  confirmado no WoW Forever**), sem ele só a memória. `Perf.Verdict()` = até 3 frases (estimativa). Seção `perf` no grupo Dia a dia
+  (botão próprio, que só aparece ligado), ícone 24; Funções ganhou o 6º assunto `general` (Desempenho e daltonismo).
+  FPS/latência/memória na barra abrem a tela só com ela ligada. `/farol desempenho [ligar|desligar|recomecar]`.
+  `tests/test_perf.lua`.
 - **Teclas da Central e da Busca (3.87, aprovado pelo dono: para todos; MinimapButton.lua, `ns.Keys`):** `Bindings.xml` ganhou
   `FAROL_HUB` (`Farol_ToggleHub`: `Hub.Toggle`, ou o menu com janelas soltas) e `FAROL_SEARCH` (`Farol_OpenSearch`); o
   `header="FAROL"` fica só na primeira. Nenhuma tecla vem definida (`SetBinding` continua proibido); `Keys.Of(ação)` só lê
@@ -1182,6 +1196,7 @@ Ao mudar uma janela do addon, atualize a ilustração correspondente:
 | Botão Voltar no cabeçalho da Central | 62 |
 | Nomes que abrem a ficha (linha embaixo do nome) | 63 |
 | Teclas da Central e da Busca (atalhos, linha em Configurações › Geral › Central) | 64 |
+| Desempenho (seção da Central, `/farol desempenho`) | 65 |
 
 As imagens saem idênticas quando não mudam (o gerador é determinístico): suba no CurseForge só as que mudaram
 e apague lá as versões antigas.

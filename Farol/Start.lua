@@ -48,7 +48,8 @@ local STRINGS = {
         st_undo        = "Desfazer",
         st_undone      = "Desfeito: as funções voltaram como estavam.",
         -- 3.79: funções por assunto (frase inteira = go_why_*; onde aparece = st_w_*)
-        st_s_chars = "Personagens", st_s_progress = "Progresso", st_s_gold = "Ouro", st_s_fight = "Lutas", st_s_day = "Dia a dia",
+        st_s_chars = "Personagens", st_s_progress = "Progresso", st_s_gold = "Ouro", st_s_fight = "Lutas", st_s_day = "Dia a dia", st_s_general = "Geral",
+        st_perf = "Desempenho", go_why_perf = "FPS, travadas, conexão e os addons que mais pesam.",
         st_subject     = "%s · %d de %d",
         st_open        = "Abrir",
         st_w_bar = "na barra", st_w_hub = "na Central", st_w_home = "na Início", st_w_warn = "aviso na tela",
@@ -125,7 +126,8 @@ local STRINGS = {
         st_settings    = "Go to Settings",
         st_undo        = "Undo",
         st_undone      = "Undone: the features are back as they were.",
-        st_s_chars = "Characters", st_s_progress = "Progress", st_s_gold = "Gold", st_s_fight = "Fights", st_s_day = "Day to day",
+        st_s_chars = "Characters", st_s_progress = "Progress", st_s_gold = "Gold", st_s_fight = "Fights", st_s_day = "Day to day", st_s_general = "General",
+        st_perf = "Performance", go_why_perf = "FPS, freezes, connection and the heaviest addons.",
         st_subject     = "%s · %d of %d",
         st_open        = "Open",
         st_w_bar = "on the bar", st_w_hub = "in the hub", st_w_home = "on Home", st_w_warn = "warning on screen",
@@ -282,6 +284,9 @@ local FEATURES = {
         { id = "spend", icon = "Interface\\Icons\\INV_Misc_Coin_04", -- 3.68: para onde vai o ouro (estimativa)
           get = function() local db = DB() return db and db.spendLog == true or false end,
           set = function(v) if Mod("Spend") then Call(ns.Spend.SetEnabled, v) end end },
+        { id = "perf", icon = "Interface\\Icons\\INV_Gizmo_02", -- 3.88: como o jogo está rodando
+          get = function() local db = DB() return db and db.perfLog == true or false end,
+          set = function(v) if Mod("Perf") then Call(ns.Perf.SetEnabled, v) end end },
         { id = "summary", icon = "Interface\\Icons\\INV_Letter_15",
           get = function() local db = DB() return db and db.summary == true or false end,
           set = function(v) Call(ns.SetSummary, v) end },
@@ -304,7 +309,8 @@ local SUBJECTS = {
     { "gold", { { "goldh", "bar" }, { "sources", "tip" }, { "spend", "hub", "spend" } } },
     { "fight", { { "combat", "hub", "combat" }, { "supply", "warn" }, { "records", "home", "home" } } },
     { "day", { { "tasks", "bar", "tasks" }, { "checklist", "hub", "checklist" }, { "keep", "warn", "keep" },
-        { "pause", "warn" }, { "water", "warn" }, { "summary", "chat" }, { "colorblind", "all" } } },
+        { "pause", "warn" }, { "water", "warn" }, { "summary", "chat" } } },
+    { "general", { { "perf", "hub", "perf" }, { "colorblind", "all" } } }, -- 3.88
 }
 local GROUPS = {}
 for i, subject in ipairs(SUBJECTS) do

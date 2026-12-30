@@ -82,7 +82,7 @@ Help.GROUPS = {
         "help_records", "help_summary", "help_session" } },
     { key = "items", list = { "help_where", "help_keep", "help_loot", "help_mail" } },
     { key = "day", list = { "help_tasks", "help_checklist", "help_notes", "help_alarm", "help_alarm2", "help_alarm3",
-        "help_warn", "help_history" } },
+        "help_warn", "help_history", "help_perf" } },
     { key = "general", list = { "help_hub", "help_menu", "help_focus", "help_search", "help_help", "help_profile", "help_share",
         "help_chat", "help_lang", "help_news", "help_diag", "help_version" } },
 }

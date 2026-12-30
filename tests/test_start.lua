@@ -66,10 +66,11 @@ return {
             elseif id == "checklist" then return db.checklist
             elseif id == "trades" then return db.tradeLog
             elseif id == "spend" then return db.spendLog
+            elseif id == "perf" then return db.perfLog
             elseif id == "colorblind" then return db.colorblind end
         end
         local ids = { "combat", "qrec", "keep", "mail", "recipes", "checklist", "pause", "water", "supply", "qready", "week", "records", "goldh", "xph", "tasks", "goals", "who", "trades",
-                      "timeline", "sources", "spend", "summary", "reps", "colorblind" }
+                      "timeline", "sources", "spend", "perf", "summary", "reps", "colorblind" }
         T.eq(#page(H).rows, #ids, "one row per feature")
         for _, id in ipairs(ids) do
             local r = row(H, id); T.ok(r, id)
@@ -87,7 +88,7 @@ return {
         -- menu sincronizado: ligar a origem do XP aqui marca a caixinha da aba Geral
         H:click(row(H, "sources").button)
         T.eq(db.sources, true); T.has(chat(H), "de onde vem o XP e o ouro")
-        T.has(H:text(page(H).count), "de 24 ligadas")
+        T.has(H:text(page(H).count), "de 25 ligadas")
     end },
 
     { "3.79 by subject: one subject at a time, where each feature appears, Open, every feature in one subject", function(T, Mock)
@@ -99,7 +100,7 @@ return {
             for _, r in ipairs(p.rows) do if r.name:IsShown() then out[r.f.id] = true; out.n = (out.n or 0) + 1 end end
             return out
         end
-        T.eq(#p.subjects, 5); T.eq(H:text(p.subjects[1]), "Personagens · 0 de 5"); T.eq(p.subjects[1].farolSkin, "primary")
+        T.eq(#p.subjects, 6); T.eq(H:text(p.subjects[1]), "Personagens · 0 de 5"); T.eq(p.subjects[1].farolSkin, "primary")
         local v = visible(); T.eq(v.n, 5); T.ok(v.mail and v.trades and not v.goldh)
         H:click(p.subjects[3]); v = visible()
         T.eq(v.n, 3); T.ok(v.goldh and v.sources and v.spend); T.eq(p.subjects[1].farolSkin, "normal")
@@ -220,7 +221,7 @@ return {
         H:slash("hub start")
         T.eq(H:text(H.env.FarolHub.head.title), "Features"); T.eq(H:text(H.env.FarolHubNavstart.text), "Features")
         T.eq(H:text(row(H, "combat").name), "Combat log"); T.eq(row(H, "combat").button.farolOn, false)
-        T.eq(H:text(H.env.FarolStartGoal_basic), "Just the basics"); T.has(H:text(page(H).count), " of 24 on")
+        T.eq(H:text(H.env.FarolStartGoal_basic), "Just the basics"); T.has(H:text(page(H).count), " of 25 on")
         H.ns.Combat.SetEnabled = function() error("boom") end
         H:click(row(H, "combat").button) -- não quebra
         T.eq(row(H, "combat").button.farolOn, false)
@@ -246,7 +247,7 @@ return {
         H.ns.Start.Apply("basic"); H:click(page(H).undo); T.ok(pcall(H.ns.Start.Undo)); T.eq(db.items.goldh, false)
         -- a contagem nunca passa do total, mesmo com leitura que dá erro
         H.ns.Start.GROUPS[4].list[1].get = function() error("bloqueado") end
-        local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 24)
+        local on, total = H.ns.Start.Count(); T.ok(on <= total and total == 25)
         T.ok(pcall(H.ns.Hub.Refresh)); T.eq(row(H, "combat").button.farolOn, false)
         -- esconder e mostrar a Central no meio
         H.env.FarolHub:Hide(); T.ok(pcall(H.ns.Start.Toggle, "goldh")); T.eq(db.items.goldh, true)

@@ -92,6 +92,10 @@ const ICONS = [
 [
 "spark",
 "<path d=\"M10 3v4M10 13v4M3 10h4M13 10h4\"/>"
+],
+[
+"perf",
+"<path d=\"M4.5 15a7 7 0 1 1 11 0\"/><path d=\"m10 11 3.5-3.5\"/><circle cx=\"10\" cy=\"11\" r=\"1\"/>"
 ]
 ];
 const { chromium } = require('playwright'); const path = require('path');

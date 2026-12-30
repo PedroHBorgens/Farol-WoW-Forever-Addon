@@ -39,6 +39,7 @@ end
 BarClick.SECTION = {
     quests = "quests", qdone = "quests", prof = "profs", rep = "reps", goals = "goals", farm = "goals",
     tasks = "tasks", notes = "notes", keep = "keep", run = "runs", clock = "alarms", bags = "where", junk = "where",
+    fps = "perf", ms = "perf", mem = "perf", -- 3.88: só com a tela Desempenho ligada (Target)
     gold = "gold", session = "gold", goldh = "gold", -- "gold" é resolvido em Target
 }
 -- Item da barra → aviso dele (aba Avisos das Configurações).
@@ -79,6 +80,7 @@ function BarClick.Target(item)
     if BarClick.WARNING[item] then return "warning", BarClick.WARNING[item] end
     local key = BarClick.SECTION[item]
     if not key then return nil end
+    if key == "perf" and db.perfLog ~= true then return nil end
     if key == "gold" then key = db.spendLog == true and "spend" or db.timeline == true and "timeline" or "chars" end
     -- Janelas soltas: Personagens e Profissões são páginas da Central; sem ela, só a janela das profissões da conta.
     if not ns.Hub.Enabled() then
